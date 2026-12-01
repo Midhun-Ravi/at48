@@ -21,28 +21,28 @@ export const MAP_COLORS = {
   origin: {
     color: '#344F48',       // --color-ink (solid ink dot)
     fillColor: '#344F48',   // --color-ink
-    radius: 9,
+    radius: 8,
     weight: 2,
     fillOpacity: 1,
   },
   destination: {
     color: '#FFFFFF',       // --color-surface-card (white halo ring)
     fillColor: '#B04D27',   // --color-brand-strong (larger brand-strong dot)
-    radius: 13,
+    radius: 12,
     weight: 3.5,
     fillOpacity: 1,
   },
   pitstopSelected: {
     color: '#FFFFFF',       // --color-surface-card (white halo ring)
     fillColor: '#5F7B6B',   // --color-sage-strong (sage-strong dot)
-    radius: 10,
+    radius: 7,
     weight: 3,
     fillOpacity: 1,
   },
   pitstopUnselected: {
     color: '#5E6F6A',       // --color-muted (small hollow muted dot)
     fillColor: '#FFF7F0',   // --color-surface-cream
-    radius: 6,
+    radius: 5,
     weight: 2.5,
     fillOpacity: 0,
   },

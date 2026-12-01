@@ -30,15 +30,22 @@ describe('Map Colour Tokens Sync Gate', () => {
     expect(MAP_COLORS.defaultPin.fillColor).toBe(resolveThemeToken('--color-surface-cream'));
   });
 
-  it('maintains distinct sizes, hollow/solid shapes, and permanent Start/pitstop labels so pins stay distinguishable without colour', () => {
-    expect(MAP_COLORS.destination.radius).toBeGreaterThan(MAP_COLORS.pitstopSelected.radius);
+  it('maintains distinct sizes, hollow/solid shapes, and origin-only permanent Start label so pins stay distinguishable without colour', () => {
+    expect(MAP_COLORS.destination.radius).toBe(12);
+    expect(MAP_COLORS.origin.radius).toBe(8);
+    expect(MAP_COLORS.pitstopSelected.radius).toBe(7);
+    expect(MAP_COLORS.pitstopUnselected.radius).toBe(5);
+    expect(MAP_COLORS.destination.radius).toBeGreaterThan(MAP_COLORS.origin.radius);
+    expect(MAP_COLORS.origin.radius).toBeGreaterThan(MAP_COLORS.pitstopSelected.radius);
     expect(MAP_COLORS.pitstopSelected.radius).toBeGreaterThan(MAP_COLORS.pitstopUnselected.radius);
+
     expect(MAP_COLORS.pitstopUnselected.fillOpacity).toBe(0);
     expect(MAP_COLORS.origin.fillOpacity).toBe(1);
-    expect(MAP_COLORS.origin.radius).not.toBe(MAP_COLORS.pitstopSelected.radius);
+    expect(MAP_COLORS.pitstopSelected.fillOpacity).toBe(1);
+    expect(MAP_COLORS.destination.fillOpacity).toBe(1);
 
     const tripMapSrc = fs.readFileSync(path.resolve(__dirname, '../components/TripMap.tsx'), 'utf8');
     expect(tripMapSrc).toMatch(/isOrigin[\s\S]*?<Tooltip\s+permanent[\s\S]*?>\s*Start\s*<\/Tooltip>/);
-    expect(tripMapSrc).toMatch(/isSelectedPitstop[\s\S]*?<Tooltip\s+permanent[\s\S]*?>\s*\{place\.shortName\}\s*<\/Tooltip>/);
+    expect(tripMapSrc).toMatch(/isSelectedPitstop[\s\S]*?<Tooltip\b(?![^>]*\bpermanent\b)[^>]*>\s*\{place\.shortName\}\s*<\/Tooltip>/);
   });
 });

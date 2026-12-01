@@ -177,10 +177,11 @@ async function main() {
         console.log(`   @ ${w}px: checked ${totalInputs} controls, below 16px: ${below16.length}`, below16.length ? JSON.stringify(below16) : '');
       }
 
-      // 4. Horizontal Overflow & <12px Audit (with exclusion counts) across 320, 375, 390, 1280
+      // 4. Horizontal Overflow & <12px Audit (with exclusion counts) across 320, 360, 375, 390, 412, 1280
       console.log('\n4. Overflow & Sub-12px Exclusions Audit:');
-      for (const w of [320, 375, 390, 1280]) {
-        const ctx = await browser.newContext({ viewport: { width: w, height: w < 768 ? 667 : 800 }, isMobile: w < 768, hasTouch: w < 768 });
+      for (const w of [320, 360, 375, 390, 412, 1280]) {
+        const h = w === 360 ? 800 : w === 412 ? 915 : w === 390 ? 844 : w < 768 ? 667 : 800;
+        const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 768, hasTouch: w < 768 });
         const p = await ctx.newPage();
         for (const r of routes) {
           await p.goto(r.url, { waitUntil: 'networkidle' });
@@ -206,8 +207,41 @@ async function main() {
           });
           console.log(`   ${r.name.padEnd(10)} @ ${String(w).padStart(4)}px: overflowX=${audit.overflowX}px, sub12TextNodes=${audit.sub12Visible}, exclusions=${JSON.stringify(audit.excl)}`);
         }
+        if (w < 768) {
+          await p.goto(`${BASE_URL}/plan`, { waitUntil: 'networkidle' });
+          await p.locator('input[placeholder*="Kumar"]').first().click();
+          const orgOv = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+          await p.locator('button[aria-label*="Next month" i], button:has-text("→")').first().click();
+          const monOv = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+          await p.locator('button', { hasText: '12' }).first().click();
+          const calOv = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+          console.log(`   plan states @ ${w}px: focusedOverflow=${orgOv}px, monthOverflow=${monOv}px, calOverflow=${calOv}px`);
+        }
         await ctx.close();
       }
+
+      // 5. Button Cascade Sanity Check (BottomNav Explore, stop Edit, Plan CTA)
+      console.log('\n5. Button Font Cascade Check (390x844):');
+      const btnCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      const btnPage = await btnCtx.newPage();
+      await btnPage.goto(`${BASE_URL}/plan`, { waitUntil: 'networkidle' });
+      const exploreBtn = await btnPage.locator('nav button:has-text("Explore")').first().evaluate(el => {
+        const cs = getComputedStyle(el);
+        return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontFamily: cs.fontFamily.split(',')[0].trim() };
+      });
+      const ctaBtn = await btnPage.locator('button:has-text("Run Reality Check")').first().evaluate(el => {
+        const cs = getComputedStyle(el);
+        return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontFamily: cs.fontFamily.split(',')[0].trim() };
+      });
+      await btnPage.goto(`${BASE_URL}/schedule/mysuru?${DEMO_QUERY}`, { waitUntil: 'networkidle' });
+      const editBtn = await btnPage.locator('button[title="Edit visit timing & duration"]').first().evaluate(el => {
+        const cs = getComputedStyle(el);
+        return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontFamily: cs.fontFamily.split(',')[0].trim() };
+      });
+      console.log(`   bottomnav-explore: ${JSON.stringify(exploreBtn)}`);
+      console.log(`   stop-edit:         ${JSON.stringify(editBtn)}`);
+      console.log(`   plan-cta:          ${JSON.stringify(ctaBtn)}`);
+      await btnCtx.close();
     } finally {
       await browser.close();
     }

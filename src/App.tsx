@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Route, Routes } from 'react-router';
+import { Link, Route, Routes, useLocation } from 'react-router';
 import type { UserConstraints } from './types';
 import HomeScreen from './screens/HomeScreen';
 import InputScreen from './screens/InputScreen';
@@ -9,6 +9,7 @@ import ReviewScreen from './screens/ReviewScreen';
 import PrototypeV2Screen from './prototype/PrototypeV2Screen';
 import BottomNav from './components/BottomNav';
 import ScrollToTop from './components/ScrollToTop';
+import ErrorBoundary from './components/ErrorBoundary';
 import TactileButton from './components/ui/TactileButton';
 
 function upcomingWeekend(): [string, string] {
@@ -42,6 +43,7 @@ const DEFAULTS: UserConstraints = {
 
 export default function App() {
   const [inputs, setInputs] = useState<UserConstraints>(DEFAULTS);
+  const location = useLocation();
 
   return (
     <div className="min-h-screen bg-[#FFF7F0] text-[#344F48] flex flex-col font-sans selection:bg-[#C65B32] selection:text-white">
@@ -92,6 +94,7 @@ export default function App() {
 
       {/* Main Content Area (pb-28 reserves space for floating bottom navigation) */}
       <main className="mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 py-6 sm:py-8 pb-28 overflow-x-clip">
+        <ErrorBoundary resetKey={location.pathname + location.search}>
         <Routes>
           <Route path="/" element={<HomeScreen />} />
           <Route path="/plan" element={<InputScreen inputs={inputs} setInputs={setInputs} />} />
@@ -111,6 +114,7 @@ export default function App() {
             }
           />
         </Routes>
+        </ErrorBoundary>
       </main>
 
       {/* Desktop Accessible Footer */}

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { Dispatch, SetStateAction } from 'react';
-import type { CustomPlannedActivity, UserConstraints, TimetableEntry } from '../types';
+import type { CustomPlannedActivity, Destination, UserConstraints, TimetableEntry } from '../types';
 import { getDestination } from '../data/destinations';
 import { getDestinationGuide } from '../data/destinationGuides';
 import { getCompatiblePitstops } from '../data/pitstops';
@@ -22,6 +22,7 @@ import {
 import {
   buildShareableParams,
   parseShareableTrip,
+  type ParseTripResult,
 } from '../utils/tripShare';
 import TactileButton from '../components/ui/TactileButton';
 import ScenicBackground from '../components/scenic/ScenicBackground';
@@ -34,16 +35,20 @@ interface WhatChangedNotice {
   timestamp: number;
 }
 
+type ValidParsedTrip = Extract<ParseTripResult, { valid: true }>;
+
+interface WorkspaceProps extends Props {
+  dest: Destination;
+  parsedTrip: ValidParsedTrip | null;
+}
+
+/**
+ * Route wrapper. Every hook here runs before any early return (Rules of Hooks), and the
+ * workspace below is keyed on the URL so its state is re-initialised whenever the trip link changes.
+ */
 export default function ScheduleScreen({ inputs, setInputs }: Props) {
   const { id } = useParams();
-  const nav = useNavigate();
   const [searchParams] = useSearchParams();
-
-  // Active day tab (1 to N)
-  const [activeDay, setActiveDay] = useState<number>(1);
-  const [activeTab, setActiveTab] = useState<'schedule' | 'places'>('schedule');
-  const [showMobileMap, setShowMobileMap] = useState<boolean>(false);
-  const [activeGuideId, setActiveGuideId] = useState<string | null>(null);
 
   // Parse shareable URL query parameters if present
   const parsedTrip = useMemo(() => {
@@ -73,11 +78,6 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
     );
   }
 
-  // Active inputs: Reconstructed from URL if valid share link opened; otherwise use props from planning flow
-  const isGuestView = Boolean(parsedTrip?.valid && parsedTrip.data.isGuestView);
-  const initialInputs = parsedTrip?.valid ? parsedTrip.data.inputs : inputs;
-  const [currentInputs, setCurrentInputs] = useState<UserConstraints>(initialInputs);
-
   const dest = getDestination(id ?? '');
 
   if (!dest) {
@@ -90,6 +90,31 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
       </div>
     );
   }
+
+  return (
+    <ScheduleWorkspace
+      key={`${dest.id}?${searchParams.toString()}`}
+      inputs={inputs}
+      setInputs={setInputs}
+      dest={dest}
+      parsedTrip={parsedTrip}
+    />
+  );
+}
+
+function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspaceProps) {
+  const nav = useNavigate();
+
+  // Active day tab (1 to N)
+  const [activeDay, setActiveDay] = useState<number>(1);
+  const [activeTab, setActiveTab] = useState<'schedule' | 'places'>('schedule');
+  const [showMobileMap, setShowMobileMap] = useState<boolean>(false);
+  const [activeGuideId, setActiveGuideId] = useState<string | null>(null);
+
+  // Active inputs: Reconstructed from URL if valid share link opened; otherwise use props from planning flow
+  const isGuestView = Boolean(parsedTrip?.valid && parsedTrip.data.isGuestView);
+  const initialInputs = parsedTrip?.valid ? parsedTrip.data.inputs : inputs;
+  const [currentInputs, setCurrentInputs] = useState<UserConstraints>(initialInputs);
 
   // Re-evaluate feasibility dynamically using deterministic scheduling engine
   const r = evaluateFeasibility(dest, currentInputs);

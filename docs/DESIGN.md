@@ -84,7 +84,8 @@ To avoid colliding with Tailwind v4 built-in theme keys (`--radius-sm/md/lg/xl`,
 - **Elevation:** `--shadow-card` (`0 1px 2px rgba(52,79,72,0.06)`), `--shadow-floating` (`0 10px 30px -5px rgba(52,79,72,0.14)`)
 - **Spacing:** Mobile screen gutter `12px`/`16px`, card padding `16px`/`20px`, touch target minimum `44x44px` on mobile
 - **Core Components (Phase 5):** `Button` (primary, secondary, ghost, destructive), `Badge` (neutral, info, comfortable, tight, blocker), `Card`, `SectionHeader`, `StatBlock`, `Modal` (`role="dialog"`, `aria-modal`, `dvh`, sticky footer, focus trap).
-- **Schedule Map Pins (Phase 6d):** Numbered pins (`1`, `2`, `3`...) matching the stop list so clustered pitstops stay cross-referenced without permanent tooltip collisions.
+- **Schedule Map Pins (Phase 6d):** Numbered pins (`1`, `2`, `3`...) matching the stop list so clustered pitstops stay cross-referenced without permanent tooltip collisions. Keep the permanent `"Start"` label on the origin pin only.
+- **Known Map Limitation (Coorg / Ooty NH 275 Cluster):** With 3 selected pitstops along NH 275 (`maddur-tiffanys`, `kamat-lokaruchi`, `shivalli-channapatna`), the `7px` pitstop markers sit `9.5–11.4 px` apart center-to-center at `375px`/`390px` (edge overlap `1.4–4.5 px`); planned fix is numbered pins and marker clustering in Phase 6d.
 
 ---
 

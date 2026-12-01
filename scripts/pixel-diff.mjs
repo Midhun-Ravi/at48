@@ -30,7 +30,7 @@ function isMasked(x, y, masks) {
   return false;
 }
 
-async function diffBuffers(name, deviceScaleFactor, curPngBuffer, basePngBuffer, masks) {
+async function diffBuffers(name, deviceScaleFactor, curPngBuffer, basePngBuffer, masks, tripMapBox = null) {
   const [cur, base] = await Promise.all([
     sharp(curPngBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
     sharp(basePngBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
@@ -48,10 +48,12 @@ async function diffBuffers(name, deviceScaleFactor, curPngBuffer, basePngBuffer,
   const { width, height } = cur.info;
   const totalPixels = width * height;
   let diffPixels = 0;
+  let outsideTripMapPixels = 0;
   let minX = width;
   let minY = height;
   let maxX = -1;
   let maxY = -1;
+  const checkTripMap = Boolean(tripMapBox && name.includes('schedule') && name.endsWith('-1280'));
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -62,6 +64,12 @@ async function diffBuffers(name, deviceScaleFactor, curPngBuffer, basePngBuffer,
       const db = Math.abs(cur.data[idx + 2] - base.data[idx + 2]);
       if (dr > CHANNEL_TOLERANCE || dg > CHANNEL_TOLERANCE || db > CHANNEL_TOLERANCE) {
         diffPixels++;
+        if (
+          checkTripMap &&
+          (x < tripMapBox.x1 || x > tripMapBox.x2 || y < tripMapBox.y1 || y > tripMapBox.y2)
+        ) {
+          outsideTripMapPixels++;
+        }
         if (x < minX) minX = x;
         if (y < minY) minY = y;
         if (x > maxX) maxX = x;
@@ -83,6 +91,16 @@ async function diffBuffers(name, deviceScaleFactor, curPngBuffer, basePngBuffer,
   return {
     name,
     diffPixels,
+    outsideTripMapPixels,
+    tripMapChecked: checkTripMap,
+    tripMapBoxCss: tripMapBox
+      ? {
+          x1: Math.round(tripMapBox.x1 / deviceScaleFactor),
+          y1: Math.round(tripMapBox.y1 / deviceScaleFactor),
+          x2: Math.round(tripMapBox.x2 / deviceScaleFactor),
+          y2: Math.round(tripMapBox.y2 / deviceScaleFactor),
+        }
+      : null,
     totalPixels,
     pct: ((diffPixels / totalPixels) * 100).toFixed(4),
     bboxCss,
@@ -104,6 +122,26 @@ function printReport(title, results) {
       console.log(
         `${r.name.padEnd(32)} | ${String(r.diffPixels).padStart(10)} | ${String(r.pct + '%').padStart(8)} | ${String(r.maskedCount).padStart(6)} | ${bboxStr}`
       );
+    }
+  }
+
+  const tripMapChecks = results.filter(r => r.tripMapChecked && r.diffPixels > 0);
+  if (tripMapChecks.length > 0) {
+    console.log('\nTripMap Card Boundary Check (1280 Schedule views):');
+    let anyOutside = false;
+    for (const r of tripMapChecks) {
+      const b = r.tripMapBoxCss;
+      const boxStr = b ? `[x:${b.x1}..${b.x2}, y:${b.y1}..${b.y2}]` : 'missing';
+      console.log(
+        `  - ${r.name}: changedPx=${r.diffPixels}, outsideTripMapCard=${r.outsideTripMapPixels}, cardRect=${boxStr}`
+      );
+      if (r.outsideTripMapPixels > 0) anyOutside = true;
+    }
+    if (anyOutside) {
+      console.error('FAIL: Changed pixels detected outside TripMap card bounds on 1280 Schedule view!');
+      process.exitCode = 1;
+    } else {
+      console.log('PASS: 100% of changed pixels on 1280 Schedule views fall strictly inside the TripMap card bounding rect.');
     }
   }
 }
@@ -135,7 +173,7 @@ async function main() {
         }
         const baseBuf = fs.readFileSync(baselinePath);
         results.push(
-          await diffBuffers(frame.name, frame.deviceScaleFactor, frame.pngBuffer, baseBuf, frame.masks)
+          await diffBuffers(frame.name, frame.deviceScaleFactor, frame.pngBuffer, baseBuf, frame.masks, frame.tripMapBox)
         );
       },
     });
@@ -178,7 +216,7 @@ async function main() {
       }
       const baseBuf = fs.readFileSync(baselinePath);
       results.push(
-        await diffBuffers(frame.name, frame.deviceScaleFactor, frame.pngBuffer, baseBuf, frame.masks)
+        await diffBuffers(frame.name, frame.deviceScaleFactor, frame.pngBuffer, baseBuf, frame.masks, frame.tripMapBox)
       );
     },
   });

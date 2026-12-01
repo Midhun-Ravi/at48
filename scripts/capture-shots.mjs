@@ -211,7 +211,7 @@ async function prepareHomeRoute(page) {
  * Runs the shared Playwright screenshot capture session over the built `dist/` bundle,
  * invoking `onCapture({ name, width, deviceScaleFactor, pngBuffer, masks })` for all 30 views.
  */
-export async function runCaptureSession({ onCapture }) {
+export async function runCaptureSession({ onCapture, skipScreenshots = false }) {
   const server = startPreviewServer();
   const mapReports = [];
 
@@ -315,13 +315,13 @@ export async function runCaptureSession({ onCapture }) {
           }, vp.deviceScaleFactor);
 
           const baseFilename = `${route.name}-${vp.width}`;
-          const pngBuffer = await page.screenshot({ fullPage: true, animations: 'disabled' });
-          await onCapture({
+          await emitCapture(page, onCapture, {
             name: baseFilename,
             width: vp.width,
             deviceScaleFactor: vp.deviceScaleFactor,
-            pngBuffer,
+            fullPage: true,
             masks,
+            skipScreenshots,
           });
 
           // Capture Schedule modals on 375 and 390 (organizer view)
@@ -352,13 +352,13 @@ export async function runCaptureSession({ onCapture }) {
               await mc.locator.click();
               await page.waitForTimeout(150);
               const modalBase = `${mc.name}-${vp.width}`;
-              const modalBuffer = await page.screenshot({ fullPage: false, animations: 'disabled' });
-              await onCapture({
+              await emitCapture(page, onCapture, {
                 name: modalBase,
                 width: vp.width,
                 deviceScaleFactor: vp.deviceScaleFactor,
-                pngBuffer: modalBuffer,
+                fullPage: false,
                 masks: [],
+                skipScreenshots,
               });
               await page.getByRole('button', { name: mc.closeName }).last().click();
               await page.waitForTimeout(100);
@@ -437,13 +437,58 @@ async function getLeafletMasks(page, scale, includeScrollOffset = true) {
   );
 }
 
+async function getTripMapBox(page, scale, includeScrollOffset = true) {
+  return page.evaluate(
+    ({ s, withScroll }) => {
+      const h2 = Array.from(document.querySelectorAll('h2')).find(el =>
+        el.textContent?.includes('Interactive Trip Route & Stops')
+      );
+      const card = h2?.closest('.rounded-2xl');
+      if (!card) return null;
+      const wrapper = card.parentElement?.classList.contains('rounded-2xl') ? card.parentElement : card;
+      const r = wrapper.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return null;
+      const sx = withScroll ? window.scrollX : 0;
+      const sy = withScroll ? window.scrollY : 0;
+      return {
+        x1: Math.floor((r.left + sx) * s),
+        y1: Math.floor((r.top + sy) * s),
+        x2: Math.ceil((r.right + sx) * s),
+        y2: Math.ceil((r.bottom + sy) * s),
+      };
+    },
+    { s: scale, withScroll: includeScrollOffset }
+  );
+}
+
+async function emitCapture(
+  page,
+  onCapture,
+  { name, width, deviceScaleFactor, fullPage, masks, skipScreenshots }
+) {
+  const pngBuffer = skipScreenshots
+    ? null
+    : await page.screenshot({ fullPage, animations: 'disabled' });
+  const tripMapBox = await getTripMapBox(page, deviceScaleFactor, fullPage);
+  await onCapture({
+    name,
+    width,
+    deviceScaleFactor,
+    fullPage,
+    pngBuffer,
+    masks,
+    tripMapBox,
+    page,
+  });
+}
+
 /**
  * Captures extended UI states across all 5 screens (explainer, Compare verdicts/disclosure,
  * Plan validation/SUV, Schedule panels/modal/undo/guest, Review accordions/guest, plus
  * hover/focus-visible on primary & secondary buttons per screen at 375 & 1280).
  * Writes nothing to `docs/design/before/`.
  */
-export async function runStateCaptureSession({ onCapture }) {
+export async function runStateCaptureSession({ onCapture, skipScreenshots = false }) {
   const server = startPreviewServer();
   const diagnostics = [];
   const COMPARE_18H_QUERY = `v=1&mode=group&party=2&dep=${encodeURIComponent(DEMO_DEP)}&ret=${encodeURIComponent('2026-12-06T02:00')}&pace=balanced&budget=6000`;
@@ -477,12 +522,13 @@ export async function runStateCaptureSession({ onCapture }) {
             window.scrollTo(0, 0);
           });
           await waitTwoFrames(page);
-          const buf = await page.screenshot({ fullPage: true, animations: 'disabled' });
-          await onCapture({
+          await emitCapture(page, onCapture, {
             name: `state-explainer-step${step}-${vp.width}`,
+            width: vp.width,
             deviceScaleFactor: vp.deviceScaleFactor,
-            pngBuffer: buf,
+            fullPage: true,
             masks: [],
+            skipScreenshots,
           });
         }
 
@@ -495,42 +541,50 @@ export async function runStateCaptureSession({ onCapture }) {
           if (el instanceof HTMLElement) el.click();
         });
         await waitTwoFrames(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-compare-why-expanded-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          fullPage: true,
           masks: [],
+          skipScreenshots,
         });
 
         await page.getByRole('button', { name: /Explore Guide/i }).first().evaluate(el => {
           if (el instanceof HTMLElement) el.click();
         });
         await waitTwoFrames(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-guide-modal-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
+          fullPage: false,
           masks: [],
+          skipScreenshots,
         });
 
         await page.goto(`${BASE_URL}/compare?${COMPARE_18H_QUERY}`, { waitUntil: 'domcontentloaded' });
         await page.waitForLoadState('networkidle').catch(() => {});
         await disableAnimationsAndWaitForAssets(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-compare-not-recommended-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          fullPage: true,
           masks: [],
+          skipScreenshots,
         });
 
         await page.goto(`${BASE_URL}/compare?${COMPARE_34H_QUERY}`, { waitUntil: 'domcontentloaded' });
         await page.waitForLoadState('networkidle').catch(() => {});
         await disableAnimationsAndWaitForAssets(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-compare-tight-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          fullPage: true,
           masks: [],
+          skipScreenshots,
         });
 
         // 3. Review extended states: each accordion expanded + guest variant
@@ -547,22 +601,26 @@ export async function runStateCaptureSession({ onCapture }) {
             window.scrollTo(0, 0);
           });
           await waitTwoFrames(page);
-          await onCapture({
+          await emitCapture(page, onCapture, {
             name: `state-review-accordion-${reviewAccordions[idx]}-${vp.width}`,
+            width: vp.width,
             deviceScaleFactor: vp.deviceScaleFactor,
-            pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+            fullPage: true,
             masks: [],
+            skipScreenshots,
           });
         }
 
         await page.goto(`${BASE_URL}/review/mysuru?${GUEST_QUERY}`, { waitUntil: 'domcontentloaded' });
         await page.waitForLoadState('networkidle').catch(() => {});
         await disableAnimationsAndWaitForAssets(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-review-guest-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          fullPage: true,
           masks: [],
+          skipScreenshots,
         });
 
         // 4. Plan extended states: Group Size 6 (Large SUV pill) + Validation Error (return before departure)
@@ -573,11 +631,13 @@ export async function runStateCaptureSession({ onCapture }) {
           if (el instanceof HTMLElement) el.click();
         });
         await waitTwoFrames(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-plan-group6-suv-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          fullPage: true,
           masks: [],
+          skipScreenshots,
         });
 
         await page.locator('[role="grid"] button[aria-label^="2026-12-05"]').first().evaluate(el => {
@@ -590,11 +650,13 @@ export async function runStateCaptureSession({ onCapture }) {
         await page.locator('[role="alert"]').first().waitFor({ state: 'visible' });
         await page.evaluate(() => window.scrollTo(0, 0));
         await waitTwoFrames(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-plan-validation-error-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          fullPage: true,
           masks: [],
+          skipScreenshots,
         });
 
         // 5. Schedule extended states: Pitstops drawer, Delay drawer, Transfer modal, Undo toast, Guest banner
@@ -607,33 +669,39 @@ export async function runStateCaptureSession({ onCapture }) {
           if (el instanceof HTMLElement) el.click();
         });
         await waitTwoFrames(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-schedule-pitstops-open-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          fullPage: true,
           masks: await getLeafletMasks(page, vp.deviceScaleFactor, true),
+          skipScreenshots,
         });
 
         await page.getByRole('button', { name: /What if the drive takes longer/i }).first().evaluate(el => {
           if (el instanceof HTMLElement) el.click();
         });
         await waitTwoFrames(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-schedule-delay-open-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          fullPage: true,
           masks: await getLeafletMasks(page, vp.deviceScaleFactor, true),
+          skipScreenshots,
         });
 
         await page.locator('button[title="Review / Adjust local transfer allowance"]').first().evaluate(el => {
           if (el instanceof HTMLElement) el.click();
         });
         await waitTwoFrames(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-schedule-transfer-modal-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
+          fullPage: false,
           masks: [],
+          skipScreenshots,
         });
         await page.getByRole('button', { name: /Cancel/i }).last().click();
         await waitTwoFrames(page);
@@ -643,22 +711,26 @@ export async function runStateCaptureSession({ onCapture }) {
         });
         await page.evaluate(() => window.scrollTo(0, 0));
         await waitTwoFrames(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-schedule-undo-toast-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
+          fullPage: false,
           masks: await getLeafletMasks(page, vp.deviceScaleFactor, false),
+          skipScreenshots,
         });
 
         await page.goto(`${BASE_URL}/schedule/mysuru?${GUEST_QUERY}`, { waitUntil: 'domcontentloaded' });
         await page.waitForLoadState('networkidle').catch(() => {});
         await waitForLeafletMap(page, { tileErrors: 0, osrmFailures: [] }, vp.width < 1024);
         await disableAnimationsAndWaitForAssets(page);
-        await onCapture({
+        await emitCapture(page, onCapture, {
           name: `state-schedule-guest-banner-${vp.width}`,
+          width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          fullPage: true,
           masks: await getLeafletMasks(page, vp.deviceScaleFactor, true),
+          skipScreenshots,
         });
 
         // 6. Interactive :hover and :focus-visible on one primary & one secondary button per screen
@@ -763,11 +835,13 @@ export async function runStateCaptureSession({ onCapture }) {
 
           await loc.hover();
           await waitTwoFrames(page);
-          await onCapture({
+          await emitCapture(page, onCapture, {
             name: `state-hover-${target.label}-${vp.width}`,
+            width: vp.width,
             deviceScaleFactor: vp.deviceScaleFactor,
-            pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
+            fullPage: false,
             masks: vpMasks,
+            skipScreenshots,
           });
 
           await page.mouse.move(0, 0);
@@ -776,11 +850,13 @@ export async function runStateCaptureSession({ onCapture }) {
           await waitTwoFrames(page);
           const fvActive = await loc.evaluate(el => el.matches(':focus-visible'));
           diagnostics.push({ target: target.label, width: vp.width, focusVisibleMatched: fvActive });
-          await onCapture({
+          await emitCapture(page, onCapture, {
             name: `state-focus-${target.label}-${vp.width}`,
+            width: vp.width,
             deviceScaleFactor: vp.deviceScaleFactor,
-            pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
+            fullPage: false,
             masks: vpMasks,
+            skipScreenshots,
           });
         }
 

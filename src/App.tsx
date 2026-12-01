@@ -46,22 +46,22 @@ export default function App() {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-[#FFF7F0] text-[#344F48] flex flex-col font-sans selection:bg-[#C65B32] selection:text-white">
+    <div className="min-h-screen bg-surface-cream text-ink flex flex-col font-sans selection:bg-brand selection:text-white">
       <ScrollToTop />
       {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 border-b border-[#EADBCE] bg-white/95 backdrop-blur-md shadow-xs">
+      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur-md shadow-xs">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-3 sm:px-4 py-3 sm:py-3.5">
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
             <img
               src="/images/at48-logo.png"
               alt="@48 Logo"
-              className="h-9 w-9 rounded-xl object-cover border border-[#EADBCE] shadow-xs group-hover:scale-105 transition-transform"
+              className="h-9 w-9 rounded-xl object-cover border border-border shadow-xs group-hover:scale-105 transition-transform"
             />
             <div className="flex flex-col">
-              <span className="text-xl font-black tracking-tight leading-none text-[#344F48]">
+              <span className="text-xl font-black tracking-tight leading-none text-ink">
                 @48
               </span>
-              <span className="text-[10px] text-[#6B7C77] font-medium hidden sm:inline mt-0.5">
+              <span className="text-[10px] text-muted-legacy font-medium hidden sm:inline mt-0.5">
                 Road trips, without the guesswork.
               </span>
             </div>
@@ -70,13 +70,13 @@ export default function App() {
           <div className="flex items-center gap-2.5 sm:gap-4">
             <Link
               to="/compare"
-              className="text-xs font-semibold text-[#344F48] hover:text-[#C65B32] transition-colors hidden sm:inline"
+              className="text-xs font-semibold text-ink hover:text-brand transition-colors hidden sm:inline"
             >
               Destinations
             </Link>
             <a
               href="/#how-it-works"
-              className="text-xs font-semibold text-[#344F48] hover:text-[#C65B32] transition-colors hidden sm:inline"
+              className="text-xs font-semibold text-ink hover:text-brand transition-colors hidden sm:inline"
             >
               How It Works
             </a>
@@ -105,9 +105,9 @@ export default function App() {
           <Route
             path="*"
             element={
-              <div className="rounded-2xl border border-[#EADBCE] bg-white p-8 text-center space-y-3 shadow-sm">
-                <p className="text-base font-bold text-[#344F48]">Page not found.</p>
-                <Link to="/plan" className="inline-block text-sm font-semibold text-[#C65B32] hover:underline">
+              <div className="rounded-2xl border border-border bg-white p-8 text-center space-y-3 shadow-sm">
+                <p className="text-base font-bold text-ink">Page not found.</p>
+                <Link to="/plan" className="inline-block text-sm font-semibold text-brand hover:underline">
                   Return to planning
                 </Link>
               </div>
@@ -118,7 +118,7 @@ export default function App() {
       </main>
 
       {/* Desktop Accessible Footer */}
-      <footer className="mx-auto w-full max-w-5xl px-4 pb-20 pt-4 text-center text-xs text-[#6B7C77] border-t border-[#EADBCE] hidden md:block">
+      <footer className="mx-auto w-full max-w-5xl px-4 pb-20 pt-4 text-center text-xs text-muted-legacy border-t border-border hidden md:block">
         <p>
           @48 provides deterministic planning estimates from MG Road, Bengaluru. Always verify live highway conditions and attraction rules.
         </p>

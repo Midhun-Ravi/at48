@@ -414,13 +414,40 @@ async function waitTwoFrames(page) {
   );
 }
 
+async function getLeafletMasks(page, scale, includeScrollOffset = true) {
+  return page.evaluate(
+    ({ s, withScroll }) => {
+      const boxes = [];
+      const sx = withScroll ? window.scrollX : 0;
+      const sy = withScroll ? window.scrollY : 0;
+      document.querySelectorAll('.leaflet-container').forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          boxes.push({
+            x1: Math.floor((r.left + sx) * s),
+            y1: Math.floor((r.top + sy) * s),
+            x2: Math.ceil((r.right + sx) * s),
+            y2: Math.ceil((r.bottom + sy) * s),
+          });
+        }
+      });
+      return boxes;
+    },
+    { s: scale, withScroll: includeScrollOffset }
+  );
+}
+
 /**
- * Captures extended UI states (explainer steps 1–4, DestinationGuideModal, hover, focus-visible)
- * using the exact same deterministic freeze, without touching `docs/design/before/`.
+ * Captures extended UI states across all 5 screens (explainer, Compare verdicts/disclosure,
+ * Plan validation/SUV, Schedule panels/modal/undo/guest, Review accordions/guest, plus
+ * hover/focus-visible on primary & secondary buttons per screen at 375 & 1280).
+ * Writes nothing to `docs/design/before/`.
  */
 export async function runStateCaptureSession({ onCapture }) {
   const server = startPreviewServer();
   const diagnostics = [];
+  const COMPARE_18H_QUERY = `v=1&mode=group&party=2&dep=${encodeURIComponent(DEMO_DEP)}&ret=${encodeURIComponent('2026-12-06T02:00')}&pace=balanced&budget=6000`;
+  const COMPARE_34H_QUERY = `v=1&mode=group&party=2&dep=${encodeURIComponent(DEMO_DEP)}&ret=${encodeURIComponent('2026-12-06T18:00')}&pace=balanced&budget=6000`;
 
   try {
     await waitForServer(`${BASE_URL}/`);
@@ -459,136 +486,307 @@ export async function runStateCaptureSession({ onCapture }) {
           });
         }
 
-        // 2. DestinationGuideModal open
+        // 2. Compare extended states: DestinationGuideModal, "Why this result?" expanded, Not Recommended (18h), Tight (34h)
         await page.goto(`${BASE_URL}/compare?${DEMO_QUERY}`, { waitUntil: 'domcontentloaded' });
         await page.waitForLoadState('networkidle').catch(() => {});
         await disableAnimationsAndWaitForAssets(page);
-        await page.getByRole('button', { name: /Why this result/i }).first().click();
-        await page.getByRole('button', { name: /Explore Guide/i }).first().click();
+
+        await page.getByRole('button', { name: /Why this result/i }).first().evaluate(el => {
+          if (el instanceof HTMLElement) el.click();
+        });
         await waitTwoFrames(page);
-        const guideBuf = await page.screenshot({ fullPage: false, animations: 'disabled' });
+        await onCapture({
+          name: `state-compare-why-expanded-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          masks: [],
+        });
+
+        await page.getByRole('button', { name: /Explore Guide/i }).first().evaluate(el => {
+          if (el instanceof HTMLElement) el.click();
+        });
+        await waitTwoFrames(page);
         await onCapture({
           name: `state-guide-modal-${vp.width}`,
           deviceScaleFactor: vp.deviceScaleFactor,
-          pngBuffer: guideBuf,
+          pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
           masks: [],
         });
+
+        await page.goto(`${BASE_URL}/compare?${COMPARE_18H_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await disableAnimationsAndWaitForAssets(page);
+        await onCapture({
+          name: `state-compare-not-recommended-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          masks: [],
+        });
+
+        await page.goto(`${BASE_URL}/compare?${COMPARE_34H_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await disableAnimationsAndWaitForAssets(page);
+        await onCapture({
+          name: `state-compare-tight-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          masks: [],
+        });
+
+        // 3. Review extended states: each accordion expanded + guest variant
+        const reviewAccordions = ['fleet', 'itinerary', 'places', 'summary'];
+        for (let idx = 0; idx < reviewAccordions.length; idx++) {
+          await page.goto(`${BASE_URL}/review/mysuru?${DEMO_QUERY}`, { waitUntil: 'domcontentloaded' });
+          await page.waitForLoadState('networkidle').catch(() => {});
+          await disableAnimationsAndWaitForAssets(page);
+          await page.locator('details summary').nth(idx).evaluate(el => {
+            if (el instanceof HTMLElement) el.click();
+          });
+          await page.evaluate(() => {
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            window.scrollTo(0, 0);
+          });
+          await waitTwoFrames(page);
+          await onCapture({
+            name: `state-review-accordion-${reviewAccordions[idx]}-${vp.width}`,
+            deviceScaleFactor: vp.deviceScaleFactor,
+            pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+            masks: [],
+          });
+        }
+
+        await page.goto(`${BASE_URL}/review/mysuru?${GUEST_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await disableAnimationsAndWaitForAssets(page);
+        await onCapture({
+          name: `state-review-guest-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          masks: [],
+        });
+
+        // 4. Plan extended states: Group Size 6 (Large SUV pill) + Validation Error (return before departure)
+        await page.goto(`${BASE_URL}/plan`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await disableAnimationsAndWaitForAssets(page);
+        await page.getByRole('button', { name: /6 \(SUV\)/i }).first().evaluate(el => {
+          if (el instanceof HTMLElement) el.click();
+        });
+        await waitTwoFrames(page);
+        await onCapture({
+          name: `state-plan-group6-suv-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          masks: [],
+        });
+
+        await page.locator('[role="grid"] button[aria-label^="2026-12-05"]').first().evaluate(el => {
+          if (el instanceof HTMLElement) el.click();
+        });
+        await page.locator('#ret-time-input').fill('06:00');
+        await page.getByRole('button', { name: /Run Reality Check/i }).first().evaluate(el => {
+          if (el instanceof HTMLElement) el.click();
+        });
+        await page.locator('[role="alert"]').first().waitFor({ state: 'visible' });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await waitTwoFrames(page);
+        await onCapture({
+          name: `state-plan-validation-error-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          masks: [],
+        });
+
+        // 5. Schedule extended states: Pitstops drawer, Delay drawer, Transfer modal, Undo toast, Guest banner
+        await page.goto(`${BASE_URL}/schedule/mysuru?${DEMO_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await waitForLeafletMap(page, { tileErrors: 0, osrmFailures: [] }, vp.width < 1024);
+        await disableAnimationsAndWaitForAssets(page);
+
+        await page.getByRole('button', { name: /Verified Highway Pitstops/i }).first().evaluate(el => {
+          if (el instanceof HTMLElement) el.click();
+        });
+        await waitTwoFrames(page);
+        await onCapture({
+          name: `state-schedule-pitstops-open-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          masks: await getLeafletMasks(page, vp.deviceScaleFactor, true),
+        });
+
+        await page.getByRole('button', { name: /What if the drive takes longer/i }).first().evaluate(el => {
+          if (el instanceof HTMLElement) el.click();
+        });
+        await waitTwoFrames(page);
+        await onCapture({
+          name: `state-schedule-delay-open-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          masks: await getLeafletMasks(page, vp.deviceScaleFactor, true),
+        });
+
+        await page.locator('button[title="Review / Adjust local transfer allowance"]').first().evaluate(el => {
+          if (el instanceof HTMLElement) el.click();
+        });
+        await waitTwoFrames(page);
+        await onCapture({
+          name: `state-schedule-transfer-modal-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
+          masks: [],
+        });
+        await page.getByRole('button', { name: /Cancel/i }).last().click();
+        await waitTwoFrames(page);
+
+        await page.locator('button[title="Remove stop"]').first().evaluate(el => {
+          if (el instanceof HTMLElement) el.click();
+        });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await waitTwoFrames(page);
+        await onCapture({
+          name: `state-schedule-undo-toast-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
+          masks: await getLeafletMasks(page, vp.deviceScaleFactor, false),
+        });
+
+        await page.goto(`${BASE_URL}/schedule/mysuru?${GUEST_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await waitForLeafletMap(page, { tileErrors: 0, osrmFailures: [] }, vp.width < 1024);
+        await disableAnimationsAndWaitForAssets(page);
+        await onCapture({
+          name: `state-schedule-guest-banner-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+          masks: await getLeafletMasks(page, vp.deviceScaleFactor, true),
+        });
+
+        // 6. Interactive :hover and :focus-visible on one primary & one secondary button per screen
+        const perScreenTargets = [
+          {
+            label: 'cta-primary',
+            url: `${BASE_URL}/`,
+            locator: p => p.getByRole('button', { name: /Plan Weekend Road Trip/i }).first(),
+          },
+          {
+            label: 'cta-secondary',
+            url: `${BASE_URL}/`,
+            locator: p => p.getByRole('button', { name: /How It Works/i }).last(),
+          },
+          {
+            label: 'plan-primary',
+            url: `${BASE_URL}/plan`,
+            locator: p => p.getByRole('button', { name: /Run Reality Check/i }).first(),
+          },
+          {
+            label: 'plan-secondary',
+            url: `${BASE_URL}/plan`,
+            locator: p => p.getByRole('button', { name: /Solo/i }).first(),
+          },
+          {
+            label: 'compare-primary',
+            url: `${BASE_URL}/compare?${DEMO_QUERY}`,
+            locator: p => p.getByRole('button', { name: /Explore This Trip/i }).first(),
+          },
+          {
+            label: 'compare-secondary',
+            url: `${BASE_URL}/compare?${DEMO_QUERY}`,
+            locator: p => p.getByRole('button', { name: /Why this result/i }).first(),
+          },
+          {
+            label: 'schedule-primary',
+            url: `${BASE_URL}/schedule/mysuru?${DEMO_QUERY}`,
+            isSchedule: true,
+            locator: p => p.locator('a:visible, button:visible').filter({ hasText: /Review & Share/i }).first(),
+          },
+          {
+            label: 'schedule-secondary',
+            url: `${BASE_URL}/schedule/mysuru?${DEMO_QUERY}`,
+            isSchedule: true,
+            locator: p => p.getByRole('button', { name: /Move Activity/i }).first(),
+          },
+          {
+            label: 'review-primary',
+            url: `${BASE_URL}/review/mysuru?${DEMO_QUERY}`,
+            locator: p => p.getByRole('button', { name: /Share Trip \(Copy Link\)/i }).first(),
+          },
+          {
+            label: 'review-secondary',
+            url: `${BASE_URL}/review/mysuru?${DEMO_QUERY}`,
+            locator: p => p.getByRole('button', { name: /Save Trip \(This Device\)/i }).first(),
+          },
+        ];
+
+        const extraTargets = vp.width === 1280
+          ? [
+              {
+                label: 'cta-ink',
+                url: `${BASE_URL}/`,
+                locator: p => p.getByRole('button', { name: /Compare Escapes/i }).first(),
+              },
+              {
+                label: 'nav-header-destinations',
+                url: `${BASE_URL}/`,
+                locator: p => p.locator('header a', { hasText: 'Destinations' }).first(),
+              },
+              {
+                label: 'calendar-day-12',
+                url: `${BASE_URL}/plan`,
+                locator: p => p.locator('[role="grid"] button[aria-label^="2026-12-12"]').first(),
+              },
+            ]
+          : [
+              {
+                label: 'nav-bottom-explore',
+                url: `${BASE_URL}/`,
+                noCenterScroll: true,
+                locator: p => p.locator('nav[aria-label="Mobile Navigation"] button', { hasText: 'Explore' }).first(),
+              },
+            ];
+
+        for (const target of [...perScreenTargets, ...extraTargets]) {
+          await page.goto(target.url, { waitUntil: 'domcontentloaded' });
+          await page.waitForLoadState('networkidle').catch(() => {});
+          if (target.url === `${BASE_URL}/`) await prepareHomeRoute(page);
+          if (target.isSchedule) {
+            await waitForLeafletMap(page, { tileErrors: 0, osrmFailures: [] }, vp.width < 1024);
+          }
+          await disableAnimationsAndWaitForAssets(page);
+
+          const loc = target.locator(page);
+          if (!target.noCenterScroll) {
+            await loc.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          }
+          const vpMasks = target.isSchedule
+            ? await getLeafletMasks(page, vp.deviceScaleFactor, false)
+            : [];
+
+          await loc.hover();
+          await waitTwoFrames(page);
+          await onCapture({
+            name: `state-hover-${target.label}-${vp.width}`,
+            deviceScaleFactor: vp.deviceScaleFactor,
+            pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
+            masks: vpMasks,
+          });
+
+          await page.mouse.move(0, 0);
+          await page.keyboard.press('Tab');
+          await loc.focus();
+          await waitTwoFrames(page);
+          const fvActive = await loc.evaluate(el => el.matches(':focus-visible'));
+          diagnostics.push({ target: target.label, width: vp.width, focusVisibleMatched: fvActive });
+          await onCapture({
+            name: `state-focus-${target.label}-${vp.width}`,
+            deviceScaleFactor: vp.deviceScaleFactor,
+            pngBuffer: await page.screenshot({ fullPage: false, animations: 'disabled' }),
+            masks: vpMasks,
+          });
+        }
 
         await page.close();
         await context.close();
       }
-
-      // 3. Interactive :hover and :focus-visible states (desktop 1280 + mobile BottomNav 375)
-      const desktopCtx = await createDeterministicContext(browser, {
-        width: 1280,
-        height: 800,
-        deviceScaleFactor: 1,
-        hasTouch: false,
-        isMobile: false,
-      });
-      const dPage = await desktopCtx.newPage();
-
-      const interactiveTargets = [
-        {
-          label: 'cta-primary',
-          url: `${BASE_URL}/`,
-          locator: p => p.getByRole('button', { name: /Plan Weekend Road Trip/i }).first(),
-        },
-        {
-          label: 'cta-secondary',
-          url: `${BASE_URL}/`,
-          locator: p => p.getByRole('button', { name: /How It Works/i }).last(),
-        },
-        {
-          label: 'cta-ink',
-          url: `${BASE_URL}/`,
-          locator: p => p.getByRole('button', { name: /Compare Escapes/i }).first(),
-        },
-        {
-          label: 'nav-header-destinations',
-          url: `${BASE_URL}/`,
-          locator: p => p.locator('header a', { hasText: 'Destinations' }).first(),
-        },
-        {
-          label: 'calendar-day-12',
-          url: `${BASE_URL}/plan`,
-          locator: p => p.locator('[role="grid"] button[aria-label^="2026-12-12"]').first(),
-        },
-      ];
-
-      for (const target of interactiveTargets) {
-        await dPage.goto(target.url, { waitUntil: 'domcontentloaded' });
-        await dPage.waitForLoadState('networkidle').catch(() => {});
-        if (target.url === `${BASE_URL}/`) await prepareHomeRoute(dPage);
-        await disableAnimationsAndWaitForAssets(dPage);
-
-        const loc = target.locator(dPage);
-        await loc.scrollIntoViewIfNeeded();
-        await loc.hover();
-        await waitTwoFrames(dPage);
-        const hoverBuf = await dPage.screenshot({ fullPage: false, animations: 'disabled' });
-        await onCapture({
-          name: `state-hover-${target.label}-1280`,
-          deviceScaleFactor: 1,
-          pngBuffer: hoverBuf,
-          masks: [],
-        });
-
-        await dPage.mouse.move(0, 0);
-        await dPage.keyboard.press('Tab');
-        await loc.focus();
-        await waitTwoFrames(dPage);
-        const fvActive = await loc.evaluate(el => el.matches(':focus-visible'));
-        diagnostics.push({ target: target.label, width: 1280, focusVisibleMatched: fvActive });
-        const focusBuf = await dPage.screenshot({ fullPage: false, animations: 'disabled' });
-        await onCapture({
-          name: `state-focus-${target.label}-1280`,
-          deviceScaleFactor: 1,
-          pngBuffer: focusBuf,
-          masks: [],
-        });
-      }
-      await desktopCtx.close();
-
-      // Mobile BottomNav item hover/focus-visible check at 375px
-      const mobileCtx = await createDeterministicContext(browser, {
-        width: 375,
-        height: 667,
-        deviceScaleFactor: 2,
-        hasTouch: true,
-        isMobile: true,
-      });
-      const mPage = await mobileCtx.newPage();
-      await mPage.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
-      await mPage.waitForLoadState('networkidle').catch(() => {});
-      await prepareHomeRoute(mPage);
-      await disableAnimationsAndWaitForAssets(mPage);
-      const navLoc = mPage
-        .locator('nav[aria-label="Mobile Navigation"] button', { hasText: 'Explore' })
-        .first();
-      await navLoc.hover();
-      await waitTwoFrames(mPage);
-      const navHoverBuf = await mPage.screenshot({ fullPage: false, animations: 'disabled' });
-      await onCapture({
-        name: 'state-hover-nav-bottom-explore-375',
-        deviceScaleFactor: 2,
-        pngBuffer: navHoverBuf,
-        masks: [],
-      });
-      await mPage.mouse.move(0, 0);
-      await mPage.keyboard.press('Tab');
-      await navLoc.focus();
-      await waitTwoFrames(mPage);
-      const navFv = await navLoc.evaluate(el => el.matches(':focus-visible'));
-      diagnostics.push({ target: 'nav-bottom-explore', width: 375, focusVisibleMatched: navFv });
-      const navFocusBuf = await mPage.screenshot({ fullPage: false, animations: 'disabled' });
-      await onCapture({
-        name: 'state-focus-nav-bottom-explore-375',
-        deviceScaleFactor: 2,
-        pngBuffer: navFocusBuf,
-        masks: [],
-      });
-      await mobileCtx.close();
     } finally {
       await browser.close();
     }

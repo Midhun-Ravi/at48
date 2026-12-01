@@ -4,17 +4,18 @@
  * against its replacement `@theme` token in `src/index.css`.
  *
  * Usage:
- *   node scripts/verify-token-migration.mjs
- *   node scripts/verify-token-migration.mjs <commit-sha>
+ *   node scripts/verify-token-migration.mjs              # checks Commit 3 (217d104)
+ *   node scripts/verify-token-migration.mjs <commit-sha> # checks specified commit across components/screens/App/index.html
+ *   node scripts/verify-token-migration.mjs --working    # checks unstaged working tree diff vs HEAD
  */
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const COMMIT = process.argv[2] || '217d104';
+const TARGET = process.argv[2] || '217d104';
 
 const PROP_PATTERN =
-  '(?:border-[tblrxy]|bg|text|border|from|via|to|shadow|ring|decoration|outline|fill|stroke)';
+  '(?:border-[tblrxy]|divide|bg|text|border|from|via|to|shadow|ring|decoration|outline|fill|stroke)';
 const OLD_CLASS_RE = new RegExp(
   `((?:[a-z0-9-]+:)*)(${PROP_PATTERN})-\\[#([0-9A-Fa-f]{6})\\](?:\\/([0-9]+))?`,
   'g'
@@ -72,10 +73,14 @@ function main() {
     'g'
   );
 
-  const diffText = execSync(`git diff -U0 ${COMMIT}~1 ${COMMIT} -- src/components/`, {
-    encoding: 'utf8',
-    maxBuffer: 10 * 1024 * 1024,
-  });
+  const diffRange = TARGET === '--working' ? 'HEAD' : `${TARGET}~1 ${TARGET}`;
+  const diffText = execSync(
+    `git diff -U0 ${diffRange} -- src/components/ src/screens/ src/App.tsx index.html`,
+    {
+      encoding: 'utf8',
+      maxBuffer: 10 * 1024 * 1024,
+    }
+  );
 
   const lines = diffText.split(/\r?\n/);
   let currentFile = '';
@@ -221,7 +226,7 @@ function main() {
     }
   }
 
-  console.log(`\nVerified ${verifiedPairs} mechanical hex -> token replacements in ${COMMIT}:`);
+  console.log(`\nVerified ${verifiedPairs} mechanical hex -> token replacements in ${TARGET}:`);
   console.log('Old Hex -> Token                        | Count');
   console.log('----------------------------------------|------');
   for (const [pair, count] of [...summary.entries()].sort((a, b) => b[1] - a[1])) {

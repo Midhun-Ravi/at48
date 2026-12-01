@@ -16,6 +16,7 @@ import { runCaptureSession, runStateCaptureSession } from './capture-shots.mjs';
 const args = process.argv.slice(2);
 const baselineArg = args.find(a => a.startsWith('--baseline='));
 const saveStatesArg = args.find(a => a.startsWith('--save-states='));
+const saveMainArg = args.find(a => a.startsWith('--save-main='));
 const selfCheck = args.includes('--self-check');
 const statesMode = args.includes('--states');
 const ORIGINALS_DIR = baselineArg
@@ -147,6 +148,20 @@ function printReport(title, results) {
 }
 
 async function main() {
+  if (saveMainArg) {
+    const outDir = path.resolve(process.cwd(), saveMainArg.slice('--save-main='.length));
+    fs.mkdirSync(outDir, { recursive: true });
+    let count = 0;
+    await runCaptureSession({
+      onCapture: async frame => {
+        fs.writeFileSync(path.join(outDir, `${frame.name}.png`), frame.pngBuffer);
+        count++;
+      },
+    });
+    console.log(`Saved ${count} lossless main baselines into ${outDir}`);
+    return;
+  }
+
   if (saveStatesArg) {
     const outDir = path.resolve(process.cwd(), saveStatesArg.slice('--save-states='.length));
     fs.mkdirSync(outDir, { recursive: true });

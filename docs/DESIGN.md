@@ -86,6 +86,7 @@ To avoid colliding with Tailwind v4 built-in theme keys (`--radius-sm/md/lg/xl`,
 - **Core Components (Phase 5):** `Button` (primary, secondary, ghost, destructive), `Badge` (neutral, info, comfortable, tight, blocker), `Card`, `SectionHeader`, `StatBlock`, `Modal` (`role="dialog"`, `aria-modal`, `dvh`, sticky footer, focus trap).
 - **Schedule Map Pins (Phase 6d):** Numbered pins (`1`, `2`, `3`...) matching the stop list so clustered pitstops stay cross-referenced without permanent tooltip collisions. Keep the permanent `"Start"` label on the origin pin only.
 - **Known Map Limitation (Coorg / Ooty NH 275 Cluster):** With 3 selected pitstops along NH 275 (`maddur-tiffanys`, `kamat-lokaruchi`, `shivalli-channapatna`), the `7px` pitstop markers sit `9.5–11.4 px` apart center-to-center at `375px`/`390px` (edge overlap `1.4–4.5 px`); planned fix is numbered pins and marker clustering in Phase 6d.
+- **Phase 1 Tip / Phase 2 Diff Baseline:** Phase 1 UI code frozen at `aff6739` (unchanged by the immediately following Phase 1 test-suite commit); lossless Phase 2 comparison baselines (`before-phase2`, `states-phase2`, `computed-styles-phase2` covering `129` views) regenerated from the Phase 1 tip so Phase 2 diffs isolate typography & spacing changes only.
 
 ---
 

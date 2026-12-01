@@ -623,6 +623,30 @@ export async function runStateCaptureSession({ onCapture, skipScreenshots = fals
           skipScreenshots,
         });
 
+        await page.goto(`${BASE_URL}/review/coorg-madikeri?${COMPARE_34H_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await disableAnimationsAndWaitForAssets(page);
+        await emitCapture(page, onCapture, {
+          name: `state-review-tight-${vp.width}`,
+          width: vp.width,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          fullPage: true,
+          masks: [],
+          skipScreenshots,
+        });
+
+        await page.goto(`${BASE_URL}/review/ooty?${COMPARE_18H_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await disableAnimationsAndWaitForAssets(page);
+        await emitCapture(page, onCapture, {
+          name: `state-review-not-recommended-${vp.width}`,
+          width: vp.width,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          fullPage: true,
+          masks: [],
+          skipScreenshots,
+        });
+
         // 4. Plan extended states: Group Size 6 (Large SUV pill) + Validation Error (return before departure)
         await page.goto(`${BASE_URL}/plan`, { waitUntil: 'domcontentloaded' });
         await page.waitForLoadState('networkidle').catch(() => {});
@@ -706,6 +730,39 @@ export async function runStateCaptureSession({ onCapture, skipScreenshots = fals
         await page.getByRole('button', { name: /Cancel/i }).last().click();
         await waitTwoFrames(page);
 
+        if (vp.width === 1280) {
+          const modal1280Cases = [
+            {
+              name: 'state-modal-use-this-time-1280',
+              locator: page.locator('button[title="Use available free time to schedule a visit"]').first(),
+            },
+            {
+              name: 'state-modal-edit-1280',
+              locator: page.locator('button[title="Edit visit timing & duration"]').first(),
+            },
+            {
+              name: 'state-modal-move-1280',
+              locator: page.locator('button[title="Move stop to another day"]').first(),
+            },
+          ];
+          for (const mc of modal1280Cases) {
+            await mc.locator.evaluate(el => {
+              if (el instanceof HTMLElement) el.click();
+            });
+            await waitTwoFrames(page);
+            await emitCapture(page, onCapture, {
+              name: mc.name,
+              width: vp.width,
+              deviceScaleFactor: vp.deviceScaleFactor,
+              fullPage: false,
+              masks: [],
+              skipScreenshots,
+            });
+            await page.getByRole('button', { name: /Cancel/i }).last().click();
+            await waitTwoFrames(page);
+          }
+        }
+
         await page.locator('button[title="Remove stop"]').first().evaluate(el => {
           if (el instanceof HTMLElement) el.click();
         });
@@ -726,6 +783,32 @@ export async function runStateCaptureSession({ onCapture, skipScreenshots = fals
         await disableAnimationsAndWaitForAssets(page);
         await emitCapture(page, onCapture, {
           name: `state-schedule-guest-banner-${vp.width}`,
+          width: vp.width,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          fullPage: true,
+          masks: await getLeafletMasks(page, vp.deviceScaleFactor, true),
+          skipScreenshots,
+        });
+
+        await page.goto(`${BASE_URL}/schedule/coorg-madikeri?${COMPARE_34H_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await waitForLeafletMap(page, { tileErrors: 0, osrmFailures: [] }, vp.width < 1024);
+        await disableAnimationsAndWaitForAssets(page);
+        await emitCapture(page, onCapture, {
+          name: `state-schedule-tight-${vp.width}`,
+          width: vp.width,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          fullPage: true,
+          masks: await getLeafletMasks(page, vp.deviceScaleFactor, true),
+          skipScreenshots,
+        });
+
+        await page.goto(`${BASE_URL}/schedule/ooty?${COMPARE_18H_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await waitForLeafletMap(page, { tileErrors: 0, osrmFailures: [] }, vp.width < 1024);
+        await disableAnimationsAndWaitForAssets(page);
+        await emitCapture(page, onCapture, {
+          name: `state-schedule-not-recommended-${vp.width}`,
           width: vp.width,
           deviceScaleFactor: vp.deviceScaleFactor,
           fullPage: true,
@@ -873,7 +956,61 @@ export async function runStateCaptureSession({ onCapture, skipScreenshots = fals
   return diagnostics;
 }
 
+export async function captureMapCrops(outDir) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const server = startPreviewServer();
+  const saved = [];
+  try {
+    await waitForServer(`${BASE_URL}/`);
+    const browser = await launchBrowser();
+    try {
+      for (const vp of [
+        { width: 390, height: 844, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
+        { width: 1280, height: 800, deviceScaleFactor: 1, hasTouch: false, isMobile: false },
+      ]) {
+        const ctx = await createDeterministicContext(browser, vp);
+        const page = await ctx.newPage();
+        await page.goto(
+          `${BASE_URL}/schedule/coorg-madikeri?${DEMO_QUERY}&stops=maddur-tiffanys,kamat-lokaruchi,shivalli-channapatna`,
+          { waitUntil: 'domcontentloaded' }
+        );
+        await page.waitForLoadState('networkidle').catch(() => {});
+        if (vp.isMobile) {
+          await page.getByRole('button', { name: /Show Map|View Map/i }).first().click();
+        }
+        await page.waitForSelector('.leaflet-container');
+        await page.waitForSelector('.at48-pin-label');
+        await page.waitForTimeout(2500);
+        // Hide floating BottomNav so it never overlaps the map crop
+        await page.evaluate(() => {
+          document.querySelectorAll('nav[aria-label="Mobile Navigation"]').forEach(el => {
+            if (el instanceof HTMLElement) el.style.display = 'none';
+          });
+        });
+        await waitTwoFrames(page);
+        const destFile = path.join(outDir, `coorg-3stops-${vp.width}.png`);
+        await page.locator('.leaflet-container').first().screenshot({ path: destFile, animations: 'disabled' });
+        saved.push(destFile);
+        await ctx.close();
+      }
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    server.kill('SIGTERM');
+  }
+  return saved;
+}
+
 async function main() {
+  const mapCropsArg = rawArgs.find(a => a.startsWith('--map-crops='));
+  if (mapCropsArg) {
+    const cropDir = path.resolve(process.cwd(), mapCropsArg.slice('--map-crops='.length));
+    const files = await captureMapCrops(cropDir);
+    console.log('Saved clean map crops:', files);
+    return;
+  }
+
   fs.mkdirSync(OUT_DIR, { recursive: true });
   if (ORIGINALS_DIR) {
     fs.mkdirSync(ORIGINALS_DIR, { recursive: true });

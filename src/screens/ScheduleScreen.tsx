@@ -69,7 +69,7 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
         <div className="pt-2">
           <Link
             to="/"
-            className="inline-block rounded-xl bg-[#C65B32] px-5 py-3 text-sm font-bold text-white hover:bg-[#B04E27] transition-colors"
+            className="inline-block rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-hover-legacy transition-colors"
           >
             ← Create a new trip
           </Link>
@@ -82,9 +82,9 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
 
   if (!dest) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 py-8 text-center text-[#344F48]">
-        <p className="text-lg font-bold text-[#344F48]">Unknown destination.</p>
-        <Link to="/compare" className="text-[#C65B32] underline font-semibold">
+      <div className="mx-auto max-w-xl space-y-4 py-8 text-center text-ink">
+        <p className="text-lg font-bold text-ink">Unknown destination.</p>
+        <Link to="/compare" className="text-brand underline font-semibold">
           ← Back to comparison
         </Link>
       </div>
@@ -503,16 +503,16 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       <ProgressBar currentStep={3} />
 
       {/* 1. Page 3 Calm Workspace Header */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-b from-[#F8E1D2]/50 via-[#FAF2EB] to-[#FFF7F0] p-4 sm:p-6 border border-[#EADBCE]">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-b from-surface-peach-strong/50 via-surface-peach to-surface-cream p-4 sm:p-6 border border-border">
         <ScenicBackground variant="compact" />
         <div className="relative z-10 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#C65B32] border border-[#EADBCE] shadow-2xs">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C65B32]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-brand border border-border shadow-2xs">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand" />
                 Step 3 · Trip Workspace
               </span>
-              <span className="rounded-full bg-white/80 border border-[#EADBCE] px-2.5 py-0.5 text-xs font-semibold text-[#344F48]">
+              <span className="rounded-full bg-white/80 border border-border px-2.5 py-0.5 text-xs font-semibold text-ink">
                 📍 {dest.name} ({dest.routeName})
               </span>
             </div>
@@ -520,7 +520,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <div className="flex items-center gap-2">
               <Link
                 to="/compare"
-                className="text-xs font-bold text-[#6B7C77] hover:text-[#C65B32] px-3 py-1.5 rounded-xl border border-[#EADBCE] bg-white transition-colors"
+                className="text-xs font-bold text-muted-legacy hover:text-brand px-3 py-1.5 rounded-xl border border-border bg-white transition-colors"
               >
                 ← Other Destinations
               </Link>
@@ -536,29 +536,29 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
           </div>
 
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#344F48] tracking-tight leading-snug">
+            <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight leading-snug">
               What should we explore along the way?
             </h1>
-            <p className="text-xs sm:text-sm text-[#6B7C77] max-w-2xl leading-relaxed mt-0.5">
+            <p className="text-xs sm:text-sm text-muted-legacy max-w-2xl leading-relaxed mt-0.5">
               Connected itinerary and map workspace. Reorder activities, adjust transfer allowances, or reserve personal free time while maintaining deterministic return feasibility.
             </p>
           </div>
 
           {/* Editable Trip Summary Pill Bar */}
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#EADBCE] px-3 py-1.5 font-bold text-[#344F48]">
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-border px-3 py-1.5 font-bold text-ink">
               <span>📅</span>
               <span>
                 {formatReadableDateTime(currentInputs.departureDateTime)} – {formatReadableDateTime(currentInputs.returnDeadlineDateTime)}
               </span>
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#EADBCE] px-3 py-1.5 font-bold text-[#344F48]">
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-border px-3 py-1.5 font-bold text-ink">
               <span>👥</span>
               <span>{currentInputs.partySize} {currentInputs.partySize === 1 ? 'Traveler' : 'Travelers'}</span>
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#EADBCE] px-3 py-1.5 font-bold text-[#344F48]">
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-border px-3 py-1.5 font-bold text-ink">
               <span>⚡</span>
               <span className="capitalize">{currentInputs.pace} pace</span>
             </span>
@@ -566,7 +566,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             {!isGuestView && (
               <Link
                 to="/plan"
-                className="text-xs font-bold text-[#C65B32] hover:underline px-2 py-1 transition-colors"
+                className="text-xs font-bold text-brand hover:underline px-2 py-1 transition-colors"
               >
                 Edit dates & limits ✎
               </Link>
@@ -577,10 +577,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
       {/* Persistent "What Changed?" Transactional Notification with Undo */}
       {whatChangedNotice && (
-        <div className="rounded-2xl border border-[#EADBCE] bg-white p-3.5 sm:p-4 shadow-sm flex items-center justify-between gap-3 animate-in fade-in duration-200">
+        <div className="rounded-2xl border border-border bg-white p-3.5 sm:p-4 shadow-sm flex items-center justify-between gap-3 animate-in fade-in duration-200">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="h-2 w-2 rounded-full bg-[#5F7B6B] shrink-0" />
-            <p className="text-xs sm:text-sm font-semibold text-[#344F48] truncate">
+            <span className="h-2 w-2 rounded-full bg-sage-strong shrink-0" />
+            <p className="text-xs sm:text-sm font-semibold text-ink truncate">
               {whatChangedNotice.message}
             </p>
           </div>
@@ -588,7 +588,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             type="button"
             onClick={handleUndo}
             disabled={historyStack.length === 0}
-            className="flex items-center gap-1.5 rounded-xl bg-[#FAF2EB] border border-[#EADBCE] hover:bg-[#F8E1D2] px-3 py-1.5 text-xs font-black text-[#C65B32] transition-colors shrink-0 shadow-2xs cursor-pointer"
+            className="flex items-center gap-1.5 rounded-xl bg-surface-peach border border-border hover:bg-surface-peach-strong px-3 py-1.5 text-xs font-black text-brand transition-colors shrink-0 shadow-2xs cursor-pointer"
           >
             <span>↩</span>
             <span>Undo</span>
@@ -597,7 +597,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       )}
 
       {/* 2. Sticky Compact Feasibility Indicator */}
-      <div className="sticky top-16 z-30 rounded-2xl border border-[#EADBCE] bg-white/95 backdrop-blur-md p-3 sm:p-4 shadow-sm transition-all duration-200">
+      <div className="sticky top-16 z-30 rounded-2xl border border-border bg-white/95 backdrop-blur-md p-3 sm:p-4 shadow-sm transition-all duration-200">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Left: Grounded Feasibility Verdict & Return Margin */}
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
@@ -616,7 +616,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
             {/* Return Margin Pill */}
             <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-              <span className="text-[#6B7C77] font-medium hidden sm:inline">Return Margin:</span>
+              <span className="text-muted-legacy font-medium hidden sm:inline">Return Margin:</span>
               <strong
                 className={`font-black ${
                   r.returnDeadlineMarginMinutes >= 60
@@ -633,7 +633,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             </div>
 
             {/* Home arrival & deadline reminder */}
-            <span className="text-xs text-[#6B7C77] hidden md:inline">
+            <span className="text-xs text-muted-legacy hidden md:inline">
               (Arrive ~{r.homeArrivalTime.slice(11, 16)} IST · Deadline {currentInputs.returnDeadlineDateTime.slice(11, 16)})
             </span>
 
@@ -669,7 +669,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
         {/* Subtitle / Advisory text if tight or blocker exists */}
         {!isComfortable && (
-          <p className="text-[11px] text-[#6B7C77] mt-1.5 pt-1.5 border-t border-[#EADBCE] font-medium">
+          <p className="text-[11px] text-muted-legacy mt-1.5 pt-1.5 border-t border-border font-medium">
             {hasBlocker
               ? `⚠️ Schedule conflict: ${activeBlockers[0]?.message || 'Operating window or transfer exceeded.'} Click "Move Activity / Make Fit" to resolve.`
               : `⚠️ Return buffer is tight (+${r.returnDeadlineMarginMinutes}m). Highway traffic or prolonged stops risk missing the return deadline.`}
@@ -678,7 +678,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       </div>
 
       {isGuestView && (
-        <div role="status" className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-3 text-sm text-[#344F48] space-y-2">
+        <div role="status" className="rounded-xl border border-border bg-surface-peach p-3 text-sm text-ink space-y-2">
           <p className="font-semibold">Shared trip preview · Editing is disabled for this invitation.</p>
           <p>Want to change the plan? Make an editable copy. Your changes won't affect the original trip.</p>
           <div className="flex flex-wrap gap-2">
@@ -714,15 +714,15 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       )}
 
       {/* Mobile Map Toggle Button (Collapsible) */}
-      <div className="lg:hidden flex items-center justify-between bg-white border border-[#EADBCE] p-2.5 rounded-2xl shadow-2xs">
-        <span className="text-xs font-bold text-[#344F48] flex items-center gap-1.5">
+      <div className="lg:hidden flex items-center justify-between bg-white border border-border p-2.5 rounded-2xl shadow-2xs">
+        <span className="text-xs font-bold text-ink flex items-center gap-1.5">
           <span>🗺️</span>
           <span>Corridor Map & Stops</span>
         </span>
         <button
           type="button"
           onClick={() => setShowMobileMap(!showMobileMap)}
-          className="flex items-center gap-1.5 rounded-xl border border-[#EADBCE] bg-[#FAF2EB] hover:bg-[#F8E1D2] px-3 py-1.5 text-xs font-bold text-[#C65B32] shadow-2xs cursor-pointer transition-colors"
+          className="flex items-center gap-1.5 rounded-xl border border-border bg-surface-peach hover:bg-surface-peach-strong px-3 py-1.5 text-xs font-bold text-brand shadow-2xs cursor-pointer transition-colors"
         >
           <span>{showMobileMap ? '✕ Hide Map' : '🗺️ Show Map'}</span>
         </button>
@@ -730,7 +730,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
       {/* Mobile Map View (Collapsible) */}
       {showMobileMap && (
-        <div className="lg:hidden rounded-2xl border border-[#EADBCE] overflow-hidden shadow-sm animate-in fade-in duration-200">
+        <div className="lg:hidden rounded-2xl border border-border overflow-hidden shadow-sm animate-in fade-in duration-200">
           <TripMap
             destination={dest}
             inputs={currentInputs}
@@ -748,7 +748,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               type="button"
               onClick={() => { setActiveDay(day); setActiveTab('schedule'); }}
               aria-current={currentActiveDay === day ? 'page' : undefined}
-              className={`rounded-xl border px-4 py-2 text-sm font-semibold ${currentActiveDay === day ? 'border-[#C65B32] bg-[#F8E1D2] text-[#344F48]' : 'border-[#EADBCE] bg-white text-[#344F48]'}`}
+              className={`rounded-xl border px-4 py-2 text-sm font-semibold ${currentActiveDay === day ? 'border-brand bg-surface-peach-strong text-ink' : 'border-border bg-white text-ink'}`}
             >
               Day {day}
             </button>
@@ -761,7 +761,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
         {/* Left Column (7 of 12 cols): Timeline, Tabs & Editing Tools */}
         <fieldset disabled={isGuestView} className="col-span-12 lg:col-span-7 min-w-0 space-y-5 border-0 p-0">
           {/* Day Selector Tabs & Action Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EADBCE] pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
             <div className="flex items-center gap-1.5 overflow-x-auto">
               {availableDays.map(dayNum => {
                 const dayStopsCount = r.timeline.filter(
@@ -778,8 +778,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     }}
                     className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                       activeDay === dayNum && activeTab === 'schedule'
-                        ? 'bg-[#C65B32] text-white shadow-xs'
-                        : 'bg-[#FAF2EB] text-[#6B7C77] hover:text-[#344F48] border border-[#EADBCE]'
+                        ? 'bg-brand text-white shadow-xs'
+                        : 'bg-surface-peach text-muted-legacy hover:text-ink border border-border'
                     }`}
                   >
                     Day {dayNum} ({dayStopsCount} stops)
@@ -792,8 +792,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 onClick={() => setActiveTab('places')}
                 className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                   activeTab === 'places'
-                    ? 'bg-[#344F48] text-white shadow-xs'
-                    : 'bg-[#FAF2EB] text-[#6B7C77] hover:text-[#344F48] border border-[#EADBCE]'
+                    ? 'bg-ink text-white shadow-xs'
+                    : 'bg-surface-peach text-muted-legacy hover:text-ink border border-border'
                 }`}
               >
                 <span>+</span>
@@ -801,7 +801,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               </button>
             </div>
 
-            <div className="text-xs text-[#6B7C77] hidden sm:block">
+            <div className="text-xs text-muted-legacy hidden sm:block">
               Day {currentActiveDay} of {availableDays.length}
             </div>
           </div>
@@ -817,7 +817,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
                 if (dayEntries.length === 0) {
                   return (
-                    <div className="rounded-2xl border border-[#EADBCE] bg-white p-8 text-center text-xs text-[#6B7C77]">
+                    <div className="rounded-2xl border border-border bg-white p-8 text-center text-xs text-muted-legacy">
                       No events scheduled for Day {currentActiveDay}.
                     </div>
                   );
@@ -833,27 +833,27 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     return (
                       <div
                         key={entry.id}
-                        className="group rounded-2xl border border-[#EADBCE] bg-white p-4 sm:p-5 transition-all shadow-xs hover:border-[#C65B32]/40 hover:shadow-md space-y-3"
+                        className="group rounded-2xl border border-border bg-white p-4 sm:p-5 transition-all shadow-xs hover:border-brand/40 hover:shadow-md space-y-3"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-start gap-3">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#C65B32] text-white font-black text-xs shrink-0 shadow-2xs">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand text-white font-black text-xs shrink-0 shadow-2xs">
                               #{stopNumber}
                             </div>
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
-                                <h4 className="text-sm sm:text-base font-black text-[#344F48]">{entry.label}</h4>
-                                <span className="rounded-md bg-[#FAF2EB] border border-[#EADBCE] px-2 py-0.5 text-[10px] font-bold text-[#C65B32] uppercase tracking-wider">
+                                <h4 className="text-sm sm:text-base font-black text-ink">{entry.label}</h4>
+                                <span className="rounded-md bg-surface-peach border border-border px-2 py-0.5 text-[10px] font-bold text-brand uppercase tracking-wider">
                                   Stop #{stopNumber}
                                 </span>
                                 {entry.isOptional && (
-                                  <span className="text-[10px] text-[#6B7C77] font-semibold">
+                                  <span className="text-[10px] text-muted-legacy font-semibold">
                                     (Optional)
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs text-[#6B7C77] mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <span className="font-bold text-[#344F48]">⏰ {entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST</span>
+                              <div className="text-xs text-muted-legacy mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <span className="font-bold text-ink">⏰ {entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST</span>
                                 {actCost !== undefined && actCost > 0 && (
                                   <span>🎟️ ₹{actCost}/person</span>
                                 )}
@@ -866,7 +866,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                             <button
                               type="button"
                               onClick={() => handleOpenVisitEditorForActivity(entry)}
-                              className="rounded-lg border border-[#EADBCE] bg-[#FAF2EB] hover:bg-[#F8E1D2] px-2.5 py-1 text-xs font-bold text-[#344F48] transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
+                              className="rounded-lg border border-border bg-surface-peach hover:bg-surface-peach-strong px-2.5 py-1 text-xs font-bold text-ink transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
                               title="Edit visit timing & duration"
                             >
                               <span>✏️</span>
@@ -876,7 +876,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                             <button
                               type="button"
                               onClick={() => handleOpenMoveModal(entry.activityId)}
-                              className="rounded-lg border border-[#EADBCE] bg-white hover:bg-[#FAF2EB] px-2.5 py-1 text-xs font-bold text-[#C65B32] transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
+                              className="rounded-lg border border-border bg-white hover:bg-surface-peach px-2.5 py-1 text-xs font-bold text-brand transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
                               title="Move stop to another day"
                             >
                               <span>🔄</span>
@@ -917,18 +917,18 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     return (
                       <div
                         key={entry.id}
-                        className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB]/60 p-3 text-xs transition-all shadow-2xs hover:border-[#C65B32]/30 flex items-center justify-between gap-3"
+                        className="rounded-xl border border-border bg-surface-peach/60 p-3 text-xs transition-all shadow-2xs hover:border-brand/30 flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2.5">
                           <span className="text-base">🚗</span>
                           <div>
-                            <div className="font-bold text-[#344F48] text-xs">
+                            <div className="font-bold text-ink text-xs">
                               {entry.label}
                             </div>
-                            <div className="text-[11px] text-[#6B7C77] mt-0.5 flex flex-wrap items-center gap-x-2">
+                            <div className="text-[11px] text-muted-legacy mt-0.5 flex flex-wrap items-center gap-x-2">
                               <span>⏱️ <strong>{transferMins}m</strong> ({entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST)</span>
                               <span>·</span>
-                              <span className={isAdjusted ? 'text-[#C65B32] font-semibold' : 'text-[#6B7C77]'}>
+                              <span className={isAdjusted ? 'text-brand font-semibold' : 'text-muted-legacy'}>
                                 {isAdjusted ? 'User planning allowance' : 'Corridor baseline estimate'}
                               </span>
                             </div>
@@ -938,7 +938,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         <button
                           type="button"
                           onClick={() => handleOpenTransferModal(entry)}
-                          className="rounded-lg border border-[#EADBCE] bg-white px-2.5 py-1 text-xs font-bold text-[#344F48] hover:bg-[#FAF2EB] transition-colors shrink-0 shadow-2xs cursor-pointer"
+                          className="rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-bold text-ink hover:bg-surface-peach transition-colors shrink-0 shadow-2xs cursor-pointer"
                           title="Review / Adjust local transfer allowance"
                         >
                           Review / Adjust
@@ -957,18 +957,18 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     return (
                       <div
                         key={entry.id}
-                        className="rounded-xl border-2 border-dashed border-[#5F7B6B]/40 bg-[#E4ECE5]/40 p-3.5 text-xs transition-all shadow-2xs hover:border-[#5F7B6B] flex items-center justify-between gap-3"
+                        className="rounded-xl border-2 border-dashed border-sage-strong/40 bg-surface-sage/40 p-3.5 text-xs transition-all shadow-2xs hover:border-sage-strong flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2.5">
                           <span className="text-base">{isEvening ? '🌙' : '☀️'}</span>
                           <div>
                             <div className="flex items-center gap-2">
-                              <h4 className="text-xs font-black text-[#344F48]">{entry.label}</h4>
-                              <span className="rounded-md bg-[#E4ECE5] px-1.5 py-0.5 text-[10px] font-bold text-[#5F7B6B] uppercase tracking-wider">
+                              <h4 className="text-xs font-black text-ink">{entry.label}</h4>
+                              <span className="rounded-md bg-surface-sage px-1.5 py-0.5 text-[10px] font-bold text-sage-strong uppercase tracking-wider">
                                 {isEvening ? 'Evening Leisure' : 'Daytime Free Time'}
                               </span>
                             </div>
-                            <div className="text-[11px] text-[#6B7C77] mt-0.5">
+                            <div className="text-[11px] text-muted-legacy mt-0.5">
                               ⏰ <strong>{entry.startTime.slice(11)}–{entry.endTime.slice(11)}</strong> IST ({freeMins}m available)
                             </div>
                           </div>
@@ -977,7 +977,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         <button
                           type="button"
                           onClick={() => handleOpenVisitEditorForFreeTime(entry)}
-                          className="rounded-lg bg-[#5F7B6B] hover:bg-[#485E52] text-white px-3 py-1.5 text-xs font-bold transition-all shadow-2xs shrink-0 flex items-center gap-1 cursor-pointer"
+                          className="rounded-lg bg-sage-strong hover:bg-sage-pressed text-white px-3 py-1.5 text-xs font-bold transition-all shadow-2xs shrink-0 flex items-center gap-1 cursor-pointer"
                           title="Use available free time to schedule a visit"
                         >
                           <span>⚡</span>
@@ -1022,18 +1022,18 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     return (
                       <div
                         key={entry.id}
-                        className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-3 text-xs flex items-center justify-between"
+                        className="rounded-xl border border-border bg-surface-peach p-3 text-xs flex items-center justify-between"
                       >
                         <div className="flex items-center gap-2.5">
                           <span className="text-base">🛌</span>
                           <div>
-                            <strong className="text-[#344F48] font-bold">{entry.label}</strong>
-                            <span className="block text-[11px] text-[#6B7C77]">
+                            <strong className="text-ink font-bold">{entry.label}</strong>
+                            <span className="block text-[11px] text-muted-legacy">
                               {entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST (Night Anchor)
                             </span>
                           </div>
                         </div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white text-[#344F48] border border-[#EADBCE]">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white text-ink border border-border">
                           Overnight Stay
                         </span>
                       </div>
@@ -1044,20 +1044,20 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   return (
                     <div
                       key={entry.id}
-                      className="rounded-xl border border-[#EADBCE] bg-white p-3 text-xs flex items-center justify-between text-[#344F48]"
+                      className="rounded-xl border border-border bg-white p-3 text-xs flex items-center justify-between text-ink"
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="text-base">
                           {entry.category === 'DRIVE' ? '🛣️' : entry.category === 'PITSTOP' ? '☕' : '🍽️'}
                         </span>
                         <div>
-                          <strong className="text-[#344F48] font-bold">{entry.label}</strong>
-                          <span className="block text-[11px] text-[#6B7C77]">
+                          <strong className="text-ink font-bold">{entry.label}</strong>
+                          <span className="block text-[11px] text-muted-legacy">
                             {entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST
                           </span>
                         </div>
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FAF2EB] text-[#6B7C77]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-peach text-muted-legacy">
                         {entry.category}
                       </span>
                     </div>
@@ -1069,18 +1069,18 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
           {/* TAB 2: Add Place or Custom Spot View */}
           {activeTab === 'places' && (
-            <div className="space-y-4 rounded-2xl border border-[#EADBCE] bg-white p-4 sm:p-5 shadow-sm">
-              <div className="flex items-center justify-between border-b border-[#EADBCE] pb-2">
+            <div className="space-y-4 rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-sm">
+              <div className="flex items-center justify-between border-b border-border pb-2">
                 <div>
-                  <h3 className="text-sm font-black text-[#344F48]">Add Place to Day {currentActiveDay}</h3>
-                  <p className="text-xs text-[#6B7C77]">
+                  <h3 className="text-sm font-black text-ink">Add Place to Day {currentActiveDay}</h3>
+                  <p className="text-xs text-muted-legacy">
                     Add a custom spot or personal stop with duration and planning transfer allowance.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('schedule')}
-                  className="text-xs font-bold text-[#6B7C77] hover:text-[#C65B32] cursor-pointer"
+                  className="text-xs font-bold text-muted-legacy hover:text-brand cursor-pointer"
                 >
                   ✕ Close
                 </button>
@@ -1088,24 +1088,24 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               <form onSubmit={handleAddCustomSpot} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Place / Activity Name</label>
+                  <label className="block text-[11px] font-bold text-muted-legacy mb-1">Place / Activity Name</label>
                   <input
                     type="text"
                     value={customPlaceName}
                     onChange={e => setCustomPlaceName(e.target.value)}
                     placeholder="e.g. Local Silk Weaving Center / Cafe Stop"
                     required
-                    className="w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2.5 text-xs text-[#344F48] focus:border-[#C65B32] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-surface-peach p-2.5 text-xs text-ink focus:border-brand focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Category</label>
+                    <label className="block text-[11px] font-bold text-muted-legacy mb-1">Category</label>
                     <select
                       value={customPlaceCategory}
                       onChange={e => setCustomPlaceCategory(e.target.value as any)}
-                      className="w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2 text-xs text-[#344F48]"
+                      className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
                     >
                       <option value="sightseeing">Attraction / Culture</option>
                       <option value="food">Food & Beverage</option>
@@ -1115,11 +1115,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Visit Duration</label>
+                    <label className="block text-[11px] font-bold text-muted-legacy mb-1">Visit Duration</label>
                     <select
                       value={customPlaceDuration}
                       onChange={e => setCustomPlaceDuration(Number(e.target.value))}
-                      className="w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2 text-xs text-[#344F48]"
+                      className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
                     >
                       <option value={30}>30 minutes</option>
                       <option value={45}>45 minutes</option>
@@ -1130,11 +1130,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Transfer Allowance</label>
+                    <label className="block text-[11px] font-bold text-muted-legacy mb-1">Transfer Allowance</label>
                     <select
                       value={customPlaceTransfer}
                       onChange={e => setCustomPlaceTransfer(Number(e.target.value))}
-                      className="w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2 text-xs text-[#344F48]"
+                      className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
                     >
                       <option value={10}>+10 min transfer</option>
                       <option value={15}>+15 min transfer</option>
@@ -1143,7 +1143,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-[#EADBCE]">
+                <div className="flex justify-end gap-2 pt-2 border-t border-border">
                   <TactileButton
                     variant="secondary"
                     size="sm"
@@ -1164,20 +1164,20 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
           )}
 
           {/* PROGRESSIVE DISCLOSURE 1: Verified Highway Pitstops (Collapsible Drawer) */}
-          <div className="rounded-2xl border border-[#EADBCE] bg-white overflow-hidden shadow-sm">
+          <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm">
             <button
               type="button"
               onClick={() => setIsPitstopsOpen(!isPitstopsOpen)}
-              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-[#FAF2EB]/40 transition-colors cursor-pointer"
+              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-surface-peach/40 transition-colors cursor-pointer"
               aria-expanded={isPitstopsOpen}
             >
               <div className="flex items-center gap-2.5">
                 <span className="text-base">☕</span>
                 <div>
-                  <h3 className="text-sm font-black text-[#344F48]">
+                  <h3 className="text-sm font-black text-ink">
                     Verified Highway Pitstops ({filteredStops.length} Along Corridor)
                   </h3>
-                  <p className="text-xs text-[#6B7C77]">
+                  <p className="text-xs text-muted-legacy">
                     {selectedPitstopIds.length > 0
                       ? `${selectedPitstopIds.length} pitstop(s) selected for this trip`
                       : 'Curated highway rest stops with verified coordinates & dining'}
@@ -1185,18 +1185,18 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 </div>
               </div>
 
-              <span className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] px-3 py-1 text-xs font-bold text-[#344F48] flex items-center gap-1">
+              <span className="rounded-xl border border-border bg-surface-peach px-3 py-1 text-xs font-bold text-ink flex items-center gap-1">
                 <span>{isPitstopsOpen ? 'Hide' : 'Explore'}</span>
                 <span className={`text-[10px] transition-transform duration-200 ${isPitstopsOpen ? 'rotate-180' : ''}`}>▼</span>
               </span>
             </button>
 
             {isPitstopsOpen && (
-              <div className="p-4 sm:p-5 pt-0 space-y-3 border-t border-[#EADBCE] animate-in fade-in duration-200">
+              <div className="p-4 sm:p-5 pt-0 space-y-3 border-t border-border animate-in fade-in duration-200">
                 {/* Dietary Filter Pills */}
                 <div className="flex items-center justify-between gap-2 pt-3">
-                  <span className="text-xs font-bold text-[#6B7C77]">Dietary Preference:</span>
-                  <div className="flex items-center gap-1 bg-[#FAF2EB] p-1 rounded-xl border border-[#EADBCE]">
+                  <span className="text-xs font-bold text-muted-legacy">Dietary Preference:</span>
+                  <div className="flex items-center gap-1 bg-surface-peach p-1 rounded-xl border border-border">
                     {(['all', 'veg', 'non-veg'] as const).map(f => (
                       <button
                         key={f}
@@ -1204,8 +1204,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         onClick={() => setDietaryFilter(f)}
                         className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
                           dietaryFilter === f
-                            ? 'bg-[#C65B32] text-white shadow-2xs'
-                            : 'text-[#6B7C77] hover:text-[#344F48]'
+                            ? 'bg-brand text-white shadow-2xs'
+                            : 'text-muted-legacy hover:text-ink'
                         }`}
                       >
                         {f === 'all' ? 'All Food' : f === 'veg' ? 'Pure Veg' : 'Non-Veg'}
@@ -1223,18 +1223,18 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         key={stop.id}
                         className={`rounded-xl border p-3 text-xs transition-all flex items-center justify-between gap-3 ${
                           isSelected
-                            ? 'border-[#C65B32] bg-[#FAF2EB] shadow-2xs'
-                            : 'border-[#EADBCE] bg-white hover:border-[#C65B32]/30'
+                            ? 'border-brand bg-surface-peach shadow-2xs'
+                            : 'border-border bg-white hover:border-brand/30'
                         }`}
                       >
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <strong className="font-bold text-[#344F48]">{stop.name}</strong>
-                            <span className="rounded bg-white border border-[#EADBCE] px-1.5 py-0.2 text-[10px] font-semibold text-[#6B7C77]">
+                            <strong className="font-bold text-ink">{stop.name}</strong>
+                            <span className="rounded bg-white border border-border px-1.5 py-0.2 text-[10px] font-semibold text-muted-legacy">
                               {stop.categoryLabel}
                             </span>
                           </div>
-                          <p className="text-[11px] text-[#6B7C77]">
+                          <p className="text-[11px] text-muted-legacy">
                             📍 {stop.location.address} · {stop.dwellMinutes}m dwell · {stop.dietary || 'Food & Rest'}
                           </p>
                         </div>
@@ -1256,18 +1256,18 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
           </div>
 
           {/* PROGRESSIVE DISCLOSURE 2: "What if the drive takes longer?" Scenario Adjustment (Collapsible Drawer) */}
-          <div className="rounded-2xl border border-[#EADBCE] bg-white overflow-hidden shadow-sm">
+          <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm">
             <button
               type="button"
               onClick={() => setIsDelayScenarioOpen(!isDelayScenarioOpen)}
-              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-[#FAF2EB]/40 transition-colors cursor-pointer"
+              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-surface-peach/40 transition-colors cursor-pointer"
               aria-expanded={isDelayScenarioOpen}
             >
               <div className="flex items-center gap-2.5">
                 <span className="text-base">⏱️</span>
                 <div>
-                  <h2 className="text-sm sm:text-base font-black text-[#344F48]">What if the drive takes longer?</h2>
-                  <p className="text-xs text-[#6B7C77]">
+                  <h2 className="text-sm sm:text-base font-black text-ink">What if the drive takes longer?</h2>
+                  <p className="text-xs text-muted-legacy">
                     {(currentInputs.drivingAdjustmentMinutes ?? 0) !== 0
                       ? `Active delay allowance: +${currentInputs.drivingAdjustmentMinutes}m extra`
                       : 'Test highway delay scenarios against your return deadline'}
@@ -1275,35 +1275,35 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 </div>
               </div>
 
-              <span className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] px-3 py-1 text-xs font-bold text-[#344F48] flex items-center gap-1">
+              <span className="rounded-xl border border-border bg-surface-peach px-3 py-1 text-xs font-bold text-ink flex items-center gap-1">
                 <span>{isDelayScenarioOpen ? 'Hide' : 'Test Scenarios'}</span>
                 <span className={`text-[10px] transition-transform duration-200 ${isDelayScenarioOpen ? 'rotate-180' : ''}`}>▼</span>
               </span>
             </button>
 
             {isDelayScenarioOpen && (
-              <div className="p-4 sm:p-5 pt-0 space-y-3.5 border-t border-[#EADBCE] animate-in fade-in duration-200">
+              <div className="p-4 sm:p-5 pt-0 space-y-3.5 border-t border-border animate-in fade-in duration-200">
                 <div className="flex flex-wrap items-center justify-between gap-1 pt-3">
-                  <p className="text-xs text-[#6B7C77]">
+                  <p className="text-xs text-muted-legacy">
                     Add extra travel time to see how it affects your itinerary and return deadline.
                   </p>
-                  <span className="rounded-full bg-[#FAF2EB] border border-[#EADBCE] px-2.5 py-0.5 text-[10px] font-bold text-[#C65B32]">
+                  <span className="rounded-full bg-surface-peach border border-border px-2.5 py-0.5 text-[10px] font-bold text-brand">
                     Planning scenario · Not live GPS
                   </span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-[#344F48]">Extra travel allowance:</span>
+                  <span className="text-xs font-bold text-ink">Extra travel allowance:</span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => setDrivingAdjustment((currentInputs.drivingAdjustmentMinutes ?? 0) - 15)}
                       disabled={(currentInputs.drivingAdjustmentMinutes ?? 0) <= -60}
-                      className="h-7 w-7 rounded-lg bg-[#FAF2EB] border border-[#EADBCE] text-xs font-bold text-[#344F48] hover:bg-[#F8E1D2] disabled:opacity-30 cursor-pointer"
+                      className="h-7 w-7 rounded-lg bg-surface-peach border border-border text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 cursor-pointer"
                     >
                       −15
                     </button>
-                    <span className="min-w-12 text-center text-xs font-black text-[#C65B32]">
+                    <span className="min-w-12 text-center text-xs font-black text-brand">
                       {(currentInputs.drivingAdjustmentMinutes ?? 0) > 0
                         ? `+${currentInputs.drivingAdjustmentMinutes}m`
                         : (currentInputs.drivingAdjustmentMinutes ?? 0) < 0
@@ -1314,7 +1314,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       type="button"
                       onClick={() => setDrivingAdjustment((currentInputs.drivingAdjustmentMinutes ?? 0) + 15)}
                       disabled={(currentInputs.drivingAdjustmentMinutes ?? 0) >= 120}
-                      className="h-7 w-7 rounded-lg bg-[#FAF2EB] border border-[#EADBCE] text-xs font-bold text-[#344F48] hover:bg-[#F8E1D2] disabled:opacity-30 cursor-pointer"
+                      className="h-7 w-7 rounded-lg bg-surface-peach border border-border text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 cursor-pointer"
                     >
                       +15
                     </button>
@@ -1329,8 +1329,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         onClick={() => setDrivingAdjustment(p)}
                         className={`rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
                           (currentInputs.drivingAdjustmentMinutes ?? 0) === p
-                            ? 'bg-[#C65B32] text-white shadow-xs'
-                            : 'bg-[#FAF2EB] border border-[#EADBCE] text-[#344F48] hover:bg-white'
+                            ? 'bg-brand text-white shadow-xs'
+                            : 'bg-surface-peach border border-border text-ink hover:bg-white'
                         }`}
                       >
                         {p === 0 ? 'Baseline' : `+${p}m`}
@@ -1339,7 +1339,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </div>
                 </div>
 
-                <p className="text-[11px] text-[#6B7C77] leading-relaxed">
+                <p className="text-[11px] text-muted-legacy leading-relaxed">
                   Standard 20% highway traffic buffer (+{Math.round(dest.baselineOneWayDriveMinutes * 0.20)}m) is always active. Use these controls to stress-test your return margin against extra toll gate slowdowns or roadwork delays.
                 </p>
               </div>
@@ -1362,7 +1362,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
         {/* Right Column (5 of 12 cols): Sticky Connected Leaflet Map */}
         <div className="hidden lg:block col-span-5 sticky top-24 space-y-3 self-start">
-          <div className="rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white overflow-hidden shadow-sm">
+          <div className="rounded-2xl sm:rounded-3xl border border-border bg-white overflow-hidden shadow-sm">
             <TripMap
               destination={dest}
               inputs={currentInputs}
@@ -1371,8 +1371,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             />
           </div>
 
-          <div className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-3 text-[11px] text-[#6B7C77] space-y-1">
-            <strong className="text-[#344F48] block">Interactive Map & Waypoint Routing</strong>
+          <div className="rounded-xl border border-border bg-surface-peach p-3 text-[11px] text-muted-legacy space-y-1">
+            <strong className="text-ink block">Interactive Map & Waypoint Routing</strong>
             <p>
               Shows verified OpenStreetMap corridor routing from MG Road, Bengaluru with stops and pitstops plotted at exact geographic coordinates.
             </p>
@@ -1385,21 +1385,21 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       {/* 1. MOVE ACTIVITY MODAL ("Make This Trip Fit") */}
       {!isGuestView && isMoveModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EADBCE] space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-[#EADBCE] pb-3">
+          <div className="relative w-full max-w-2xl rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
-                <span className="text-[10px] font-bold text-[#C65B32] uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-brand uppercase tracking-wider">
                   Make This Trip Fit · Schedule Adjustment
                 </span>
-                <h3 className="text-lg sm:text-xl font-black text-[#344F48]">Move an Activity Between Days</h3>
-                <p className="text-xs text-[#6B7C77] mt-0.5">
+                <h3 className="text-lg sm:text-xl font-black text-ink">Move an Activity Between Days</h3>
+                <p className="text-xs text-muted-legacy mt-0.5">
                   Simulate proposed activity insertion against opening hours, transfers, and your return deadline.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsMoveModalOpen(false)}
-                className="h-8 w-8 rounded-full bg-[#FAF2EB] text-[#344F48] hover:bg-[#F8E1D2] font-black text-sm flex items-center justify-center cursor-pointer"
+                className="h-8 w-8 rounded-full bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center cursor-pointer"
               >
                 ✕
               </button>
@@ -1408,7 +1408,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <div className="space-y-4 text-xs">
               {/* Activity Selection */}
               <div>
-                <label className="block text-[11px] font-bold text-[#6B7C77] mb-1.5 uppercase tracking-wider">
+                <label className="block text-[11px] font-bold text-muted-legacy mb-1.5 uppercase tracking-wider">
                   1. Choose Activity to Move
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1419,12 +1419,12 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       onClick={() => setSelectedMoveActivityId(cand.activityId)}
                       className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
                         selectedMoveActivityId === cand.activityId
-                          ? 'border-[#C65B32] bg-[#FAF2EB] ring-1 ring-[#C65B32]'
-                          : 'border-[#EADBCE] bg-white hover:bg-[#FAF2EB]/60'
+                          ? 'border-brand bg-surface-peach ring-1 ring-brand'
+                          : 'border-border bg-white hover:bg-surface-peach/60'
                       }`}
                     >
-                      <strong className="font-bold text-[#344F48] block">{cand.name}</strong>
-                      <span className="text-[11px] text-[#6B7C77] block mt-0.5">
+                      <strong className="font-bold text-ink block">{cand.name}</strong>
+                      <span className="text-[11px] text-muted-legacy block mt-0.5">
                         Currently: Day {cand.currentDay} ({cand.durationMinutes}m duration)
                       </span>
                     </button>
@@ -1434,7 +1434,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               {/* Target Day Selection */}
               <div>
-                <label className="block text-[11px] font-bold text-[#6B7C77] mb-1.5 uppercase tracking-wider">
+                <label className="block text-[11px] font-bold text-muted-legacy mb-1.5 uppercase tracking-wider">
                   2. Target Day
                 </label>
                 <div className="flex gap-2">
@@ -1448,8 +1448,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       }}
                       className={`flex-1 rounded-xl py-2 px-3 text-xs font-bold cursor-pointer transition-all ${
                         moveTargetDay === dNum
-                          ? 'bg-[#C65B32] text-white shadow-xs'
-                          : 'bg-[#FAF2EB] text-[#6B7C77] border border-[#EADBCE] hover:text-[#344F48]'
+                          ? 'bg-brand text-white shadow-xs'
+                          : 'bg-surface-peach text-muted-legacy border border-border hover:text-ink'
                       }`}
                     >
                       Day {dNum}
@@ -1460,7 +1460,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               {/* Insertion Position */}
               <div>
-                <label className="block text-[11px] font-bold text-[#6B7C77] mb-1.5 uppercase tracking-wider">
+                <label className="block text-[11px] font-bold text-muted-legacy mb-1.5 uppercase tracking-wider">
                   3. Insertion Position in Day {moveTargetDay}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1471,8 +1471,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       onClick={() => setMoveTargetPosition(slot.position)}
                       className={`rounded-xl border p-2.5 text-center text-xs font-bold transition-all cursor-pointer ${
                         moveTargetPosition === slot.position
-                          ? 'border-[#C65B32] bg-[#FAF2EB] text-[#C65B32] ring-1 ring-[#C65B32]'
-                          : 'border-[#EADBCE] bg-white text-[#6B7C77] hover:bg-[#FAF2EB]'
+                          ? 'border-brand bg-surface-peach text-brand ring-1 ring-brand'
+                          : 'border-border bg-white text-muted-legacy hover:bg-surface-peach'
                       }`}
                     >
                       {slot.label}
@@ -1483,9 +1483,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               {/* Live Before / After Preview */}
               {movePreview && (
-                <div className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-3.5 space-y-2.5">
+                <div className="rounded-xl border border-border bg-surface-peach p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#344F48]">Engine Feasibility Verdict:</span>
+                    <span className="font-bold text-ink">Engine Feasibility Verdict:</span>
                     <span
                       className={`rounded-md px-2 py-0.5 text-[11px] font-black ${
                         movePreview.isValid
@@ -1498,18 +1498,18 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
-                    <div className="bg-white p-2.5 rounded-lg border border-[#EADBCE]">
-                      <span className="text-[#6B7C77] block text-[10px]">Previous Home Arrival:</span>
+                    <div className="bg-white p-2.5 rounded-lg border border-border">
+                      <span className="text-muted-legacy block text-[10px]">Previous Home Arrival:</span>
                       <strong>{movePreview.before.homeArrival}</strong>
-                      <span className="text-[#6B7C77] block mt-0.5">
+                      <span className="text-muted-legacy block mt-0.5">
                         Margin: {movePreview.before.returnMarginMinutes >= 0 ? '+' : ''}{movePreview.before.returnMarginMinutes}m
                       </span>
                     </div>
 
-                    <div className="bg-white p-2.5 rounded-lg border border-[#EADBCE]">
-                      <span className="text-[#6B7C77] block text-[10px]">Proposed Home Arrival:</span>
+                    <div className="bg-white p-2.5 rounded-lg border border-border">
+                      <span className="text-muted-legacy block text-[10px]">Proposed Home Arrival:</span>
                       <strong>{movePreview.after.homeArrival}</strong>
-                      <span className="text-[#C65B32] block mt-0.5 font-bold">
+                      <span className="text-brand block mt-0.5 font-bold">
                         Margin: {movePreview.after.returnMarginMinutes >= 0 ? '+' : ''}{movePreview.after.returnMarginMinutes}m
                       </span>
                     </div>
@@ -1527,7 +1527,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               )}
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#EADBCE]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-border">
               <TactileButton
                 variant="secondary"
                 size="sm"
@@ -1551,20 +1551,20 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       {/* 2. VISIT SCHEDULING MODAL ("Use This Time") */}
       {!isGuestView && isVisitEditorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EADBCE] space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-[#EADBCE] pb-3">
+          <div className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
-                <span className="text-[10px] font-bold text-[#5F7B6B] uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-sage-strong uppercase tracking-wider">
                   {editorMode === 'edit_visit' ? 'Edit Scheduled Stop' : 'Use Free Time Window'}
                 </span>
-                <h3 className="text-lg sm:text-xl font-black text-[#344F48]">
+                <h3 className="text-lg sm:text-xl font-black text-ink">
                   {editorMode === 'edit_visit' ? 'Adjust Stop Timing' : 'Schedule Activity or Buffer'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsVisitEditorOpen(false)}
-                className="h-8 w-8 rounded-full bg-[#FAF2EB] text-[#344F48] hover:bg-[#F8E1D2] font-black text-sm flex items-center justify-center cursor-pointer"
+                className="h-8 w-8 rounded-full bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center cursor-pointer"
               >
                 ✕
               </button>
@@ -1573,7 +1573,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <div className="space-y-3.5 text-xs">
               {/* Free Window Info */}
               {selectedFreeWindowInfo && (
-                <div className="rounded-xl bg-[#FAF2EB] p-3 border border-[#EADBCE] text-[11px] text-[#344F48] flex justify-between items-center">
+                <div className="rounded-xl bg-surface-peach p-3 border border-border text-[11px] text-ink flex justify-between items-center">
                   <span>Selected Free Window:</span>
                   <strong>{selectedFreeWindowInfo.start}–{selectedFreeWindowInfo.end} IST ({selectedFreeWindowInfo.mins}m available)</strong>
                 </div>
@@ -1581,15 +1581,15 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               {/* Activity Type Selector */}
               <div>
-                <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Type</label>
+                <label className="block text-[11px] font-bold text-muted-legacy mb-1">Type</label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setEditorActivityType('custom')}
                     className={`rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
                       editorActivityType === 'custom'
-                        ? 'bg-[#C65B32] text-white shadow-2xs'
-                        : 'bg-[#FAF2EB] text-[#6B7C77] border border-[#EADBCE]'
+                        ? 'bg-brand text-white shadow-2xs'
+                        : 'bg-surface-peach text-muted-legacy border border-border'
                     }`}
                   >
                     Custom Spot
@@ -1599,8 +1599,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     onClick={() => setEditorActivityType('curated')}
                     className={`rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
                       editorActivityType === 'curated'
-                        ? 'bg-[#C65B32] text-white shadow-2xs'
-                        : 'bg-[#FAF2EB] text-[#6B7C77] border border-[#EADBCE]'
+                        ? 'bg-brand text-white shadow-2xs'
+                        : 'bg-surface-peach text-muted-legacy border border-border'
                     }`}
                   >
                     Curated Spot
@@ -1610,8 +1610,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     onClick={() => setEditorActivityType('buffer')}
                     className={`rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
                       editorActivityType === 'buffer'
-                        ? 'bg-[#C65B32] text-white shadow-2xs'
-                        : 'bg-[#FAF2EB] text-[#6B7C77] border border-[#EADBCE]'
+                        ? 'bg-brand text-white shadow-2xs'
+                        : 'bg-surface-peach text-muted-legacy border border-border'
                     }`}
                   >
                     Rest Buffer
@@ -1622,11 +1622,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               {/* Name or Selection */}
               {editorActivityType === 'curated' ? (
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Select Curated Stop</label>
+                  <label className="block text-[11px] font-bold text-muted-legacy mb-1">Select Curated Stop</label>
                   <select
                     value={editorActivityId}
                     onChange={e => setEditorActivityId(e.target.value)}
-                    className="w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2 text-xs text-[#344F48]"
+                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
                   >
                     {dest.activities.map(a => (
                       <option key={a.id} value={a.id}>
@@ -1637,13 +1637,13 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 </div>
               ) : editorActivityType === 'custom' ? (
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Place Name</label>
+                  <label className="block text-[11px] font-bold text-muted-legacy mb-1">Place Name</label>
                   <input
                     type="text"
                     value={editorName}
                     onChange={e => setEditorName(e.target.value)}
                     placeholder="e.g. Silk Saree Emporium / Tea Tasting"
-                    className="w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2 text-xs text-[#344F48] focus:border-[#C65B32] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink focus:border-brand focus:bg-white focus:outline-none"
                   />
                 </div>
               ) : null}
@@ -1651,21 +1651,21 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               {/* Start Time & Duration */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Visit Start Time (IST)</label>
+                  <label className="block text-[11px] font-bold text-muted-legacy mb-1">Visit Start Time (IST)</label>
                   <input
                     type="time"
                     value={editorVisitStartTime}
                     onChange={e => setEditorVisitStartTime(e.target.value)}
-                    className="w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2 text-xs text-[#344F48] font-bold focus:border-[#C65B32] focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink font-bold focus:border-brand focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Visit Duration (Minutes)</label>
+                  <label className="block text-[11px] font-bold text-muted-legacy mb-1">Visit Duration (Minutes)</label>
                   <select
                     value={editorDurationMinutes}
                     onChange={e => setEditorDurationMinutes(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2 text-xs text-[#344F48] font-bold"
+                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink font-bold"
                   >
                     <option value={30}>30 minutes</option>
                     <option value={45}>45 minutes</option>
@@ -1679,11 +1679,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               {/* Transfer Planning Allowance */}
               {editorActivityType !== 'buffer' && (
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">Transfer Planning Allowance</label>
+                  <label className="block text-[11px] font-bold text-muted-legacy mb-1">Transfer Planning Allowance</label>
                   <select
                     value={editorTransferMinutes}
                     onChange={e => setEditorTransferMinutes(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2 text-xs text-[#344F48]"
+                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
                   >
                     <option value={10}>10 minutes</option>
                     <option value={15}>15 minutes (Standard)</option>
@@ -1695,9 +1695,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               {/* Feasibility Simulation Preview */}
               {visitSchedulingPreview && (
-                <div className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-3 space-y-1.5 text-[11px]">
+                <div className="rounded-xl border border-border bg-surface-peach p-3 space-y-1.5 text-[11px]">
                   <div className="flex justify-between items-center">
-                    <span className="font-bold text-[#344F48]">Engine Feasibility:</span>
+                    <span className="font-bold text-ink">Engine Feasibility:</span>
                     <span
                       className={`rounded px-1.5 py-0.2 font-black ${
                         visitSchedulingPreview.isValid
@@ -1708,9 +1708,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       {visitSchedulingPreview.isValid ? 'Fits Schedule' : 'Schedule Conflict'}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[#6B7C77]">
+                  <div className="flex justify-between text-muted-legacy">
                     <span>Proposed Return Margin:</span>
-                    <strong className="text-[#344F48]">
+                    <strong className="text-ink">
                       {visitSchedulingPreview.after.returnMarginMinutes >= 0 ? '+' : ''}{visitSchedulingPreview.after.returnMarginMinutes}m
                     </strong>
                   </div>
@@ -1723,7 +1723,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               )}
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#EADBCE]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-border">
               <TactileButton
                 variant="secondary"
                 size="sm"
@@ -1747,33 +1747,33 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       {/* 3. LOCAL TRANSFER ADJUSTMENT MODAL */}
       {!isGuestView && isTransferModalOpen && selectedTransferEntry && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EADBCE] space-y-4">
-            <div className="flex items-start justify-between border-b border-[#EADBCE] pb-3">
+          <div className="relative w-full max-w-md rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4">
+            <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
-                <span className="text-[10px] font-bold text-[#C65B32] uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-brand uppercase tracking-wider">
                   Transfer Planning Allowance
                 </span>
-                <h3 className="text-lg font-black text-[#344F48]">Review & Adjust Transfer</h3>
+                <h3 className="text-lg font-black text-ink">Review & Adjust Transfer</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsTransferModalOpen(false)}
-                className="h-8 w-8 rounded-full bg-[#FAF2EB] text-[#344F48] hover:bg-[#F8E1D2] font-black text-sm flex items-center justify-center cursor-pointer"
+                className="h-8 w-8 rounded-full bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="rounded-xl bg-[#FAF2EB] p-3 border border-[#EADBCE]">
-                <strong className="block text-[#344F48]">{selectedTransferEntry.label}</strong>
-                <span className="text-[11px] text-[#6B7C77]">
+              <div className="rounded-xl bg-surface-peach p-3 border border-border">
+                <strong className="block text-ink">{selectedTransferEntry.label}</strong>
+                <span className="text-[11px] text-muted-legacy">
                   Baseline time: {transferDetails?.currentDurationMinutes ?? 30}m ({selectedTransferEntry.startTime.slice(11)}–{selectedTransferEntry.endTime.slice(11)} IST)
                 </span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#6B7C77] mb-1">
+                <label className="block text-[11px] font-bold text-muted-legacy mb-1">
                   Custom Planning Allowance (Minutes)
                 </label>
                 <div className="flex items-center gap-2">
@@ -1784,8 +1784,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       onClick={() => setTransferMinutesInput(mins)}
                       className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all cursor-pointer ${
                         transferMinutesInput === mins
-                          ? 'bg-[#C65B32] text-white shadow-2xs'
-                          : 'bg-[#FAF2EB] text-[#6B7C77] border border-[#EADBCE]'
+                          ? 'bg-brand text-white shadow-2xs'
+                          : 'bg-surface-peach text-muted-legacy border border-border'
                       }`}
                     >
                       {mins}m
@@ -1795,16 +1795,16 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               </div>
 
               {transferPreview && (
-                <div className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-3 text-[11px] flex justify-between items-center">
+                <div className="rounded-xl border border-border bg-surface-peach p-3 text-[11px] flex justify-between items-center">
                   <span>Simulated Return Margin:</span>
-                  <strong className="text-[#344F48]">
+                  <strong className="text-ink">
                     {transferPreview.after.returnMarginMinutes >= 0 ? '+' : ''}{transferPreview.after.returnMarginMinutes}m
                   </strong>
                 </div>
               )}
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#EADBCE]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-border">
               <TactileButton
                 variant="secondary"
                 size="sm"

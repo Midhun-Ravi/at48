@@ -21,12 +21,10 @@ export const PERMANENT_HEX_ALLOWLIST = [
 ] as const;
 
 /**
- * Temporary allowlist for screens deferred to Phase 1 Commit 4b.
- * Empty in Commit 4b.
+ * Temporary allowlist for screens deferred to Phase 1 Commit 4.
+ * Emptied in Commit 4b: zero screen files remain allowlisted.
  */
-export const PENDING_COMMIT_4_SCREENS_ALLOWLIST = [
-  'src/screens/ScheduleScreen.tsx',
-] as const;
+export const PENDING_COMMIT_4_SCREENS_ALLOWLIST = [] as const;
 
 function collectTsFiles(dirRel: string): string[] {
   const fullDir = path.join(SRC_ROOT, dirRel);

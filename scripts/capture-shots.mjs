@@ -380,6 +380,225 @@ export async function runCaptureSession({ onCapture }) {
   return mapReports;
 }
 
+async function createDeterministicContext(browser, vp) {
+  const context = await browser.newContext({
+    viewport: { width: vp.width, height: vp.height },
+    deviceScaleFactor: vp.deviceScaleFactor,
+    hasTouch: vp.hasTouch,
+    isMobile: vp.isMobile,
+    reducedMotion: 'reduce',
+    locale: 'en-IN',
+    timezoneId: 'Asia/Kolkata',
+  });
+
+  await context.addInitScript(() => {
+    const injectFreeze = () => {
+      if (document.getElementById('shots-freeze-style')) return;
+      const style = document.createElement('style');
+      style.id = 'shots-freeze-style';
+      style.textContent =
+        '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}';
+      (document.head || document.documentElement).appendChild(style);
+    };
+    if (document.head || document.documentElement) injectFreeze();
+    else document.addEventListener('DOMContentLoaded', injectFreeze, { once: true });
+  });
+
+  await context.clock.install({ time: FROZEN_TIME });
+  return context;
+}
+
+async function waitTwoFrames(page) {
+  await page.evaluate(
+    () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  );
+}
+
+/**
+ * Captures extended UI states (explainer steps 1–4, DestinationGuideModal, hover, focus-visible)
+ * using the exact same deterministic freeze, without touching `docs/design/before/`.
+ */
+export async function runStateCaptureSession({ onCapture }) {
+  const server = startPreviewServer();
+  const diagnostics = [];
+
+  try {
+    await waitForServer(`${BASE_URL}/`);
+    const browser = await launchBrowser();
+
+    try {
+      for (const vp of [
+        { width: 375, height: 667, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
+        { width: 1280, height: 800, deviceScaleFactor: 1, hasTouch: false, isMobile: false },
+      ]) {
+        const context = await createDeterministicContext(browser, vp);
+        const page = await context.newPage();
+
+        // 1. HowItWorksAnimation Steps 1–4
+        await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await prepareHomeRoute(page);
+        await disableAnimationsAndWaitForAssets(page);
+
+        for (const step of [1, 2, 3, 4]) {
+          const btn = page.locator('#how-it-works button', { hasText: `Step ${step}` }).first();
+          await btn.evaluate(el => {
+            if (el instanceof HTMLElement) el.click();
+          });
+          await page.evaluate(() => {
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            window.scrollTo(0, 0);
+          });
+          await waitTwoFrames(page);
+          const buf = await page.screenshot({ fullPage: true, animations: 'disabled' });
+          await onCapture({
+            name: `state-explainer-step${step}-${vp.width}`,
+            deviceScaleFactor: vp.deviceScaleFactor,
+            pngBuffer: buf,
+            masks: [],
+          });
+        }
+
+        // 2. DestinationGuideModal open
+        await page.goto(`${BASE_URL}/compare?${DEMO_QUERY}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await disableAnimationsAndWaitForAssets(page);
+        await page.getByRole('button', { name: /Why this result/i }).first().click();
+        await page.getByRole('button', { name: /Explore Guide/i }).first().click();
+        await waitTwoFrames(page);
+        const guideBuf = await page.screenshot({ fullPage: false, animations: 'disabled' });
+        await onCapture({
+          name: `state-guide-modal-${vp.width}`,
+          deviceScaleFactor: vp.deviceScaleFactor,
+          pngBuffer: guideBuf,
+          masks: [],
+        });
+
+        await page.close();
+        await context.close();
+      }
+
+      // 3. Interactive :hover and :focus-visible states (desktop 1280 + mobile BottomNav 375)
+      const desktopCtx = await createDeterministicContext(browser, {
+        width: 1280,
+        height: 800,
+        deviceScaleFactor: 1,
+        hasTouch: false,
+        isMobile: false,
+      });
+      const dPage = await desktopCtx.newPage();
+
+      const interactiveTargets = [
+        {
+          label: 'cta-primary',
+          url: `${BASE_URL}/`,
+          locator: p => p.getByRole('button', { name: /Plan Weekend Road Trip/i }).first(),
+        },
+        {
+          label: 'cta-secondary',
+          url: `${BASE_URL}/`,
+          locator: p => p.getByRole('button', { name: /How It Works/i }).last(),
+        },
+        {
+          label: 'cta-ink',
+          url: `${BASE_URL}/`,
+          locator: p => p.getByRole('button', { name: /Compare Escapes/i }).first(),
+        },
+        {
+          label: 'nav-header-destinations',
+          url: `${BASE_URL}/`,
+          locator: p => p.locator('header a', { hasText: 'Destinations' }).first(),
+        },
+        {
+          label: 'calendar-day-12',
+          url: `${BASE_URL}/plan`,
+          locator: p => p.locator('[role="grid"] button[aria-label^="2026-12-12"]').first(),
+        },
+      ];
+
+      for (const target of interactiveTargets) {
+        await dPage.goto(target.url, { waitUntil: 'domcontentloaded' });
+        await dPage.waitForLoadState('networkidle').catch(() => {});
+        if (target.url === `${BASE_URL}/`) await prepareHomeRoute(dPage);
+        await disableAnimationsAndWaitForAssets(dPage);
+
+        const loc = target.locator(dPage);
+        await loc.scrollIntoViewIfNeeded();
+        await loc.hover();
+        await waitTwoFrames(dPage);
+        const hoverBuf = await dPage.screenshot({ fullPage: false, animations: 'disabled' });
+        await onCapture({
+          name: `state-hover-${target.label}-1280`,
+          deviceScaleFactor: 1,
+          pngBuffer: hoverBuf,
+          masks: [],
+        });
+
+        await dPage.mouse.move(0, 0);
+        await dPage.keyboard.press('Tab');
+        await loc.focus();
+        await waitTwoFrames(dPage);
+        const fvActive = await loc.evaluate(el => el.matches(':focus-visible'));
+        diagnostics.push({ target: target.label, width: 1280, focusVisibleMatched: fvActive });
+        const focusBuf = await dPage.screenshot({ fullPage: false, animations: 'disabled' });
+        await onCapture({
+          name: `state-focus-${target.label}-1280`,
+          deviceScaleFactor: 1,
+          pngBuffer: focusBuf,
+          masks: [],
+        });
+      }
+      await desktopCtx.close();
+
+      // Mobile BottomNav item hover/focus-visible check at 375px
+      const mobileCtx = await createDeterministicContext(browser, {
+        width: 375,
+        height: 667,
+        deviceScaleFactor: 2,
+        hasTouch: true,
+        isMobile: true,
+      });
+      const mPage = await mobileCtx.newPage();
+      await mPage.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
+      await mPage.waitForLoadState('networkidle').catch(() => {});
+      await prepareHomeRoute(mPage);
+      await disableAnimationsAndWaitForAssets(mPage);
+      const navLoc = mPage
+        .locator('nav[aria-label="Mobile Navigation"] button', { hasText: 'Explore' })
+        .first();
+      await navLoc.hover();
+      await waitTwoFrames(mPage);
+      const navHoverBuf = await mPage.screenshot({ fullPage: false, animations: 'disabled' });
+      await onCapture({
+        name: 'state-hover-nav-bottom-explore-375',
+        deviceScaleFactor: 2,
+        pngBuffer: navHoverBuf,
+        masks: [],
+      });
+      await mPage.mouse.move(0, 0);
+      await mPage.keyboard.press('Tab');
+      await navLoc.focus();
+      await waitTwoFrames(mPage);
+      const navFv = await navLoc.evaluate(el => el.matches(':focus-visible'));
+      diagnostics.push({ target: 'nav-bottom-explore', width: 375, focusVisibleMatched: navFv });
+      const navFocusBuf = await mPage.screenshot({ fullPage: false, animations: 'disabled' });
+      await onCapture({
+        name: 'state-focus-nav-bottom-explore-375',
+        deviceScaleFactor: 2,
+        pngBuffer: navFocusBuf,
+        masks: [],
+      });
+      await mobileCtx.close();
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    server.kill('SIGTERM');
+  }
+
+  return diagnostics;
+}
+
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   if (ORIGINALS_DIR) {

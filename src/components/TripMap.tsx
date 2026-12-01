@@ -323,7 +323,7 @@ export default function TripMap({
                       </Tooltip>
                     )}
                     {isSelectedPitstop && (
-                      <Tooltip permanent direction="top" offset={[0, -10]} className="at48-pin-label">
+                      <Tooltip permanent direction="left" offset={[-10, 0]} className="at48-pin-label">
                         {place.shortName}
                       </Tooltip>
                     )}

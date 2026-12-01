@@ -126,6 +126,10 @@ button:disabled {
   box-shadow: 0 1px 3px rgba(52, 79, 72, 0.16);
 }
 
-.at48-pin-label::before {
+.at48-pin-label.leaflet-tooltip-top::before {
   border-top-color: var(--color-border);
+}
+
+.at48-pin-label.leaflet-tooltip-left::before {
+  border-left-color: var(--color-border);
 }

@@ -11,14 +11,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { runCaptureSession } from './capture-shots.mjs';
+import { runCaptureSession, runStateCaptureSession } from './capture-shots.mjs';
 
 const args = process.argv.slice(2);
 const baselineArg = args.find(a => a.startsWith('--baseline='));
+const saveStatesArg = args.find(a => a.startsWith('--save-states='));
 const selfCheck = args.includes('--self-check');
+const statesMode = args.includes('--states');
 const ORIGINALS_DIR = baselineArg
   ? path.resolve(process.cwd(), baselineArg.slice('--baseline='.length))
-  : path.resolve(process.cwd(), '../at48-shots-originals/before');
+  : path.resolve(process.cwd(), statesMode ? '../at48-shots-originals/states-before' : '../at48-shots-originals/before');
 const CHANNEL_TOLERANCE = 3;
 
 function isMasked(x, y, masks) {
@@ -107,6 +109,41 @@ function printReport(title, results) {
 }
 
 async function main() {
+  if (saveStatesArg) {
+    const outDir = path.resolve(process.cwd(), saveStatesArg.slice('--save-states='.length));
+    fs.mkdirSync(outDir, { recursive: true });
+    let count = 0;
+    const diags = await runStateCaptureSession({
+      onCapture: async frame => {
+        fs.writeFileSync(path.join(outDir, `${frame.name}.png`), frame.pngBuffer);
+        count++;
+      },
+    });
+    console.log(`Saved ${count} lossless state baselines into ${outDir}`);
+    console.log('Focus-visible diagnostics:', JSON.stringify(diags));
+    return;
+  }
+
+  if (statesMode) {
+    const results = [];
+    const diags = await runStateCaptureSession({
+      onCapture: async frame => {
+        const baselinePath = path.join(ORIGINALS_DIR, `${frame.name}.png`);
+        if (!fs.existsSync(baselinePath)) {
+          results.push({ name: frame.name, error: `Missing baseline: ${baselinePath}` });
+          return;
+        }
+        const baseBuf = fs.readFileSync(baselinePath);
+        results.push(
+          await diffBuffers(frame.name, frame.deviceScaleFactor, frame.pngBuffer, baseBuf, frame.masks)
+        );
+      },
+    });
+    console.log('Focus-visible diagnostics:', JSON.stringify(diags));
+    printReport(`State Coverage Diff Report (vs ${path.relative(process.cwd(), ORIGINALS_DIR)})`, results);
+    return;
+  }
+
   if (selfCheck) {
     const run1 = new Map();
     await runCaptureSession({

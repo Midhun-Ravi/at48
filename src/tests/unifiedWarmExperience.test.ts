@@ -29,13 +29,17 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     // Scenic background pure 2D SVG
     expect(scenicSrc).toContain('ScenicBackground');
     expect(scenicSrc).toContain('viewBox="0 0 1200 240"');
-    expect(scenicSrc).toContain('fill="#F8E1D2"');
+    expect(scenicSrc).toMatch(/(?:fill|stopColor):\s*['"]var\(--color-surface-peach-strong\)['"]/);
 
     // TactileButton styling with warm palette
-    expect(tactileSrc).toContain('#C65B32');
-    expect(tactileSrc).toContain('#8D3817'); // beveled terracotta depth
-    expect(tactileSrc).toContain('#344F48');
-    expect(tactileSrc).toContain('#1A2A26'); // beveled forest ink depth
+    expect(tactileSrc).toMatch(/\bbg-brand(?![\w-])/);
+    expect(tactileSrc).toMatch(/\bborder-brand-depth(?![\w-])/);
+    expect(tactileSrc).toMatch(/\bbg-ink(?![\w-])/);
+    expect(tactileSrc).toMatch(/\bborder-ink-depth(?![\w-])/);
+    expect(resolveThemeToken('--color-brand', css)).toBe('#C65B32');
+    expect(resolveThemeToken('--color-brand-depth', css)).toBe('#8D3817');
+    expect(resolveThemeToken('--color-ink', css)).toBe('#344F48');
+    expect(resolveThemeToken('--color-ink-depth', css)).toBe('#1A2A26');
   });
 
   it('2. verifies exact @48 logo preservation without illustrations or Bengaluru Edition pill', () => {

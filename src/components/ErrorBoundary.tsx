@@ -34,11 +34,11 @@ export default class ErrorBoundary extends Component<Props, State> {
     return (
       <div
         role="alert"
-        className="mx-auto max-w-xl space-y-3 rounded-2xl border border-[#EADBCE] bg-white p-8 text-center shadow-sm"
+        className="mx-auto max-w-xl space-y-3 rounded-2xl border border-border bg-white p-8 text-center shadow-sm"
       >
-        <p className="text-base font-bold text-[#344F48]">Something went wrong on this screen.</p>
-        <p className="text-sm text-[#6B7C77]">Your saved trips are unaffected. Start a fresh plan to continue.</p>
-        <a href="/plan" className="inline-block text-sm font-semibold text-[#C65B32] hover:underline">
+        <p className="text-base font-bold text-ink">Something went wrong on this screen.</p>
+        <p className="text-sm text-muted-legacy">Your saved trips are unaffected. Start a fresh plan to continue.</p>
+        <a href="/plan" className="inline-block text-sm font-semibold text-brand hover:underline">
           Return to planning
         </a>
       </div>

@@ -23,7 +23,7 @@ export default function DestinationGuideModal({
       aria-labelledby="guide-title"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fadeIn"
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-[#EADBCE] bg-white text-[#344F48] shadow-2xl space-y-5">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-white text-ink shadow-2xl space-y-5">
         {/* Modal Hero Header with Image */}
         <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-slate-100 rounded-t-3xl">
           {heroImg ? (
@@ -37,7 +37,7 @@ export default function DestinationGuideModal({
               }}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[#FAF2EB] text-4xl">
+            <div className="flex h-full w-full items-center justify-center bg-surface-peach text-4xl">
               🏞️
             </div>
           )}
@@ -55,7 +55,7 @@ export default function DestinationGuideModal({
 
           <div className="absolute bottom-3 left-4 right-4 text-white">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="rounded-full bg-[#C65B32] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+              <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
                 Destination Guide
               </span>
               <span className="rounded-full bg-white/20 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-semibold">
@@ -77,16 +77,16 @@ export default function DestinationGuideModal({
         <div className="p-5 sm:p-6 space-y-5 -mt-2">
           {/* Why Visit */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#C65B32]">Why Visit?</h3>
-            <p className="mt-1 text-sm text-[#344F48] leading-relaxed font-medium">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-brand">Why Visit?</h3>
+            <p className="mt-1 text-sm text-ink leading-relaxed font-medium">
               {guide.whyVisit}
             </p>
           </div>
 
           {/* Duration & Fit Verdict */}
-          <div className="rounded-2xl bg-[#FAF2EB] border border-[#EADBCE] p-4 space-y-2">
+          <div className="rounded-2xl bg-surface-peach border border-border p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#6B7C77]">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-legacy">
                 Trip Duration Analysis
               </span>
               <span
@@ -95,7 +95,7 @@ export default function DestinationGuideModal({
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : guide.durationFitVerdict === 'tight'
                     ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : 'bg-stone-50 text-[#344F48] border-[#EADBCE]'
+                    : 'bg-stone-50 text-ink border-border'
                 }`}
               >
                 {guide.durationFitVerdict === 'ideal'
@@ -105,51 +105,51 @@ export default function DestinationGuideModal({
                   : '🌿 Extended Leisure'}
               </span>
             </div>
-            <p className="text-xs text-[#344F48] leading-relaxed">
+            <p className="text-xs text-ink leading-relaxed">
               {guide.durationNote}
             </p>
-            <p className="text-[11px] text-[#6B7C77] border-t border-[#EADBCE] pt-2">
+            <p className="text-[11px] text-muted-legacy border-t border-border pt-2">
               <strong>Benchmark Recommendation:</strong> {guide.idealDuration}
             </p>
           </div>
 
           {/* Highlights & What to Prioritize */}
           <div className="grid sm:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-[#EADBCE] bg-white p-4 space-y-2 shadow-xs">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#344F48]">
+            <div className="rounded-2xl border border-border bg-white p-4 space-y-2 shadow-xs">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink">
                 🎯 Top Must-See Highlights
               </h4>
-              <ul className="text-xs text-[#6B7C77] space-y-1.5 list-disc list-inside">
+              <ul className="text-xs text-muted-legacy space-y-1.5 list-disc list-inside">
                 {guide.whatToPrioritize.map((item, i) => (
-                  <li key={i} className="text-[#344F48] font-medium">{item}</li>
+                  <li key={i} className="text-ink font-medium">{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[#EADBCE] bg-white p-4 space-y-2 shadow-xs">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#344F48]">
+            <div className="rounded-2xl border border-border bg-white p-4 space-y-2 shadow-xs">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink">
                 🛑 What to Skip if Time is Tight
               </h4>
-              <ul className="text-xs text-[#6B7C77] space-y-1.5 list-disc list-inside">
+              <ul className="text-xs text-muted-legacy space-y-1.5 list-disc list-inside">
                 {guide.whatToSkipIfTight.map((item, i) => (
-                  <li key={i} className="text-[#6B7C77]">{item}</li>
+                  <li key={i} className="text-muted-legacy">{item}</li>
                 ))}
               </ul>
             </div>
           </div>
 
           {/* Recommended Geographical / Timing Order */}
-          <div className="rounded-2xl border border-[#EADBCE] bg-white p-4 space-y-2.5 shadow-xs">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#C65B32]">
+          <div className="rounded-2xl border border-border bg-white p-4 space-y-2.5 shadow-xs">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-brand">
               🗺️ Recommended Visiting Order
             </h4>
             <div className="space-y-2 text-xs">
               {guide.recommendedOrder.map((step, i) => (
                 <div key={i} className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#FAF2EB] text-[#C65B32] text-[10px] font-black border border-[#EADBCE]">
+                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-surface-peach text-brand text-[10px] font-black border border-border">
                     {i + 1}
                   </span>
-                  <span className="text-[#344F48] leading-relaxed">{step}</span>
+                  <span className="text-ink leading-relaxed">{step}</span>
                 </div>
               ))}
             </div>
@@ -158,19 +158,19 @@ export default function DestinationGuideModal({
           {/* Free-Time Ideas */}
           {guide.freeTimeIdeas.length > 0 && (
             <div className="space-y-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7C77]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-legacy">
                 🌿 Recommended Free-Time Experiences
               </h4>
               <div className="grid sm:grid-cols-2 gap-2 text-xs">
                 {guide.freeTimeIdeas.map((idea, i) => (
-                  <div key={i} className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-3 space-y-1">
+                  <div key={i} className="rounded-xl border border-border bg-surface-peach p-3 space-y-1">
                     <div className="flex items-center justify-between">
-                      <strong className="text-[#344F48]">{idea.title}</strong>
-                      <span className="text-[10px] font-semibold text-[#C65B32] capitalize">
+                      <strong className="text-ink">{idea.title}</strong>
+                      <span className="text-[10px] font-semibold text-brand capitalize">
                         {idea.durationMins}m · {idea.category}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#6B7C77] leading-relaxed">{idea.description}</p>
+                    <p className="text-[11px] text-muted-legacy leading-relaxed">{idea.description}</p>
                   </div>
                 ))}
               </div>
@@ -192,17 +192,17 @@ export default function DestinationGuideModal({
 
           {/* Trust Disclosure Banner */}
           {!guide.isSchedulable && (
-            <div className="rounded-xl bg-[#FAF2EB] border border-[#EADBCE] p-3 text-xs text-[#6B7C77] leading-relaxed">
+            <div className="rounded-xl bg-surface-peach border border-border p-3 text-xs text-muted-legacy leading-relaxed">
               ℹ️ <strong>Trip Inspiration:</strong> This destination is part of our upcoming curated corridor catalog. Verified attraction timetables and deterministic feasibility calculations will unlock as field data is finalized.
             </div>
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADBCE]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#EADBCE] bg-white px-5 py-2.5 text-xs font-bold text-[#6B7C77] hover:bg-[#FAF2EB] transition-colors cursor-pointer"
+              className="rounded-xl border border-border bg-white px-5 py-2.5 text-xs font-bold text-muted-legacy hover:bg-surface-peach transition-colors cursor-pointer"
             >
               Close
             </button>
@@ -213,7 +213,7 @@ export default function DestinationGuideModal({
                   onClose();
                   onSelectDestination(guide.destinationId);
                 }}
-                className="rounded-xl bg-[#C65B32] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#B04E27] transition-colors cursor-pointer shadow-xs"
+                className="rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-hover-legacy transition-colors cursor-pointer shadow-xs"
               >
                 Customize Schedule →
               </button>

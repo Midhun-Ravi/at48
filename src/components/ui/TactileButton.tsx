@@ -32,55 +32,55 @@ const VARIANT_STYLES: Record<string, {
   active: string;
 }> = {
   primary: {
-    base: 'bg-[#C65B32] text-white hover:bg-[#B04E27]',
-    depth: 'border-b-[3px] border-[#8D3817] shadow-sm',
+    base: 'bg-brand text-white hover:bg-brand-hover-legacy',
+    depth: 'border-b-[3px] border-brand-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   terracotta: {
-    base: 'bg-[#C65B32] text-white hover:bg-[#B04E27]',
-    depth: 'border-b-[3px] border-[#8D3817] shadow-sm',
+    base: 'bg-brand text-white hover:bg-brand-hover-legacy',
+    depth: 'border-b-[3px] border-brand-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   forest: {
-    base: 'bg-[#344F48] text-white hover:bg-[#273D37]',
-    depth: 'border-b-[3px] border-[#1A2A26] shadow-sm',
+    base: 'bg-ink text-white hover:bg-ink-hover',
+    depth: 'border-b-[3px] border-ink-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   marine: {
     // Aliased to forest for warm palette consistency
-    base: 'bg-[#344F48] text-white hover:bg-[#273D37]',
-    depth: 'border-b-[3px] border-[#1A2A26] shadow-sm',
+    base: 'bg-ink text-white hover:bg-ink-hover',
+    depth: 'border-b-[3px] border-ink-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   secondary: {
-    base: 'bg-white text-[#344F48] border border-[#EADBCE] hover:bg-[#FFF7F0]',
-    depth: 'border-b-[3px] border-b-[#CFBCAC] shadow-xs',
+    base: 'bg-white text-ink border border-border hover:bg-surface-cream',
+    depth: 'border-b-[3px] border-b-border-strong shadow-xs',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   sage: {
-    base: 'bg-[#5F7B6B] text-white hover:bg-[#4E6759]',
-    depth: 'border-b-[3px] border-[#394C41] shadow-sm',
+    base: 'bg-sage-strong text-white hover:bg-sage-hover',
+    depth: 'border-b-[3px] border-sage-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   success: {
-    base: 'bg-[#3D694E] text-white hover:bg-[#30553E]',
-    depth: 'border-b-[3px] border-[#203D2A] shadow-sm',
+    base: 'bg-status-success text-white hover:bg-status-success-hover',
+    depth: 'border-b-[3px] border-status-success-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   warning: {
-    base: 'bg-[#D97706] text-white hover:bg-[#B45309]',
-    depth: 'border-b-[3px] border-[#823A03] shadow-sm',
+    base: 'bg-status-warning text-white hover:bg-status-warning-hover',
+    depth: 'border-b-[3px] border-status-warning-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   danger: {
-    base: 'bg-[#C64032] text-white hover:bg-[#A83226]',
-    depth: 'border-b-[3px] border-[#782017] shadow-sm',
+    base: 'bg-status-danger text-white hover:bg-status-danger-hover',
+    depth: 'border-b-[3px] border-status-danger-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   ghost: {
-    base: 'bg-transparent text-[#344F48] hover:bg-[#F8E1D2]/50 border border-transparent',
+    base: 'bg-transparent text-ink hover:bg-surface-peach-strong/50 border border-transparent',
     depth: 'border-b-[2px] border-b-transparent',
-    active: 'active:bg-[#F2D6C3]',
+    active: 'active:bg-surface-peach-active',
   },
 };
 
@@ -109,7 +109,7 @@ export default function TactileButton({
   const commonClasses = [
     'inline-flex items-center justify-center select-none font-sans',
     'transition-all duration-75 ease-out cursor-pointer',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C65B32] focus-visible:ring-offset-2',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
     'motion-reduce:transform-none motion-reduce:transition-none',
     vStyle.base,
     vStyle.depth,

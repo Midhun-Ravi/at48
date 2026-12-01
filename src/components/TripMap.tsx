@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import type { Destination, FeasibilityResult, UserConstraints } from '../types';
 import { getPlacesForDestination, type RoutePlace } from '../data/routePlaces';
 import { formatDuration, formatTimelineTime } from '../utils/formatters';
-import { MAP_COLORS } from '../styles/mapColors';
+import { MAP_COLORS, type MapPinStyle } from '../styles/mapColors';
 
 interface TripMapProps {
   destination: Destination;
@@ -288,49 +288,33 @@ export default function TripMap({
                   return false;
                 });
 
-                // Distinct CircleMarker styling per place type aligned with warm @48 tokens
-                let color: string = MAP_COLORS.defaultPin.color;
-                let fillColor: string = MAP_COLORS.defaultPin.fillColor;
-                let radius = 8;
-                let fillOpacity = 0.9;
+                // Distinct CircleMarker styling per place type (non-verdict palette + varied size/ring/fill)
+                let pinStyle: MapPinStyle = MAP_COLORS.defaultPin;
 
                 if (isOrigin) {
-                  color = MAP_COLORS.origin.color;
-                  fillColor = MAP_COLORS.origin.fillColor;
-                  radius = 10;
+                  pinStyle = MAP_COLORS.origin;
                 } else if (isDestination) {
-                  color = MAP_COLORS.destination.color;
-                  fillColor = MAP_COLORS.destination.fillColor;
-                  radius = 11;
+                  pinStyle = MAP_COLORS.destination;
                 } else if (isPitstop) {
-                  color = isSelectedPitstop
-                    ? MAP_COLORS.pitstopSelected.color
-                    : MAP_COLORS.pitstopUnselected.color;
-                  fillColor = isSelectedPitstop
-                    ? MAP_COLORS.pitstopSelected.fillColor
-                    : MAP_COLORS.pitstopUnselected.fillColor;
-                  radius = isSelectedPitstop ? 10 : 7;
-                  fillOpacity = isSelectedPitstop ? 0.95 : 0.7;
+                  pinStyle = isSelectedPitstop
+                    ? MAP_COLORS.pitstopSelected
+                    : MAP_COLORS.pitstopUnselected;
                 } else if (isAttraction) {
-                  color = MAP_COLORS.attraction.color;
-                  fillColor = MAP_COLORS.attraction.fillColor;
-                  radius = 9;
+                  pinStyle = MAP_COLORS.attraction;
                 } else if (isStay) {
-                  color = MAP_COLORS.stay.color;
-                  fillColor = MAP_COLORS.stay.fillColor;
-                  radius = 8;
+                  pinStyle = MAP_COLORS.stay;
                 }
 
                 return (
                   <CircleMarker
                     key={place.id}
                     center={[place.latitude, place.longitude]}
-                    radius={radius}
+                    radius={pinStyle.radius}
                     pathOptions={{
-                      color,
-                      fillColor,
-                      fillOpacity,
-                      weight: 2.5,
+                      color: pinStyle.color,
+                      fillColor: pinStyle.fillColor,
+                      fillOpacity: pinStyle.fillOpacity,
+                      weight: pinStyle.weight,
                     }}
                   >
                     <Popup className="at48-marker-popup">
@@ -340,13 +324,13 @@ export default function TripMap({
                           <span
                             className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                               isOrigin
-                                ? 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-ink text-white'
                                 : isDestination
                                 ? 'bg-surface-peach-strong text-brand-strong'
                                 : isPitstop
-                                ? 'bg-amber-100 text-amber-900'
-                                : isStay
                                 ? 'bg-surface-sage text-ink'
+                                : isStay
+                                ? 'bg-surface-peach text-ink'
                                 : 'bg-surface-peach text-brand-strong'
                             }`}
                           >
@@ -375,7 +359,7 @@ export default function TripMap({
                               onClick={() => onTogglePitstop(place.pitstopId!)}
                               className={`w-full rounded-md px-2.5 py-1.5 font-bold text-xs transition-colors cursor-pointer ${
                                 isSelectedPitstop
-                                  ? 'border border-amber-600 bg-amber-600 text-white hover:bg-amber-700'
+                                  ? 'border border-sage-strong bg-sage-strong text-white hover:bg-sage-hover'
                                   : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
                               }`}
                             >
@@ -425,7 +409,7 @@ export default function TripMap({
                         {place.type}
                       </span>
                       {isSelected && (
-                        <span className="rounded bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.2 text-[10px] font-bold">
+                        <span className="rounded bg-surface-sage text-ink border border-border px-1.5 py-0.2 text-[10px] font-bold">
                           Selected Pitstop
                         </span>
                       )}
@@ -449,7 +433,7 @@ export default function TripMap({
                       onClick={() => onTogglePitstop(place.pitstopId!)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-amber-600 text-white hover:bg-amber-700'
+                          ? 'bg-sage-strong text-white hover:bg-sage-hover'
                           : 'bg-white border border-border text-ink hover:bg-surface-cream'
                       }`}
                     >

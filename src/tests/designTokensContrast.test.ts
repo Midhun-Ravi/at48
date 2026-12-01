@@ -141,28 +141,28 @@ const KNOWN_CONTRAST_ISSUES: Array<ContrastPair & { reason: string }> = [
     reason: 'fixed in Phase 3',
   },
   {
-    label: 'status-warning (#D97706) on verdict-tight-bg (~3.08:1)',
+    label: 'status-warning (#D97706) on verdict-tight-bg (3.07:1)',
     fg: '--color-status-warning',
     bg: '--color-verdict-tight-bg',
     reason: 'fixed in Phase 3',
   },
   {
-    label: 'white on status-warning (#D97706) button (~3.19:1)',
+    label: 'white on status-warning (#D97706) button (3.19:1)',
     fg: '#FFFFFF',
     bg: '--color-status-warning',
     reason: 'fixed in Phase 3',
   },
   {
-    label: 'status-success-bright (#0E8A50) on verdict-comfortable-bg (~4.12:1)',
+    label: 'status-success-bright (#0E8A50) on verdict-comfortable-bg (4.18:1)',
     fg: '--color-status-success-bright',
     bg: '--color-verdict-comfortable-bg',
     reason: 'fixed in Phase 3',
   },
   {
-    label: 'white on whatsapp (#25D366) button (~1.95:1)',
+    label: 'white on whatsapp (#25D366) button (1.98:1 -> Phase 3/6e #0B1F1A text 8.64:1)',
     fg: '#FFFFFF',
     bg: '--color-whatsapp',
-    reason: 'fixed in Phase 3',
+    reason: 'fixed in Phase 3/6e with dark ink #0B1F1A',
   },
 ];
 

@@ -29,11 +29,11 @@
 | `--color-surface-sage` | `#E4ECE5` | Free-time slot tint |
 | `--color-border` / `-subtle` / `-strong` | `#EADBCE` / `#D1BFB0` / `#CFBCAC` | Hairline borders and tactile secondary bevels |
 | `--color-sage` | `#A3B5A4` | **Decorative only** (`2.0:1`) — scenic hills and verdict indicator dot; never text |
-| `--color-sage-strong` / `-hover` / `-pressed` / `-depth` | `#5F7B6B` / `#4E6759` / `#485E52` / `#394C41` | Dark sage controls (`4.82:1` white-on-fill) |
+| `--color-sage-strong` / `-hover` / `-pressed` / `-depth` | `#5F7B6B` / `#4E6759` / `#485E52` / `#394C41` | Dark sage controls (`4.63:1` white-on-fill) |
 | `--color-scenic-mid` / `--color-scenic-fore` | `#8EA38F` / `#E6D3C3` | **Decorative only** SVG gradient stops in `ScenicBackground` |
-| `--color-verdict-comfortable` / `-bg` / `-border` | `#166534` / `#ECFDF5` / `#A7F3D0` | Comfortable feasibility status |
-| `--color-verdict-tight` / `-bg` / `-border` | `#92400E` / `#FFFBEB` / `#FDE68A` | Tight margin / curfew warning status |
-| `--color-verdict-blocker` / `-bg` / `-border` | `#9F1239` / `#FFF1F2` / `#FECDD3` | Not Recommended / schedule blocker status |
+| `--color-verdict-comfortable` / `-bg` / `-border` | `#166534` / `#ECFDF5` / `#A7F3D0` | Comfortable feasibility status (`6.77:1`) |
+| `--color-verdict-tight` / `-bg` / `-border` | `#92400E` / `#FFFBEB` / `#FDE68A` | Tight margin / curfew warning status (`6.84:1`) |
+| `--color-verdict-blocker` / `-bg` / `-border` | `#9F1239` / `#FFF1F2` / `#FECDD3` | Not Recommended / schedule blocker status (`7.30:1`) |
 | `--color-whatsapp` / `--color-whatsapp-hover` | `#25D366` / `#20BA5A` | Third-party WhatsApp handoff CTA |
 
 > [!WARNING]
@@ -41,8 +41,10 @@
 > - `--color-muted` (`#5E6F6A`) on `--color-surface-peach-strong` (`#F8E1D2`) = **4.22:1** (< 4.5:1)
 > - `--color-brand-strong` (`#B04D27`) on `--color-surface-peach-strong` (`#F8E1D2`) = **4.24:1** (< 4.5:1)
 > - `--color-muted-legacy` (`#6B7C77`) on card/cream/peach = **4.40 / 4.15 / 3.97:1** (< 4.5:1)
-> - `--color-brand` (`#C65B32`) text on card/cream/peach & white-on-`#C65B32` CTA = **4.25 / 4.01 / 3.84:1** (< 4.5:1)
-> - `--color-status-warning` (`#D97706`) text/white-on-warning = **3.08–3.19:1**, `--color-status-success-bright` (`#0E8A50`) on emerald-50 = **~4.12:1**, and white-on-`--color-whatsapp` (`#25D366`) = **~1.95:1**
+> - `--color-brand` (`#C65B32`) text on card/cream/peach & white-on-`#C65B32` CTA = **4.25 / 4.01 / 3.84 / 4.25:1** (< 4.5:1)
+> - `--color-status-warning` (`#D97706`) on `--color-verdict-tight-bg` (`#FFFBEB`) = **3.07:1** (`GroupSizePicker` badge), `--color-status-warning` on `--color-surface-card` (`#FFFFFF`) = **3.19:1** (`HowItWorksAnimation`), and white on `--color-status-warning` = **3.19:1** (`TactileButton` warning)
+> - `--color-status-success-bright` (`#0E8A50`) on `--color-verdict-comfortable-bg` (`#ECFDF5`) = **4.18:1** (`GroupSizePicker` Single Car badge)
+> - White text (`#FFFFFF`) on WhatsApp green (`#25D366`) = **1.98:1**; keep brand green as fill and fix in **Phase 3/6e** with dark ink text `#0B1F1A` (**8.64:1**)
 > - All tracked honestly in `src/tests/designTokensContrast.test.ts` (`KNOWN_CONTRAST_ISSUES`) and scheduled for Phase 3 resolution.
 
 ---

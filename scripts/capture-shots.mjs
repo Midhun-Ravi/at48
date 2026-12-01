@@ -98,10 +98,8 @@ async function disableAnimationsAndWaitForAssets(page) {
   await page.addStyleTag({
     content: `
       *, *::before, *::after {
-        animation-duration: 0s !important;
-        animation-delay: 0s !important;
-        transition-duration: 0s !important;
-        transition-delay: 0s !important;
+        animation: none !important;
+        transition: none !important;
         scroll-behavior: auto !important;
       }
     `,
@@ -126,9 +124,16 @@ async function disableAnimationsAndWaitForAssets(page) {
           setTimeout(resolve, 4000);
         });
       }
+      if (typeof img.decode === 'function') {
+        await img.decode().catch(() => {});
+      }
     }
 
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     window.scrollTo(0, 0);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
 }
 
@@ -172,11 +177,13 @@ async function waitForLeafletMap(page, networkLog, isMobileWidth) {
   }
 
   // Collapse mobile map again if it was toggled open just to check load? Wait: keeping mobile schedule clean or open?
-  // Note: on mobile, ScheduleScreen starts with map collapsed; keep default initial state for route screenshot!
+  // Collapse mobile map back to default state and reset scroll cleanly before asset wait
   if (isMobileWidth) {
     const hideMapBtn = page.getByRole('button', { name: /Hide Map/i }).first();
     if (await hideMapBtn.count()) {
       await hideMapBtn.click().catch(() => {});
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(100);
     }
   }
 
@@ -219,8 +226,22 @@ export async function runCaptureSession({ onCapture }) {
           deviceScaleFactor: vp.deviceScaleFactor,
           hasTouch: vp.hasTouch,
           isMobile: vp.isMobile,
+          reducedMotion: 'reduce',
           locale: 'en-IN',
           timezoneId: 'Asia/Kolkata',
+        });
+
+        await context.addInitScript(() => {
+          const injectFreeze = () => {
+            if (document.getElementById('shots-freeze-style')) return;
+            const style = document.createElement('style');
+            style.id = 'shots-freeze-style';
+            style.textContent =
+              '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}';
+            (document.head || document.documentElement).appendChild(style);
+          };
+          if (document.head || document.documentElement) injectFreeze();
+          else document.addEventListener('DOMContentLoaded', injectFreeze, { once: true });
         });
 
         await context.clock.install({ time: FROZEN_TIME });

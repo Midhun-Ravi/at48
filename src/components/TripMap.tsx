@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import L from 'leaflet';
 import type { LatLngBoundsExpression } from 'leaflet';
-import { CircleMarker, MapContainer, Popup, TileLayer, Polyline, useMap } from 'react-leaflet';
+import { CircleMarker, MapContainer, Popup, TileLayer, Polyline, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 
 import type { Destination, FeasibilityResult, UserConstraints } from '../types';
@@ -317,6 +317,16 @@ export default function TripMap({
                       weight: pinStyle.weight,
                     }}
                   >
+                    {isOrigin && (
+                      <Tooltip permanent direction="top" offset={[0, -10]} className="at48-pin-label">
+                        Start
+                      </Tooltip>
+                    )}
+                    {isSelectedPitstop && (
+                      <Tooltip permanent direction="top" offset={[0, -10]} className="at48-pin-label">
+                        {place.shortName}
+                      </Tooltip>
+                    )}
                     <Popup className="at48-marker-popup">
                       <div className="p-1 space-y-1.5 max-w-xs text-xs text-slate-800">
                         <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">

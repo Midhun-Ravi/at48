@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MAP_COLORS } from '../styles/mapColors';
 import { resolveThemeToken } from './helpers/themeTokens';
@@ -28,10 +30,15 @@ describe('Map Colour Tokens Sync Gate', () => {
     expect(MAP_COLORS.defaultPin.fillColor).toBe(resolveThemeToken('--color-surface-cream'));
   });
 
-  it('maintains distinct sizes and hollow/solid shapes so pins stay distinguishable without colour', () => {
+  it('maintains distinct sizes, hollow/solid shapes, and permanent Start/pitstop labels so pins stay distinguishable without colour', () => {
     expect(MAP_COLORS.destination.radius).toBeGreaterThan(MAP_COLORS.pitstopSelected.radius);
     expect(MAP_COLORS.pitstopSelected.radius).toBeGreaterThan(MAP_COLORS.pitstopUnselected.radius);
     expect(MAP_COLORS.pitstopUnselected.fillOpacity).toBe(0);
     expect(MAP_COLORS.origin.fillOpacity).toBe(1);
+    expect(MAP_COLORS.origin.radius).not.toBe(MAP_COLORS.pitstopSelected.radius);
+
+    const tripMapSrc = fs.readFileSync(path.resolve(__dirname, '../components/TripMap.tsx'), 'utf8');
+    expect(tripMapSrc).toMatch(/isOrigin[\s\S]*?<Tooltip\s+permanent[\s\S]*?>\s*Start\s*<\/Tooltip>/);
+    expect(tripMapSrc).toMatch(/isSelectedPitstop[\s\S]*?<Tooltip\s+permanent[\s\S]*?>\s*\{place\.shortName\}\s*<\/Tooltip>/);
   });
 });

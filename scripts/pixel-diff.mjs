@@ -1,17 +1,24 @@
 /**
  * Re-captures lossless screenshots in memory using the shared capture routine from
- * `scripts/capture-shots.mjs` and diffs them pixel-by-pixel against `../at48-shots-originals/before/*.png`,
- * masking interactive `.leaflet-container` map tiles.
+ * `scripts/capture-shots.mjs` and diffs them pixel-by-pixel against a baseline folder
+ * (default `../at48-shots-originals/before`), masking interactive `.leaflet-container` map tiles.
  *
  * Usage:
- *   node scripts/pixel-diff.mjs
+ *   node scripts/pixel-diff.mjs                  # diff current dist/ vs ../at48-shots-originals/before
+ *   node scripts/pixel-diff.mjs --baseline=DIR   # diff current dist/ vs DIR
+ *   node scripts/pixel-diff.mjs --self-check     # capture twice on same build and assert 0-px noise floor
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { runCaptureSession } from './capture-shots.mjs';
 
-const ORIGINALS_DIR = path.resolve(process.cwd(), '../at48-shots-originals/before');
+const args = process.argv.slice(2);
+const baselineArg = args.find(a => a.startsWith('--baseline='));
+const selfCheck = args.includes('--self-check');
+const ORIGINALS_DIR = baselineArg
+  ? path.resolve(process.cwd(), baselineArg.slice('--baseline='.length))
+  : path.resolve(process.cwd(), '../at48-shots-originals/before');
 const CHANNEL_TOLERANCE = 3;
 
 function isMasked(x, y, masks) {
@@ -21,15 +28,10 @@ function isMasked(x, y, masks) {
   return false;
 }
 
-async function diffFrame({ name, deviceScaleFactor, pngBuffer, masks }) {
-  const baselinePath = path.join(ORIGINALS_DIR, `${name}.png`);
-  if (!fs.existsSync(baselinePath)) {
-    return { name, error: `Missing baseline: ${baselinePath}` };
-  }
-
+async function diffBuffers(name, deviceScaleFactor, curPngBuffer, basePngBuffer, masks) {
   const [cur, base] = await Promise.all([
-    sharp(pngBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
-    sharp(baselinePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
+    sharp(curPngBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
+    sharp(basePngBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
   ]);
 
   if (cur.info.width !== base.info.width || cur.info.height !== base.info.height) {
@@ -86,15 +88,8 @@ async function diffFrame({ name, deviceScaleFactor, pngBuffer, masks }) {
   };
 }
 
-async function main() {
-  const results = [];
-  await runCaptureSession({
-    onCapture: async frame => {
-      results.push(await diffFrame(frame));
-    },
-  });
-
-  console.log('\nLossless Pixel Diff Report (vs ../at48-shots-originals/before/*.png):');
+function printReport(title, results) {
+  console.log(`\n${title}:`);
   console.log('View                             | Changed px |   Diff % | Masked | BBox (CSS px)');
   console.log('---------------------------------|------------|----------|--------|------------------------');
   for (const r of results) {
@@ -109,6 +104,49 @@ async function main() {
       );
     }
   }
+}
+
+async function main() {
+  if (selfCheck) {
+    const run1 = new Map();
+    await runCaptureSession({
+      onCapture: async frame => {
+        run1.set(frame.name, frame.pngBuffer);
+      },
+    });
+    const results = [];
+    await runCaptureSession({
+      onCapture: async frame => {
+        const baseBuf = run1.get(frame.name);
+        if (!baseBuf) {
+          results.push({ name: frame.name, error: 'Missing from Run 1' });
+        } else {
+          results.push(
+            await diffBuffers(frame.name, frame.deviceScaleFactor, frame.pngBuffer, baseBuf, frame.masks)
+          );
+        }
+      },
+    });
+    printReport('Self-Check Noise Floor (Run 2 vs Run 1 on identical build)', results);
+    return;
+  }
+
+  const results = [];
+  await runCaptureSession({
+    onCapture: async frame => {
+      const baselinePath = path.join(ORIGINALS_DIR, `${frame.name}.png`);
+      if (!fs.existsSync(baselinePath)) {
+        results.push({ name: frame.name, error: `Missing baseline: ${baselinePath}` });
+        return;
+      }
+      const baseBuf = fs.readFileSync(baselinePath);
+      results.push(
+        await diffBuffers(frame.name, frame.deviceScaleFactor, frame.pngBuffer, baseBuf, frame.masks)
+      );
+    },
+  });
+
+  printReport(`Lossless Pixel Diff Report (vs ${path.relative(process.cwd(), ORIGINALS_DIR)})`, results);
 }
 
 main().catch(err => {

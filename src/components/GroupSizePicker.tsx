@@ -58,7 +58,7 @@ export default function GroupSizePicker({
       return {
         type: '1 Large SUV (6-Seater)',
         badge: 'Large SUV',
-        badgeColor: 'bg-blue-50 text-[#176EA8] border-blue-200',
+        badgeColor: 'bg-surface-peach-strong text-ink border-border',
         note: 'Single large vehicle arrangement (e.g. Innova / Safari). 1x vehicle fuel and toll calculations apply.',
         vehicleCount: 1,
       };

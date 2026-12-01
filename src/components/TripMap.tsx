@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import type { Destination, FeasibilityResult, UserConstraints } from '../types';
 import { getPlacesForDestination, type RoutePlace } from '../data/routePlaces';
 import { formatDuration, formatTimelineTime } from '../utils/formatters';
+import { MAP_COLORS } from '../styles/mapColors';
 
 interface TripMapProps {
   destination: Destination;
@@ -172,32 +173,32 @@ export default function TripMap({
   }, [destination.name, selectedPitstops, places]);
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[#E1ECF2] bg-white p-4 sm:p-5 shadow-sm text-[#193953]">
+    <div className="space-y-3 rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-sm text-ink">
       {/* Header and Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-[#193953]">Interactive Trip Route & Stops</h2>
+            <h2 className="text-lg font-bold text-ink">Interactive Trip Route & Stops</h2>
             <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
               Verified Pins
             </span>
             {routeState.status === 'success' && (
-              <span className="rounded-full bg-[#DDF0F6] border border-[#176EA8]/30 px-2.5 py-0.5 text-xs font-bold text-[#176EA8]">
+              <span className="rounded-full bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-bold text-brand-strong">
                 🛣️ Road Geometry
               </span>
             )}
           </div>
-          <p className="text-xs text-[#5A7184]">
+          <p className="text-xs text-muted">
             Geographically grounded markers for origin, destination, attractions, and highway stops.
           </p>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <div className="inline-flex rounded-lg border border-[#E1ECF2] bg-[#F4F9FC] p-0.5">
+          <div className="inline-flex rounded-lg border border-border bg-surface-peach p-0.5">
             <button
               onClick={() => setViewMode('map')}
               className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
-                viewMode === 'map' ? 'bg-[#C65B32] text-white shadow-xs' : 'text-[#6B7C77] hover:text-[#344F48]'
+                viewMode === 'map' ? 'bg-brand text-white shadow-xs' : 'text-muted-legacy hover:text-ink'
               }`}
             >
               Map View
@@ -205,7 +206,7 @@ export default function TripMap({
             <button
               onClick={() => setViewMode('list')}
               className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
-                viewMode === 'list' ? 'bg-[#C65B32] text-white shadow-xs' : 'text-[#6B7C77] hover:text-[#344F48]'
+                viewMode === 'list' ? 'bg-brand text-white shadow-xs' : 'text-muted-legacy hover:text-ink'
               }`}
             >
               Stop List
@@ -216,19 +217,19 @@ export default function TripMap({
 
       {/* Road Geometry or Fallback Notification Badge */}
       {routeState.status === 'success' && routeState.distanceKm && (
-        <div className="rounded-xl bg-[#FAF2EB] border border-[#EADBCE] p-2.5 text-xs text-[#344F48] flex items-center justify-between">
+        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-ink flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span>🛣️</span>
             <span>
               <strong>Road Route via OSRM:</strong> ~{routeState.distanceKm} km · ~{formatDuration(routeState.durationMinutes ?? 0)} driving time
             </span>
           </div>
-          <span className="text-[11px] text-[#6B7C77]">OpenStreetMap Road Graph</span>
+          <span className="text-[11px] text-muted-legacy">OpenStreetMap Road Graph</span>
         </div>
       )}
 
       {routeState.status === 'fallback' && (
-        <div className="rounded-xl bg-[#FAF2EB] border border-[#EADBCE] p-2.5 text-xs text-[#6B7C77] flex items-center justify-between">
+        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-muted-legacy flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span>📍</span>
             <span>
@@ -240,12 +241,12 @@ export default function TripMap({
 
       {/* Map View */}
       {viewMode === 'map' && !tileError && (
-        <div className="relative w-full overflow-hidden rounded-xl border border-[#EADBCE] bg-[#FAF2EB]">
+        <div className="relative w-full overflow-hidden rounded-xl border border-border bg-surface-peach">
           <div className="h-72 sm:h-96 w-full">
             <MapContainer
               bounds={bounds}
               scrollWheelZoom={false}
-              className="h-full w-full z-0 text-[#344F48]"
+              className="h-full w-full z-0 text-ink"
               style={{ minHeight: '280px' }}
             >
               <TileLayer
@@ -264,7 +265,7 @@ export default function TripMap({
                 <Polyline
                   positions={routeState.geometry}
                   pathOptions={{
-                    color: '#C65B32',
+                    color: MAP_COLORS.routePolyline,
                     weight: 4.5,
                     opacity: 0.85,
                     lineJoin: 'round',
@@ -287,32 +288,36 @@ export default function TripMap({
                   return false;
                 });
 
-                // Distinct CircleMarker styling per place type using Coastal Explorer palette
-                let color = '#5A7184';
-                let fillColor = '#E1ECF2';
+                // Distinct CircleMarker styling per place type aligned with warm @48 tokens
+                let color: string = MAP_COLORS.defaultPin.color;
+                let fillColor: string = MAP_COLORS.defaultPin.fillColor;
                 let radius = 8;
                 let fillOpacity = 0.9;
 
                 if (isOrigin) {
-                  color = '#065f46';
-                  fillColor = '#10b981';
+                  color = MAP_COLORS.origin.color;
+                  fillColor = MAP_COLORS.origin.fillColor;
                   radius = 10;
                 } else if (isDestination) {
-                  color = '#176EA8';
-                  fillColor = '#193953';
+                  color = MAP_COLORS.destination.color;
+                  fillColor = MAP_COLORS.destination.fillColor;
                   radius = 11;
                 } else if (isPitstop) {
-                  color = isSelectedPitstop ? '#b45309' : '#5A7184';
-                  fillColor = isSelectedPitstop ? '#FF9870' : '#E1ECF2';
+                  color = isSelectedPitstop
+                    ? MAP_COLORS.pitstopSelected.color
+                    : MAP_COLORS.pitstopUnselected.color;
+                  fillColor = isSelectedPitstop
+                    ? MAP_COLORS.pitstopSelected.fillColor
+                    : MAP_COLORS.pitstopUnselected.fillColor;
                   radius = isSelectedPitstop ? 10 : 7;
                   fillOpacity = isSelectedPitstop ? 0.95 : 0.7;
                 } else if (isAttraction) {
-                  color = '#6d28d9';
-                  fillColor = '#a855f7';
+                  color = MAP_COLORS.attraction.color;
+                  fillColor = MAP_COLORS.attraction.fillColor;
                   radius = 9;
                 } else if (isStay) {
-                  color = '#0e7490';
-                  fillColor = '#06b6d4';
+                  color = MAP_COLORS.stay.color;
+                  fillColor = MAP_COLORS.stay.fillColor;
                   radius = 8;
                 }
 
@@ -337,12 +342,12 @@ export default function TripMap({
                               isOrigin
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : isDestination
-                                ? 'bg-blue-100 text-blue-800'
+                                ? 'bg-surface-peach-strong text-brand-strong'
                                 : isPitstop
                                 ? 'bg-amber-100 text-amber-900'
                                 : isStay
-                                ? 'bg-cyan-100 text-cyan-800'
-                                : 'bg-purple-100 text-purple-800'
+                                ? 'bg-surface-sage text-ink'
+                                : 'bg-surface-peach text-brand-strong'
                             }`}
                           >
                             {place.type}
@@ -382,7 +387,7 @@ export default function TripMap({
                             href={place.sourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[11px] text-blue-600 hover:underline"
+                            className="text-[11px] text-brand-strong hover:underline"
                           >
                             View OpenStreetMap Source ↗
                           </a>
@@ -399,14 +404,14 @@ export default function TripMap({
 
       {/* Fallback View if Tile Error or List Mode */}
       {(viewMode === 'list' || tileError) && (
-        <div className="space-y-2 rounded-xl border border-[#E1ECF2] bg-[#F4F9FC] p-3 text-xs">
+        <div className="space-y-2 rounded-xl border border-border bg-surface-peach p-3 text-xs">
           {tileError && (
             <div className="rounded-lg bg-amber-50 border border-amber-200 p-2 text-amber-800 mb-2">
               ⚠️ Map tiles are currently unavailable offline. Showing verified coordinate stop list below:
             </div>
           )}
 
-          <div className="divide-y divide-[#E1ECF2]">
+          <div className="divide-y divide-border">
             {places.map(place => {
               const isPitstop = place.type === 'pitstop';
               const isSelected = isPitstop && place.pitstopId && selectedPitstops.includes(place.pitstopId);
@@ -415,8 +420,8 @@ export default function TripMap({
                 <div key={place.id} className="py-2.5 flex items-start justify-between gap-2">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <strong className="text-sm font-bold text-[#193953]">{place.name}</strong>
-                      <span className="rounded bg-white border border-[#E1ECF2] px-1.5 py-0.2 text-[10px] uppercase font-bold text-[#5A7184]">
+                      <strong className="text-sm font-bold text-ink">{place.name}</strong>
+                      <span className="rounded bg-white border border-border px-1.5 py-0.2 text-[10px] uppercase font-bold text-muted">
                         {place.type}
                       </span>
                       {isSelected && (
@@ -425,14 +430,14 @@ export default function TripMap({
                         </span>
                       )}
                     </div>
-                    {place.address && <p className="text-[11px] text-[#5A7184]">{place.address}</p>}
-                    <p className="text-[10px] text-[#5A7184]">
+                    {place.address && <p className="text-[11px] text-muted">{place.address}</p>}
+                    <p className="text-[10px] text-muted">
                       Coordinates: {place.latitude.toFixed(4)}°N, {place.longitude.toFixed(4)}°E ·{' '}
                       <a
                         href={place.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#176EA8] underline"
+                        className="text-brand-strong underline"
                       >
                         OSM Source
                       </a>
@@ -445,7 +450,7 @@ export default function TripMap({
                       className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-amber-600 text-white hover:bg-amber-700'
-                          : 'bg-white border border-[#E1ECF2] text-[#193953] hover:bg-slate-50'
+                          : 'bg-white border border-border text-ink hover:bg-surface-cream'
                       }`}
                     >
                       {isSelected ? '✓ Remove' : '+ Add'}
@@ -459,8 +464,8 @@ export default function TripMap({
       )}
 
       {/* Footer Directions Link */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E1ECF2] text-xs">
-        <span className="text-[#5A7184]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border text-xs">
+        <span className="text-muted">
           {places.length} verified places mapped along the {destination.routeName} corridor.
         </span>
 
@@ -468,7 +473,7 @@ export default function TripMap({
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-bold text-[#176EA8] hover:underline flex items-center gap-1"
+          className="font-bold text-brand-strong hover:underline flex items-center gap-1"
         >
           <span>🗺️</span> Open Google Maps Directions ({waypoints.length} stops) ↗
         </a>

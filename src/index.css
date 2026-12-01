@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
 @theme {
-  --color-warm-bg: #FFF7F0;
-  --color-warm-card: #FFFFFF;
-  --color-warm-card-subtle: #FAF2EB;
-  --color-warm-text: #344F48;
-  --color-warm-muted: #6B7C77;
-  --color-warm-terracotta: #C65B32;
-  --color-warm-terracotta-hover: #B04E27;
-  --color-warm-peach: #F8E1D2;
-  --color-warm-peach-border: #EADBCE;
-  --color-warm-forest: #344F48;
-  --color-warm-forest-hover: #273D37;
-  --color-warm-sage: #A3B5A4;
-  --color-warm-sage-dark: #5F7B6B;
-  --color-warm-border: #EADBCE;
+  /* ==========================================================================
+     @48 Design System — Colour Tokens (Phase 1: Colours Only)
+     Source of truth for all palette, surface, border, and verdict colours.
+     Radius, shadow, spacing, and type-scale tokens are deferred to Phase 2/5
+     with non-colliding names so Tailwind v4 defaults stay unchanged.
+     ========================================================================== */
+
+  /* Brand & Accent */
+  --color-brand: #C65B32;               /* Large decorative shapes, underline, active borders */
+  --color-brand-strong: #B04D27;        /* Accessible WCAG AA CTA fill & terracotta text */
+  --color-brand-hover-legacy: #B04E27;  /* Legacy hover hex kept for Phase 1 parity -> Phase 3 */
+  --color-brand-depth: #8D3817;         /* Tactile 3D button bevel edge */
+
+  /* Ink & Muted Neutrals */
+  --color-ink: #344F48;                 /* Primary forest ink text & dark button fill */
+  --color-ink-hover: #273D37;           /* Hover shade for dark ink controls */
+  --color-ink-depth: #1A2A26;           /* Tactile bevel edge for dark ink controls */
+  --color-ink-soft: #4A5D57;            /* Secondary body summary ink (CompareScreen) */
+  --color-muted: #5E6F6A;               /* Accessible WCAG AA muted text */
+  --color-muted-legacy: #6B7C77;        /* Legacy muted text kept for Phase 1 parity -> Phase 3 */
+
+  /* Surfaces & Borders */
+  --color-surface-cream: #FFF7F0;       /* App backdrop */
+  --color-surface-card: #FFFFFF;        /* Primary elevated card surface */
+  --color-surface-peach: #FAF2EB;       /* Subtle warm panel surface */
+  --color-surface-peach-strong: #F8E1D2;/* Badge & highlight surface */
+  --color-surface-peach-active: #F2D6C3;/* Pressed ghost surface */
+  --color-surface-sage: #E4ECE5;        /* Available free-time tint */
+  --color-border: #EADBCE;              /* Standard warm hairline border */
+  --color-border-subtle: #D1BFB0;       /* Subtle hover border */
+  --color-border-strong: #CFBCAC;       /* Tactile secondary button bevel */
+
+  /* Decorative Sage & Scenic SVG Stops */
+  --color-sage: #A3B5A4;                /* Decorative only (2.0:1) — never for text */
+  --color-sage-strong: #5F7B6B;         /* Dark sage action / free-time button */
+  --color-sage-hover: #4E6759;          /* Hover shade for dark sage controls */
+  --color-sage-pressed: #485E52;        /* Pressed shade for dark sage controls */
+  --color-sage-depth: #394C41;          /* Tactile bevel edge for sage controls */
+  --color-scenic-mid: #8EA38F;          /* Scenic hill SVG gradient stop (decorative) */
+  --color-scenic-fore: #E6D3C3;         /* Scenic meadow SVG gradient stop (decorative) */
+
+  /* Feasibility Verdicts & Status Accents */
+  --color-verdict-comfortable: #166534;
+  --color-verdict-comfortable-bg: #ECFDF5;
+  --color-verdict-comfortable-border: #A7F3D0;
+  --color-verdict-tight: #92400E;
+  --color-verdict-tight-bg: #FFFBEB;
+  --color-verdict-tight-border: #FDE68A;
+  --color-verdict-blocker: #9F1239;
+  --color-verdict-blocker-bg: #FFF1F2;
+  --color-verdict-blocker-border: #FECDD3;
+
+  --color-status-success: #3D694E;
+  --color-status-success-hover: #30553E;
+  --color-status-success-depth: #203D2A;
+  --color-status-success-bright: #0E8A50;
+  --color-status-warning: #D97706;
+  --color-status-warning-hover: #B45309;
+  --color-status-warning-depth: #823A03;
+  --color-status-danger: #C64032;
+  --color-status-danger-hover: #A83226;
+  --color-status-danger-depth: #782017;
+
+  /* Third-Party Brand Colours (Exact Literals) */
+  --color-whatsapp: #25D366;
+  --color-whatsapp-hover: #20BA5A;
+
+  /* Legacy --color-warm-* Aliases (removed in Phase 3 after colour contrast migration) */
+  --color-warm-bg: var(--color-surface-cream);
+  --color-warm-card: var(--color-surface-card);
+  --color-warm-card-subtle: var(--color-surface-peach);
+  --color-warm-text: var(--color-ink);
+  --color-warm-muted: var(--color-muted-legacy);
+  --color-warm-terracotta: var(--color-brand);
+  --color-warm-terracotta-hover: var(--color-brand-hover-legacy);
+  --color-warm-peach: var(--color-surface-peach-strong);
+  --color-warm-peach-border: var(--color-border);
+  --color-warm-forest: var(--color-ink);
+  --color-warm-forest-hover: var(--color-ink-hover);
+  --color-warm-sage: var(--color-sage);
+  --color-warm-sage-dark: var(--color-sage-strong);
+  --color-warm-border: var(--color-border);
 }
 
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #344F48;
-  background-color: #FFF7F0;
+  color: var(--color-ink);
+  background-color: var(--color-surface-cream);
 }
 
 html, body {
@@ -28,8 +96,8 @@ html, body {
   padding: 0;
   overflow-x: clip;
   max-width: 100vw;
-  background-color: #FFF7F0;
-  color: #344F48;
+  background-color: var(--color-surface-cream);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
 

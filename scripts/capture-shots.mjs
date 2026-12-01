@@ -16,6 +16,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 
@@ -199,21 +200,12 @@ async function prepareHomeRoute(page) {
   }
 }
 
-async function saveShotAsWebp(page, filepath, fullPage, baseFilename) {
-  const pngBuffer = await page.screenshot({ fullPage, animations: 'disabled' });
-  await sharp(pngBuffer).webp({ quality: 82, effort: 6 }).toFile(filepath);
-  if (ORIGINALS_DIR) {
-    fs.writeFileSync(path.join(ORIGINALS_DIR, `${baseFilename}.png`), pngBuffer);
-  }
-}
-
-async function main() {
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  if (ORIGINALS_DIR) {
-    fs.mkdirSync(ORIGINALS_DIR, { recursive: true });
-  }
+/**
+ * Runs the shared Playwright screenshot capture session over the built `dist/` bundle,
+ * invoking `onCapture({ name, width, deviceScaleFactor, pngBuffer, masks })` for all 30 views.
+ */
+export async function runCaptureSession({ onCapture }) {
   const server = startPreviewServer();
-  const capturedFiles = [];
   const mapReports = [];
 
   try {
@@ -285,10 +277,31 @@ async function main() {
 
           await disableAnimationsAndWaitForAssets(page);
 
+          const masks = await page.evaluate(scale => {
+            const boxes = [];
+            document.querySelectorAll('.leaflet-container').forEach(el => {
+              const r = el.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0) {
+                boxes.push({
+                  x1: Math.floor((r.left + window.scrollX) * scale),
+                  y1: Math.floor((r.top + window.scrollY) * scale),
+                  x2: Math.ceil((r.right + window.scrollX) * scale),
+                  y2: Math.ceil((r.bottom + window.scrollY) * scale),
+                });
+              }
+            });
+            return boxes;
+          }, vp.deviceScaleFactor);
+
           const baseFilename = `${route.name}-${vp.width}`;
-          const filepath = path.join(OUT_DIR, `${baseFilename}.webp`);
-          await saveShotAsWebp(page, filepath, true, baseFilename);
-          capturedFiles.push(filepath);
+          const pngBuffer = await page.screenshot({ fullPage: true, animations: 'disabled' });
+          await onCapture({
+            name: baseFilename,
+            width: vp.width,
+            deviceScaleFactor: vp.deviceScaleFactor,
+            pngBuffer,
+            masks,
+          });
 
           // Capture Schedule modals on 375 and 390 (organizer view)
           if (
@@ -318,9 +331,14 @@ async function main() {
               await mc.locator.click();
               await page.waitForTimeout(150);
               const modalBase = `${mc.name}-${vp.width}`;
-              const modalFile = path.join(OUT_DIR, `${modalBase}.webp`);
-              await saveShotAsWebp(page, modalFile, false, modalBase);
-              capturedFiles.push(modalFile);
+              const modalBuffer = await page.screenshot({ fullPage: false, animations: 'disabled' });
+              await onCapture({
+                name: modalBase,
+                width: vp.width,
+                deviceScaleFactor: vp.deviceScaleFactor,
+                pngBuffer: modalBuffer,
+                masks: [],
+              });
               await page.getByRole('button', { name: mc.closeName }).last().click();
               await page.waitForTimeout(100);
             }
@@ -337,6 +355,27 @@ async function main() {
   } finally {
     server.kill('SIGTERM');
   }
+
+  return mapReports;
+}
+
+async function main() {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  if (ORIGINALS_DIR) {
+    fs.mkdirSync(ORIGINALS_DIR, { recursive: true });
+  }
+  const capturedFiles = [];
+
+  const mapReports = await runCaptureSession({
+    onCapture: async ({ name, pngBuffer }) => {
+      const filepath = path.join(OUT_DIR, `${name}.webp`);
+      await sharp(pngBuffer).webp({ quality: 82, effort: 6 }).toFile(filepath);
+      if (ORIGINALS_DIR) {
+        fs.writeFileSync(path.join(ORIGINALS_DIR, `${name}.png`), pngBuffer);
+      }
+      capturedFiles.push(filepath);
+    },
+  });
 
   let totalBytes = 0;
   for (const f of capturedFiles) {
@@ -363,7 +402,9 @@ async function main() {
   }
 }
 
-main().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}

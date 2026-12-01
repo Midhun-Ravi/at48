@@ -41,9 +41,17 @@ describe('Page 4 Calm Review & Release Readiness', () => {
     expect(reviewSrc).toContain('Route & Planned Places');
     expect(reviewSrc).toContain('Plain-Text Messaging Summary');
 
-    // Confirm Vehicle Fleet and Day-by-Day Itinerary start collapsed by default (no open attribute)
-    expect(reviewSrc).not.toContain('Section D: Progressive Disclosure Accordion 1 - Vehicle Fleet & Cost Sharing */}\n      <details className="group rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-5 sm:p-6 shadow-sm" open>');
-    expect(reviewSrc).not.toContain('Section E: Progressive Disclosure Accordion 2 - Day-by-Day Itinerary Review */}\n      <details className="group rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-5 sm:p-6 shadow-sm" open>');
+    // Confirm Vehicle Fleet and Day-by-Day Itinerary accordions start collapsed by default (no open attribute)
+    const fleetAccordionMatch = reviewSrc.match(
+      /Section D: Progressive Disclosure Accordion 1 - Vehicle Fleet & Cost Sharing[\s\S]*?(<details\b[^>]*>)/
+    );
+    const itineraryAccordionMatch = reviewSrc.match(
+      /Section E: Progressive Disclosure Accordion 2 - Day-by-Day Itinerary Review[\s\S]*?(<details\b[^>]*>)/
+    );
+    expect(fleetAccordionMatch?.[1]).toBeTruthy();
+    expect(itineraryAccordionMatch?.[1]).toBeTruthy();
+    expect(fleetAccordionMatch![1]).not.toMatch(/\bopen(?:\s*=|\s|>|$)/);
+    expect(itineraryAccordionMatch![1]).not.toMatch(/\bopen(?:\s*=|\s|>|$)/);
 
     // Vehicle fleet breakdown
     expect(reviewSrc).toContain('1 Standard Car');

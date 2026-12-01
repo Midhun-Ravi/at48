@@ -1,0 +1,369 @@
+/**
+ * Captures visual regression screenshots for @48 routes and Schedule modals as WebP (quality 82, effort 6).
+ *
+ * Browser strategy:
+ *   1. Launches installed Google Chrome via Playwright (`channel: 'chrome'`).
+ *   2. Falls back to Playwright's bundled Chromium if Chrome is unavailable.
+ *      To install Playwright Chromium on CI or a fresh machine:
+ *        npx playwright install chromium
+ *
+ * Usage:
+ *   npm run shots                                                 # writes WebPs to docs/design/before/
+ *   npm run shots -- docs/design/after                            # writes WebPs to docs/design/after/
+ *   npm run shots -- --originals=../at48-shots-originals/before   # also writes matching lossless PNGs out-of-repo
+ */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { chromium } from 'playwright';
+import sharp from 'sharp';
+
+const FROZEN_TIME = new Date('2026-12-01T12:00:00+05:30');
+const DEMO_DEP = '2026-12-05T08:00';
+const DEMO_RET = '2026-12-06T20:30';
+const DEMO_QUERY = `v=1&mode=group&party=2&dep=${encodeURIComponent(DEMO_DEP)}&ret=${encodeURIComponent(DEMO_RET)}&pace=balanced&budget=6000`;
+const GUEST_QUERY = `${DEMO_QUERY}&org=Midhun&guest=1`;
+
+const DEFAULT_OUT_DIR = path.resolve(process.cwd(), 'docs/design/before');
+const rawArgs = process.argv.slice(2);
+const originalsArg = rawArgs.find(a => a.startsWith('--originals='));
+const positionalOut = rawArgs.find(a => !a.startsWith('--'));
+const OUT_DIR = positionalOut ? path.resolve(process.cwd(), positionalOut) : DEFAULT_OUT_DIR;
+const ORIGINALS_DIR = originalsArg
+  ? path.resolve(process.cwd(), originalsArg.slice('--originals='.length))
+  : null;
+const PREVIEW_PORT = 4188;
+const BASE_URL = `http://127.0.0.1:${PREVIEW_PORT}`;
+
+const VIEWPORTS = [
+  { width: 375, height: 667, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
+  { width: 390, height: 844, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
+  { width: 768, height: 1024, deviceScaleFactor: 1, hasTouch: true, isMobile: false },
+  { width: 1280, height: 800, deviceScaleFactor: 1, hasTouch: false, isMobile: false },
+];
+
+function waitForServer(url, retries = 40) {
+  return new Promise((resolve, reject) => {
+    let attempts = 0;
+    const poll = () => {
+      const req = http.get(url, res => {
+        res.resume();
+        if (res.statusCode && res.statusCode < 500) {
+          resolve();
+        } else if (++attempts > retries) {
+          reject(new Error(`Server responded with ${res.statusCode}`));
+        } else {
+          setTimeout(poll, 250);
+        }
+      });
+      req.on('error', err => {
+        if (++attempts > retries) {
+          reject(new Error(`Preview server unreachable after ${retries} attempts: ${err.message}`));
+        } else {
+          setTimeout(poll, 250);
+        }
+      });
+    };
+    poll();
+  });
+}
+
+function startPreviewServer() {
+  const viteBin = path.resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
+  const distDir = path.resolve(process.cwd(), 'dist');
+  if (!fs.existsSync(distDir)) {
+    throw new Error('dist/ directory is missing. Run "npm run build" before capturing screenshots.');
+  }
+
+  const child = spawn(
+    process.execPath,
+    [viteBin, 'preview', '--host', '127.0.0.1', '--port', String(PREVIEW_PORT), '--strictPort'],
+    { stdio: ['ignore', 'pipe', 'pipe'] }
+  );
+
+  return child;
+}
+
+async function launchBrowser() {
+  try {
+    return await chromium.launch({ channel: 'chrome', headless: true });
+  } catch {
+    return await chromium.launch({ headless: true });
+  }
+}
+
+async function disableAnimationsAndWaitForAssets(page) {
+  await page.addStyleTag({
+    content: `
+      *, *::before, *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+      }
+    `,
+  });
+
+  await page.evaluate(async () => {
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+
+    const imgs = Array.from(document.querySelectorAll('img')).filter(img => {
+      const src = img.getAttribute('src') || '';
+      return !src.includes('tile.openstreetmap.org');
+    });
+
+    for (const img of imgs) {
+      img.scrollIntoView({ behavior: 'instant', block: 'center' });
+      if (!img.complete) {
+        await new Promise(resolve => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+          setTimeout(resolve, 4000);
+        });
+      }
+    }
+
+    window.scrollTo(0, 0);
+  });
+}
+
+async function waitForLeafletMap(page, networkLog, isMobileWidth) {
+  if (isMobileWidth) {
+    const showMapBtn = page.getByRole('button', { name: /Show Map|View Map/i }).first();
+    if (await showMapBtn.count()) {
+      await showMapBtn.click().catch(() => {});
+    }
+  }
+
+  const mapContainer = page.locator('.leaflet-container').first();
+  if ((await mapContainer.count()) === 0) {
+    return { present: false, tilesLoaded: 0, tileErrors: 0, osrmStatus: 'not_rendered' };
+  }
+
+  // Wait up to 6s for OSM tiles and OSRM route text to settle
+  const deadline = Date.now() + 6000;
+  let tilesLoaded = 0;
+  let osrmSettled = false;
+
+  while (Date.now() < deadline) {
+    const status = await page.evaluate(() => {
+      const tileImgs = Array.from(document.querySelectorAll('.leaflet-tile'));
+      const loaded = tileImgs.filter(img => img.complete && img.naturalWidth > 0).length;
+      const bodyText = document.body.innerText;
+      const osrmReady =
+        bodyText.includes('Road Route via OSRM') ||
+        bodyText.includes('Verified Waypoint Pins Active') ||
+        bodyText.includes('Route markers plotted');
+      return { loaded, totalTiles: tileImgs.length, osrmReady };
+    });
+
+    tilesLoaded = status.loaded;
+    osrmSettled = status.osrmReady;
+
+    if (tilesLoaded > 0 && osrmSettled) {
+      break;
+    }
+    await page.waitForTimeout(300);
+  }
+
+  // Collapse mobile map again if it was toggled open just to check load? Wait: keeping mobile schedule clean or open?
+  // Note: on mobile, ScheduleScreen starts with map collapsed; keep default initial state for route screenshot!
+  if (isMobileWidth) {
+    const hideMapBtn = page.getByRole('button', { name: /Hide Map/i }).first();
+    if (await hideMapBtn.count()) {
+      await hideMapBtn.click().catch(() => {});
+    }
+  }
+
+  return {
+    present: true,
+    tilesLoaded,
+    tileErrors: networkLog.tileErrors,
+    osrmFailures: networkLog.osrmFailures,
+    osrmSettled,
+  };
+}
+
+async function prepareHomeRoute(page) {
+  const pauseBtn = page.getByRole('button', { name: /Pause animation/i });
+  if (await pauseBtn.count()) {
+    await pauseBtn.click();
+  }
+  const step1Btn = page.locator('#how-it-works button', { hasText: 'Step 1' }).first();
+  if (await step1Btn.count()) {
+    await step1Btn.click();
+  }
+}
+
+async function saveShotAsWebp(page, filepath, fullPage, baseFilename) {
+  const pngBuffer = await page.screenshot({ fullPage, animations: 'disabled' });
+  await sharp(pngBuffer).webp({ quality: 82, effort: 6 }).toFile(filepath);
+  if (ORIGINALS_DIR) {
+    fs.writeFileSync(path.join(ORIGINALS_DIR, `${baseFilename}.png`), pngBuffer);
+  }
+}
+
+async function main() {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  if (ORIGINALS_DIR) {
+    fs.mkdirSync(ORIGINALS_DIR, { recursive: true });
+  }
+  const server = startPreviewServer();
+  const capturedFiles = [];
+  const mapReports = [];
+
+  try {
+    await waitForServer(`${BASE_URL}/`);
+    const browser = await launchBrowser();
+
+    try {
+      for (const vp of VIEWPORTS) {
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          deviceScaleFactor: vp.deviceScaleFactor,
+          hasTouch: vp.hasTouch,
+          isMobile: vp.isMobile,
+          locale: 'en-IN',
+          timezoneId: 'Asia/Kolkata',
+        });
+
+        await context.clock.install({ time: FROZEN_TIME });
+
+        const routes = [
+          { name: 'home', url: `${BASE_URL}/`, afterLoad: prepareHomeRoute },
+          { name: 'plan', url: `${BASE_URL}/plan` },
+          { name: 'compare', url: `${BASE_URL}/compare?${DEMO_QUERY}` },
+          {
+            name: 'schedule-mysuru-organizer',
+            url: `${BASE_URL}/schedule/mysuru?${DEMO_QUERY}`,
+            isSchedule: true,
+          },
+          {
+            name: 'schedule-mysuru-guest',
+            url: `${BASE_URL}/schedule/mysuru?${GUEST_QUERY}`,
+            isSchedule: true,
+          },
+          { name: 'review-mysuru', url: `${BASE_URL}/review/mysuru?${DEMO_QUERY}` },
+        ];
+
+        for (const route of routes) {
+          const page = await context.newPage();
+          const networkLog = { tileErrors: 0, osrmFailures: [] };
+
+          page.on('requestfailed', req => {
+            const u = req.url();
+            if (u.includes('tile.openstreetmap.org')) networkLog.tileErrors++;
+            if (u.includes('router.project-osrm.org')) {
+              networkLog.osrmFailures.push(req.failure()?.errorText || 'requestfailed');
+            }
+          });
+          page.on('response', res => {
+            const u = res.url();
+            if (u.includes('tile.openstreetmap.org') && res.status() >= 400) {
+              networkLog.tileErrors++;
+            }
+            if (u.includes('router.project-osrm.org') && res.status() >= 400) {
+              networkLog.osrmFailures.push(`HTTP ${res.status()}`);
+            }
+          });
+
+          await page.goto(route.url, { waitUntil: 'domcontentloaded' });
+          await page.waitForLoadState('networkidle').catch(() => {});
+
+          if (route.afterLoad) {
+            await route.afterLoad(page);
+          }
+
+          if (route.isSchedule) {
+            const mapRes = await waitForLeafletMap(page, networkLog, vp.width < 1024);
+            mapReports.push({ route: route.name, width: vp.width, ...mapRes });
+          }
+
+          await disableAnimationsAndWaitForAssets(page);
+
+          const baseFilename = `${route.name}-${vp.width}`;
+          const filepath = path.join(OUT_DIR, `${baseFilename}.webp`);
+          await saveShotAsWebp(page, filepath, true, baseFilename);
+          capturedFiles.push(filepath);
+
+          // Capture Schedule modals on 375 and 390 (organizer view)
+          if (
+            route.name === 'schedule-mysuru-organizer' &&
+            (vp.width === 375 || vp.width === 390)
+          ) {
+            const modalCases = [
+              {
+                name: 'modal-use-this-time',
+                locator: page.locator('button[title="Use available free time to schedule a visit"]').first(),
+                closeName: /Cancel/i,
+              },
+              {
+                name: 'modal-edit',
+                locator: page.locator('button[title="Edit visit timing & duration"]').first(),
+                closeName: /Cancel/i,
+              },
+              {
+                name: 'modal-move',
+                locator: page.locator('button[title="Move stop to another day"]').first(),
+                closeName: /Cancel/i,
+              },
+            ];
+
+            for (const mc of modalCases) {
+              await mc.locator.scrollIntoViewIfNeeded();
+              await mc.locator.click();
+              await page.waitForTimeout(150);
+              const modalBase = `${mc.name}-${vp.width}`;
+              const modalFile = path.join(OUT_DIR, `${modalBase}.webp`);
+              await saveShotAsWebp(page, modalFile, false, modalBase);
+              capturedFiles.push(modalFile);
+              await page.getByRole('button', { name: mc.closeName }).last().click();
+              await page.waitForTimeout(100);
+            }
+          }
+
+          await page.close();
+        }
+
+        await context.close();
+      }
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    server.kill('SIGTERM');
+  }
+
+  let totalBytes = 0;
+  for (const f of capturedFiles) {
+    totalBytes += fs.statSync(f).size;
+  }
+
+  console.log(`\nCaptured ${capturedFiles.length} screenshots into ${path.relative(process.cwd(), OUT_DIR)}:`);
+  for (const f of capturedFiles) {
+    const kb = (fs.statSync(f).size / 1024).toFixed(1);
+    console.log(`  - ${path.basename(f)} (${kb} KB)`);
+  }
+
+  console.log('\nMap / Tile / OSRM diagnostics:');
+  for (const r of mapReports) {
+    console.log(
+      `  - ${r.route} @ ${r.width}px: present=${r.present}, tilesLoaded=${r.tilesLoaded}, tileErrors=${r.tileErrors}, osrmSettled=${r.osrmSettled}, osrmFailures=${JSON.stringify(r.osrmFailures)}`
+    );
+  }
+
+  const totalMb = (totalBytes / (1024 * 1024)).toFixed(2);
+  console.log(`\nTotal screenshot size: ${totalMb} MB (${totalBytes} bytes)`);
+  if (totalBytes > 6 * 1024 * 1024) {
+    console.log('NOTE: Total exceeds 6 MB budget. Report to Product Owner before committing.');
+  }
+}
+
+main().catch(err => {
+  console.error(err);
+  process.exit(1);
+});

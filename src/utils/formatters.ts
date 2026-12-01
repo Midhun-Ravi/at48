@@ -88,6 +88,14 @@ export function formatReadableDate(isoString: string): string {
 }
 
 /**
+ * Formats YYYY-MM-DD or YYYY-MM-DDTHH:mm into "Sat 5 Dec 2026" (IST display-only).
+ */
+export function formatReadableDateWithYear(isoString: string): string {
+  const p = parseISTString(isoString);
+  return `${p.dayOfWeek} ${p.day} ${p.monthName} ${p.year}`;
+}
+
+/**
  * Formats time portion into "08:30 AM".
  */
 export function formatTimelineTime(isoString: string): string {

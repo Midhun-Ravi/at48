@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { DESTINATIONS } from '../data/destinations';
-import { evaluateFeasibility } from '../engine/scheduler';
+import { evaluateFeasibility, parseIST } from '../engine/scheduler';
+import { buildShareableParams, parseShareableTrip } from '../utils/tripShare';
 import type { UserConstraints } from '../types';
 import {
   buildTripSummaryText,
@@ -8,6 +11,7 @@ import {
   formatDuration,
   formatReadableDate,
   formatReadableDateTime,
+  formatReadableDateWithYear,
   formatTimelineTime,
 } from '../utils/formatters';
 
@@ -50,6 +54,41 @@ describe('formatReadableDateTime and helpers', () => {
   it('formats readable date only', () => {
     expect(formatReadableDate('2026-10-24T08:30')).toBe('Sat, 24 Oct');
     expect(formatReadableDate('2026-10-25')).toBe('Sun, 25 Oct');
+  });
+
+  it('formats compact display date with year while leaving URL and engine ISO values untouched', () => {
+    expect(formatReadableDateWithYear('2026-12-05')).toBe('Sat 5 Dec 2026');
+    expect(formatReadableDateWithYear('2026-12-06T20:30')).toBe('Sun 6 Dec 2026');
+
+    const constraints: UserConstraints = {
+      departureDateTime: '2026-12-05T08:00',
+      returnDeadlineDateTime: '2026-12-06T20:30',
+      pace: 'balanced',
+      perPersonBudgetINR: 6000,
+      partySize: 2,
+      drivingAdjustmentMinutes: 0,
+      simulateDelayMinutes: 0,
+      disabledActivityIds: [],
+    };
+    const params = buildShareableParams('mysuru', constraints);
+    expect(params.get('dep')).toBe('2026-12-05T08:00');
+    expect(params.get('ret')).toBe('2026-12-06T20:30');
+    const qs = params.toString();
+    expect(qs).toContain('dep=2026-12-05T08%3A00');
+    expect(qs).toContain('ret=2026-12-06T20%3A30');
+    const parsed = parseShareableTrip(qs, 'mysuru');
+    expect(parsed.valid).toBe(true);
+    if (parsed.valid) {
+      expect(parsed.data.inputs.departureDateTime).toBe('2026-12-05T08:00');
+      expect(parsed.data.inputs.returnDeadlineDateTime).toBe('2026-12-06T20:30');
+    }
+    expect(parseIST('2026-12-05T08:00')).toBe(Date.parse('2026-12-05T08:00:00+05:30'));
+  });
+
+  it('keeps Tailwind default --text-* and --radius-* scale intact without @theme collisions', () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../index.css'), 'utf8');
+    expect(css).not.toMatch(/--text-[a-z0-9-]+\s*:/);
+    expect(css).not.toMatch(/--radius-[a-z0-9-]+\s*:/);
   });
 
   it('formats timeline time only', () => {

@@ -3,18 +3,20 @@ import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-/** Injects preload hints for the latin and latin-ext (Rupee U+20B9) Inter Variable WOFF2 subsets in production builds. */
+/** Injects a preload hint for the primary latin Inter Variable WOFF2 subset in production builds (latin-ext loads via unicode-range). */
 function interFontPreload(): Plugin {
   return {
     name: 'at48-inter-font-preload',
     apply: 'build',
     enforce: 'post',
     transformIndexHtml(_html, ctx) {
-      if (!ctx.bundle) return [];
-      const fontFiles = Object.keys(ctx.bundle).filter(
-        file =>
-          /^assets\/inter-latin(?:-ext)?-wght-normal.*\.woff2$/.test(file)
+      const bundleKeys = ctx.bundle ? Object.keys(ctx.bundle) : [];
+      const fontFiles = bundleKeys.filter(
+        file => /^assets\/inter-latin-wght-normal.*\.woff2$/.test(file)
       );
+      if (fontFiles.length === 0) {
+        throw new Error('interFontPreload: expected an Inter latin wght-normal .woff2 asset in the build bundle, found none.');
+      }
       return fontFiles.map(href => ({
         tag: 'link',
         attrs: {

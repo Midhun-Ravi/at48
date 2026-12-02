@@ -32,12 +32,12 @@ const VARIANT_STYLES: Record<string, {
   active: string;
 }> = {
   primary: {
-    base: 'bg-brand text-white hover:bg-brand-hover-legacy',
+    base: 'bg-brand-strong text-white hover:bg-brand-strong-hover',
     depth: 'border-b-[3px] border-brand-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   terracotta: {
-    base: 'bg-brand text-white hover:bg-brand-hover-legacy',
+    base: 'bg-brand-strong text-white hover:bg-brand-strong-hover',
     depth: 'border-b-[3px] border-brand-depth shadow-sm',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
@@ -109,7 +109,7 @@ export default function TactileButton({
   const commonClasses = [
     'inline-flex items-center justify-center select-none font-sans',
     'transition-all duration-75 ease-out cursor-pointer',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong focus-visible:ring-offset-2',
     'motion-reduce:transform-none motion-reduce:transition-none',
     vStyle.base,
     vStyle.depth,

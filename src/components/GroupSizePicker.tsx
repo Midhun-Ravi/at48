@@ -110,7 +110,7 @@ export default function GroupSizePicker({
             onChange={handleInputChange}
             onBlur={handleBlur}
             aria-label="Group size numeric input"
-            className="w-16 rounded-xl border border-border bg-white py-1.5 text-center text-sm font-semibold text-ink focus:border-brand focus:outline-none shadow-2xs"
+            className="w-16 rounded-xl border border-border bg-white py-1.5 text-center text-sm font-semibold text-ink focus:border-brand-strong shadow-2xs"
           />
 
           <TactileButton

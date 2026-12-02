@@ -32,7 +32,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     expect(scenicSrc).toMatch(/(?:fill|stopColor):\s*['"]var\(--color-surface-peach-strong\)['"]/);
 
     // TactileButton styling with warm palette
-    expect(tactileSrc).toMatch(/\bbg-brand(?![\w-])/);
+    expect(tactileSrc).toMatch(/\bbg-brand-strong(?![\w-])/);
     expect(tactileSrc).toMatch(/\bborder-brand-depth(?![\w-])/);
     expect(tactileSrc).toMatch(/\bbg-ink(?![\w-])/);
     expect(tactileSrc).toMatch(/\bborder-ink-depth(?![\w-])/);

@@ -355,7 +355,7 @@ export default function MonthCalendarPicker({
                   type="time"
                   value={currentDepTime}
                   onChange={e => handleDepTimeChange(e.target.value)}
-                  className="rounded-lg border border-border bg-surface-peach px-2 py-1 font-bold text-ink focus:border-brand focus:outline-none"
+                  className="rounded-lg border border-border bg-surface-peach px-2 py-1 font-bold text-ink focus:border-brand-strong"
                 />
               </div>
               <div className="flex gap-1 overflow-x-auto">
@@ -398,7 +398,7 @@ export default function MonthCalendarPicker({
                   type="time"
                   value={currentRetTime}
                   onChange={e => handleRetTimeChange(e.target.value)}
-                  className="rounded-lg border border-border bg-surface-peach px-2 py-1 font-bold text-ink focus:border-brand focus:outline-none"
+                  className="rounded-lg border border-border bg-surface-peach px-2 py-1 font-bold text-ink focus:border-brand-strong"
                 />
               </div>
               <div className="flex gap-1 overflow-x-auto">

@@ -33,7 +33,8 @@
   /* Brand & Accent */
   --color-brand: #C65B32;               /* Large decorative shapes, underline, active borders */
   --color-brand-strong: #B04D27;        /* Accessible WCAG AA CTA fill & terracotta text */
-  --color-brand-hover-legacy: #B04E27;  /* Legacy hover hex kept for Phase 1 parity -> Phase 3 */
+  --color-brand-strong-hover: #973E1C;  /* Accessible dark terracotta hover state (white 6.95:1) */
+  --color-brand-hover-legacy: #B04E27;  /* Removed in Commit 3c */
   --color-brand-depth: #8D3817;         /* Tactile 3D button bevel edge */
 
   /* Ink & Muted Neutrals */
@@ -79,8 +80,8 @@
   --color-status-success-hover: #30553E;
   --color-status-success-depth: #203D2A;
   --color-status-success-bright: #0E8A50;
-  --color-status-warning: #D97706;
-  --color-status-warning-hover: #B45309;
+  --color-status-warning: #92400E;
+  --color-status-warning-hover: #78350F;
   --color-status-warning-depth: #823A03;
   --color-status-danger: #C64032;
   --color-status-danger-hover: #A83226;
@@ -89,15 +90,16 @@
   /* Third-Party Brand Colours (Exact Literals) */
   --color-whatsapp: #25D366;
   --color-whatsapp-hover: #20BA5A;
+  --color-whatsapp-ink: #0B1F1A;        /* 8.64:1 on #25D366, 6.72:1 on #20BA5A */
 
-  /* Legacy --color-warm-* Aliases (removed in Phase 3 after colour contrast migration) */
+  /* Legacy --color-warm-* Aliases (removed in Commit 3c/Phase 5) */
   --color-warm-bg: var(--color-surface-cream);
   --color-warm-card: var(--color-surface-card);
   --color-warm-card-subtle: var(--color-surface-peach);
   --color-warm-text: var(--color-ink);
-  --color-warm-muted: var(--color-muted-legacy);
+  --color-warm-muted: var(--color-muted);
   --color-warm-terracotta: var(--color-brand);
-  --color-warm-terracotta-hover: var(--color-brand-hover-legacy);
+  --color-warm-terracotta-hover: var(--color-brand-strong-hover);
   --color-warm-peach: var(--color-surface-peach-strong);
   --color-warm-peach-border: var(--color-border);
   --color-warm-forest: var(--color-ink);
@@ -135,6 +137,17 @@
   button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 2px solid var(--color-brand-strong);
+    outline-offset: 2px;
   }
 }
 

@@ -63,8 +63,11 @@ const PASSING_TEXT_PAIRS: ContrastPair[] = [
 
   // White text on interactive filled buttons
   { label: 'white on brand-strong CTA', fg: '#FFFFFF', bg: '--color-brand-strong' },
+  { label: 'white on brand-strong-hover CTA', fg: '#FFFFFF', bg: '--color-brand-strong-hover' },
   { label: 'white on ink CTA', fg: '#FFFFFF', bg: '--color-ink' },
   { label: 'white on sage-strong CTA', fg: '#FFFFFF', bg: '--color-sage-strong' },
+  { label: 'whatsapp-ink (#0B1F1A) on whatsapp', fg: '--color-whatsapp-ink', bg: '--color-whatsapp' },
+  { label: 'whatsapp-ink (#0B1F1A) on whatsapp-hover', fg: '--color-whatsapp-ink', bg: '--color-whatsapp-hover' },
 
   // Feasibility verdict & passing status pairs
   { label: 'verdict-comfortable text on bg', fg: '--color-verdict-comfortable', bg: '--color-verdict-comfortable-bg' },
@@ -72,6 +75,9 @@ const PASSING_TEXT_PAIRS: ContrastPair[] = [
   { label: 'verdict-blocker text on bg', fg: '--color-verdict-blocker', bg: '--color-verdict-blocker-bg' },
   { label: 'status-success on surface-card', fg: '--color-status-success', bg: '--color-surface-card' },
   { label: 'status-success on verdict-comfortable-bg', fg: '--color-status-success', bg: '--color-verdict-comfortable-bg' },
+  { label: 'status-warning on surface-card', fg: '--color-status-warning', bg: '--color-surface-card' },
+  { label: 'status-warning on verdict-tight-bg', fg: '--color-status-warning', bg: '--color-verdict-tight-bg' },
+  { label: 'white on status-warning CTA', fg: '#FFFFFF', bg: '--color-status-warning' },
   { label: 'white on status-danger CTA', fg: '#FFFFFF', bg: '--color-status-danger' },
 ];
 
@@ -135,34 +141,10 @@ const KNOWN_CONTRAST_ISSUES: Array<ContrastPair & { reason: string }> = [
     reason: 'fixed in Phase 3',
   },
   {
-    label: 'status-warning (#D97706) on surface-card (~3.19:1)',
-    fg: '--color-status-warning',
-    bg: '--color-surface-card',
-    reason: 'fixed in Phase 3',
-  },
-  {
-    label: 'status-warning (#D97706) on verdict-tight-bg (3.07:1)',
-    fg: '--color-status-warning',
-    bg: '--color-verdict-tight-bg',
-    reason: 'fixed in Phase 3',
-  },
-  {
-    label: 'white on status-warning (#D97706) button (3.19:1)',
-    fg: '#FFFFFF',
-    bg: '--color-status-warning',
-    reason: 'fixed in Phase 3',
-  },
-  {
     label: 'status-success-bright (#0E8A50) on verdict-comfortable-bg (4.18:1)',
     fg: '--color-status-success-bright',
     bg: '--color-verdict-comfortable-bg',
-    reason: 'fixed in Phase 3',
-  },
-  {
-    label: 'white on whatsapp (#25D366) button (1.98:1 -> Phase 3/6e #0B1F1A text 8.64:1)',
-    fg: '#FFFFFF',
-    bg: '--color-whatsapp',
-    reason: 'fixed in Phase 3/6e with dark ink #0B1F1A',
+    reason: 'fixed in Commit 3c',
   },
 ];
 

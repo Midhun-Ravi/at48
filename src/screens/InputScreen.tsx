@@ -131,7 +131,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
             type="text"
             maxLength={40}
             placeholder={isGroup ? 'e.g. Sujil Kumar' : 'Your name'}
-            className="mt-1.5 block w-full rounded-xl border border-border bg-surface-peach p-3 text-sm text-ink placeholder:text-muted-legacy/60 focus:border-brand focus:bg-white focus:outline-none transition-colors shadow-2xs"
+            className="mt-1.5 block w-full rounded-xl border border-border bg-surface-peach p-3 text-sm text-ink placeholder:text-muted-legacy/60 focus:border-brand-strong focus:bg-white transition-colors shadow-2xs"
             value={inputs.organizerName ?? ''}
             onChange={e => modify({ organizerName: cleanInputDisplayName(e.target.value) })}
             onBlur={e => modify({ organizerName: sanitizeDisplayName(e.target.value) })}

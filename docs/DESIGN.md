@@ -20,6 +20,7 @@
 | `--color-muted` | `#5E6F6A` | WCAG AA muted text (`5.31` white, `5.01` cream, `4.79` peach) |
 | `--color-brand` | `#C65B32` | Brand terracotta — **large decorative shapes, underline, active borders only** (`4.25:1` on white) |
 | `--color-brand-strong` | `#B04D27` | Accessible WCAG AA CTA background & terracotta text (`5.33` white-on-fill, `5.03` cream, `4.82` peach) |
+| `--color-brand-strong-hover` | `#973E1C` | Accessible hover shade for primary terracotta buttons (`6.95:1` white-on-fill) |
 | `--color-brand-depth` | `#8D3817` | 3D tactile bevel edge for primary terracotta buttons |
 | `--color-surface-cream` | `#FFF7F0` | Root canvas background |
 | `--color-surface-card` | `#FFFFFF` | Primary card & modal surface |
@@ -34,18 +35,15 @@
 | `--color-verdict-comfortable` / `-bg` / `-border` | `#166534` / `#ECFDF5` / `#A7F3D0` | Comfortable feasibility status (`6.77:1`) |
 | `--color-verdict-tight` / `-bg` / `-border` | `#92400E` / `#FFFBEB` / `#FDE68A` | Tight margin / curfew warning status (`6.84:1`) |
 | `--color-verdict-blocker` / `-bg` / `-border` | `#9F1239` / `#FFF1F2` / `#FECDD3` | Not Recommended / schedule blocker status (`7.30:1`) |
-| `--color-whatsapp` / `--color-whatsapp-hover` | `#25D366` / `#20BA5A` | Third-party WhatsApp handoff CTA |
+| `--color-whatsapp` / `--color-whatsapp-hover` | `#25D366` / `#20BA5A` | Third-party WhatsApp handoff CTA fill |
+| `--color-whatsapp-ink` | `#0B1F1A` | Dark ink text on WhatsApp CTAs (`8.64:1` on `#25D366`, `6.72:1` on `#20BA5A`) |
 
-> [!WARNING]
-> **Known Contrast Issues (Flagged for Phase 3 Fix):**
-> - `--color-muted` (`#5E6F6A`) on `--color-surface-peach-strong` (`#F8E1D2`) = **4.22:1** (< 4.5:1)
-> - `--color-brand-strong` (`#B04D27`) on `--color-surface-peach-strong` (`#F8E1D2`) = **4.24:1** (< 4.5:1)
-> - `--color-muted-legacy` (`#6B7C77`) on card/cream/peach = **4.40 / 4.15 / 3.97:1** (< 4.5:1)
-> - `--color-brand` (`#C65B32`) text on card/cream/peach & white-on-`#C65B32` CTA = **4.25 / 4.01 / 3.84 / 4.25:1** (< 4.5:1)
-> - `--color-status-warning` (`#D97706`) on `--color-verdict-tight-bg` (`#FFFBEB`) = **3.07:1** (`GroupSizePicker` badge), `--color-status-warning` on `--color-surface-card` (`#FFFFFF`) = **3.19:1** (`HowItWorksAnimation`), and white on `--color-status-warning` = **3.19:1** (`TactileButton` warning)
-> - `--color-status-success-bright` (`#0E8A50`) on `--color-verdict-comfortable-bg` (`#ECFDF5`) = **4.18:1** (`GroupSizePicker` Single Car badge)
-> - White text (`#FFFFFF`) on WhatsApp green (`#25D366`) = **1.98:1**; keep brand green as fill and fix in **Phase 3/6e** with dark ink text `#0B1F1A` (**8.64:1**)
-> - All tracked honestly in `src/tests/designTokensContrast.test.ts` (`KNOWN_CONTRAST_ISSUES`) and scheduled for Phase 3 resolution.
+> [!NOTE]
+> **Remaining Known Contrast Issues (Pending Commit 3c Screen Migration):**
+> - `--color-muted` (`#5E6F6A`) on `--color-surface-peach-strong` (`#F8E1D2`) = **4.22:1** and `--color-brand-strong` (`#B04D27`) on `#F8E1D2` = **4.24:1** (fixed in Commit 3c by moving pill/chip fills to `bg-surface-peach` and reserving `#F8E1D2` for non-text decoration)
+> - `--color-muted-legacy` (`#6B7C77`) and `--color-brand` (`#C65B32`) usages inside non-TactileButton components & screens (migrated in Commit 3c)
+> - `--color-status-success-bright` (`#0E8A50`) in `GroupSizePicker` (`4.18:1`, neutralised in Commit 3c)
+> - Resolved in Commit 3b: `--color-brand-strong` / `--color-brand-strong-hover` on `TactileButton`, `--color-status-warning` updated to `#92400E` (`7.09:1` white-on-fill, `6.84:1` on `verdict-tight-bg`), and `--color-whatsapp-ink` (`#0B1F1A`, `8.64:1`) on `ReviewScreen` WhatsApp CTAs.
 
 ---
 
@@ -55,8 +53,8 @@ All `--color-warm-*` variables now alias the semantic tokens above via `var(...)
 
 | Legacy Token | Resolves To | Target Removal |
 |---|---|---|
-| `--color-warm-muted` | `var(--color-muted-legacy)` (`#6B7C77`) | **Phase 3** (contrast upgrade to `--color-muted`) |
-| `--color-warm-terracotta-hover`, `--color-brand-hover-legacy` | `#B04E27` | **Phase 3** (consolidate to `--color-brand-strong`) |
+| `--color-warm-muted` | `var(--color-muted)` (`#5E6F6A`) | **Commit 3c / Phase 5** |
+| `--color-warm-terracotta-hover` | `var(--color-brand-strong-hover)` (`#973E1C`) | **Commit 3c / Phase 5** |
 | `--color-warm-terracotta` | `var(--color-brand)` | **Phase 3 / Phase 5** (keep `--color-brand` for shapes only) |
 | `--color-warm-bg`, `--color-warm-card`, `--color-warm-card-subtle`, `--color-warm-text`, `--color-warm-peach`, `--color-warm-peach-border`, `--color-warm-forest`, `--color-warm-forest-hover`, `--color-warm-sage`, `--color-warm-sage-dark`, `--color-warm-border` | Respective semantic tokens | **Phase 3 / Phase 5** (after components migrate to semantic utilities) |
 | `--color-status-success*`, `--color-status-warning*`, `--color-status-danger*` | Legacy tactile variant fills | **Phase 5** (unified in core `Button` / `Badge` components) |
@@ -65,7 +63,7 @@ All `--color-warm-*` variables now alias the semantic tokens above via `var(...)
 
 ## 4. Typography Scale (12px Minimum Floor)
 
-- **Font Family:** Self-hosted `Inter Variable` (`@fontsource-variable/inter/wght.css`, weights `100–900`, `font-display: swap`), preloaded in production for `latin` (`48.3 kB`) only; `latin-ext` (`85.1 kB`, required for Indian Rupee `U+20B9` `₹`; combined `133.3 kB` when `₹` renders) loads lazily via CSS `unicode-range` with `Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` fallback. Unused Cyrillic/Greek/Vietnamese subsets stay unrequested via CSS `unicode-range`.
+- **Font Family:** Self-hosted `Inter Variable` (`weights 100–900`, `font-display: swap`), bundling ONLY the `latin` subset (`48.26 kB` from `@fontsource-variable/inter`) plus the U+20B9 Rupee subset (`1.21 kB`, `src/assets/fonts/inter-rupee-wght-normal.woff2`, OFL 1.1; **`49.47 kB` total** vs `133.32 kB` with `latin-ext`), both preloaded in production via `vite.config.ts` with `Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` fallback. Unused Cyrillic/Greek/Vietnamese/`latin-ext` subsets are excluded.
 - **Glyph Coverage Notes:** ASCII, `°`, `±`, `·`, `–`, `—`, `•`, `₹` (`U+20B9`), `↓`, and `−` render in `Inter Variable`; Google Fonts/Fontsource WOFF2 subsets omit `←`, `→`, `↗`, `↩`, `✓`, `✕`, `▲`, and `▼` (handled by fallback until Phase 4 replaces UI glyphs with `lucide-react`).
 - **Minimum Size & Mobile Input Rule:** No UI text smaller than **`12px` (`0.75rem`)** (raised across commits 2b–2d). All `input`, `select`, and `textarea` elements use `16px` (`1rem`) on phone viewports (`< 768px`) to prevent iOS focus-zoom. Date pills/summaries display `"Sat 5 Dec 2026"` (`formatReadableDateWithYear`), while URL/share/engine state remains strictly ISO (`YYYY-MM-DDTHH:mm`).
 - **CSS Cascade Layer Lesson (`@layer base`):** Never write unlayered element resets such as `button, input, select, textarea { font: inherit; }` in Tailwind CSS v4. Unlayered rules override `@layer utilities` and strip Tailwind button sizes/weights (`text-xs`, `font-bold`, etc.). Put base element resets inside `@layer base { ... }`, and scope mobile-only `< 768px` `font-size: 16px` strictly to `input, select, textarea` so buttons retain utility typography.
@@ -92,9 +90,17 @@ To avoid colliding with Tailwind v4 built-in theme keys (`--radius-sm/md/lg/xl`,
 
 ---
 
-## 6. Do / Don't
-- **Do** use semantic `@theme` colour tokens (`text-ink`, `text-muted`, `bg-surface-peach`, `border-border`) in every consumer screen and component.
+## 6. Do / Don't & Approved Colour Exception List
+- **Do** use semantic `@theme` colour tokens (`text-ink`, `text-muted`, `bg-surface-peach`, `border-border`, `text-brand-strong`) in every consumer screen and component.
+- **Do** preserve a `2px solid var(--color-brand-strong)` focus ring with `2px` offset (`:focus-visible`) on every interactive element.
 - **Do** use `src/styles/mapColors.ts` for Leaflet JS `pathOptions` (with the Vitest sync test keeping it aligned to `src/index.css`).
+- **Approved Green / Amber / Red Exception List:** Feasibility green, amber, and red/rose are reserved exclusively for:
+  1. Deterministic feasibility verdicts (`Comfortable`, `Tight`, `Not Recommended`).
+  2. Return-buffer deadline status & timing margins (`+2h safe return buffer`, `narrow margin`, `projected late`, delay shift warnings).
+  3. Validation errors & broken/invalid link errors (`Role="alert"`, Move/Edit conflict errors, expired trip-link fallback).
+  4. Corridor restrictions (e.g. Bandipur forest night curfew advisory `21:00–06:00`).
+  5. Explicit destructive actions (`Remove` stop `×`, `Clear saved`).
+  Everything else (metrics like drive time, sightseeing leisure, vehicle count pills, `DEMO ORIGIN`, pitstop count badge, guide category pills) uses neutral ink/surface tokens.
 - **Don't** put green/amber/red verdict colours on neutral metrics (drive time, sightseeing hours, vehicle cost).
-- **Don't** use `#A3B5A4` (`sage`) or `#C65B32` (`brand`) for small body copy or light-text buttons.
+- **Don't** use `#A3B5A4` (`sage`) or `#C65B32` (`brand`) for small body copy or light-text buttons, and keep `--color-surface-peach-strong` (`#F8E1D2`) for non-text decoration only.
 - **Don't** link `/prototype/v2` or import legacy Coastal Explorer components into consumer routes.

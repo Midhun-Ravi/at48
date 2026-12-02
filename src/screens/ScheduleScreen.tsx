@@ -1095,7 +1095,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     onChange={e => setCustomPlaceName(e.target.value)}
                     placeholder="e.g. Silk Store or Cafe"
                     required
-                    className="w-full rounded-xl border border-border bg-surface-peach p-2.5 text-xs text-ink focus:border-brand focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-surface-peach p-2.5 text-xs text-ink focus:border-brand-strong focus:bg-white"
                   />
                 </div>
 
@@ -1643,7 +1643,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     value={editorName}
                     onChange={e => setEditorName(e.target.value)}
                     placeholder="e.g. Silk Store or Cafe"
-                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink focus:border-brand focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink focus:border-brand-strong focus:bg-white"
                   />
                 </div>
               ) : null}
@@ -1656,7 +1656,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     type="time"
                     value={editorVisitStartTime}
                     onChange={e => setEditorVisitStartTime(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink font-bold focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink font-bold focus:border-brand-strong"
                   />
                 </div>
 

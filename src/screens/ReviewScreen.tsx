@@ -504,7 +504,7 @@ export default function ReviewScreen({ inputs }: Props) {
           <button
             type="button"
             onClick={handleShareInviteWhatsApp}
-            className="flex items-center justify-center gap-2 rounded-xl bg-whatsapp px-3.5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-whatsapp-hover active:scale-[0.99] transition-all cursor-pointer"
+            className="flex items-center justify-center gap-2 rounded-xl bg-whatsapp px-3.5 py-2.5 text-xs font-bold text-whatsapp-ink shadow-xs hover:bg-whatsapp-hover active:scale-[0.99] transition-all cursor-pointer"
           >
             <span>💬</span> WhatsApp Invite
           </button>
@@ -545,12 +545,12 @@ export default function ReviewScreen({ inputs }: Props) {
                     setGuestError('');
                     setGuestName(cleanInputDisplayName(e.target.value));
                   }}
-                  className="flex-1 rounded-xl border border-border p-2.5 text-xs text-ink placeholder:text-muted-legacy/60 focus:border-brand focus:outline-none"
+                  className="flex-1 rounded-xl border border-border p-2.5 text-xs text-ink placeholder:text-muted-legacy/60 focus:border-brand-strong"
                 />
                 <button
                   type="button"
                   onClick={handleGuestRSVP}
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-whatsapp-hover active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 py-2.5 text-xs font-bold text-whatsapp-ink shadow-xs hover:bg-whatsapp-hover active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
                 >
                   <span>💬</span> Join Trip & Send RSVP via WhatsApp
                 </button>

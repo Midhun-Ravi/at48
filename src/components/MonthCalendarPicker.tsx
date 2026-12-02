@@ -243,7 +243,7 @@ export default function MonthCalendarPicker({
               className={`py-1 text-xs font-black uppercase tracking-wider rounded ${
                 isWeekendHeader
                   ? 'text-brand bg-surface-peach-strong/40 font-black'
-                  : 'text-muted-legacy'
+                  : 'text-muted'
               }`}
             >
               {wd}
@@ -284,7 +284,7 @@ export default function MonthCalendarPicker({
                   ? 'bg-surface-peach text-ink hover:bg-surface-peach-strong/60 border border-border'
                   : cell.isWeekend
                   ? 'bg-surface-cream text-ink hover:bg-surface-peach-strong/40 border border-dashed border-border'
-                  : 'bg-white text-muted-legacy hover:bg-surface-peach border border-transparent hover:border-border'
+                  : 'bg-white text-muted hover:bg-surface-peach border border-transparent hover:border-border'
               }`}
               aria-label={`${cell.dateStr}${cell.isDeparture ? ' (Departure)' : ''}${cell.isReturn ? ' (Return)' : ''}`}
             >
@@ -319,7 +319,7 @@ export default function MonthCalendarPicker({
       <div className="rounded-2xl border border-border bg-surface-peach p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-legacy">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted">
               Trip Window:
             </span>
             <span className="rounded-lg bg-surface-peach-strong px-2.5 py-0.5 text-xs font-black text-brand">
@@ -327,7 +327,7 @@ export default function MonthCalendarPicker({
             </span>
           </div>
 
-          <div className="text-xs text-muted-legacy font-medium">
+          <div className="text-xs text-muted font-medium">
             Strict IST interpretation (Asia/Kolkata)
           </div>
         </div>
@@ -347,7 +347,7 @@ export default function MonthCalendarPicker({
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <div className="flex items-center gap-2">
-                <label htmlFor="dep-time-input" className="text-muted-legacy shrink-0 font-medium">
+                <label htmlFor="dep-time-input" className="text-muted shrink-0 font-medium">
                   Time (IST):
                 </label>
                 <input
@@ -367,7 +367,7 @@ export default function MonthCalendarPicker({
                     className={`rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer ${
                       currentDepTime === preset
                         ? 'bg-brand text-white'
-                        : 'bg-border text-muted-legacy hover:bg-border-strong'
+                        : 'bg-border text-muted hover:bg-border-strong'
                     }`}
                   >
                     {preset}
@@ -390,7 +390,7 @@ export default function MonthCalendarPicker({
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <div className="flex items-center gap-2">
-                <label htmlFor="ret-time-input" className="text-muted-legacy shrink-0 font-medium">
+                <label htmlFor="ret-time-input" className="text-muted shrink-0 font-medium">
                   Time (IST):
                 </label>
                 <input
@@ -410,7 +410,7 @@ export default function MonthCalendarPicker({
                     className={`rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer ${
                       currentRetTime === preset
                         ? 'bg-ink text-white'
-                        : 'bg-border text-muted-legacy hover:bg-border-strong'
+                        : 'bg-border text-muted hover:bg-border-strong'
                     }`}
                   >
                     {preset}

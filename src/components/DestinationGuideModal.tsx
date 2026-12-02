@@ -86,7 +86,7 @@ export default function DestinationGuideModal({
           {/* Duration & Fit Verdict */}
           <div className="rounded-2xl bg-surface-peach border border-border p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-legacy">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted">
                 Trip Duration Analysis
               </span>
               <span
@@ -108,7 +108,7 @@ export default function DestinationGuideModal({
             <p className="text-xs text-ink leading-relaxed">
               {guide.durationNote}
             </p>
-            <p className="text-xs text-muted-legacy border-t border-border pt-2">
+            <p className="text-xs text-muted border-t border-border pt-2">
               <strong>Benchmark Recommendation:</strong> {guide.idealDuration}
             </p>
           </div>
@@ -119,7 +119,7 @@ export default function DestinationGuideModal({
               <h4 className="text-xs font-bold uppercase tracking-wider text-ink">
                 🎯 Top Must-See Highlights
               </h4>
-              <ul className="text-xs text-muted-legacy space-y-1.5 list-disc list-inside">
+              <ul className="text-xs text-muted space-y-1.5 list-disc list-inside">
                 {guide.whatToPrioritize.map((item, i) => (
                   <li key={i} className="text-ink font-medium">{item}</li>
                 ))}
@@ -130,9 +130,9 @@ export default function DestinationGuideModal({
               <h4 className="text-xs font-bold uppercase tracking-wider text-ink">
                 🛑 What to Skip if Time is Tight
               </h4>
-              <ul className="text-xs text-muted-legacy space-y-1.5 list-disc list-inside">
+              <ul className="text-xs text-muted space-y-1.5 list-disc list-inside">
                 {guide.whatToSkipIfTight.map((item, i) => (
-                  <li key={i} className="text-muted-legacy">{item}</li>
+                  <li key={i} className="text-muted">{item}</li>
                 ))}
               </ul>
             </div>
@@ -158,7 +158,7 @@ export default function DestinationGuideModal({
           {/* Free-Time Ideas */}
           {guide.freeTimeIdeas.length > 0 && (
             <div className="space-y-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-legacy">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
                 🌿 Recommended Free-Time Experiences
               </h4>
               <div className="grid sm:grid-cols-2 gap-2 text-xs">
@@ -170,7 +170,7 @@ export default function DestinationGuideModal({
                         {idea.durationMins}m · {idea.category}
                       </span>
                     </div>
-                    <p className="text-xs text-muted-legacy leading-relaxed">{idea.description}</p>
+                    <p className="text-xs text-muted leading-relaxed">{idea.description}</p>
                   </div>
                 ))}
               </div>
@@ -192,7 +192,7 @@ export default function DestinationGuideModal({
 
           {/* Trust Disclosure Banner */}
           {!guide.isSchedulable && (
-            <div className="rounded-xl bg-surface-peach border border-border p-3 text-xs text-muted-legacy leading-relaxed">
+            <div className="rounded-xl bg-surface-peach border border-border p-3 text-xs text-muted leading-relaxed">
               ℹ️ <strong>Trip Inspiration:</strong> This destination is part of our upcoming curated corridor catalog. Verified attraction timetables and deterministic feasibility calculations will unlock as field data is finalized.
             </div>
           )}
@@ -202,7 +202,7 @@ export default function DestinationGuideModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-border bg-white px-5 py-2.5 text-xs font-bold text-muted-legacy hover:bg-surface-peach transition-colors cursor-pointer"
+              className="rounded-xl border border-border bg-white px-5 py-2.5 text-xs font-bold text-muted hover:bg-surface-peach transition-colors cursor-pointer"
             >
               Close
             </button>

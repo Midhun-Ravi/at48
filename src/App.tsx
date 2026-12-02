@@ -61,7 +61,7 @@ export default function App() {
               <span className="text-xl font-black tracking-tight leading-none text-ink">
                 @48
               </span>
-              <span className="text-xs text-muted-legacy font-medium hidden sm:inline mt-0.5">
+              <span className="text-xs text-muted font-medium hidden sm:inline mt-0.5">
                 Road trips, without the guesswork.
               </span>
             </div>
@@ -118,7 +118,7 @@ export default function App() {
       </main>
 
       {/* Desktop Accessible Footer */}
-      <footer className="mx-auto w-full max-w-5xl px-4 pb-20 pt-4 text-center text-xs text-muted-legacy border-t border-border hidden md:block">
+      <footer className="mx-auto w-full max-w-5xl px-4 pb-20 pt-4 text-center text-xs text-muted border-t border-border hidden md:block">
         <p>
           @48 provides deterministic planning estimates from MG Road, Bengaluru. Always verify live highway conditions and attraction rules.
         </p>

@@ -12,11 +12,11 @@ const STEPS = [
 export default function ProgressBar({ currentStep }: ProgressBarProps) {
   return (
     <div className="w-full space-y-2 mb-6" aria-label={`Step ${currentStep} of 4`}>
-      <div className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase text-muted-legacy">
+      <div className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase text-muted">
         <span className="text-brand">
           Step {currentStep} of 4: <span className="text-ink font-bold">{STEPS[currentStep - 1].label}</span>
         </span>
-        <span className="text-muted-legacy hidden sm:inline">
+        <span className="text-muted hidden sm:inline">
           {Math.round((currentStep / 4) * 100)}% Complete
         </span>
       </div>

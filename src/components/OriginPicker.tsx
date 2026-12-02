@@ -63,7 +63,7 @@ export default function OriginPicker({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="block text-xs font-bold uppercase tracking-wider text-muted-legacy">
+        <label className="block text-xs font-bold uppercase tracking-wider text-muted">
           Starting Point (Bengaluru)
         </label>
         <button
@@ -94,7 +94,7 @@ export default function OriginPicker({
                   Verified GPS
                 </span>
               </div>
-              <p className="text-xs text-muted-legacy">
+              <p className="text-xs text-muted">
                 Detected at {detectedCoords.lat.toFixed(3)}°N, {detectedCoords.lng.toFixed(3)}°E · Bengaluru Service Area
               </p>
             </div>
@@ -122,7 +122,7 @@ export default function OriginPicker({
                   Demo Origin
                 </span>
               </div>
-              <p className="text-xs text-muted-legacy">
+              <p className="text-xs text-muted">
                 Use this sample Bengaluru starting point to experience @48.
               </p>
             </div>
@@ -130,7 +130,7 @@ export default function OriginPicker({
         )}
       </div>
 
-      <div className="rounded-xl border border-border bg-white p-3 text-xs text-muted-legacy space-y-1">
+      <div className="rounded-xl border border-border bg-white p-3 text-xs text-muted space-y-1">
         <p className="font-semibold text-ink">
           Drive times are estimated from Bengaluru using standard highway corridors with typical weekend traffic buffers (+20%).
         </p>
@@ -147,13 +147,13 @@ export default function OriginPicker({
               <span className="text-3xl p-2 bg-surface-peach rounded-xl border border-border">🧭</span>
               <div>
                 <h4 className="text-base font-bold text-ink">You appear to be outside Bengaluru</h4>
-                <p className="text-xs text-muted-legacy mt-0.5">
+                <p className="text-xs text-muted mt-0.5">
                   @48 currently supports Bengaluru road-trip planning.
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-muted-legacy leading-relaxed">
+            <p className="text-xs text-muted leading-relaxed">
               @48 currently supports Bengaluru road-trip planning. For now, try the <strong>Koramangala Demo Location</strong> to explore the experience.
             </p>
 

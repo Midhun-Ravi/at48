@@ -18,7 +18,7 @@ export default function TrustNote() {
             <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
               How @48 plans your trip
             </h3>
-            <p className="mt-1 text-xs text-muted-legacy leading-relaxed">
+            <p className="mt-1 text-xs text-muted leading-relaxed">
               We calculate road trips using real highway distances from Bengaluru with mandatory weekend contingency traffic buffers (+20%). Operating hours, daylight windows, and rest stops are verified against local regulations. Feasibility scores are deterministic — computed mathematically from your chosen dates and times, not guessed by AI.
             </p>
           </div>
@@ -39,7 +39,7 @@ export default function TrustNote() {
             <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
               📍 Departure Hub Baseline
             </strong>
-            <p className="text-muted-legacy leading-relaxed text-xs">
+            <p className="text-muted leading-relaxed text-xs">
               Calculated from Central Bengaluru (MG Road baseline) with corridor adjustments for Whitefield, Hebbal, Indiranagar, and Electronic City.
             </p>
           </div>
@@ -48,7 +48,7 @@ export default function TrustNote() {
             <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
               ⏱️ Traffic Buffer Model (+20%)
             </strong>
-            <p className="text-muted-legacy leading-relaxed text-xs">
+            <p className="text-muted leading-relaxed text-xs">
               Applies a conservative +20% weekend highway contingency buffer to absorb city crawl, NICE road delays, and toll plaza queues.
             </p>
           </div>
@@ -57,7 +57,7 @@ export default function TrustNote() {
             <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
               🏛️ Operating Hours Database
             </strong>
-            <p className="text-muted-legacy leading-relaxed text-xs">
+            <p className="text-muted leading-relaxed text-xs">
               Monitored attraction timings prevent being locked out. Checkpoints like Bandipur Forest Gate (21:00–06:00 curfew) are flagged before booking.
             </p>
           </div>
@@ -66,7 +66,7 @@ export default function TrustNote() {
             <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
               💰 Transparent Cost Model
             </strong>
-            <p className="text-muted-legacy leading-relaxed text-xs">
+            <p className="text-muted leading-relaxed text-xs">
               Models fuel, tolls, twin-sharing hotel rooms, and official landmark entry tickets. Scales transparently across solo, SUV, or multi-car groups.
             </p>
           </div>

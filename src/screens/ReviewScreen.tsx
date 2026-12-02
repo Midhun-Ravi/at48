@@ -274,7 +274,7 @@ export default function ReviewScreen({ inputs }: Props) {
                 ? 'Trip confirmed with narrow buffers'
                 : 'Ready to hit the road?'}
             </h1>
-            <p className="text-xs sm:text-sm text-muted-legacy max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted max-w-xl leading-relaxed">
               {isNotRecommended
                 ? 'Return blockers or timing conflicts detected. Review issues below before locking your road trip.'
                 : isTight
@@ -393,25 +393,25 @@ export default function ReviewScreen({ inputs }: Props) {
         {/* Core Trip Parameters Bar */}
         <div className="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs border-t border-border bg-surface-peach">
           <div>
-            <span className="block text-muted-legacy font-medium">Organizer</span>
+            <span className="block text-muted font-medium">Organizer</span>
             <strong className="text-sm font-bold text-ink">
               {organizerName || (isGroup ? 'Trip Organizer' : 'Solo Traveler')}
             </strong>
           </div>
           <div>
-            <span className="block text-muted-legacy font-medium">Party Size</span>
+            <span className="block text-muted font-medium">Party Size</span>
             <strong className="text-sm font-bold text-ink">
               {activeInputs.partySize} {activeInputs.partySize === 1 ? 'traveler' : 'travelers'}
             </strong>
           </div>
           <div>
-            <span className="block text-muted-legacy font-medium">Corridor Distance</span>
+            <span className="block text-muted font-medium">Corridor Distance</span>
             <strong className="text-sm font-bold text-ink">
               {dest.oneWayDistanceKm} km one-way
             </strong>
           </div>
           <div>
-            <span className="block text-muted-legacy font-medium">Target Budget</span>
+            <span className="block text-muted font-medium">Target Budget</span>
             <strong className="text-sm font-bold text-ink">
               ₹{activeInputs.perPersonBudgetINR.toLocaleString('en-IN')}/person
             </strong>
@@ -424,20 +424,20 @@ export default function ReviewScreen({ inputs }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
           {/* Fact 1: Expected Home Arrival */}
           <div className="sm:pr-4 pt-2 sm:pt-0">
-            <span className="block text-xs font-bold uppercase tracking-wider text-muted-legacy">
+            <span className="block text-xs font-bold uppercase tracking-wider text-muted">
               Expected Home Arrival
             </span>
             <strong className="mt-1 block text-lg sm:text-xl font-black text-ink">
               {formatReadableDateTime(r.homeArrivalTime)}
             </strong>
-            <span className="text-xs text-muted-legacy block mt-0.5">
+            <span className="text-xs text-muted block mt-0.5">
               Deadline: {formatTimelineTime(activeInputs.returnDeadlineDateTime)} (IST)
             </span>
           </div>
 
           {/* Fact 2: Return Deadline Margin */}
           <div className="sm:px-4 pt-3 sm:pt-0">
-            <span className="block text-xs font-bold uppercase tracking-wider text-muted-legacy">
+            <span className="block text-xs font-bold uppercase tracking-wider text-muted">
               Return Deadline Margin
             </span>
             <strong
@@ -447,20 +447,20 @@ export default function ReviewScreen({ inputs }: Props) {
             >
               {formatDuration(r.returnDeadlineMarginMinutes, true)}
             </strong>
-            <span className="text-xs text-muted-legacy block mt-0.5">
+            <span className="text-xs text-muted block mt-0.5">
               {r.returnDeadlineMarginMinutes >= 0 ? 'Buffer before deadline' : 'Projected late return'}
             </span>
           </div>
 
           {/* Fact 3: Estimated Cost Per Traveler */}
           <div className="sm:pl-4 pt-3 sm:pt-0">
-            <span className="block text-xs font-bold uppercase tracking-wider text-muted-legacy">
+            <span className="block text-xs font-bold uppercase tracking-wider text-muted">
               Estimated Cost Per Traveler
             </span>
             <strong className="mt-1 block text-lg sm:text-xl font-black text-brand">
               ₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}
             </strong>
-            <span className="text-xs text-muted-legacy block mt-0.5">
+            <span className="text-xs text-muted block mt-0.5">
               ₹{r.estimatedTripTotalINR.toLocaleString('en-IN')} total ({activeInputs.partySize} {activeInputs.partySize === 1 ? 'traveler' : 'travelers'})
             </span>
           </div>
@@ -471,7 +471,7 @@ export default function ReviewScreen({ inputs }: Props) {
       <div className="space-y-4 rounded-2xl sm:rounded-3xl border border-border bg-surface-peach/70 p-5 sm:p-6 shadow-sm">
         <div>
           <h2 className="text-base font-black text-ink">Save & Share Trip</h2>
-          <p className="text-xs text-muted-legacy">
+          <p className="text-xs text-muted">
             Lock this verified itinerary locally to this device, or invite your group via WhatsApp.
           </p>
         </div>
@@ -529,7 +529,7 @@ export default function ReviewScreen({ inputs }: Props) {
           <div id="guest-rsvp" className="rounded-xl border border-border bg-white p-4 space-y-3 shadow-2xs mt-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-brand">Trip Invitation & RSVP</span>
-              <span className="text-xs text-muted-legacy">Confirm spot with {organizerName || 'organizer'}</span>
+              <span className="text-xs text-muted">Confirm spot with {organizerName || 'organizer'}</span>
             </div>
             <div className="space-y-1.5">
               <label className="block text-xs font-bold uppercase tracking-wider text-ink">
@@ -545,7 +545,7 @@ export default function ReviewScreen({ inputs }: Props) {
                     setGuestError('');
                     setGuestName(cleanInputDisplayName(e.target.value));
                   }}
-                  className="flex-1 rounded-xl border border-border p-2.5 text-xs text-ink placeholder:text-muted-legacy/60 focus:border-brand-strong"
+                  className="flex-1 rounded-xl border border-border p-2.5 text-xs text-ink placeholder:text-muted focus:border-brand-strong"
                 />
                 <button
                   type="button"
@@ -562,7 +562,7 @@ export default function ReviewScreen({ inputs }: Props) {
                 ✓ WhatsApp opened. Send the message there to complete your RSVP.
               </p>
             )}
-            <p className="text-xs leading-relaxed text-muted-legacy pt-1 border-t border-border">
+            <p className="text-xs leading-relaxed text-muted pt-1 border-t border-border">
               ℹ️ WhatsApp opens with a prefilled RSVP message. Choose the appropriate recipient and tap Send to complete your response. Guest actions on this link never modify the organizer's original trip schedule.
             </p>
           </div>
@@ -586,7 +586,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="text-lg">🚗</span>
             <div>
               <h2 className="text-base font-black text-ink">Vehicle Fleet & Cost Sharing</h2>
-              <p className="text-xs text-muted-legacy">
+              <p className="text-xs text-muted">
                 Transparent cost model for {activeInputs.partySize} {activeInputs.partySize === 1 ? 'traveler' : 'travelers'} ({fleet.badge})
               </p>
             </div>
@@ -595,33 +595,33 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-brand">
               ₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}/person
             </span>
-            <span className="text-muted-legacy group-open:rotate-180 transition-transform">▼</span>
+            <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
           </div>
         </summary>
         <div className="mt-4 space-y-3 pt-3 border-t border-border">
           <div className="rounded-xl border border-border bg-surface-peach p-4 text-xs space-y-2">
             <strong className="block text-sm text-ink">{fleet.label}</strong>
-            <p className="text-muted-legacy leading-relaxed">{fleet.note}</p>
+            <p className="text-muted leading-relaxed">{fleet.note}</p>
             <div className="pt-2 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div>
-                <span className="text-muted-legacy block">Round-Trip Fuel:</span>
+                <span className="text-muted block">Round-Trip Fuel:</span>
                 <strong className="text-ink">₹{(dest.approximateRoundTripFuelINR * fleet.vehicles).toLocaleString('en-IN')}</strong>
               </div>
               <div>
-                <span className="text-muted-legacy block">Highway Tolls:</span>
+                <span className="text-muted block">Highway Tolls:</span>
                 <strong className="text-ink">₹{(dest.approximateRoundTripTollsINR * fleet.vehicles).toLocaleString('en-IN')}</strong>
               </div>
               <div>
-                <span className="text-muted-legacy block">Stays ({Math.ceil(activeInputs.partySize / 2)} rooms):</span>
+                <span className="text-muted block">Stays ({Math.ceil(activeInputs.partySize / 2)} rooms):</span>
                 <strong className="text-ink">₹{(dest.approximateOneNightStayINR * Math.ceil(activeInputs.partySize / 2)).toLocaleString('en-IN')}</strong>
               </div>
               <div>
-                <span className="text-muted-legacy block">Cost Per Traveler:</span>
+                <span className="text-muted block">Cost Per Traveler:</span>
                 <strong className="text-brand font-black">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</strong>
               </div>
             </div>
           </div>
-          <p className="text-xs text-muted-legacy leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             💡 Fuel and toll expenses are divided equally among all {activeInputs.partySize} travelers. Accommodation assumes twin sharing rooms. Personal dining and souvenir purchases are excluded.
           </p>
         </div>
@@ -634,7 +634,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="text-lg">📅</span>
             <div>
               <h2 className="text-base font-black text-ink">Day-by-Day Itinerary Review</h2>
-              <p className="text-xs text-muted-legacy">
+              <p className="text-xs text-muted">
                 Hour-by-hour breakdown across {availableDays.length} {availableDays.length === 1 ? 'day' : 'days'}
               </p>
             </div>
@@ -643,7 +643,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-sage-strong">
               Verified Schedule
             </span>
-            <span className="text-muted-legacy group-open:rotate-180 transition-transform">▼</span>
+            <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
           </div>
         </summary>
         <div className="mt-4 space-y-4 pt-3 border-t border-border">
@@ -654,9 +654,9 @@ export default function ReviewScreen({ inputs }: Props) {
               <div key={day} className="rounded-xl border border-border bg-surface-peach p-4 space-y-3">
                 <div className="flex items-center justify-between border-b border-border pb-2">
                   <h3 className="text-sm font-extrabold text-ink uppercase tracking-wide">
-                    Day {day} {dayDate && <span className="text-xs font-normal text-muted-legacy lowercase">· {formatReadableDate(dayDate)}</span>}
+                    Day {day} {dayDate && <span className="text-xs font-normal text-muted lowercase">· {formatReadableDate(dayDate)}</span>}
                   </h3>
-                  <span className="text-xs font-semibold text-muted-legacy">
+                  <span className="text-xs font-semibold text-muted">
                     {items.length} segments
                   </span>
                 </div>
@@ -673,7 +673,7 @@ export default function ReviewScreen({ inputs }: Props) {
                         <div className="min-w-0 flex-1">
                           <span className="font-semibold text-ink">{item.label}</span>
                         </div>
-                        <div className="flex items-center gap-2 flex-shrink-0 text-muted-legacy">
+                        <div className="flex items-center gap-2 flex-shrink-0 text-muted">
                           <span>
                             {formatTimelineTime(item.startTime)} - {formatTimelineTime(item.endTime)}
                           </span>
@@ -696,7 +696,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="text-lg">📍</span>
             <div>
               <h2 className="text-base font-black text-ink">Route & Planned Places</h2>
-              <p className="text-xs text-muted-legacy">
+              <p className="text-xs text-muted">
                 {dest.activities.length} attractions, {selectedStops.length} highway pitstops, and custom stops
               </p>
             </div>
@@ -711,7 +711,7 @@ export default function ReviewScreen({ inputs }: Props) {
             >
               Open in Google Maps ↗
             </a>
-            <span className="text-muted-legacy group-open:rotate-180 transition-transform">▼</span>
+            <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
           </div>
         </summary>
         <div className="mt-4 space-y-4 pt-3 border-t border-border">
@@ -723,7 +723,7 @@ export default function ReviewScreen({ inputs }: Props) {
               </span>
               {selectedStops.map(stop => (
                 <div key={stop.id} className="flex gap-3 items-center pt-1 border-t border-border first:border-t-0">
-                  <div className="text-xs text-muted-legacy flex-1">
+                  <div className="text-xs text-muted flex-1">
                     <strong className="block text-sm text-ink">{stop.name}</strong>
                     <p className="mt-0.5">
                       Est. Dwell: {stop.dwellMinutes}m · Detour: {stop.detourMinutes}m (+{stop.dwellMinutes + stop.detourMinutes}m total)
@@ -744,7 +744,7 @@ export default function ReviewScreen({ inputs }: Props) {
 
           {/* Planned Attractions & Custom Activities */}
           <div className="space-y-2 text-xs">
-            <span className="block font-bold text-muted-legacy uppercase tracking-wider text-xs">
+            <span className="block font-bold text-muted uppercase tracking-wider text-xs">
               Planned Attractions & Activities
             </span>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -767,7 +767,7 @@ export default function ReviewScreen({ inputs }: Props) {
                     )}
                     <div className="min-w-0 flex-1">
                       <strong className="block text-ink truncate">{a.name}</strong>
-                      <span className="text-muted-legacy">
+                      <span className="text-muted">
                         {isSkipped ? 'Skipped' : `${formatDuration(a.durationMinutes)} planned visit`}
                       </span>
                     </div>
@@ -785,7 +785,7 @@ export default function ReviewScreen({ inputs }: Props) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <strong className="block text-ink truncate">{ca.name}</strong>
-                    <span className="text-muted-legacy">
+                    <span className="text-muted">
                       Day {ca.day} · {ca.durationMinutes}m · {ca.costPerPersonINR ? `₹${ca.costPerPersonINR}` : 'Free'}
                     </span>
                   </div>
@@ -803,12 +803,12 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="text-lg">📋</span>
             <div>
               <h2 className="text-base font-black text-ink">Plain-Text Messaging Summary</h2>
-              <p className="text-xs text-muted-legacy">
+              <p className="text-xs text-muted">
                 Clean unformatted text formatted for messaging apps, notes, or team chats
               </p>
             </div>
           </div>
-          <span className="text-muted-legacy group-open:rotate-180 transition-transform">▼</span>
+          <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
         </summary>
         <div className="mt-4 space-y-3 pt-3 border-t border-border">
           <div className="flex justify-end">
@@ -827,7 +827,7 @@ export default function ReviewScreen({ inputs }: Props) {
       </details>
 
       {/* Section H: Honest Planning Assumptions & Disclosures */}
-      <div className="rounded-2xl sm:rounded-3xl border border-border bg-surface-peach/70 p-5 sm:p-6 space-y-3 text-xs text-muted-legacy leading-relaxed">
+      <div className="rounded-2xl sm:rounded-3xl border border-border bg-surface-peach/70 p-5 sm:p-6 space-y-3 text-xs text-muted leading-relaxed">
         <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
           Planning Assumptions & Disclosures
         </h3>

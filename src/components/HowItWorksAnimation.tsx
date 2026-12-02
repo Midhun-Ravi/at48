@@ -134,7 +134,7 @@ export default function HowItWorksAnimation() {
             <h3 className="mt-2 text-xl sm:text-2xl font-black tracking-tight text-ink">
               How @48 Works in 4 Steps
             </h3>
-            <p className="mt-0.5 text-xs sm:text-sm text-muted-legacy">
+            <p className="mt-0.5 text-xs sm:text-sm text-muted">
               No optimistic guestimates. A deterministic engine built for Bengaluru road trips.
             </p>
           </div>
@@ -208,7 +208,7 @@ export default function HowItWorksAnimation() {
                 <div className="relative z-10 flex items-center justify-between">
                   <span
                     className={`text-xs font-black tracking-wide uppercase ${
-                      isCurrent ? 'text-brand' : 'text-muted-legacy'
+                      isCurrent ? 'text-brand' : 'text-muted'
                     }`}
                   >
                     Step {s.id}
@@ -219,7 +219,7 @@ export default function HowItWorksAnimation() {
                 </div>
                 <div
                   className={`relative z-10 mt-0.5 text-xs font-bold truncate ${
-                    isCurrent ? 'text-ink' : 'text-muted-legacy'
+                    isCurrent ? 'text-ink' : 'text-muted'
                   }`}
                 >
                   {s.title.replace('Your ', '').replace(' Side-by-Side', '')}
@@ -244,7 +244,7 @@ export default function HowItWorksAnimation() {
             {currentStage.title}
           </h4>
 
-          <p className="text-sm text-muted-legacy leading-relaxed">
+          <p className="text-sm text-muted leading-relaxed">
             {currentStage.description}
           </p>
 
@@ -257,7 +257,7 @@ export default function HowItWorksAnimation() {
               Plan Your Limits →
             </TactileButton>
 
-            <span className="text-xs text-muted-legacy font-medium">
+            <span className="text-xs text-muted font-medium">
               Deterministic calculations
             </span>
           </div>
@@ -298,12 +298,12 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
       {/* Date & Time Badges */}
       <div className="grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-xl bg-white p-3 border border-border shadow-xs">
-          <span className="text-xs font-black uppercase text-muted-legacy block">Departure</span>
+          <span className="text-xs font-black uppercase text-muted block">Departure</span>
           <span className="text-sm font-black text-ink block mt-0.5">Sat, 08:00 AM</span>
           <span className="text-xs text-brand font-bold">Indiranagar, BLR</span>
         </div>
         <div className="rounded-xl bg-white p-3 border border-border shadow-xs">
-          <span className="text-xs font-black uppercase text-muted-legacy block">Firm Deadline</span>
+          <span className="text-xs font-black uppercase text-muted block">Firm Deadline</span>
           <span className="text-sm font-black text-ink block mt-0.5">Sun, 08:30 PM</span>
           <span className="text-xs text-sage-strong font-bold">Home Arrival</span>
         </div>
@@ -311,7 +311,7 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
 
       {/* Constraints Bar with animated tick */}
       <div className="rounded-xl bg-white p-3 border border-border space-y-2">
-        <div className="flex justify-between gap-2 text-xs font-bold text-muted-legacy">
+        <div className="flex justify-between gap-2 text-xs font-bold text-muted">
           <span>Party: 4 travelers (1 car)</span>
           <span className="text-status-success font-bold">₹6,000 / person cap</span>
         </div>
@@ -322,7 +322,7 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
             }`}
           />
         </div>
-        <div className="flex justify-between gap-2 text-xs text-muted-legacy">
+        <div className="flex justify-between gap-2 text-xs text-muted">
           <span>✓ Zero login required</span>
           <span>✓ No cookies or tracking</span>
         </div>
@@ -354,15 +354,15 @@ function Stage2Graphic() {
         </div>
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <div className="rounded bg-surface-cream p-1.5 border border-border">
-            <span className="text-muted-legacy block font-bold">Drive (1-Way)</span>
+            <span className="text-muted block font-bold">Drive (1-Way)</span>
             <span className="text-xs font-black text-ink">3h 15m</span>
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
-            <span className="text-muted-legacy block font-bold">Daylight Usable</span>
+            <span className="text-muted block font-bold">Daylight Usable</span>
             <span className="text-xs font-black text-brand">6h 45m</span>
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
-            <span className="text-muted-legacy block font-bold">Return Buffer</span>
+            <span className="text-muted block font-bold">Return Buffer</span>
             <span className="text-xs font-black text-status-success">+2h 10m</span>
           </div>
         </div>
@@ -378,15 +378,15 @@ function Stage2Graphic() {
         </div>
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <div className="rounded bg-surface-cream p-1.5 border border-border">
-            <span className="text-muted-legacy block font-bold">Drive (1-Way)</span>
+            <span className="text-muted block font-bold">Drive (1-Way)</span>
             <span className="text-xs font-black text-ink">5h 45m</span>
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
-            <span className="text-muted-legacy block font-bold">Daylight Usable</span>
+            <span className="text-muted block font-bold">Daylight Usable</span>
             <span className="text-xs font-black text-brand">4h 15m</span>
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
-            <span className="text-muted-legacy block font-bold">Return Buffer</span>
+            <span className="text-muted block font-bold">Return Buffer</span>
             <span className="text-xs font-black text-status-warning">+45m</span>
           </div>
         </div>
@@ -412,14 +412,14 @@ function Stage3Graphic() {
       <div className="space-y-1.5 text-xs">
         {/* Drive block */}
         <div className="flex items-center gap-2 rounded-lg bg-white p-2 border border-border">
-          <span className="font-mono text-xs font-bold text-muted-legacy shrink-0">08:00–11:30</span>
+          <span className="font-mono text-xs font-bold text-muted shrink-0">08:00–11:30</span>
           <span className="h-2 w-2 rounded-full bg-brand shrink-0" />
           <span className="font-bold text-ink">Bengaluru → Mysuru Expressway</span>
         </div>
 
         {/* Palace visit */}
         <div className="flex items-center gap-2 rounded-lg bg-white p-2 border border-border">
-          <span className="font-mono text-xs font-bold text-muted-legacy shrink-0">14:30–16:30</span>
+          <span className="font-mono text-xs font-bold text-muted shrink-0">14:30–16:30</span>
           <span className="h-2 w-2 rounded-full bg-sage-strong shrink-0" />
           <div className="flex-1 flex flex-wrap items-center justify-between gap-1">
             <span className="font-bold text-ink">Mysore Palace Visit</span>
@@ -445,7 +445,7 @@ function Stage3Graphic() {
         </div>
       </div>
 
-      <div className="text-xs text-muted-legacy text-center">
+      <div className="text-xs text-muted text-center">
         Every tweak updates downstream arrival times deterministically.
       </div>
     </div>
@@ -474,14 +474,14 @@ function Stage4Graphic() {
 
         <div className="grid grid-cols-2 gap-3 pt-1">
           <div className="rounded-xl bg-surface-cream p-2.5 border border-border">
-            <span className="text-xs font-bold text-muted-legacy block">Projected Home</span>
+            <span className="text-xs font-bold text-muted block">Projected Home</span>
             <span className="text-base font-black text-ink">19:45 IST</span>
             <span className="text-xs text-status-success font-bold">Before 20:30 cut-off</span>
           </div>
           <div className="rounded-xl bg-surface-cream p-2.5 border border-border">
-            <span className="text-xs font-bold text-muted-legacy block">Safety Margin</span>
+            <span className="text-xs font-bold text-muted block">Safety Margin</span>
             <span className="text-base font-black text-status-success">+45 Minutes</span>
-            <span className="text-xs text-muted-legacy">Spare buffer</span>
+            <span className="text-xs text-muted">Spare buffer</span>
           </div>
         </div>
       </div>
@@ -492,7 +492,7 @@ function Stage4Graphic() {
           <span className="text-sm">🛡️</span>
           <div>
             <span className="font-bold text-ink block text-xs">Highway Night Curfew Check</span>
-            <span className="text-xs text-muted-legacy">Bandipur NH 766 (Closed 21:00–06:00)</span>
+            <span className="text-xs text-muted">Bandipur NH 766 (Closed 21:00–06:00)</span>
           </div>
         </div>
         <span className="text-xs font-black text-status-success">PASSED (17:40 ETA)</span>

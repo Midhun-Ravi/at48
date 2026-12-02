@@ -30,7 +30,7 @@ export default function HomeScreen() {
           </h1>
 
           {/* Center-aligned explanatory text */}
-          <p className="text-base sm:text-lg text-muted-legacy leading-relaxed max-w-2xl mx-auto px-1">
+          <p className="text-base sm:text-lg text-muted leading-relaxed max-w-2xl mx-auto px-1">
             Set your departure time and firm return deadline in Indian Standard Time (IST). @48 models your real highway driving,
             mandatory 20% traffic buffers, landmark operating hours, and return margin deterministically—before you start the car.
           </p>
@@ -66,7 +66,7 @@ export default function HomeScreen() {
           </div>
 
           {/* Trust badges */}
-          <div className="pt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-muted-legacy">
+          <div className="pt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-muted">
             <span className="font-bold text-ink">✓ 100% Free & Account-Free</span>
             <span>•</span>
             <span className="font-bold text-ink">✓ 20% Highway Contingency Buffers</span>
@@ -91,7 +91,7 @@ export default function HomeScreen() {
             <h2 className="mt-1 text-2xl font-black text-ink sm:text-3xl">
               Four verified corridors from Bengaluru
             </h2>
-            <p className="mt-1 text-sm text-muted-legacy">
+            <p className="mt-1 text-sm text-muted">
               Grounded with real highway waypoints, verified opening hours, and geographic coordinates.
             </p>
           </div>
@@ -137,12 +137,12 @@ export default function HomeScreen() {
                   <p className="text-xs text-brand font-semibold mt-0.5 leading-relaxed">
                     {d.routeName} · {d.oneWayDistanceKm} km
                   </p>
-                  <p className="mt-2 text-xs text-muted-legacy leading-relaxed flex-1">
+                  <p className="mt-2 text-xs text-muted leading-relaxed flex-1">
                     {d.activities.map(a => a.name).join(', ')}
                   </p>
 
                   <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
-                    <span className="text-xs text-muted-legacy">
+                    <span className="text-xs text-muted">
                       ~{Math.round(d.baselineOneWayDriveMinutes / 60)}h base drive
                     </span>
                     <TactileButton
@@ -166,7 +166,7 @@ export default function HomeScreen() {
       {/* Bottom CTA Banner */}
       <section className="rounded-3xl border border-border bg-gradient-to-b from-surface-peach-strong/40 to-white text-ink p-8 sm:p-10 text-center space-y-4 shadow-sm">
         <h2 className="text-2xl font-black sm:text-3xl text-ink">Ready to test your weekend reality?</h2>
-        <p className="text-sm text-muted-legacy max-w-xl mx-auto leading-relaxed">
+        <p className="text-sm text-muted max-w-xl mx-auto leading-relaxed">
           It takes less than 60 seconds to set your limits, see usable destination free time, and send an invitation to your friends.
         </p>
         <div className="pt-2 flex justify-center">

@@ -198,7 +198,7 @@ export default function TripMap({
             <button
               onClick={() => setViewMode('map')}
               className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
-                viewMode === 'map' ? 'bg-brand text-white shadow-xs' : 'text-muted-legacy hover:text-ink'
+                viewMode === 'map' ? 'bg-brand text-white shadow-xs' : 'text-muted hover:text-ink'
               }`}
             >
               Map View
@@ -206,7 +206,7 @@ export default function TripMap({
             <button
               onClick={() => setViewMode('list')}
               className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
-                viewMode === 'list' ? 'bg-brand text-white shadow-xs' : 'text-muted-legacy hover:text-ink'
+                viewMode === 'list' ? 'bg-brand text-white shadow-xs' : 'text-muted hover:text-ink'
               }`}
             >
               Stop List
@@ -224,12 +224,12 @@ export default function TripMap({
               <strong>Road Route via OSRM:</strong> ~{routeState.distanceKm} km · ~{formatDuration(routeState.durationMinutes ?? 0)} driving time
             </span>
           </div>
-          <span className="text-xs text-muted-legacy">OpenStreetMap Road Graph</span>
+          <span className="text-xs text-muted">OpenStreetMap Road Graph</span>
         </div>
       )}
 
       {routeState.status === 'fallback' && (
-        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-muted-legacy flex items-center justify-between">
+        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-muted flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span>📍</span>
             <span>

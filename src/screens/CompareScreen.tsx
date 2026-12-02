@@ -98,7 +98,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
             <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight leading-snug">
               Compare weekend escapes before you commit
             </h1>
-            <p className="text-xs sm:text-sm text-muted-legacy max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
               Deterministic feasibility calculations for your <strong className="text-ink">{numDays} calendar date(s)</strong> ({durationHours} hours).
               We calculate return buffers, daylight leisure, and toll traffic for Bengaluru weekend corridors.
             </p>
@@ -118,7 +118,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           <h2 className="text-base sm:text-lg font-black text-ink">
             Weekend Escapes ({verifiedRecs.length} Corridors Evaluated)
           </h2>
-          <p className="text-xs text-muted-legacy leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             Ranked by return deadline safety margin, usable daylight leisure, and route curfews.
           </p>
         </div>
@@ -229,33 +229,33 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   <div className="grid grid-cols-3 gap-2 bg-surface-peach p-3 sm:p-3.5 rounded-2xl border border-border text-center">
                     {/* Metric 1: One-Way Drive Time (including buffer) */}
                     <div className="space-y-0.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-legacy block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                         One-Way Drive
                       </span>
                       <div className="text-base sm:text-lg font-black text-ink">
                         {formatDuration(totalOneWayMinutes)}
                       </div>
-                      <span className="text-xs text-muted-legacy block">
+                      <span className="text-xs text-muted block">
                         incl. +20% traffic
                       </span>
                     </div>
 
                     {/* Metric 2: Usable Sightseeing Time */}
                     <div className="space-y-0.5 border-x border-border px-1">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-legacy block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                         Sightseeing
                       </span>
                       <div className="text-base sm:text-lg font-black text-brand">
                         {formatDuration(totalSlack)}
                       </div>
-                      <span className="text-xs text-muted-legacy block">
+                      <span className="text-xs text-muted block">
                         usable leisure
                       </span>
                     </div>
 
                     {/* Metric 3: Return-Deadline Margin */}
                     <div className="space-y-0.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-legacy block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                         Return Margin
                       </span>
                       <div
@@ -271,7 +271,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                           ? `+${formatDuration(r.returnDeadlineMarginMinutes)}`
                           : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}`}
                       </div>
-                      <span className="text-xs text-muted-legacy block">
+                      <span className="text-xs text-muted block">
                         {r.returnDeadlineMarginMinutes >= 60
                           ? 'safe return buffer'
                           : r.returnDeadlineMarginMinutes >= 0
@@ -326,7 +326,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                               : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} projected late`}
                           </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 text-xs text-muted-legacy pt-1 border-t border-border">
+                        <div className="grid grid-cols-2 gap-2 text-xs text-muted pt-1 border-t border-border">
                           <div>
                             <span className="block font-medium">Depart Bangalore:</span>
                             <strong className="text-ink">{formatReadableDateTime(activeInputs.departureDateTime)}</strong>
@@ -344,7 +344,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                           <span>Usable Destination Leisure Time</span>
                           <span className="text-brand font-black">{formatDuration(totalSlack)}</span>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-muted-legacy">
+                        <div className="flex items-center justify-between text-xs text-muted">
                           <span>Usable Daylight: <strong className="text-ink">{formatDuration(daylightMins)}</strong></span>
                           <span>Evening Leisure: <strong className="text-ink">+{formatDuration(eveningMins)} evening</strong></span>
                         </div>
@@ -358,7 +358,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             {formatDuration(baseDriveMinutes)} base + {formatDuration(trafficBufferMinutes)} traffic buffer
                           </span>
                         </div>
-                        <p className="text-xs text-muted-legacy leading-relaxed">
+                        <p className="text-xs text-muted leading-relaxed">
                           Includes 20% traffic contingency buffer to account for NICE Road toll plaza queues, highway construction, and weekend outbound congestion.
                         </p>
                       </div>
@@ -370,7 +370,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             <h4 className="font-bold text-ink text-xs">
                               What if the drive takes longer?
                             </h4>
-                            <p className="text-xs text-muted-legacy leading-relaxed mt-0.5">
+                            <p className="text-xs text-muted leading-relaxed mt-0.5">
                               Add extra travel time to see how it affects your itinerary and return deadline.
                             </p>
                           </div>
@@ -439,19 +439,19 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                             <div className="grid grid-cols-3 gap-2 text-center">
                               <div className="bg-white p-2 rounded-lg border border-border">
-                                <span className="block text-muted-legacy text-xs">One-Way Drive</span>
+                                <span className="block text-muted text-xs">One-Way Drive</span>
                                 <span className="font-extrabold text-ink">
                                   {formatDuration(baseFeasibility.outboundDriveMinutes)} → {formatDuration(r.outboundDriveMinutes)}
                                 </span>
                               </div>
                               <div className="bg-white p-2 rounded-lg border border-border">
-                                <span className="block text-muted-legacy text-xs">Leisure Time</span>
+                                <span className="block text-muted text-xs">Leisure Time</span>
                                 <span className="font-extrabold text-ink">
                                   {formatDuration(baseFeasibility.destinationSlackMinutes)} → {formatDuration(r.destinationSlackMinutes)}
                                 </span>
                               </div>
                               <div className="bg-white p-2 rounded-lg border border-border">
-                                <span className="block text-muted-legacy text-xs">Return Margin</span>
+                                <span className="block text-muted text-xs">Return Margin</span>
                                 <span
                                   className={`font-extrabold ${
                                     r.returnDeadlineMarginMinutes >= 60
@@ -467,7 +467,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             </div>
                           </div>
                         ) : (
-                          <p className="text-xs text-muted-legacy leading-relaxed">
+                          <p className="text-xs text-muted leading-relaxed">
                             Currently showing baseline calculation with standard 20% highway traffic buffer included. Select +30m or +45m above to test how highway delays impact your return deadline.
                           </p>
                         )}
@@ -485,7 +485,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                         <button
                           type="button"
                           onClick={() => setWhyModalData({ dest: d, feasibility: r, baseFeasibility, adj })}
-                          className="text-xs font-bold text-muted-legacy hover:text-brand py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
+                          className="text-xs font-bold text-muted hover:text-brand py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
                         >
                           Detailed Mathematical Breakdown ℹ️
                         </button>
@@ -570,19 +570,19 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 </span>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span className="text-muted-legacy block">Outbound Departure:</span>
+                    <span className="text-muted block">Outbound Departure:</span>
                     <strong>{formatReadableDateTime(activeInputs.departureDateTime)}</strong>
                   </div>
                   <div>
-                    <span className="text-muted-legacy block">Destination Arrival:</span>
+                    <span className="text-muted block">Destination Arrival:</span>
                     <strong>{formatReadableDateTime(whyModalData.feasibility.destinationArrivalDay1Time || whyModalData.feasibility.homeArrivalTime)}</strong>
                   </div>
                   <div>
-                    <span className="text-muted-legacy block">Return Departure:</span>
+                    <span className="text-muted block">Return Departure:</span>
                     <strong>{formatReadableDateTime(whyModalData.feasibility.inboundDepartureTime || whyModalData.feasibility.homeArrivalTime)}</strong>
                   </div>
                   <div>
-                    <span className="text-muted-legacy block">Home Arrival (MG Road):</span>
+                    <span className="text-muted block">Home Arrival (MG Road):</span>
                     <strong>{formatReadableDateTime(whyModalData.feasibility.homeArrivalTime)}</strong>
                   </div>
                 </div>
@@ -593,7 +593,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 <span className="font-black text-ink block uppercase tracking-wider text-xs">
                   One-Way Highway Timing Math
                 </span>
-                <ul className="space-y-1 text-xs text-muted-legacy">
+                <ul className="space-y-1 text-xs text-muted">
                   <li className="flex justify-between">
                     <span>Base highway drive time:</span>
                     <strong className="text-ink">{formatDuration(whyModalData.dest.baselineOneWayDriveMinutes)}</strong>
@@ -633,7 +633,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       : `−${formatDuration(Math.abs(whyModalData.feasibility.returnDeadlineMarginMinutes))} late`}
                   </span>
                 </div>
-                <p className="text-xs text-muted-legacy leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   Calculated against your hard return deadline of {formatReadableDateTime(activeInputs.returnDeadlineDateTime)}.
                   A positive margin means you have buffer for unexpected slowdowns. A negative margin indicates you cannot finish all stops and return in time.
                 </p>
@@ -644,7 +644,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 <span className="font-black text-ink block uppercase tracking-wider text-xs">
                   Estimated Cost Per Traveler (₹{whyModalData.feasibility.estimatedCostPerPersonINR.toLocaleString('en-IN')})
                 </span>
-                <p className="text-xs text-muted-legacy leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   Includes shared round-trip fuel (₹{whyModalData.dest.approximateRoundTripFuelINR}), round-trip highway tolls (₹{whyModalData.dest.approximateRoundTripTollsINR}),
                   twin-sharing accommodation (₹{whyModalData.dest.approximateOneNightStayINR}/night), and official attraction entry tickets divided across {activeInputs.partySize} travelers.
                 </p>

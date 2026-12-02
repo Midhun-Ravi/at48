@@ -89,7 +89,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
           <h1 className="text-xl sm:text-3xl font-black text-ink tracking-tight leading-snug">
             When are we hitting the road?
           </h1>
-          <p className="text-xs sm:text-sm text-muted-legacy leading-relaxed mt-1">
+          <p className="text-xs sm:text-sm text-muted leading-relaxed mt-1">
             Set your real limits. We'll compare weekend escapes by usable daylight and return buffer, not just optimistic distance.
           </p>
         </div>
@@ -98,7 +98,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
       <div className="space-y-4 sm:space-y-5 rounded-2xl sm:rounded-3xl border border-border bg-white p-3.5 sm:p-6 shadow-sm">
         {/* Planning Mode: Group vs Solo */}
         <div>
-          <label className="block text-xs font-black uppercase tracking-wider text-muted-legacy">
+          <label className="block text-xs font-black uppercase tracking-wider text-muted">
             Planning Mode
           </label>
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -124,19 +124,19 @@ export default function InputScreen({ inputs, setInputs }: Props) {
 
         {/* Organizer Display Name */}
         <div>
-          <label className="block text-xs font-black uppercase tracking-wider text-muted-legacy">
+          <label className="block text-xs font-black uppercase tracking-wider text-muted">
             Organizer Name {isGroup ? '' : '(Optional)'}
           </label>
           <input
             type="text"
             maxLength={40}
             placeholder={isGroup ? 'e.g. Sujil Kumar' : 'Your name'}
-            className="mt-1.5 block w-full rounded-xl border border-border bg-surface-peach p-3 text-sm text-ink placeholder:text-muted-legacy/60 focus:border-brand-strong focus:bg-white transition-colors shadow-2xs"
+            className="mt-1.5 block w-full rounded-xl border border-border bg-surface-peach p-3 text-sm text-ink placeholder:text-muted focus:border-brand-strong focus:bg-white transition-colors shadow-2xs"
             value={inputs.organizerName ?? ''}
             onChange={e => modify({ organizerName: cleanInputDisplayName(e.target.value) })}
             onBlur={e => modify({ organizerName: sanitizeDisplayName(e.target.value) })}
           />
-          <span className="mt-1 block text-xs text-muted-legacy leading-relaxed">
+          <span className="mt-1 block text-xs text-muted leading-relaxed">
             {isGroup
               ? 'Used in shareable invitation links and WhatsApp RSVPs.'
               : 'Appears on your itinerary summary.'}
@@ -148,7 +148,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
 
         {/* Month Calendar Picker */}
         <div>
-          <label className="block text-xs font-black uppercase tracking-wider text-muted-legacy mb-2">
+          <label className="block text-xs font-black uppercase tracking-wider text-muted mb-2">
             Trip Dates & Times (1 to 4 Calendar Days)
           </label>
           <MonthCalendarPicker

@@ -520,7 +520,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <div className="flex items-center gap-2">
               <Link
                 to="/compare"
-                className="text-xs font-bold text-muted-legacy hover:text-brand px-3 py-1.5 rounded-xl border border-border bg-white transition-colors"
+                className="text-xs font-bold text-muted hover:text-brand px-3 py-1.5 rounded-xl border border-border bg-white transition-colors"
               >
                 ← Other Destinations
               </Link>
@@ -539,7 +539,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight leading-snug">
               What should we explore along the way?
             </h1>
-            <p className="text-xs sm:text-sm text-muted-legacy max-w-2xl leading-relaxed mt-0.5">
+            <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed mt-0.5">
               Connected itinerary and map workspace. Reorder activities, adjust transfer allowances, or reserve personal free time while maintaining deterministic return feasibility.
             </p>
           </div>
@@ -616,7 +616,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
             {/* Return Margin Pill */}
             <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-              <span className="text-muted-legacy font-medium hidden sm:inline">Return Margin:</span>
+              <span className="text-muted font-medium hidden sm:inline">Return Margin:</span>
               <strong
                 className={`font-black ${
                   r.returnDeadlineMarginMinutes >= 60
@@ -633,7 +633,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             </div>
 
             {/* Home arrival & deadline reminder */}
-            <span className="text-xs text-muted-legacy hidden md:inline">
+            <span className="text-xs text-muted hidden md:inline">
               (Arrive ~{r.homeArrivalTime.slice(11, 16)} IST · Deadline {currentInputs.returnDeadlineDateTime.slice(11, 16)})
             </span>
 
@@ -669,7 +669,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
         {/* Subtitle / Advisory text if tight or blocker exists */}
         {!isComfortable && (
-          <p className="text-xs leading-relaxed text-muted-legacy mt-1.5 pt-1.5 border-t border-border font-medium">
+          <p className="text-xs leading-relaxed text-muted mt-1.5 pt-1.5 border-t border-border font-medium">
             {hasBlocker
               ? `⚠️ Schedule conflict: ${activeBlockers[0]?.message || 'Operating window or transfer exceeded.'} Click "Move Activity / Make Fit" to resolve.`
               : `⚠️ Return buffer is tight (+${r.returnDeadlineMarginMinutes}m). Highway traffic or prolonged stops risk missing the return deadline.`}
@@ -779,7 +779,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                       activeDay === dayNum && activeTab === 'schedule'
                         ? 'bg-brand text-white shadow-xs'
-                        : 'bg-surface-peach text-muted-legacy hover:text-ink border border-border'
+                        : 'bg-surface-peach text-muted hover:text-ink border border-border'
                     }`}
                   >
                     Day {dayNum} ({dayStopsCount} stops)
@@ -793,7 +793,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                   activeTab === 'places'
                     ? 'bg-ink text-white shadow-xs'
-                    : 'bg-surface-peach text-muted-legacy hover:text-ink border border-border'
+                    : 'bg-surface-peach text-muted hover:text-ink border border-border'
                 }`}
               >
                 <span>+</span>
@@ -801,7 +801,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               </button>
             </div>
 
-            <div className="text-xs text-muted-legacy hidden sm:block">
+            <div className="text-xs text-muted hidden sm:block">
               Day {currentActiveDay} of {availableDays.length}
             </div>
           </div>
@@ -817,7 +817,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
                 if (dayEntries.length === 0) {
                   return (
-                    <div className="rounded-2xl border border-border bg-white p-8 text-center text-xs text-muted-legacy">
+                    <div className="rounded-2xl border border-border bg-white p-8 text-center text-xs text-muted">
                       No events scheduled for Day {currentActiveDay}.
                     </div>
                   );
@@ -847,12 +847,12 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                                   Stop #{stopNumber}
                                 </span>
                                 {entry.isOptional && (
-                                  <span className="text-xs text-muted-legacy font-semibold">
+                                  <span className="text-xs text-muted font-semibold">
                                     (Optional)
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs text-muted-legacy mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <div className="text-xs text-muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <span className="font-bold text-ink">⏰ {entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST</span>
                                 {actCost !== undefined && actCost > 0 && (
                                   <span>🎟️ ₹{actCost}/person</span>
@@ -925,10 +925,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                             <div className="font-bold text-ink text-xs">
                               {entry.label}
                             </div>
-                            <div className="text-xs text-muted-legacy mt-0.5 flex flex-wrap items-center gap-x-2">
+                            <div className="text-xs text-muted mt-0.5 flex flex-wrap items-center gap-x-2">
                               <span>⏱️ <strong>{transferMins}m</strong> ({entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST)</span>
                               <span>·</span>
-                              <span className={isAdjusted ? 'text-brand font-semibold' : 'text-muted-legacy'}>
+                              <span className={isAdjusted ? 'text-brand font-semibold' : 'text-muted'}>
                                 {isAdjusted ? 'User planning allowance' : 'Corridor baseline estimate'}
                               </span>
                             </div>
@@ -968,7 +968,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                                 {isEvening ? 'Evening Leisure' : 'Daytime Free Time'}
                               </span>
                             </div>
-                            <div className="text-xs text-muted-legacy mt-0.5">
+                            <div className="text-xs text-muted mt-0.5">
                               ⏰ <strong>{entry.startTime.slice(11)}–{entry.endTime.slice(11)}</strong> IST ({freeMins}m available)
                             </div>
                           </div>
@@ -1028,7 +1028,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                           <span className="text-base">🛌</span>
                           <div>
                             <strong className="text-ink font-bold">{entry.label}</strong>
-                            <span className="block text-xs text-muted-legacy">
+                            <span className="block text-xs text-muted">
                               {entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST (Night Anchor)
                             </span>
                           </div>
@@ -1052,12 +1052,12 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         </span>
                         <div>
                           <strong className="text-ink font-bold">{entry.label}</strong>
-                          <span className="block text-xs text-muted-legacy">
+                          <span className="block text-xs text-muted">
                             {entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST
                           </span>
                         </div>
                       </div>
-                      <span className="text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-peach text-muted-legacy">
+                      <span className="text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-peach text-muted">
                         {entry.category}
                       </span>
                     </div>
@@ -1073,14 +1073,14 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               <div className="flex items-center justify-between border-b border-border pb-2">
                 <div>
                   <h3 className="text-sm font-black text-ink">Add Place to Day {currentActiveDay}</h3>
-                  <p className="text-xs leading-relaxed text-muted-legacy">
+                  <p className="text-xs leading-relaxed text-muted">
                     Add a custom spot or personal stop with duration and planning transfer allowance.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('schedule')}
-                  className="text-xs font-bold text-muted-legacy hover:text-brand cursor-pointer"
+                  className="text-xs font-bold text-muted hover:text-brand cursor-pointer"
                 >
                   ✕ Close
                 </button>
@@ -1088,7 +1088,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               <form onSubmit={handleAddCustomSpot} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="block text-xs font-bold text-muted-legacy mb-1">Place / Activity Name</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Place / Activity Name</label>
                   <input
                     type="text"
                     value={customPlaceName}
@@ -1101,7 +1101,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-muted-legacy mb-1">Category</label>
+                    <label className="block text-xs font-bold text-muted mb-1">Category</label>
                     <select
                       value={customPlaceCategory}
                       onChange={e => setCustomPlaceCategory(e.target.value as any)}
@@ -1115,7 +1115,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-muted-legacy mb-1">Visit Duration</label>
+                    <label className="block text-xs font-bold text-muted mb-1">Visit Duration</label>
                     <select
                       value={customPlaceDuration}
                       onChange={e => setCustomPlaceDuration(Number(e.target.value))}
@@ -1130,7 +1130,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-muted-legacy mb-1">Transfer Allowance</label>
+                    <label className="block text-xs font-bold text-muted mb-1">Transfer Allowance</label>
                     <select
                       value={customPlaceTransfer}
                       onChange={e => setCustomPlaceTransfer(Number(e.target.value))}
@@ -1177,7 +1177,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   <h3 className="text-sm font-black text-ink">
                     Verified Highway Pitstops ({filteredStops.length} Along Corridor)
                   </h3>
-                  <p className="text-xs text-muted-legacy">
+                  <p className="text-xs text-muted">
                     {selectedPitstopIds.length > 0
                       ? `${selectedPitstopIds.length} pitstop(s) selected for this trip`
                       : 'Curated highway rest stops with verified coordinates & dining'}
@@ -1195,7 +1195,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               <div className="p-4 sm:p-5 pt-0 space-y-3 border-t border-border animate-in fade-in duration-200">
                 {/* Dietary Filter Pills */}
                 <div className="flex items-center justify-between gap-2 pt-3">
-                  <span className="text-xs font-bold text-muted-legacy">Dietary Preference:</span>
+                  <span className="text-xs font-bold text-muted">Dietary Preference:</span>
                   <div className="flex items-center gap-1 bg-surface-peach p-1 rounded-xl border border-border">
                     {(['all', 'veg', 'non-veg'] as const).map(f => (
                       <button
@@ -1205,7 +1205,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
                           dietaryFilter === f
                             ? 'bg-brand text-white shadow-2xs'
-                            : 'text-muted-legacy hover:text-ink'
+                            : 'text-muted hover:text-ink'
                         }`}
                       >
                         {f === 'all' ? 'All Food' : f === 'veg' ? 'Pure Veg' : 'Non-Veg'}
@@ -1230,11 +1230,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
                             <strong className="font-bold text-ink">{stop.name}</strong>
-                            <span className="rounded bg-white border border-border px-1.5 py-0.2 text-xs font-semibold text-muted-legacy">
+                            <span className="rounded bg-white border border-border px-1.5 py-0.2 text-xs font-semibold text-muted">
                               {stop.categoryLabel}
                             </span>
                           </div>
-                          <p className="text-xs leading-relaxed text-muted-legacy">
+                          <p className="text-xs leading-relaxed text-muted">
                             📍 {stop.location.address} · {stop.dwellMinutes}m dwell · {stop.dietary || 'Food & Rest'}
                           </p>
                         </div>
@@ -1267,7 +1267,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 <span className="text-base">⏱️</span>
                 <div>
                   <h2 className="text-sm sm:text-base font-black text-ink">What if the drive takes longer?</h2>
-                  <p className="text-xs leading-relaxed text-muted-legacy">
+                  <p className="text-xs leading-relaxed text-muted">
                     {(currentInputs.drivingAdjustmentMinutes ?? 0) !== 0
                       ? `Active delay allowance: +${currentInputs.drivingAdjustmentMinutes}m extra`
                       : 'Test highway delay scenarios against your return deadline'}
@@ -1284,7 +1284,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             {isDelayScenarioOpen && (
               <div className="p-4 sm:p-5 pt-0 space-y-3.5 border-t border-border animate-in fade-in duration-200">
                 <div className="flex flex-wrap items-center justify-between gap-1 pt-3">
-                  <p className="text-xs leading-relaxed text-muted-legacy">
+                  <p className="text-xs leading-relaxed text-muted">
                     Add extra travel time to see how it affects your itinerary and return deadline.
                   </p>
                   <span className="rounded-full bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-bold text-brand">
@@ -1339,7 +1339,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </div>
                 </div>
 
-                <p className="text-xs text-muted-legacy leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   Standard 20% highway traffic buffer (+{Math.round(dest.baselineOneWayDriveMinutes * 0.20)}m) is always active. Use these controls to stress-test your return margin against extra toll gate slowdowns or roadwork delays.
                 </p>
               </div>
@@ -1371,7 +1371,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             />
           </div>
 
-          <div className="rounded-xl border border-border bg-surface-peach p-3 text-xs leading-relaxed text-muted-legacy space-y-1">
+          <div className="rounded-xl border border-border bg-surface-peach p-3 text-xs leading-relaxed text-muted space-y-1">
             <strong className="text-ink block">Interactive Map & Waypoint Routing</strong>
             <p>
               Shows verified OpenStreetMap corridor routing from MG Road, Bengaluru with stops and pitstops plotted at exact geographic coordinates.
@@ -1392,7 +1392,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   Make This Trip Fit · Schedule Adjustment
                 </span>
                 <h3 className="text-lg sm:text-xl font-black text-ink">Move an Activity Between Days</h3>
-                <p className="text-xs leading-relaxed text-muted-legacy mt-0.5">
+                <p className="text-xs leading-relaxed text-muted mt-0.5">
                   Simulate proposed activity insertion against opening hours, transfers, and your return deadline.
                 </p>
               </div>
@@ -1408,7 +1408,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <div className="space-y-4 text-xs">
               {/* Activity Selection */}
               <div>
-                <label className="block text-xs font-bold text-muted-legacy mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
                   1. Choose Activity to Move
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1424,7 +1424,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       }`}
                     >
                       <strong className="font-bold text-ink block">{cand.name}</strong>
-                      <span className="text-xs text-muted-legacy block mt-0.5">
+                      <span className="text-xs text-muted block mt-0.5">
                         Currently: Day {cand.currentDay} ({cand.durationMinutes}m duration)
                       </span>
                     </button>
@@ -1434,7 +1434,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               {/* Target Day Selection */}
               <div>
-                <label className="block text-xs font-bold text-muted-legacy mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
                   2. Target Day
                 </label>
                 <div className="flex gap-2">
@@ -1449,7 +1449,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       className={`flex-1 rounded-xl py-2 px-3 text-xs font-bold cursor-pointer transition-all ${
                         moveTargetDay === dNum
                           ? 'bg-brand text-white shadow-xs'
-                          : 'bg-surface-peach text-muted-legacy border border-border hover:text-ink'
+                          : 'bg-surface-peach text-muted border border-border hover:text-ink'
                       }`}
                     >
                       Day {dNum}
@@ -1460,7 +1460,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               {/* Insertion Position */}
               <div>
-                <label className="block text-xs font-bold text-muted-legacy mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
                   3. Insertion Position in Day {moveTargetDay}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1472,7 +1472,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       className={`rounded-xl border p-2.5 text-center text-xs font-bold transition-all cursor-pointer ${
                         moveTargetPosition === slot.position
                           ? 'border-brand bg-surface-peach text-brand ring-1 ring-brand'
-                          : 'border-border bg-white text-muted-legacy hover:bg-surface-peach'
+                          : 'border-border bg-white text-muted hover:bg-surface-peach'
                       }`}
                     >
                       {slot.label}
@@ -1499,15 +1499,15 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="bg-white p-2.5 rounded-lg border border-border">
-                      <span className="text-muted-legacy block text-xs">Previous Home Arrival:</span>
+                      <span className="text-muted block text-xs">Previous Home Arrival:</span>
                       <strong>{movePreview.before.homeArrival}</strong>
-                      <span className="text-muted-legacy block mt-0.5">
+                      <span className="text-muted block mt-0.5">
                         Margin: {movePreview.before.returnMarginMinutes >= 0 ? '+' : ''}{movePreview.before.returnMarginMinutes}m
                       </span>
                     </div>
 
                     <div className="bg-white p-2.5 rounded-lg border border-border">
-                      <span className="text-muted-legacy block text-xs">Proposed Home Arrival:</span>
+                      <span className="text-muted block text-xs">Proposed Home Arrival:</span>
                       <strong>{movePreview.after.homeArrival}</strong>
                       <span className="text-brand block mt-0.5 font-bold">
                         Margin: {movePreview.after.returnMarginMinutes >= 0 ? '+' : ''}{movePreview.after.returnMarginMinutes}m
@@ -1581,7 +1581,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               {/* Activity Type Selector */}
               <div>
-                <label className="block text-xs font-bold text-muted-legacy mb-1">Type</label>
+                <label className="block text-xs font-bold text-muted mb-1">Type</label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -1589,7 +1589,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     className={`rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
                       editorActivityType === 'custom'
                         ? 'bg-brand text-white shadow-2xs'
-                        : 'bg-surface-peach text-muted-legacy border border-border'
+                        : 'bg-surface-peach text-muted border border-border'
                     }`}
                   >
                     Custom Spot
@@ -1600,7 +1600,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     className={`rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
                       editorActivityType === 'curated'
                         ? 'bg-brand text-white shadow-2xs'
-                        : 'bg-surface-peach text-muted-legacy border border-border'
+                        : 'bg-surface-peach text-muted border border-border'
                     }`}
                   >
                     Curated Spot
@@ -1611,7 +1611,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     className={`rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
                       editorActivityType === 'buffer'
                         ? 'bg-brand text-white shadow-2xs'
-                        : 'bg-surface-peach text-muted-legacy border border-border'
+                        : 'bg-surface-peach text-muted border border-border'
                     }`}
                   >
                     Rest Buffer
@@ -1622,7 +1622,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               {/* Name or Selection */}
               {editorActivityType === 'curated' ? (
                 <div>
-                  <label className="block text-xs font-bold text-muted-legacy mb-1">Select Curated Stop</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Select Curated Stop</label>
                   <select
                     value={editorActivityId}
                     onChange={e => setEditorActivityId(e.target.value)}
@@ -1637,7 +1637,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 </div>
               ) : editorActivityType === 'custom' ? (
                 <div>
-                  <label className="block text-xs font-bold text-muted-legacy mb-1">Place Name</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Place Name</label>
                   <input
                     type="text"
                     value={editorName}
@@ -1651,7 +1651,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               {/* Start Time & Duration */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-muted-legacy mb-1">Visit Start Time (IST)</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Visit Start Time (IST)</label>
                   <input
                     type="time"
                     value={editorVisitStartTime}
@@ -1661,7 +1661,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-muted-legacy mb-1">Visit Duration (Minutes)</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Visit Duration (Minutes)</label>
                   <select
                     value={editorDurationMinutes}
                     onChange={e => setEditorDurationMinutes(Number(e.target.value))}
@@ -1679,7 +1679,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               {/* Transfer Planning Allowance */}
               {editorActivityType !== 'buffer' && (
                 <div>
-                  <label className="block text-xs font-bold text-muted-legacy mb-1">Transfer Planning Allowance</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Transfer Planning Allowance</label>
                   <select
                     value={editorTransferMinutes}
                     onChange={e => setEditorTransferMinutes(Number(e.target.value))}
@@ -1708,7 +1708,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       {visitSchedulingPreview.isValid ? 'Fits Schedule' : 'Schedule Conflict'}
                     </span>
                   </div>
-                  <div className="flex justify-between text-muted-legacy">
+                  <div className="flex justify-between text-muted">
                     <span>Proposed Return Margin:</span>
                     <strong className="text-ink">
                       {visitSchedulingPreview.after.returnMarginMinutes >= 0 ? '+' : ''}{visitSchedulingPreview.after.returnMarginMinutes}m
@@ -1767,13 +1767,13 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <div className="space-y-3 text-xs">
               <div className="rounded-xl bg-surface-peach p-3 border border-border">
                 <strong className="block text-ink">{selectedTransferEntry.label}</strong>
-                <span className="text-xs text-muted-legacy">
+                <span className="text-xs text-muted">
                   Baseline time: {transferDetails?.currentDurationMinutes ?? 30}m ({selectedTransferEntry.startTime.slice(11)}–{selectedTransferEntry.endTime.slice(11)} IST)
                 </span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-muted-legacy mb-1">
+                <label className="block text-xs font-bold text-muted mb-1">
                   Custom Planning Allowance (Minutes)
                 </label>
                 <div className="flex items-center gap-2">
@@ -1785,7 +1785,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all cursor-pointer ${
                         transferMinutesInput === mins
                           ? 'bg-brand text-white shadow-2xs'
-                          : 'bg-surface-peach text-muted-legacy border border-border'
+                          : 'bg-surface-peach text-muted border border-border'
                       }`}
                     >
                       {mins}m

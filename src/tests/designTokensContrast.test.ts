@@ -99,24 +99,6 @@ const KNOWN_CONTRAST_ISSUES: Array<ContrastPair & { reason: string }> = [
     reason: 'fixed in Phase 3',
   },
   {
-    label: 'muted-legacy (#6B7C77) on surface-card (~4.40:1)',
-    fg: '--color-muted-legacy',
-    bg: '--color-surface-card',
-    reason: 'fixed in Phase 3',
-  },
-  {
-    label: 'muted-legacy (#6B7C77) on surface-cream (~4.15:1)',
-    fg: '--color-muted-legacy',
-    bg: '--color-surface-cream',
-    reason: 'fixed in Phase 3',
-  },
-  {
-    label: 'muted-legacy (#6B7C77) on surface-peach (~3.97:1)',
-    fg: '--color-muted-legacy',
-    bg: '--color-surface-peach',
-    reason: 'fixed in Phase 3',
-  },
-  {
     label: 'brand (#C65B32) on surface-card (~4.25:1)',
     fg: '--color-brand',
     bg: '--color-surface-card',

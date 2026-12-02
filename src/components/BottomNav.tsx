@@ -38,7 +38,7 @@ export default function BottomNav() {
             className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors ${
               location.pathname === '/' && !activeModal
                 ? 'text-brand font-bold'
-                : 'text-muted-legacy hover:text-ink'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <span className="text-lg leading-none">🏠</span>
@@ -52,7 +52,7 @@ export default function BottomNav() {
             className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'explore'
                 ? 'text-brand font-bold'
-                : 'text-muted-legacy hover:text-ink'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <span className="text-lg leading-none">🧭</span>
@@ -78,7 +78,7 @@ export default function BottomNav() {
             className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'mytrip'
                 ? 'text-brand font-bold'
-                : 'text-muted-legacy hover:text-ink'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <span className="text-lg leading-none">🎒</span>
@@ -92,7 +92,7 @@ export default function BottomNav() {
             className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'help'
                 ? 'text-brand font-bold'
-                : 'text-muted-legacy hover:text-ink'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <span className="text-lg leading-none">💡</span>
@@ -113,7 +113,7 @@ export default function BottomNav() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-full bg-surface-peach p-2 text-muted-legacy hover:text-ink transition-colors cursor-pointer"
+                className="rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
                 aria-label="Close"
               >
                 ✕
@@ -146,7 +146,7 @@ export default function BottomNav() {
                           )}
                           <div className="min-w-0">
                             <h4 className="text-sm font-bold text-ink truncate">{d.name}</h4>
-                            <p className="text-xs text-muted-legacy truncate">{d.routeName}</p>
+                            <p className="text-xs text-muted truncate">{d.routeName}</p>
                             <p className="text-xs text-brand">~{d.oneWayDistanceKm} km · ~{Math.round(d.baselineOneWayDriveMinutes / 60)}h base drive</p>
                           </div>
                         </div>
@@ -181,8 +181,8 @@ export default function BottomNav() {
                           Trip Idea
                         </span>
                       </div>
-                      <p className="text-xs text-muted-legacy">{c.routeName} ({c.approxDriveLabel})</p>
-                      <p className="text-xs text-muted-legacy/80 leading-snug">{c.highlights}</p>
+                      <p className="text-xs text-muted">{c.routeName} ({c.approxDriveLabel})</p>
+                      <p className="text-xs text-muted leading-snug">{c.highlights}</p>
                     </div>
                   ))}
                 </div>
@@ -204,7 +204,7 @@ export default function BottomNav() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-full bg-surface-peach p-2 text-muted-legacy hover:text-ink transition-colors cursor-pointer"
+                className="rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
                 aria-label="Close"
               >
                 ✕
@@ -215,7 +215,7 @@ export default function BottomNav() {
               <div className="rounded-2xl border border-dashed border-border p-8 text-center space-y-3">
                 <span className="text-3xl">🎒</span>
                 <h4 className="text-base font-bold text-ink">No saved trips yet</h4>
-                <p className="text-xs text-muted-legacy max-w-xs mx-auto">
+                <p className="text-xs text-muted max-w-xs mx-auto">
                   When you review a trip in Step 4, click "Save Trip to This Device" to keep your customized itinerary right here without an account.
                 </p>
                 <div className="pt-2">
@@ -244,10 +244,10 @@ export default function BottomNav() {
                           </span>
                         )}
                       </div>
-                      <p className="text-muted-legacy">
+                      <p className="text-muted">
                         {trip.departureDateTime.slice(0, 10)} → {trip.returnDeadlineDateTime.slice(0, 10)} · {trip.partySize} {trip.partySize === 1 ? 'traveler' : 'travelers'}
                       </p>
-                      <p className="text-xs text-muted-legacy">
+                      <p className="text-xs text-muted">
                         Budget: ₹{trip.perPersonBudgetINR.toLocaleString('en-IN')}/person · Saved {new Date(trip.savedAt).toLocaleDateString()}
                       </p>
                     </div>
@@ -289,14 +289,14 @@ export default function BottomNav() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-full bg-surface-peach p-2 text-muted-legacy hover:text-ink transition-colors cursor-pointer"
+                className="rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
                 aria-label="Close"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-3 text-xs leading-relaxed text-muted-legacy">
+            <div className="space-y-3 text-xs leading-relaxed text-muted">
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
                 <h4 className="font-bold text-ink">⏱️ Why are travel times longer than GPS navigation?</h4>
                 <p>

@@ -51,7 +51,7 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
     <div className="space-y-3.5 rounded-2xl border border-border bg-surface-peach p-4 sm:p-5 text-ink shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-xs font-black uppercase tracking-wider text-muted-legacy">
+          <span className="text-xs font-black uppercase tracking-wider text-muted">
             Budget Cap (Per Person)
           </span>
           <div className="flex items-baseline gap-1 mt-0.5">
@@ -59,13 +59,13 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
             <span className="text-2xl sm:text-3xl font-black text-ink">
               {budgetINR.toLocaleString('en-IN')}
             </span>
-            <span className="text-xs font-semibold text-muted-legacy">/ traveler</span>
+            <span className="text-xs font-semibold text-muted">/ traveler</span>
           </div>
         </div>
 
         {/* Custom amount direct input */}
         <div className="flex items-center gap-1.5">
-          <label htmlFor="budget-input" className="text-xs font-bold text-muted-legacy">
+          <label htmlFor="budget-input" className="text-xs font-bold text-muted">
             Custom: ₹
           </label>
           <input
@@ -92,7 +92,7 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
             className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
               budgetINR === preset.val
                 ? 'bg-brand text-white shadow-xs'
-                : 'bg-white border border-border text-muted-legacy hover:bg-surface-peach-strong/60'
+                : 'bg-white border border-border text-muted hover:bg-surface-peach-strong/60'
             }`}
           >
             {preset.label}
@@ -101,7 +101,7 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
       </div>
 
       {/* Advisory explanation */}
-      <div className="rounded-xl bg-white border border-border p-3 text-xs text-muted-legacy leading-relaxed shadow-2xs">
+      <div className="rounded-xl bg-white border border-border p-3 text-xs text-muted leading-relaxed shadow-2xs">
         💡 <strong>Soft Reality Check:</strong> Budget caps are non-blocking advisory limits.
         If estimated fuel, tolls, stays, and entry tickets exceed your target, @48 shows a clear
         budget breakdown and advisory warning instead of preventing trip planning.

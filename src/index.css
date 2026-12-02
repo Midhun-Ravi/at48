@@ -47,7 +47,6 @@
   --color-ink-depth: #1A2A26;           /* Tactile bevel edge for dark ink controls */
   --color-ink-soft: #4A5D57;            /* Secondary body summary ink (CompareScreen) */
   --color-muted: #5E6F6A;               /* Accessible WCAG AA muted text */
-  --color-muted-legacy: #6B7C77;        /* Legacy muted text kept for Phase 1 parity -> Phase 3 */
 
   /* Surfaces & Borders */
   --color-surface-cream: #FFF7F0;       /* App backdrop */

@@ -14,12 +14,12 @@ export default function GroupSizePicker({
 }: GroupSizePickerProps) {
   if (!isGroup) {
     return (
-      <div className="rounded-2xl border border-border bg-surface-peach p-4 text-xs text-muted-legacy flex items-center justify-between">
+      <div className="rounded-2xl border border-border bg-surface-peach p-4 text-xs text-muted flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xl">👤</span>
           <div>
             <span className="font-bold text-ink block">Solo Traveler (1 person)</span>
-            <span className="text-xs text-muted-legacy">Modeled with single room & personal vehicle/car share</span>
+            <span className="text-xs text-muted">Modeled with single room & personal vehicle/car share</span>
           </div>
         </div>
         <span className="rounded-lg bg-surface-peach-strong px-2.5 py-1 text-xs font-bold text-brand">
@@ -79,7 +79,7 @@ export default function GroupSizePicker({
     <div className="space-y-3.5 rounded-2xl border border-border bg-surface-peach p-4 sm:p-5 text-ink shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-xs font-black uppercase tracking-wider text-muted-legacy">
+          <span className="text-xs font-black uppercase tracking-wider text-muted">
             Group Size & Vehicle Capacity
           </span>
           <div className="flex items-baseline gap-2 mt-0.5">
@@ -135,7 +135,7 @@ export default function GroupSizePicker({
             className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
               partySize === preset
                 ? 'bg-brand text-white shadow-xs'
-                : 'bg-white border border-border text-muted-legacy hover:bg-surface-peach-strong/60'
+                : 'bg-white border border-border text-muted hover:bg-surface-peach-strong/60'
             }`}
           >
             {preset} {preset === 4 ? '(Car)' : preset === 6 ? '(SUV)' : preset >= 8 ? '(Tempo)' : ''}
@@ -154,10 +154,10 @@ export default function GroupSizePicker({
             {vehicleInfo.badge}
           </span>
         </div>
-        <p className="text-xs text-muted-legacy leading-relaxed">
+        <p className="text-xs text-muted leading-relaxed">
           {vehicleInfo.note}
         </p>
-        <div className="pt-1 border-t border-border flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-legacy">
+        <div className="pt-1 border-t border-border flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted">
           <span>Estimated hotel rooms: {Math.ceil(partySize / 2)} (twin sharing)</span>
           <span>Vehicles modeled: {vehicleInfo.vehicleCount}</span>
         </div>

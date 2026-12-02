@@ -177,7 +177,7 @@ export default function BottomNav() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-ink">{c.name}</span>
-                        <span className="shrink-0 whitespace-nowrap rounded bg-surface-peach-strong text-brand-strong border border-border px-1.5 py-0.5 text-xs font-bold">
+                        <span className="shrink-0 whitespace-nowrap rounded bg-surface-peach text-brand-strong border border-border px-1.5 py-0.5 text-xs font-bold">
                           Trip Idea
                         </span>
                       </div>
@@ -239,7 +239,7 @@ export default function BottomNav() {
                       <div className="flex items-center gap-2">
                         <strong className="text-sm font-bold text-ink">{trip.destinationName}</strong>
                         {trip.organizerName && (
-                          <span className="rounded bg-surface-peach-strong px-2 py-0.5 text-xs font-bold text-brand-strong">
+                          <span className="rounded bg-surface-peach border border-border px-2 py-0.5 text-xs font-bold text-brand-strong">
                             By {trip.organizerName}
                           </span>
                         )}

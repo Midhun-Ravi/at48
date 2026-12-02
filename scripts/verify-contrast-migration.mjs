@@ -46,6 +46,160 @@ const STAGES = {
     ],
     forbiddenAfter: [/\btext-brand(?![\w-])/, /\bhover:text-brand(?![\w-])/, /\bbrand-hover-legacy\b/, /\btext-brand\//],
   },
+  '3c-3': {
+    description: 'strong-peach pills -> surface-peach + border + text-brand-strong; stat values -> text-ink; peach-strong decorative only',
+    rules: [
+      {
+        id: 'home-hero-pill',
+        pattern: /bg-surface-peach-strong border border-border px-4 py-1\.5 text-xs font-bold text-brand-strong/g,
+        replacement: 'bg-surface-peach border border-border px-4 py-1.5 text-xs font-bold text-brand-strong',
+      },
+      {
+        id: 'bottomnav-explore-idea-pill',
+        pattern: /bg-surface-peach-strong text-brand-strong border border-border/g,
+        replacement: 'bg-surface-peach text-brand-strong border border-border',
+      },
+      {
+        id: 'bottomnav-organizer-pill',
+        pattern: /bg-surface-peach-strong px-2 py-0\.5 text-xs font-bold text-brand-strong/g,
+        replacement: 'bg-surface-peach border border-border px-2 py-0.5 text-xs font-bold text-brand-strong',
+      },
+      {
+        id: 'groupsize-top-pill',
+        pattern: /bg-surface-peach-strong px-2\.5 py-1 text-xs font-bold text-brand-strong/g,
+        replacement: 'bg-surface-peach border border-border px-2.5 py-1 text-xs font-bold text-brand-strong',
+      },
+      {
+        id: 'groupsize-suv-badge',
+        pattern: /bg-surface-peach-strong text-ink border-border/g,
+        replacement: 'bg-white text-ink border-border',
+      },
+      {
+        id: 'explainer-header-pill',
+        pattern: /bg-surface-peach-strong px-3 py-1 text-xs font-black tracking-wider text-brand-strong/g,
+        replacement: 'bg-surface-peach border border-border px-3 py-1 text-xs font-black tracking-wider text-brand-strong',
+      },
+      {
+        id: 'explainer-step-bar',
+        pattern: /bg-surface-peach-strong\/80 -z-0/g,
+        replacement: 'bg-surface-peach -z-0',
+      },
+      {
+        id: 'explainer-time-pill',
+        pattern: /bg-surface-peach-strong px-2 py-0\.5 text-xs font-extrabold text-brand-strong/g,
+        replacement: 'bg-surface-peach border border-border px-2 py-0.5 text-xs font-extrabold text-brand-strong',
+      },
+      {
+        id: 'explainer-day-pill',
+        pattern: /text-brand-strong bg-surface-peach-strong px-2 py-0\.5 rounded/g,
+        replacement: 'text-brand-strong bg-surface-peach border border-border px-2 py-0.5 rounded',
+      },
+      {
+        id: 'explainer-free-window-tint',
+        pattern: /border-dashed border-brand bg-surface-peach-strong\/30/g,
+        replacement: 'border-dashed border-brand bg-surface-peach',
+      },
+      {
+        id: 'calendar-weekend-header',
+        pattern: /text-brand-strong bg-surface-peach-strong\/40 font-black/g,
+        replacement: 'text-brand-strong bg-surface-peach font-black',
+      },
+      {
+        id: 'calendar-range-cell',
+        pattern: /bg-surface-peach-strong text-brand-strong rounded-none/g,
+        replacement: 'bg-surface-peach text-brand-strong border-y border-border rounded-none',
+      },
+      {
+        id: 'calendar-days-pill',
+        pattern: /bg-surface-peach-strong px-2\.5 py-0\.5 text-xs font-black text-brand-strong/g,
+        replacement: 'bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-black text-brand-strong',
+      },
+      {
+        id: 'calendar-dep-text',
+        pattern: /text-surface-peach-strong uppercase tracking-tighter/g,
+        replacement: 'text-white uppercase tracking-tighter',
+      },
+      {
+        id: 'calendar-ret-text',
+        pattern: /text-surface-sage uppercase tracking-tighter/g,
+        replacement: 'text-white uppercase tracking-tighter',
+      },
+      {
+        id: 'calendar-preset-unselected',
+        pattern: /bg-border text-muted hover:bg-border-strong/g,
+        replacement: 'bg-surface-peach text-ink border border-border hover:bg-surface-peach-strong/60',
+      },
+      {
+        id: 'tripmap-category-badge',
+        pattern: /'bg-surface-peach-strong text-brand-strong'/g,
+        replacement: "'bg-surface-peach border border-border text-brand-strong'",
+      },
+      {
+        id: 'trustnote-icon-box',
+        pattern: /bg-surface-peach-strong text-brand-strong text-xs/g,
+        replacement: 'bg-white border border-border text-brand-strong text-xs',
+      },
+      {
+        id: 'schedule-day-tab-active',
+        pattern: /border-brand bg-surface-peach-strong text-ink/g,
+        replacement: 'border-brand bg-surface-peach text-ink',
+      },
+      {
+        id: 'compare-photo-pill',
+        pattern: /text-surface-peach-strong uppercase tracking-wider bg-white\/20/g,
+        replacement: 'text-white uppercase tracking-wider bg-black/55',
+      },
+      {
+        id: 'stat-compare-card',
+        pattern: /text-base sm:text-lg font-black text-brand-strong/g,
+        replacement: 'text-base sm:text-lg font-black text-ink',
+      },
+      {
+        id: 'stat-compare-expanded',
+        pattern: /<span className="text-brand-strong font-black">\{formatDuration\(totalSlack\)\}<\/span>/g,
+        replacement: '<span className="text-ink font-black">{formatDuration(totalSlack)}</span>',
+      },
+      {
+        id: 'stat-compare-delay-delta',
+        pattern: /text-xs font-extrabold text-brand-strong/g,
+        replacement: 'text-xs font-extrabold text-ink',
+      },
+      {
+        id: 'stat-compare-transfer-delta',
+        pattern: /<strong className="text-brand-strong">\{whyModalData\.adj/g,
+        replacement: '<strong className="text-ink">{whyModalData.adj',
+      },
+      {
+        id: 'stat-compare-transfer-drive',
+        pattern: /<span className="text-brand-strong">\{formatDuration\(whyModalData\.feasibility\.outboundDriveMinutes\)\}<\/span>/g,
+        replacement: '<span className="text-ink">{formatDuration(whyModalData.feasibility.outboundDriveMinutes)}</span>',
+      },
+      {
+        id: 'stat-schedule-delay-delta',
+        pattern: /min-w-12 text-center text-xs font-black text-brand-strong/g,
+        replacement: 'min-w-12 text-center text-xs font-black text-ink',
+      },
+      {
+        id: 'stat-review-headline-cost',
+        pattern: /text-lg sm:text-xl font-black text-brand-strong/g,
+        replacement: 'text-lg sm:text-xl font-black text-ink',
+      },
+      {
+        id: 'stat-review-fleet-cost',
+        pattern: /<strong className="text-brand-strong font-black">₹\{r\.estimatedCostPerPersonINR/g,
+        replacement: '<strong className="text-ink font-black">₹{r.estimatedCostPerPersonINR',
+      },
+      {
+        id: 'stat-explainer-usable-daylight',
+        pattern: /text-xs font-black text-brand-strong">([0-9]+h [0-9]+m)/g,
+        replacement: 'text-xs font-black text-ink">$1',
+      },
+    ],
+    forbiddenAfter: [
+      /\btext-surface-peach-strong\b/,
+      /\bbg-border\s+text-muted\b/,
+    ],
+  },
 };
 
 function getTargetFiles() {

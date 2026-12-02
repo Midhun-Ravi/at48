@@ -16,7 +16,7 @@ export default function HomeScreen() {
 
         <div className="relative z-10 mx-auto max-w-3xl space-y-5 sm:space-y-6 flex flex-col items-center">
           {/* Badge */}
-          <div className="inline-flex items-center justify-center text-center gap-2 rounded-full bg-surface-peach-strong border border-border px-4 py-1.5 text-xs font-bold text-brand-strong shadow-2xs max-w-full">
+          <div className="inline-flex items-center justify-center text-center gap-2 rounded-full bg-surface-peach border border-border px-4 py-1.5 text-xs font-bold text-brand-strong shadow-2xs max-w-full">
             <span className="flex h-2 w-2 shrink-0 rounded-full bg-brand animate-pulse" />
             <span>Bengaluru Weekend Escapes · 1 to 4 Days</span>
           </div>

@@ -457,7 +457,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="block text-xs font-bold uppercase tracking-wider text-muted">
               Estimated Cost Per Traveler
             </span>
-            <strong className="mt-1 block text-lg sm:text-xl font-black text-brand-strong">
+            <strong className="mt-1 block text-lg sm:text-xl font-black text-ink">
               ₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}
             </strong>
             <span className="text-xs text-muted block mt-0.5">
@@ -617,7 +617,7 @@ export default function ReviewScreen({ inputs }: Props) {
               </div>
               <div>
                 <span className="text-muted block">Cost Per Traveler:</span>
-                <strong className="text-brand-strong font-black">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</strong>
+                <strong className="text-ink font-black">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</strong>
               </div>
             </div>
           </div>

@@ -205,7 +205,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">{d.name}</h3>
                       {rec.tierLabel && (
-                        <span className="text-xs font-bold text-surface-peach-strong uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
+                        <span className="text-xs font-bold text-white uppercase tracking-wider bg-black/55 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
                           {rec.tierLabel}
                         </span>
                       )}
@@ -245,7 +245,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                         Sightseeing
                       </span>
-                      <div className="text-base sm:text-lg font-black text-brand-strong">
+                      <div className="text-base sm:text-lg font-black text-ink">
                         {formatDuration(totalSlack)}
                       </div>
                       <span className="text-xs text-muted block">
@@ -342,7 +342,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       <div className="rounded-xl border border-border bg-white p-3 space-y-1.5">
                         <div className="flex items-center justify-between text-xs font-bold text-ink">
                           <span>Usable Destination Leisure Time</span>
-                          <span className="text-brand-strong font-black">{formatDuration(totalSlack)}</span>
+                          <span className="text-ink font-black">{formatDuration(totalSlack)}</span>
                         </div>
                         <div className="flex items-center justify-between text-xs text-muted">
                           <span>Usable Daylight: <strong className="text-ink">{formatDuration(daylightMins)}</strong></span>
@@ -392,7 +392,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             >
                               −15
                             </button>
-                            <span className="min-w-12 text-center text-xs font-extrabold text-brand-strong">
+                            <span className="min-w-12 text-center text-xs font-extrabold text-ink">
                               {adj > 0 ? `+${adj}m` : adj < 0 ? `${adj}m` : '0m'}
                             </span>
                             <button
@@ -605,12 +605,12 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   {whyModalData.adj !== 0 && (
                     <li className="flex justify-between">
                       <span>User-selected delay scenario:</span>
-                      <strong className="text-brand-strong">{whyModalData.adj > 0 ? `+${whyModalData.adj}m` : `${whyModalData.adj}m`}</strong>
+                      <strong className="text-ink">{whyModalData.adj > 0 ? `+${whyModalData.adj}m` : `${whyModalData.adj}m`}</strong>
                     </li>
                   )}
                   <li className="flex justify-between border-t border-border pt-1 font-bold text-ink">
                     <span>Total modeled one-way drive:</span>
-                    <span className="text-brand-strong">{formatDuration(whyModalData.feasibility.outboundDriveMinutes)}</span>
+                    <span className="text-ink">{formatDuration(whyModalData.feasibility.outboundDriveMinutes)}</span>
                   </li>
                 </ul>
               </div>

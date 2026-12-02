@@ -11,7 +11,7 @@ export default function TrustNote() {
     <section className="rounded-2xl border border-border bg-surface-peach p-4 sm:p-5 text-xs text-ink transition-all">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-surface-peach-strong text-brand-strong text-xs">
+          <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-white border border-border text-brand-strong text-xs">
             🛡️
           </span>
           <div>

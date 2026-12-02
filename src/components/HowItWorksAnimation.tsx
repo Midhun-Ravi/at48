@@ -127,7 +127,7 @@ export default function HowItWorksAnimation() {
       <div className="border-b border-border bg-surface-peach p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-surface-peach-strong px-3 py-1 text-xs font-black tracking-wider text-brand-strong uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-black tracking-wider text-brand-strong uppercase">
               <span className="h-2 w-2 rounded-full bg-brand animate-ping" />
               Interactive Engine Explainer
             </div>
@@ -201,7 +201,7 @@ export default function HowItWorksAnimation() {
                 {/* Progress bar inside active pill */}
                 {isCurrent && !prefersReducedMotion && (
                   <div
-                    className="absolute top-0 left-0 bottom-0 bg-surface-peach-strong/80 -z-0 transition-all ease-linear"
+                    className="absolute top-0 left-0 bottom-0 bg-surface-peach -z-0 transition-all ease-linear"
                     style={{ width: `${progress}%` }}
                   />
                 )}
@@ -290,7 +290,7 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
           </div>
           <span className="text-xs font-bold text-ink">Weekend Time Envelope</span>
         </div>
-        <span className="rounded bg-surface-peach-strong px-2 py-0.5 text-xs font-extrabold text-brand-strong">
+        <span className="rounded bg-surface-peach border border-border px-2 py-0.5 text-xs font-extrabold text-ink">
           36h 30m Total
         </span>
       </div>
@@ -359,7 +359,7 @@ function Stage2Graphic() {
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Daylight Usable</span>
-            <span className="text-xs font-black text-brand-strong">6h 45m</span>
+            <span className="text-xs font-black text-ink">6h 45m</span>
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Return Buffer</span>
@@ -383,7 +383,7 @@ function Stage2Graphic() {
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Daylight Usable</span>
-            <span className="text-xs font-black text-brand-strong">4h 15m</span>
+            <span className="text-xs font-black text-ink">4h 15m</span>
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Return Buffer</span>
@@ -403,7 +403,7 @@ function Stage3Graphic() {
     <div className="space-y-3 font-sans">
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
         <span className="text-xs font-bold text-ink">Interactive Timeline Editor</span>
-        <span className="text-xs font-bold text-brand-strong bg-surface-peach-strong px-2 py-0.5 rounded">
+        <span className="text-xs font-bold text-brand-strong bg-surface-peach border border-border px-2 py-0.5 rounded">
           Day 1 Itinerary
         </span>
       </div>
@@ -430,7 +430,7 @@ function Stage3Graphic() {
         </div>
 
         {/* Free Window with "Use This Time" button */}
-        <div className="rounded-xl border border-dashed border-brand bg-surface-peach-strong/30 p-2.5">
+        <div className="rounded-xl border border-dashed border-brand bg-surface-peach p-2.5">
           <div className="flex items-center justify-between gap-2">
             <div>
               <span className="text-xs font-black uppercase text-brand-strong block">

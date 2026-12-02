@@ -748,7 +748,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               type="button"
               onClick={() => { setActiveDay(day); setActiveTab('schedule'); }}
               aria-current={currentActiveDay === day ? 'page' : undefined}
-              className={`rounded-xl border px-4 py-2 text-sm font-semibold ${currentActiveDay === day ? 'border-brand bg-surface-peach-strong text-ink' : 'border-border bg-white text-ink'}`}
+              className={`rounded-xl border px-4 py-2 text-sm font-semibold ${currentActiveDay === day ? 'border-brand bg-surface-peach text-ink' : 'border-border bg-white text-ink'}`}
             >
               Day {day}
             </button>
@@ -1303,7 +1303,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     >
                       −15
                     </button>
-                    <span className="min-w-12 text-center text-xs font-black text-brand-strong">
+                    <span className="min-w-12 text-center text-xs font-black text-ink">
                       {(currentInputs.drivingAdjustmentMinutes ?? 0) > 0
                         ? `+${currentInputs.drivingAdjustmentMinutes}m`
                         : (currentInputs.drivingAdjustmentMinutes ?? 0) < 0

@@ -242,7 +242,7 @@ export default function MonthCalendarPicker({
               key={wd}
               className={`py-1 text-xs font-black uppercase tracking-wider rounded ${
                 isWeekendHeader
-                  ? 'text-brand-strong bg-surface-peach-strong/40 font-black'
+                  ? 'text-brand-strong bg-surface-peach font-black'
                   : 'text-muted'
               }`}
             >
@@ -279,7 +279,7 @@ export default function MonthCalendarPicker({
                   : cell.isReturn
                   ? 'bg-ink text-white shadow-sm ring-1 sm:ring-2 ring-ink'
                   : cell.isInRange
-                  ? 'bg-surface-peach-strong text-brand-strong rounded-none first-of-type:rounded-l-lg last-of-type:rounded-r-lg sm:first-of-type:rounded-l-xl sm:last-of-type:rounded-r-xl font-black'
+                  ? 'bg-surface-peach text-brand-strong border-y border-border rounded-none first-of-type:rounded-l-lg last-of-type:rounded-r-lg sm:first-of-type:rounded-l-xl sm:last-of-type:rounded-r-xl font-black'
                   : cell.isSaturdayOrSunday
                   ? 'bg-surface-peach text-ink hover:bg-surface-peach-strong/60 border border-border'
                   : cell.isWeekend
@@ -294,15 +294,15 @@ export default function MonthCalendarPicker({
 
               {/* Status Pill on Selected Days */}
               {cell.isDeparture && cell.isReturn ? (
-                <span className="text-xs leading-none font-extrabold text-surface-peach-strong uppercase tracking-tighter">
+                <span className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter">
                   1-Day
                 </span>
               ) : cell.isDeparture ? (
-                <span className="text-xs leading-none font-extrabold text-surface-peach-strong uppercase tracking-tighter">
+                <span className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter">
                   Dep
                 </span>
               ) : cell.isReturn ? (
-                <span className="text-xs leading-none font-extrabold text-surface-sage uppercase tracking-tighter">
+                <span className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter">
                   Ret
                 </span>
               ) : cell.isSaturdayOrSunday ? (
@@ -322,7 +322,7 @@ export default function MonthCalendarPicker({
             <span className="text-xs font-bold uppercase tracking-wider text-muted">
               Trip Window:
             </span>
-            <span className="rounded-lg bg-surface-peach-strong px-2.5 py-0.5 text-xs font-black text-brand-strong">
+            <span className="rounded-lg bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-black text-brand-strong">
               {calendarDaysCount} {calendarDaysCount === 1 ? 'Calendar Day' : 'Calendar Days'}
             </span>
           </div>
@@ -367,7 +367,7 @@ export default function MonthCalendarPicker({
                     className={`rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer ${
                       currentDepTime === preset
                         ? 'bg-brand-strong text-white'
-                        : 'bg-border text-muted hover:bg-border-strong'
+                        : 'bg-surface-peach text-ink border border-border hover:bg-surface-peach-strong/60'
                     }`}
                   >
                     {preset}
@@ -410,7 +410,7 @@ export default function MonthCalendarPicker({
                     className={`rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer ${
                       currentRetTime === preset
                         ? 'bg-ink text-white'
-                        : 'bg-border text-muted hover:bg-border-strong'
+                        : 'bg-surface-peach text-ink border border-border hover:bg-surface-peach-strong/60'
                     }`}
                   >
                     {preset}

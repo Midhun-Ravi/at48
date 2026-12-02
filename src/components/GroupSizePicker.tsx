@@ -22,7 +22,7 @@ export default function GroupSizePicker({
             <span className="text-xs text-muted">Modeled with single room & personal vehicle/car share</span>
           </div>
         </div>
-        <span className="rounded-lg bg-surface-peach-strong px-2.5 py-1 text-xs font-bold text-brand-strong">
+        <span className="rounded-lg bg-surface-peach border border-border px-2.5 py-1 text-xs font-bold text-brand-strong">
           Solo Mode
         </span>
       </div>
@@ -58,7 +58,7 @@ export default function GroupSizePicker({
       return {
         type: '1 Large SUV (6-Seater)',
         badge: 'Large SUV',
-        badgeColor: 'bg-surface-peach-strong text-ink border-border',
+        badgeColor: 'bg-white text-ink border-border',
         note: 'Single large vehicle arrangement (e.g. Innova / Safari). 1x vehicle fuel and toll calculations apply.',
         vehicleCount: 1,
       };

@@ -336,7 +336,7 @@ export default function TripMap({
                               isOrigin
                                 ? 'bg-ink text-white'
                                 : isDestination
-                                ? 'bg-surface-peach-strong text-brand-strong'
+                                ? 'bg-surface-peach border border-border text-brand-strong'
                                 : isPitstop
                                 ? 'bg-surface-sage text-ink'
                                 : isStay

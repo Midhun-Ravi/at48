@@ -701,20 +701,19 @@ export default function ReviewScreen({ inputs }: Props) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div className="mt-4 space-y-4 pt-3 border-t border-border">
+          <div className="flex justify-end">
             <a
               href={googleMapsDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={e => e.stopPropagation()}
-              className="text-xs font-bold text-brand-strong hover:underline"
+              className="inline-flex items-center min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 text-xs font-bold text-brand-strong hover:underline"
             >
               Open in Google Maps ↗
             </a>
-            <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
           </div>
-        </summary>
-        <div className="mt-4 space-y-4 pt-3 border-t border-border">
           {/* Selected Pitstop Highlight */}
           {selectedStops.length > 0 && (
             <div className="rounded-xl border border-border bg-surface-peach p-4 space-y-2 text-xs">

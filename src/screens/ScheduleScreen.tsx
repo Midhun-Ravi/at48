@@ -762,7 +762,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
         <fieldset disabled={isGuestView} className="col-span-12 lg:col-span-7 min-w-0 space-y-5 border-0 p-0">
           {/* Day Selector Tabs & Action Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-            <div className="flex items-center gap-1.5 overflow-x-auto">
+            <div className="flex items-center gap-1.5 overflow-x-auto p-1.5 -m-1.5">
               {availableDays.map(dayNum => {
                 const dayStopsCount = r.timeline.filter(
                   t => t.day === dayNum && t.category === 'ACTIVITY' && !t.isRestBuffer
@@ -1168,7 +1168,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <button
               type="button"
               onClick={() => setIsPitstopsOpen(!isPitstopsOpen)}
-              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-surface-peach/40 transition-colors cursor-pointer"
+              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-surface-peach/40 transition-colors cursor-pointer focus-visible:!outline-offset-[-3px]"
               aria-expanded={isPitstopsOpen}
             >
               <div className="flex items-center gap-2.5">
@@ -1260,7 +1260,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <button
               type="button"
               onClick={() => setIsDelayScenarioOpen(!isDelayScenarioOpen)}
-              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-surface-peach/40 transition-colors cursor-pointer"
+              className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-surface-peach/40 transition-colors cursor-pointer focus-visible:!outline-offset-[-3px]"
               aria-expanded={isDelayScenarioOpen}
             >
               <div className="flex items-center gap-2.5">
@@ -1625,8 +1625,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               {/* Name or Selection */}
               {editorActivityType === 'curated' ? (
                 <div>
-                  <label className="block text-xs font-bold text-muted mb-1">Select Curated Stop</label>
+                  <label htmlFor="schedule-editor-curated-stop" className="block text-xs font-bold text-muted mb-1">Select Curated Stop</label>
                   <select
+                    id="schedule-editor-curated-stop"
                     value={editorActivityId}
                     onChange={e => setEditorActivityId(e.target.value)}
                     className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
@@ -1640,8 +1641,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 </div>
               ) : editorActivityType === 'custom' ? (
                 <div>
-                  <label className="block text-xs font-bold text-muted mb-1">Place Name</label>
+                  <label htmlFor="schedule-editor-custom-name" className="block text-xs font-bold text-muted mb-1">Place Name</label>
                   <input
+                    id="schedule-editor-custom-name"
                     type="text"
                     value={editorName}
                     onChange={e => setEditorName(e.target.value)}
@@ -1654,8 +1656,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               {/* Start Time & Duration */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-muted mb-1">Visit Start Time (IST)</label>
+                  <label htmlFor="schedule-editor-start-time" className="block text-xs font-bold text-muted mb-1">Visit Start Time (IST)</label>
                   <input
+                    id="schedule-editor-start-time"
                     type="time"
                     value={editorVisitStartTime}
                     onChange={e => setEditorVisitStartTime(e.target.value)}
@@ -1664,8 +1667,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-muted mb-1">Visit Duration (Minutes)</label>
+                  <label htmlFor="schedule-editor-duration" className="block text-xs font-bold text-muted mb-1">Visit Duration (Minutes)</label>
                   <select
+                    id="schedule-editor-duration"
                     value={editorDurationMinutes}
                     onChange={e => setEditorDurationMinutes(Number(e.target.value))}
                     className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink font-bold"
@@ -1682,8 +1686,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               {/* Transfer Planning Allowance */}
               {editorActivityType !== 'buffer' && (
                 <div>
-                  <label className="block text-xs font-bold text-muted mb-1">Transfer Planning Allowance</label>
+                  <label htmlFor="schedule-editor-transfer" className="block text-xs font-bold text-muted mb-1">Transfer Planning Allowance</label>
                   <select
+                    id="schedule-editor-transfer"
                     value={editorTransferMinutes}
                     onChange={e => setEditorTransferMinutes(Number(e.target.value))}
                     className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"

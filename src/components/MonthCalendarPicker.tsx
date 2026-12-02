@@ -10,10 +10,26 @@ interface MonthCalendarPickerProps {
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
+
+function formatCalendarDayAriaLabel(
+  dateStr: string,
+  dayNumber: number,
+  isDeparture: boolean,
+  isReturn: boolean
+): string {
+  const [y, m] = dateStr.split('-').map(Number);
+  const weekday = WEEKDAYS_LONG[new Date(`${dateStr}T12:00:00Z`).getUTCDay()];
+  const base = `${weekday} ${dayNumber} ${MONTH_NAMES[m - 1]} ${y}`;
+  if (isDeparture && isReturn) return `${base}, Same-day departure and return`;
+  if (isDeparture) return `${base}, Departure`;
+  if (isReturn) return `${base}, Return`;
+  return base;
+}
 
 const TIME_PRESETS_DEP = ['06:00', '07:00', '08:00', '09:00', '10:00', '14:00'];
 const TIME_PRESETS_RET = ['18:00', '19:30', '20:30', '21:30', '22:30', '23:30'];
@@ -253,7 +269,7 @@ export default function MonthCalendarPicker({
       </div>
 
       {/* Calendar Days Grid */}
-      <div className="grid grid-cols-7 gap-0.5 sm:gap-1.5" role="grid" aria-label="Month dates">
+      <div className="grid grid-cols-7 gap-0.5 sm:gap-1.5" role="group" aria-label="Month dates">
         {calendarDays.map((cell, idx) => {
           if (!cell.isCurrentMonth) {
             return (
@@ -286,29 +302,26 @@ export default function MonthCalendarPicker({
                   ? 'bg-surface-cream text-ink hover:bg-surface-peach-strong/40 border border-dashed border-border'
                   : 'bg-white text-muted hover:bg-surface-peach border border-transparent hover:border-border'
               }`}
-              aria-label={`${cell.dateStr}${cell.isDeparture ? ' (Departure)' : ''}${cell.isReturn ? ' (Return)' : ''}`}
+              aria-label={formatCalendarDayAriaLabel(
+                cell.dateStr,
+                cell.dayNumber,
+                cell.isDeparture,
+                cell.isReturn
+              )}
             >
               <span className={`text-xs leading-none sm:text-sm ${isSelectedEndpoint ? 'font-black' : ''}`}>
                 {cell.dayNumber}
               </span>
 
-              {/* Status Pill on Selected Days */}
+              {/* Status Pill on Selected Days (rendered via CSS content so accessible DOM text stays solely the dayNumber) */}
               {cell.isDeparture && cell.isReturn ? (
-                <span className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter">
-                  1-Day
-                </span>
+                <span aria-hidden="true" className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter after:content-['1-Day']" />
               ) : cell.isDeparture ? (
-                <span className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter">
-                  Dep
-                </span>
+                <span aria-hidden="true" className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter after:content-['Dep']" />
               ) : cell.isReturn ? (
-                <span className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter">
-                  Ret
-                </span>
+                <span aria-hidden="true" className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter after:content-['Ret']" />
               ) : cell.isSaturdayOrSunday ? (
-                <span className="text-xs leading-none font-medium text-brand-strong hidden sm:inline">
-                  Wknd
-                </span>
+                <span aria-hidden="true" className="text-xs leading-none font-medium text-brand-strong hidden sm:inline sm:after:content-['Wknd']" />
               ) : null}
             </button>
           );

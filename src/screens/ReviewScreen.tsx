@@ -248,7 +248,7 @@ export default function ReviewScreen({ inputs }: Props) {
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold border shadow-2xs ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border shadow-2xs ${
                 isNotRecommended
                   ? 'bg-rose-100 text-rose-800 border-rose-200'
                   : isTight
@@ -294,7 +294,7 @@ export default function ReviewScreen({ inputs }: Props) {
 
       {/* Guest Invitation Notice (if opening shared link) */}
       {isGuestView && (
-        <div className="rounded-2xl border border-border bg-surface-peach p-4 text-xs text-ink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+        <div className="rounded-2xl border border-border bg-surface-peach p-4 text-xs leading-relaxed text-ink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-center gap-2.5">
             <span className="text-xl">🚗</span>
             <span>
@@ -319,7 +319,7 @@ export default function ReviewScreen({ inputs }: Props) {
               Critical Schedule Blockers
             </h2>
           </div>
-          <ul className="space-y-1.5 text-xs text-rose-900 list-disc list-inside">
+          <ul className="space-y-1.5 text-xs leading-relaxed text-rose-900 list-disc list-inside">
             {r.returnDeadlineMarginMinutes < 0 && (
               <li>
                 <strong>Missed Return Deadline:</strong> Projected home arrival is {formatReadableDateTime(r.homeArrivalTime)}, which is <strong>{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} after your deadline</strong> ({formatReadableDateTime(activeInputs.returnDeadlineDateTime)}).
@@ -336,7 +336,7 @@ export default function ReviewScreen({ inputs }: Props) {
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-rose-800 pt-1 border-t border-rose-200">
+          <p className="text-xs leading-relaxed text-rose-800 pt-1 border-t border-rose-200">
             💡 Recommended action: Use <strong>← Edit Schedule</strong> above to adjust departure time, prune optional activities, or extend your return deadline.
           </p>
         </div>
@@ -382,7 +382,7 @@ export default function ReviewScreen({ inputs }: Props) {
                 {r.rating === 'Tight' ? 'Tight Schedule' : r.rating}
               </span>
               {heroImage && (
-                <span className="text-[10px] text-white/70 bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs">
+                <span className="text-xs text-white/70 bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs">
                   Photo: {heroImage.author} · {heroImage.license}
                 </span>
               )}
@@ -424,7 +424,7 @@ export default function ReviewScreen({ inputs }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
           {/* Fact 1: Expected Home Arrival */}
           <div className="sm:pr-4 pt-2 sm:pt-0">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-legacy">
+            <span className="block text-xs font-bold uppercase tracking-wider text-muted-legacy">
               Expected Home Arrival
             </span>
             <strong className="mt-1 block text-lg sm:text-xl font-black text-ink">
@@ -437,7 +437,7 @@ export default function ReviewScreen({ inputs }: Props) {
 
           {/* Fact 2: Return Deadline Margin */}
           <div className="sm:px-4 pt-3 sm:pt-0">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-legacy">
+            <span className="block text-xs font-bold uppercase tracking-wider text-muted-legacy">
               Return Deadline Margin
             </span>
             <strong
@@ -454,7 +454,7 @@ export default function ReviewScreen({ inputs }: Props) {
 
           {/* Fact 3: Estimated Cost Per Traveler */}
           <div className="sm:pl-4 pt-3 sm:pt-0">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-legacy">
+            <span className="block text-xs font-bold uppercase tracking-wider text-muted-legacy">
               Estimated Cost Per Traveler
             </span>
             <strong className="mt-1 block text-lg sm:text-xl font-black text-brand">
@@ -532,7 +532,7 @@ export default function ReviewScreen({ inputs }: Props) {
               <span className="text-xs text-muted-legacy">Confirm spot with {organizerName || 'organizer'}</span>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-ink">
+              <label className="block text-xs font-bold uppercase tracking-wider text-ink">
                 Your Name to RSVP
               </label>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -562,7 +562,7 @@ export default function ReviewScreen({ inputs }: Props) {
                 ✓ WhatsApp opened. Send the message there to complete your RSVP.
               </p>
             )}
-            <p className="text-[11px] text-muted-legacy pt-1 border-t border-border">
+            <p className="text-xs leading-relaxed text-muted-legacy pt-1 border-t border-border">
               ℹ️ WhatsApp opens with a prefilled RSVP message. Choose the appropriate recipient and tap Send to complete your response. Guest actions on this link never modify the organizer's original trip schedule.
             </p>
           </div>
@@ -602,7 +602,7 @@ export default function ReviewScreen({ inputs }: Props) {
           <div className="rounded-xl border border-border bg-surface-peach p-4 text-xs space-y-2">
             <strong className="block text-sm text-ink">{fleet.label}</strong>
             <p className="text-muted-legacy leading-relaxed">{fleet.note}</p>
-            <div className="pt-2 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div className="pt-2 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div>
                 <span className="text-muted-legacy block">Round-Trip Fuel:</span>
                 <strong className="text-ink">₹{(dest.approximateRoundTripFuelINR * fleet.vehicles).toLocaleString('en-IN')}</strong>
@@ -621,7 +621,7 @@ export default function ReviewScreen({ inputs }: Props) {
               </div>
             </div>
           </div>
-          <p className="text-[11px] text-muted-legacy leading-relaxed">
+          <p className="text-xs text-muted-legacy leading-relaxed">
             💡 Fuel and toll expenses are divided equally among all {activeInputs.partySize} travelers. Accommodation assumes twin sharing rooms. Personal dining and souvenir purchases are excluded.
           </p>
         </div>
@@ -656,7 +656,7 @@ export default function ReviewScreen({ inputs }: Props) {
                   <h3 className="text-sm font-extrabold text-ink uppercase tracking-wide">
                     Day {day} {dayDate && <span className="text-xs font-normal text-muted-legacy lowercase">· {formatReadableDate(dayDate)}</span>}
                   </h3>
-                  <span className="text-[11px] font-semibold text-muted-legacy">
+                  <span className="text-xs font-semibold text-muted-legacy">
                     {items.length} segments
                   </span>
                 </div>
@@ -718,7 +718,7 @@ export default function ReviewScreen({ inputs }: Props) {
           {/* Selected Pitstop Highlight */}
           {selectedStops.length > 0 && (
             <div className="rounded-xl border border-border bg-surface-peach p-4 space-y-2 text-xs">
-              <span className="font-bold text-ink block uppercase tracking-wider text-[11px]">
+              <span className="font-bold text-ink block uppercase tracking-wider text-xs">
                 ☕ Selected Highway Pitstops ({selectedStops.length})
               </span>
               {selectedStops.map(stop => (
@@ -744,7 +744,7 @@ export default function ReviewScreen({ inputs }: Props) {
 
           {/* Planned Attractions & Custom Activities */}
           <div className="space-y-2 text-xs">
-            <span className="block font-bold text-muted-legacy uppercase tracking-wider text-[11px]">
+            <span className="block font-bold text-muted-legacy uppercase tracking-wider text-xs">
               Planned Attractions & Activities
             </span>
             <div className="grid gap-2 sm:grid-cols-2">

@@ -82,14 +82,14 @@ export default function InputScreen({ inputs, setInputs }: Props) {
       <div className="relative text-center sm:text-left space-y-1 overflow-hidden rounded-2xl bg-gradient-to-b from-surface-peach-strong/50 to-transparent p-4 sm:p-5 border border-border">
         <ScenicBackground variant="compact" />
         <div className="relative z-10">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-peach px-3 py-1 text-[11px] font-bold text-brand border border-border mb-2 shadow-2xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-peach px-3 py-1 text-xs font-bold text-brand border border-border mb-2 shadow-2xs">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" />
             Trip Limits & Departure
           </span>
           <h1 className="text-xl sm:text-3xl font-black text-ink tracking-tight leading-snug">
             When are we hitting the road?
           </h1>
-          <p className="text-xs sm:text-sm text-muted-legacy mt-1">
+          <p className="text-xs sm:text-sm text-muted-legacy leading-relaxed mt-1">
             Set your real limits. We'll compare weekend escapes by usable daylight and return buffer, not just optimistic distance.
           </p>
         </div>
@@ -136,7 +136,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
             onChange={e => modify({ organizerName: cleanInputDisplayName(e.target.value) })}
             onBlur={e => modify({ organizerName: sanitizeDisplayName(e.target.value) })}
           />
-          <span className="mt-1 block text-[11px] text-muted-legacy">
+          <span className="mt-1 block text-xs text-muted-legacy leading-relaxed">
             {isGroup
               ? 'Used in shareable invitation links and WhatsApp RSVPs.'
               : 'Appears on your itinerary summary.'}

@@ -126,7 +126,7 @@ export default function HomeScreen() {
                     <div className="flex h-full w-full items-center justify-center text-3xl">🏞️</div>
                   )}
                   {img && (
-                    <div className="absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-[9px] text-white/90 backdrop-blur-sm pointer-events-none">
+                    <div className="absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white/90 backdrop-blur-sm pointer-events-none">
                       {img.license}
                     </div>
                   )}
@@ -134,7 +134,7 @@ export default function HomeScreen() {
 
                 <div className="flex flex-1 flex-col p-4">
                   <h3 className="text-lg font-bold text-ink">{d.name}</h3>
-                  <p className="text-xs text-brand font-semibold mt-0.5">
+                  <p className="text-xs text-brand font-semibold mt-0.5 leading-relaxed">
                     {d.routeName} · {d.oneWayDistanceKm} km
                   </p>
                   <p className="mt-2 text-xs text-muted-legacy leading-relaxed flex-1">
@@ -142,7 +142,7 @@ export default function HomeScreen() {
                   </p>
 
                   <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
-                    <span className="text-[11px] text-muted-legacy">
+                    <span className="text-xs text-muted-legacy">
                       ~{Math.round(d.baselineOneWayDriveMinutes / 60)}h base drive
                     </span>
                     <TactileButton

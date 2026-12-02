@@ -91,7 +91,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
         <ScenicBackground variant="compact" />
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-brand border border-border shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand border border-border shadow-2xs">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" />
               Step 2 · Destination Chooser
             </span>
@@ -118,7 +118,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           <h2 className="text-base sm:text-lg font-black text-ink">
             Weekend Escapes ({verifiedRecs.length} Corridors Evaluated)
           </h2>
-          <p className="text-xs text-muted-legacy">
+          <p className="text-xs text-muted-legacy leading-relaxed">
             Ranked by return deadline safety margin, usable daylight leisure, and route curfews.
           </p>
         </div>
@@ -194,7 +194,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   {/* Verified Photo Attribution */}
                   {img && (
                     <div className="absolute top-3 right-3">
-                      <span className="rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-medium text-white/90">
+                      <span className="rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 text-xs font-medium text-white/90">
                         📷 {img.author}
                       </span>
                     </div>
@@ -205,7 +205,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">{d.name}</h3>
                       {rec.tierLabel && (
-                        <span className="text-[10px] font-bold text-surface-peach-strong uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
+                        <span className="text-xs font-bold text-surface-peach-strong uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
                           {rec.tierLabel}
                         </span>
                       )}
@@ -229,33 +229,33 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   <div className="grid grid-cols-3 gap-2 bg-surface-peach p-3 sm:p-3.5 rounded-2xl border border-border text-center">
                     {/* Metric 1: One-Way Drive Time (including buffer) */}
                     <div className="space-y-0.5">
-                      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-legacy block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-legacy block">
                         One-Way Drive
                       </span>
                       <div className="text-base sm:text-lg font-black text-ink">
                         {formatDuration(totalOneWayMinutes)}
                       </div>
-                      <span className="text-[10px] text-muted-legacy block">
+                      <span className="text-xs text-muted-legacy block">
                         incl. +20% traffic
                       </span>
                     </div>
 
                     {/* Metric 2: Usable Sightseeing Time */}
                     <div className="space-y-0.5 border-x border-border px-1">
-                      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-legacy block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-legacy block">
                         Sightseeing
                       </span>
                       <div className="text-base sm:text-lg font-black text-brand">
                         {formatDuration(totalSlack)}
                       </div>
-                      <span className="text-[10px] text-muted-legacy block">
+                      <span className="text-xs text-muted-legacy block">
                         usable leisure
                       </span>
                     </div>
 
                     {/* Metric 3: Return-Deadline Margin */}
                     <div className="space-y-0.5">
-                      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-legacy block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-legacy block">
                         Return Margin
                       </span>
                       <div
@@ -271,7 +271,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                           ? `+${formatDuration(r.returnDeadlineMarginMinutes)}`
                           : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}`}
                       </div>
-                      <span className="text-[10px] text-muted-legacy block">
+                      <span className="text-xs text-muted-legacy block">
                         {r.returnDeadlineMarginMinutes >= 60
                           ? 'safe return buffer'
                           : r.returnDeadlineMarginMinutes >= 0
@@ -326,7 +326,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                               : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} projected late`}
                           </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-legacy pt-1 border-t border-border">
+                        <div className="grid grid-cols-2 gap-2 text-xs text-muted-legacy pt-1 border-t border-border">
                           <div>
                             <span className="block font-medium">Depart Bangalore:</span>
                             <strong className="text-ink">{formatReadableDateTime(activeInputs.departureDateTime)}</strong>
@@ -340,11 +340,11 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                       {/* Usable Destination Leisure Time Breakdown */}
                       <div className="rounded-xl border border-border bg-white p-3 space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-ink">
+                        <div className="flex items-center justify-between text-xs font-bold text-ink">
                           <span>Usable Destination Leisure Time</span>
                           <span className="text-brand font-black">{formatDuration(totalSlack)}</span>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-muted-legacy">
+                        <div className="flex items-center justify-between text-xs text-muted-legacy">
                           <span>Usable Daylight: <strong className="text-ink">{formatDuration(daylightMins)}</strong></span>
                           <span>Evening Leisure: <strong className="text-ink">+{formatDuration(eveningMins)} evening</strong></span>
                         </div>
@@ -352,13 +352,13 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                       {/* 20% Highway Traffic Buffer Breakdown */}
                       <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-ink">
+                        <div className="flex items-center justify-between text-xs font-bold text-ink">
                           <span>Drive Breakdown (One Way):</span>
                           <span className="text-brand">
                             {formatDuration(baseDriveMinutes)} base + {formatDuration(trafficBufferMinutes)} traffic buffer
                           </span>
                         </div>
-                        <p className="text-[11px] text-muted-legacy leading-relaxed">
+                        <p className="text-xs text-muted-legacy leading-relaxed">
                           Includes 20% traffic contingency buffer to account for NICE Road toll plaza queues, highway construction, and weekend outbound congestion.
                         </p>
                       </div>
@@ -370,18 +370,18 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             <h4 className="font-bold text-ink text-xs">
                               What if the drive takes longer?
                             </h4>
-                            <p className="text-[11px] text-muted-legacy mt-0.5">
+                            <p className="text-xs text-muted-legacy leading-relaxed mt-0.5">
                               Add extra travel time to see how it affects your itinerary and return deadline.
                             </p>
                           </div>
-                          <span className="rounded-full bg-surface-peach border border-border px-2 py-0.5 text-[10px] font-semibold text-ink">
+                          <span className="rounded-full bg-surface-peach border border-border px-2 py-0.5 text-xs font-semibold text-ink">
                             Planning scenario · Not live GPS
                           </span>
                         </div>
 
                         {/* Allowance Adjustment Controls & Presets */}
                         <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <span className="text-[11px] font-bold text-ink">Extra travel allowance:</span>
+                          <span className="text-xs font-bold text-ink">Extra travel allowance:</span>
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
@@ -413,7 +413,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                                 key={preset}
                                 type="button"
                                 onClick={() => setExactAdj(d.id, preset)}
-                                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                                className={`rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
                                   adj === preset
                                     ? 'bg-brand text-white shadow-xs'
                                     : 'bg-surface-peach border border-border text-ink hover:bg-white'
@@ -427,7 +427,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                         {/* Trade-Off Impact */}
                         {adj !== 0 ? (
-                          <div className="rounded-lg bg-surface-peach border border-border p-2.5 space-y-1.5 text-[11px]">
+                          <div className="rounded-lg bg-surface-peach border border-border p-2.5 space-y-1.5 text-xs">
                             <div className="flex items-center justify-between font-bold text-brand">
                               <span>Trade-Off Impact of {adj > 0 ? `+${adj}m delay scenario` : `${adj}m shorter drive`}:</span>
                               {baseFeasibility.rating !== r.rating && (
@@ -439,19 +439,19 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                             <div className="grid grid-cols-3 gap-2 text-center">
                               <div className="bg-white p-2 rounded-lg border border-border">
-                                <span className="block text-muted-legacy text-[10px]">One-Way Drive</span>
+                                <span className="block text-muted-legacy text-xs">One-Way Drive</span>
                                 <span className="font-extrabold text-ink">
                                   {formatDuration(baseFeasibility.outboundDriveMinutes)} → {formatDuration(r.outboundDriveMinutes)}
                                 </span>
                               </div>
                               <div className="bg-white p-2 rounded-lg border border-border">
-                                <span className="block text-muted-legacy text-[10px]">Leisure Time</span>
+                                <span className="block text-muted-legacy text-xs">Leisure Time</span>
                                 <span className="font-extrabold text-ink">
                                   {formatDuration(baseFeasibility.destinationSlackMinutes)} → {formatDuration(r.destinationSlackMinutes)}
                                 </span>
                               </div>
                               <div className="bg-white p-2 rounded-lg border border-border">
-                                <span className="block text-muted-legacy text-[10px]">Return Margin</span>
+                                <span className="block text-muted-legacy text-xs">Return Margin</span>
                                 <span
                                   className={`font-extrabold ${
                                     r.returnDeadlineMarginMinutes >= 60
@@ -467,7 +467,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             </div>
                           </div>
                         ) : (
-                          <p className="text-[11px] text-muted-legacy leading-relaxed">
+                          <p className="text-xs text-muted-legacy leading-relaxed">
                             Currently showing baseline calculation with standard 20% highway traffic buffer included. Select +30m or +45m above to test how highway delays impact your return deadline.
                           </p>
                         )}
@@ -475,7 +475,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                       {/* Curfew Warning (if present) */}
                       {d.routeRestriction && (
-                        <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800">
+                        <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800 leading-relaxed">
                           ⚠️ <strong>Night Curfew:</strong> {d.routeRestriction.name} ({d.routeRestriction.startTime}–{d.routeRestriction.endTime} closure). Transit through reserve must clear before 21:00.
                         </div>
                       )}
@@ -522,7 +522,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   aria-expanded={isExpanded}
                 >
                   <span>{isExpanded ? 'Hide details' : 'Why this result? / Trip details'}</span>
-                  <span className={`text-[10px] transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>▼</span>
+                  <span className={`text-xs transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>▼</span>
                 </button>
 
                 {/* Primary CTA: Explore This Trip */}
@@ -546,7 +546,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           <div className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
-                <span className="text-[10px] font-bold text-brand uppercase tracking-wider">
+                <span className="text-xs font-bold text-brand uppercase tracking-wider">
                   Deterministic Feasibility Breakdown
                 </span>
                 <h3 className="text-lg sm:text-xl font-black text-ink">
@@ -565,10 +565,10 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
             <div className="space-y-3.5 text-xs text-ink">
               {/* Checkpoint Timeline */}
               <div className="rounded-xl bg-surface-peach p-3.5 space-y-2 border border-border">
-                <span className="font-black text-ink block uppercase tracking-wider text-[10px]">
+                <span className="font-black text-ink block uppercase tracking-wider text-xs">
                   Simulated Itinerary Checkpoints
                 </span>
-                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
                     <span className="text-muted-legacy block">Outbound Departure:</span>
                     <strong>{formatReadableDateTime(activeInputs.departureDateTime)}</strong>
@@ -590,10 +590,10 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
               {/* Driving Time & Buffer Math */}
               <div className="rounded-xl border border-border p-3.5 space-y-1.5">
-                <span className="font-black text-ink block uppercase tracking-wider text-[10px]">
+                <span className="font-black text-ink block uppercase tracking-wider text-xs">
                   One-Way Highway Timing Math
                 </span>
-                <ul className="space-y-1 text-[11px] text-muted-legacy">
+                <ul className="space-y-1 text-xs text-muted-legacy">
                   <li className="flex justify-between">
                     <span>Base highway drive time:</span>
                     <strong className="text-ink">{formatDuration(whyModalData.dest.baselineOneWayDriveMinutes)}</strong>
@@ -633,7 +633,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       : `−${formatDuration(Math.abs(whyModalData.feasibility.returnDeadlineMarginMinutes))} late`}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-legacy leading-relaxed">
+                <p className="text-xs text-muted-legacy leading-relaxed">
                   Calculated against your hard return deadline of {formatReadableDateTime(activeInputs.returnDeadlineDateTime)}.
                   A positive margin means you have buffer for unexpected slowdowns. A negative margin indicates you cannot finish all stops and return in time.
                 </p>
@@ -641,10 +641,10 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
               {/* Cost Estimate Breakdown */}
               <div className="rounded-xl border border-border p-3.5 space-y-1">
-                <span className="font-black text-ink block uppercase tracking-wider text-[10px]">
+                <span className="font-black text-ink block uppercase tracking-wider text-xs">
                   Estimated Cost Per Traveler (₹{whyModalData.feasibility.estimatedCostPerPersonINR.toLocaleString('en-IN')})
                 </span>
-                <p className="text-[11px] text-muted-legacy leading-relaxed">
+                <p className="text-xs text-muted-legacy leading-relaxed">
                   Includes shared round-trip fuel (₹{whyModalData.dest.approximateRoundTripFuelINR}), round-trip highway tolls (₹{whyModalData.dest.approximateRoundTripTollsINR}),
                   twin-sharing accommodation (₹{whyModalData.dest.approximateOneNightStayINR}/night), and official attraction entry tickets divided across {activeInputs.partySize} travelers.
                 </p>

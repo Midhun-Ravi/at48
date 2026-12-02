@@ -77,7 +77,7 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
             onBlur={handleInputBlur}
             placeholder="0"
             aria-label="Custom per-person budget in rupees"
-            className="w-28 rounded-xl border border-border bg-white px-3 py-1.5 text-right text-sm font-black text-ink focus:border-brand focus:outline-none shadow-2xs"
+            className="w-28 rounded-xl border border-border bg-white px-3 py-1.5 text-right text-sm font-semibold text-ink focus:border-brand focus:outline-none shadow-2xs"
           />
         </div>
       </div>

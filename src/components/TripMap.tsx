@@ -348,7 +348,7 @@ export default function TripMap({
                           </span>
                         </div>
 
-                        {place.description && <p className="text-slate-600">{place.description}</p>}
+                        {place.description && <p className="text-slate-600 leading-relaxed">{place.description}</p>}
 
                         {scheduledEntry && (
                           <div className="rounded bg-slate-50 border border-slate-200 p-1.5 text-xs">
@@ -360,7 +360,7 @@ export default function TripMap({
                         )}
 
                         {place.address && (
-                          <p className="text-xs text-slate-500">📍 {place.address}</p>
+                          <p className="text-xs text-slate-500 leading-relaxed">📍 {place.address}</p>
                         )}
 
                         <div className="pt-1 flex flex-col gap-1.5">
@@ -424,7 +424,7 @@ export default function TripMap({
                         </span>
                       )}
                     </div>
-                    {place.address && <p className="text-xs text-muted">{place.address}</p>}
+                    {place.address && <p className="text-xs text-muted leading-relaxed">{place.address}</p>}
                     <p className="text-xs text-muted">
                       Coordinates: {place.latitude.toFixed(4)}°N, {place.longitude.toFixed(4)}°E ·{' '}
                       <a

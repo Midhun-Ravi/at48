@@ -61,7 +61,7 @@ export default function App() {
               <span className="text-xl font-black tracking-tight leading-none text-ink">
                 @48
               </span>
-              <span className="text-[10px] text-muted-legacy font-medium hidden sm:inline mt-0.5">
+              <span className="text-xs text-muted-legacy font-medium hidden sm:inline mt-0.5">
                 Road trips, without the guesswork.
               </span>
             </div>

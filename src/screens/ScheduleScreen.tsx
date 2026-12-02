@@ -835,8 +835,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         key={entry.id}
                         className="group rounded-2xl border border-border bg-white p-4 sm:p-5 transition-all shadow-xs hover:border-brand/40 hover:shadow-md space-y-3"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="flex items-start gap-3 min-w-0 flex-1">
                             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand text-white font-black text-xs shrink-0 shadow-2xs">
                               #{stopNumber}
                             </div>
@@ -862,7 +862,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                           </div>
 
                           {/* Stop Action Buttons */}
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                             <button
                               type="button"
                               onClick={() => handleOpenVisitEditorForActivity(entry)}

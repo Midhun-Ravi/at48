@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { getCalendarDaysCount } from '../engine/scheduler';
+import { formatReadableDateWithYear } from '../utils/formatters';
 import TactileButton from './ui/TactileButton';
 
 interface MonthCalendarPickerProps {
@@ -218,14 +219,14 @@ export default function MonthCalendarPicker({
           <button
             type="button"
             onClick={() => handleQuickWeekendPreset(0)}
-            className="flex-1 sm:flex-none text-center rounded-lg border border-border bg-surface-peach px-2.5 py-1 text-[11px] sm:text-xs font-bold text-brand hover:bg-surface-peach-strong transition-colors cursor-pointer"
+            className="flex-1 sm:flex-none text-center rounded-lg border border-border bg-surface-peach px-2.5 py-1 text-xs font-bold text-brand hover:bg-surface-peach-strong transition-colors cursor-pointer"
           >
             This Weekend
           </button>
           <button
             type="button"
             onClick={() => handleQuickWeekendPreset(1)}
-            className="flex-1 sm:flex-none text-center rounded-lg border border-border bg-surface-peach px-2.5 py-1 text-[11px] sm:text-xs font-bold text-ink hover:bg-surface-peach-strong transition-colors cursor-pointer"
+            className="flex-1 sm:flex-none text-center rounded-lg border border-border bg-surface-peach px-2.5 py-1 text-xs font-bold text-ink hover:bg-surface-peach-strong transition-colors cursor-pointer"
           >
             Next Weekend
           </button>
@@ -239,7 +240,7 @@ export default function MonthCalendarPicker({
           return (
             <div
               key={wd}
-              className={`py-1 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded ${
+              className={`py-1 text-xs font-black uppercase tracking-wider rounded ${
                 isWeekendHeader
                   ? 'text-brand bg-surface-peach-strong/40 font-black'
                   : 'text-muted-legacy'
@@ -270,7 +271,7 @@ export default function MonthCalendarPicker({
               key={cell.dateStr}
               type="button"
               onClick={() => handleDateClick(cell.dateStr)}
-              className={`relative aspect-square min-w-0 max-w-full flex flex-col items-center justify-center rounded-lg sm:rounded-xl p-0.5 sm:p-1 text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
+              className={`relative aspect-square min-w-0 max-w-full flex flex-col items-center justify-center rounded-lg sm:rounded-xl p-0.5 sm:p-1 text-xs font-bold transition-all cursor-pointer ${
                 cell.isDeparture && cell.isReturn
                   ? 'bg-brand text-white shadow-sm ring-1 sm:ring-2 ring-brand-depth'
                   : cell.isDeparture
@@ -287,25 +288,25 @@ export default function MonthCalendarPicker({
               }`}
               aria-label={`${cell.dateStr}${cell.isDeparture ? ' (Departure)' : ''}${cell.isReturn ? ' (Return)' : ''}`}
             >
-              <span className={`text-xs sm:text-sm ${isSelectedEndpoint ? 'font-black' : ''}`}>
+              <span className={`text-xs leading-none sm:text-sm ${isSelectedEndpoint ? 'font-black' : ''}`}>
                 {cell.dayNumber}
               </span>
 
               {/* Status Pill on Selected Days */}
               {cell.isDeparture && cell.isReturn ? (
-                <span className="text-[9px] font-extrabold text-surface-peach-strong uppercase tracking-tighter">
+                <span className="text-xs leading-none font-extrabold text-surface-peach-strong uppercase tracking-tighter">
                   1-Day
                 </span>
               ) : cell.isDeparture ? (
-                <span className="text-[9px] font-extrabold text-surface-peach-strong uppercase tracking-tighter">
+                <span className="text-xs leading-none font-extrabold text-surface-peach-strong uppercase tracking-tighter">
                   Dep
                 </span>
               ) : cell.isReturn ? (
-                <span className="text-[9px] font-extrabold text-surface-sage uppercase tracking-tighter">
+                <span className="text-xs leading-none font-extrabold text-surface-sage uppercase tracking-tighter">
                   Ret
                 </span>
               ) : cell.isSaturdayOrSunday ? (
-                <span className="text-[8px] font-medium text-brand/70 hidden sm:inline">
+                <span className="text-xs leading-none font-medium text-brand/70 hidden sm:inline">
                   Wknd
                 </span>
               ) : null}
@@ -335,11 +336,13 @@ export default function MonthCalendarPicker({
         <div className="grid sm:grid-cols-2 gap-3 text-xs">
           {/* Departure */}
           <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-black uppercase tracking-wider text-brand">
                 🛫 Departure Date & Time
               </span>
-              <span className="text-[11px] font-bold text-ink">{currentDepDate}</span>
+              <span className="text-xs font-bold text-ink whitespace-nowrap shrink-0">
+                {formatReadableDateWithYear(departureDateTime)}
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -361,7 +364,7 @@ export default function MonthCalendarPicker({
                     key={preset}
                     type="button"
                     onClick={() => handleDepTimeChange(preset)}
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold cursor-pointer ${
+                    className={`rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer ${
                       currentDepTime === preset
                         ? 'bg-brand text-white'
                         : 'bg-border text-muted-legacy hover:bg-border-strong'
@@ -376,11 +379,13 @@ export default function MonthCalendarPicker({
 
           {/* Return Deadline */}
           <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-black uppercase tracking-wider text-ink">
                 🏁 Return Deadline (IST)
               </span>
-              <span className="text-[11px] font-bold text-ink">{currentRetDate}</span>
+              <span className="text-xs font-bold text-ink whitespace-nowrap shrink-0">
+                {formatReadableDateWithYear(returnDeadlineDateTime)}
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -402,7 +407,7 @@ export default function MonthCalendarPicker({
                     key={preset}
                     type="button"
                     onClick={() => handleRetTimeChange(preset)}
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold cursor-pointer ${
+                    className={`rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer ${
                       currentRetTime === preset
                         ? 'bg-ink text-white'
                         : 'bg-border text-muted-legacy hover:bg-border-strong'

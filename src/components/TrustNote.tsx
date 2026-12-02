@@ -27,7 +27,7 @@ export default function TrustNote() {
         <button
           type="button"
           onClick={() => setExpanded(prev => !prev)}
-          className="flex-shrink-0 rounded-lg border border-border bg-white px-2.5 py-1 text-[11px] font-bold text-brand hover:bg-surface-cream transition-colors cursor-pointer"
+          className="flex-shrink-0 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-bold text-brand hover:bg-surface-cream transition-colors cursor-pointer"
         >
           {expanded ? 'Hide Details ▲' : 'Learn More ▼'}
         </button>
@@ -36,37 +36,37 @@ export default function TrustNote() {
       {expanded && (
         <div className="mt-4 pt-3.5 border-t border-border grid sm:grid-cols-2 gap-3 text-xs animate-fadeIn">
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="block text-ink text-[11px] uppercase tracking-wider font-bold">
+            <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
               📍 Departure Hub Baseline
             </strong>
-            <p className="text-muted-legacy leading-relaxed text-[11px]">
+            <p className="text-muted-legacy leading-relaxed text-xs">
               Calculated from Central Bengaluru (MG Road baseline) with corridor adjustments for Whitefield, Hebbal, Indiranagar, and Electronic City.
             </p>
           </div>
 
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="block text-ink text-[11px] uppercase tracking-wider font-bold">
+            <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
               ⏱️ Traffic Buffer Model (+20%)
             </strong>
-            <p className="text-muted-legacy leading-relaxed text-[11px]">
+            <p className="text-muted-legacy leading-relaxed text-xs">
               Applies a conservative +20% weekend highway contingency buffer to absorb city crawl, NICE road delays, and toll plaza queues.
             </p>
           </div>
 
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="block text-ink text-[11px] uppercase tracking-wider font-bold">
+            <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
               🏛️ Operating Hours Database
             </strong>
-            <p className="text-muted-legacy leading-relaxed text-[11px]">
+            <p className="text-muted-legacy leading-relaxed text-xs">
               Monitored attraction timings prevent being locked out. Checkpoints like Bandipur Forest Gate (21:00–06:00 curfew) are flagged before booking.
             </p>
           </div>
 
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="block text-ink text-[11px] uppercase tracking-wider font-bold">
+            <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
               💰 Transparent Cost Model
             </strong>
-            <p className="text-muted-legacy leading-relaxed text-[11px]">
+            <p className="text-muted-legacy leading-relaxed text-xs">
               Models fuel, tolls, twin-sharing hotel rooms, and official landmark entry tickets. Scales transparently across solo, SUV, or multi-car groups.
             </p>
           </div>

@@ -217,14 +217,14 @@ export default function TripMap({
 
       {/* Road Geometry or Fallback Notification Badge */}
       {routeState.status === 'success' && routeState.distanceKm && (
-        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-ink flex items-center justify-between">
+        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-ink flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span>🛣️</span>
             <span>
               <strong>Road Route via OSRM:</strong> ~{routeState.distanceKm} km · ~{formatDuration(routeState.durationMinutes ?? 0)} driving time
             </span>
           </div>
-          <span className="text-[11px] text-muted-legacy">OpenStreetMap Road Graph</span>
+          <span className="text-xs text-muted-legacy">OpenStreetMap Road Graph</span>
         </div>
       )}
 
@@ -332,7 +332,7 @@ export default function TripMap({
                         <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">
                           <strong className="font-bold text-slate-900 text-sm leading-tight">{place.name}</strong>
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                            className={`rounded px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
                               isOrigin
                                 ? 'bg-ink text-white'
                                 : isDestination
@@ -351,7 +351,7 @@ export default function TripMap({
                         {place.description && <p className="text-slate-600">{place.description}</p>}
 
                         {scheduledEntry && (
-                          <div className="rounded bg-slate-50 border border-slate-200 p-1.5 text-[11px]">
+                          <div className="rounded bg-slate-50 border border-slate-200 p-1.5 text-xs">
                             <span className="font-semibold text-slate-700">Scheduled Time: </span>
                             <strong>
                               {formatTimelineTime(scheduledEntry.startTime)} → {formatTimelineTime(scheduledEntry.endTime)}
@@ -360,7 +360,7 @@ export default function TripMap({
                         )}
 
                         {place.address && (
-                          <p className="text-[11px] text-slate-500">📍 {place.address}</p>
+                          <p className="text-xs text-slate-500">📍 {place.address}</p>
                         )}
 
                         <div className="pt-1 flex flex-col gap-1.5">
@@ -381,7 +381,7 @@ export default function TripMap({
                             href={place.sourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[11px] text-brand-strong hover:underline"
+                            className="text-xs text-brand-strong hover:underline"
                           >
                             View OpenStreetMap Source ↗
                           </a>
@@ -415,17 +415,17 @@ export default function TripMap({
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <strong className="text-sm font-bold text-ink">{place.name}</strong>
-                      <span className="rounded bg-white border border-border px-1.5 py-0.2 text-[10px] uppercase font-bold text-muted">
+                      <span className="rounded bg-white border border-border px-1.5 py-0.2 text-xs uppercase font-bold text-muted">
                         {place.type}
                       </span>
                       {isSelected && (
-                        <span className="rounded bg-surface-sage text-ink border border-border px-1.5 py-0.2 text-[10px] font-bold">
+                        <span className="rounded bg-surface-sage text-ink border border-border px-1.5 py-0.2 text-xs font-bold">
                           Selected Pitstop
                         </span>
                       )}
                     </div>
-                    {place.address && <p className="text-[11px] text-muted">{place.address}</p>}
-                    <p className="text-[10px] text-muted">
+                    {place.address && <p className="text-xs text-muted">{place.address}</p>}
+                    <p className="text-xs text-muted">
                       Coordinates: {place.latitude.toFixed(4)}°N, {place.longitude.toFixed(4)}°E ·{' '}
                       <a
                         href={place.sourceUrl}

@@ -19,7 +19,7 @@ export default function GroupSizePicker({
           <span className="text-xl">👤</span>
           <div>
             <span className="font-bold text-ink block">Solo Traveler (1 person)</span>
-            <span className="text-[11px] text-muted-legacy">Modeled with single room & personal vehicle/car share</span>
+            <span className="text-xs text-muted-legacy">Modeled with single room & personal vehicle/car share</span>
           </div>
         </div>
         <span className="rounded-lg bg-surface-peach-strong px-2.5 py-1 text-xs font-bold text-brand">
@@ -145,19 +145,19 @@ export default function GroupSizePicker({
 
       {/* Vehicle Capacity Modeling Card */}
       <div className="rounded-xl bg-white border border-border p-3 text-xs space-y-1.5 shadow-2xs">
-        <div className="flex items-center justify-between">
-          <span className="font-bold text-ink flex items-center gap-1.5">
-            <span>🚗</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-bold text-ink flex items-center gap-1.5 min-w-0">
+            <span className="shrink-0">🚗</span>
             <span>{vehicleInfo.type}</span>
           </span>
-          <span className={`rounded-md border px-2 py-0.5 text-[10px] font-black uppercase ${vehicleInfo.badgeColor}`}>
+          <span className={`shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-black uppercase ${vehicleInfo.badgeColor}`}>
             {vehicleInfo.badge}
           </span>
         </div>
-        <p className="text-[11px] text-muted-legacy leading-relaxed">
+        <p className="text-xs text-muted-legacy leading-relaxed">
           {vehicleInfo.note}
         </p>
-        <div className="pt-1 border-t border-border flex justify-between text-[10px] text-muted-legacy">
+        <div className="pt-1 border-t border-border flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-legacy">
           <span>Estimated hotel rooms: {Math.ceil(partySize / 2)} (twin sharing)</span>
           <span>Vehicles modeled: {vehicleInfo.vehicleCount}</span>
         </div>

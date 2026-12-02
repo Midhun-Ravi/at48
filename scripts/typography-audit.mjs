@@ -190,18 +190,19 @@ async function main() {
             const excl = { srOnly: 0, svg: 0, leaflet: 0, zeroSizeOrHidden: 0 };
             let sub12Visible = 0;
             for (const el of document.querySelectorAll('*')) {
+              const hasDirectText = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent?.trim());
+              if (!hasDirectText) continue;
+              const cs = getComputedStyle(el);
+              if (parseFloat(cs.fontSize) >= 12) continue;
               if (el.closest('svg') || el.tagName.toLowerCase() === 'svg') { excl.svg++; continue; }
               if (el.closest('.leaflet-container')) { excl.leaflet++; continue; }
               if (el.classList.contains('sr-only')) { excl.srOnly++; continue; }
-              const cs = getComputedStyle(el);
               const rect = el.getBoundingClientRect();
               if (cs.display === 'none' || cs.visibility === 'hidden' || rect.width === 0 || rect.height === 0) {
                 excl.zeroSizeOrHidden++;
                 continue;
               }
-              const hasDirectText = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent?.trim());
-              if (!hasDirectText) continue;
-              if (parseFloat(cs.fontSize) < 12) sub12Visible++;
+              sub12Visible++;
             }
             return { overflowX, sub12Visible, excl };
           });

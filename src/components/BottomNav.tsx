@@ -35,7 +35,7 @@ export default function BottomNav() {
           <Link
             to="/"
             onClick={closeModal}
-            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-[11px] font-medium transition-colors ${
+            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors ${
               location.pathname === '/' && !activeModal
                 ? 'text-brand font-bold'
                 : 'text-muted-legacy hover:text-ink'
@@ -49,7 +49,7 @@ export default function BottomNav() {
           <button
             type="button"
             onClick={() => setActiveModal(activeModal === 'explore' ? null : 'explore')}
-            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'explore'
                 ? 'text-brand font-bold'
                 : 'text-muted-legacy hover:text-ink'
@@ -68,14 +68,14 @@ export default function BottomNav() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-lg shadow-brand/30 border-2 border-white group-hover:bg-brand-hover-legacy group-active:scale-95 transition-all">
               <span className="text-xl font-black leading-none">+</span>
             </div>
-            <span className="text-[11px] font-bold text-ink mt-1">Plan</span>
+            <span className="text-xs font-bold text-ink mt-1">Plan</span>
           </Link>
 
           {/* My Trip */}
           <button
             type="button"
             onClick={() => setActiveModal(activeModal === 'mytrip' ? null : 'mytrip')}
-            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'mytrip'
                 ? 'text-brand font-bold'
                 : 'text-muted-legacy hover:text-ink'
@@ -89,7 +89,7 @@ export default function BottomNav() {
           <button
             type="button"
             onClick={() => setActiveModal(activeModal === 'help' ? null : 'help')}
-            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'help'
                 ? 'text-brand font-bold'
                 : 'text-muted-legacy hover:text-ink'
@@ -146,8 +146,8 @@ export default function BottomNav() {
                           )}
                           <div className="min-w-0">
                             <h4 className="text-sm font-bold text-ink truncate">{d.name}</h4>
-                            <p className="text-[11px] text-muted-legacy truncate">{d.routeName}</p>
-                            <p className="text-[10px] text-brand">~{d.oneWayDistanceKm} km · ~{Math.round(d.baselineOneWayDriveMinutes / 60)}h base drive</p>
+                            <p className="text-xs text-muted-legacy truncate">{d.routeName}</p>
+                            <p className="text-xs text-brand">~{d.oneWayDistanceKm} km · ~{Math.round(d.baselineOneWayDriveMinutes / 60)}h base drive</p>
                           </div>
                         </div>
                         <Link
@@ -175,14 +175,14 @@ export default function BottomNav() {
                       key={c.id}
                       className="rounded-xl border border-border bg-white p-3 text-xs space-y-1"
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-ink">{c.name}</span>
-                        <span className="rounded bg-surface-peach-strong text-brand border border-border px-1.5 py-0.5 text-[9px] font-bold">
+                        <span className="shrink-0 whitespace-nowrap rounded bg-surface-peach-strong text-brand border border-border px-1.5 py-0.5 text-xs font-bold">
                           Trip Idea
                         </span>
                       </div>
-                      <p className="text-[11px] text-muted-legacy">{c.routeName} ({c.approxDriveLabel})</p>
-                      <p className="text-[10px] text-muted-legacy/80 leading-snug">{c.highlights}</p>
+                      <p className="text-xs text-muted-legacy">{c.routeName} ({c.approxDriveLabel})</p>
+                      <p className="text-xs text-muted-legacy/80 leading-snug">{c.highlights}</p>
                     </div>
                   ))}
                 </div>
@@ -239,7 +239,7 @@ export default function BottomNav() {
                       <div className="flex items-center gap-2">
                         <strong className="text-sm font-bold text-ink">{trip.destinationName}</strong>
                         {trip.organizerName && (
-                          <span className="rounded bg-surface-peach-strong px-2 py-0.5 text-[10px] font-bold text-brand">
+                          <span className="rounded bg-surface-peach-strong px-2 py-0.5 text-xs font-bold text-brand">
                             By {trip.organizerName}
                           </span>
                         )}
@@ -247,7 +247,7 @@ export default function BottomNav() {
                       <p className="text-muted-legacy">
                         {trip.departureDateTime.slice(0, 10)} → {trip.returnDeadlineDateTime.slice(0, 10)} · {trip.partySize} {trip.partySize === 1 ? 'traveler' : 'travelers'}
                       </p>
-                      <p className="text-[10px] text-muted-legacy">
+                      <p className="text-xs text-muted-legacy">
                         Budget: ₹{trip.perPersonBudgetINR.toLocaleString('en-IN')}/person · Saved {new Date(trip.savedAt).toLocaleDateString()}
                       </p>
                     </div>

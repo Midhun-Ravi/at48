@@ -55,10 +55,10 @@ export default function DestinationGuideModal({
 
           <div className="absolute bottom-3 left-4 right-4 text-white">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+              <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">
                 Destination Guide
               </span>
-              <span className="rounded-full bg-white/20 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-semibold">
+              <span className="rounded-full bg-white/20 backdrop-blur-xs px-2.5 py-0.5 text-xs font-semibold">
                 {guide.durationDays} Calendar Day{guide.durationDays > 1 ? 's' : ''}
               </span>
             </div>
@@ -66,7 +66,7 @@ export default function DestinationGuideModal({
               {guide.destinationName}
             </h2>
             {heroImg && (
-              <span className="text-[10px] text-white/80 block mt-0.5">
+              <span className="text-xs text-white/80 block mt-0.5">
                 Photo: {heroImg.author} · {heroImg.license}
               </span>
             )}
@@ -108,7 +108,7 @@ export default function DestinationGuideModal({
             <p className="text-xs text-ink leading-relaxed">
               {guide.durationNote}
             </p>
-            <p className="text-[11px] text-muted-legacy border-t border-border pt-2">
+            <p className="text-xs text-muted-legacy border-t border-border pt-2">
               <strong>Benchmark Recommendation:</strong> {guide.idealDuration}
             </p>
           </div>
@@ -146,7 +146,7 @@ export default function DestinationGuideModal({
             <div className="space-y-2 text-xs">
               {guide.recommendedOrder.map((step, i) => (
                 <div key={i} className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-surface-peach text-brand text-[10px] font-black border border-border">
+                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-surface-peach text-brand text-xs font-black border border-border">
                     {i + 1}
                   </span>
                   <span className="text-ink leading-relaxed">{step}</span>
@@ -164,13 +164,13 @@ export default function DestinationGuideModal({
               <div className="grid sm:grid-cols-2 gap-2 text-xs">
                 {guide.freeTimeIdeas.map((idea, i) => (
                   <div key={i} className="rounded-xl border border-border bg-surface-peach p-3 space-y-1">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <strong className="text-ink">{idea.title}</strong>
-                      <span className="text-[10px] font-semibold text-brand capitalize">
+                      <span className="text-xs font-semibold text-brand capitalize shrink-0">
                         {idea.durationMins}m · {idea.category}
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted-legacy leading-relaxed">{idea.description}</p>
+                    <p className="text-xs text-muted-legacy leading-relaxed">{idea.description}</p>
                   </div>
                 ))}
               </div>

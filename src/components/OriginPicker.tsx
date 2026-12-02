@@ -90,7 +90,7 @@ export default function OriginPicker({
               <div className="flex items-center gap-2">
                 <span className="text-base">📍</span>
                 <strong className="text-sm font-bold text-ink">Current Location (Bengaluru)</strong>
-                <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
                   Verified GPS
                 </span>
               </div>
@@ -118,7 +118,7 @@ export default function OriginPicker({
                 <strong className="text-sm font-bold text-ink break-words">
                   Koramangala, Bengaluru
                 </strong>
-                <span className="rounded-full bg-brand text-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                <span className="rounded-full bg-brand text-white px-2 py-0.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
                   Demo Origin
                 </span>
               </div>
@@ -130,7 +130,7 @@ export default function OriginPicker({
         )}
       </div>
 
-      <div className="rounded-xl border border-border bg-white p-3 text-[11px] text-muted-legacy space-y-1">
+      <div className="rounded-xl border border-border bg-white p-3 text-xs text-muted-legacy space-y-1">
         <p className="font-semibold text-ink">
           Drive times are estimated from Bengaluru using standard highway corridors with typical weekend traffic buffers (+20%).
         </p>

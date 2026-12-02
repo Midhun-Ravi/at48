@@ -55,7 +55,7 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
             Budget Cap (Per Person)
           </span>
           <div className="flex items-baseline gap-1 mt-0.5">
-            <span className="text-xl font-bold text-brand">₹</span>
+            <span className="text-xl font-bold text-brand-strong">₹</span>
             <span className="text-2xl sm:text-3xl font-black text-ink">
               {budgetINR.toLocaleString('en-IN')}
             </span>
@@ -91,7 +91,7 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
             onClick={() => onChange(preset.val)}
             className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
               budgetINR === preset.val
-                ? 'bg-brand text-white shadow-xs'
+                ? 'bg-brand-strong text-white shadow-xs'
                 : 'bg-white border border-border text-muted hover:bg-surface-peach-strong/60'
             }`}
           >

@@ -91,7 +91,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
         <ScenicBackground variant="compact" />
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand border border-border shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-strong border border-border shadow-2xs">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" />
               Step 2 · Destination Chooser
             </span>
@@ -105,7 +105,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           </div>
           <Link
             to="/plan"
-            className="text-xs font-bold text-brand hover:text-brand-hover-legacy hover:underline transition-colors flex items-center gap-1"
+            className="text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline transition-colors flex items-center gap-1"
           >
             ← Edit dates & limits
           </Link>
@@ -245,7 +245,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                         Sightseeing
                       </span>
-                      <div className="text-base sm:text-lg font-black text-brand">
+                      <div className="text-base sm:text-lg font-black text-brand-strong">
                         {formatDuration(totalSlack)}
                       </div>
                       <span className="text-xs text-muted block">
@@ -342,7 +342,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       <div className="rounded-xl border border-border bg-white p-3 space-y-1.5">
                         <div className="flex items-center justify-between text-xs font-bold text-ink">
                           <span>Usable Destination Leisure Time</span>
-                          <span className="text-brand font-black">{formatDuration(totalSlack)}</span>
+                          <span className="text-brand-strong font-black">{formatDuration(totalSlack)}</span>
                         </div>
                         <div className="flex items-center justify-between text-xs text-muted">
                           <span>Usable Daylight: <strong className="text-ink">{formatDuration(daylightMins)}</strong></span>
@@ -354,7 +354,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       <div className="rounded-xl border border-border bg-white p-3 space-y-1">
                         <div className="flex items-center justify-between text-xs font-bold text-ink">
                           <span>Drive Breakdown (One Way):</span>
-                          <span className="text-brand">
+                          <span className="text-brand-strong">
                             {formatDuration(baseDriveMinutes)} base + {formatDuration(trafficBufferMinutes)} traffic buffer
                           </span>
                         </div>
@@ -392,7 +392,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             >
                               −15
                             </button>
-                            <span className="min-w-12 text-center text-xs font-extrabold text-brand">
+                            <span className="min-w-12 text-center text-xs font-extrabold text-brand-strong">
                               {adj > 0 ? `+${adj}m` : adj < 0 ? `${adj}m` : '0m'}
                             </span>
                             <button
@@ -415,7 +415,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                                 onClick={() => setExactAdj(d.id, preset)}
                                 className={`rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
                                   adj === preset
-                                    ? 'bg-brand text-white shadow-xs'
+                                    ? 'bg-brand-strong text-white shadow-xs'
                                     : 'bg-surface-peach border border-border text-ink hover:bg-white'
                                 }`}
                               >
@@ -428,7 +428,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                         {/* Trade-Off Impact */}
                         {adj !== 0 ? (
                           <div className="rounded-lg bg-surface-peach border border-border p-2.5 space-y-1.5 text-xs">
-                            <div className="flex items-center justify-between font-bold text-brand">
+                            <div className="flex items-center justify-between font-bold text-brand-strong">
                               <span>Trade-Off Impact of {adj > 0 ? `+${adj}m delay scenario` : `${adj}m shorter drive`}:</span>
                               {baseFeasibility.rating !== r.rating && (
                                 <span className="text-red-700 font-extrabold">
@@ -485,7 +485,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                         <button
                           type="button"
                           onClick={() => setWhyModalData({ dest: d, feasibility: r, baseFeasibility, adj })}
-                          className="text-xs font-bold text-muted hover:text-brand py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
+                          className="text-xs font-bold text-muted hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
                         >
                           Detailed Mathematical Breakdown ℹ️
                         </button>
@@ -493,7 +493,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                         <button
                           type="button"
                           onClick={() => setActiveGuideId(d.id)}
-                          className="text-xs font-bold text-ink hover:text-brand py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
+                          className="text-xs font-bold text-ink hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
                         >
                           Explore Guide 📖
                         </button>
@@ -518,7 +518,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 <button
                   type="button"
                   onClick={() => setExpandedCardId(isExpanded ? null : d.id)}
-                  className="order-2 sm:order-1 text-xs font-bold text-ink hover:text-brand flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl border border-border bg-surface-peach/70 hover:bg-surface-peach-strong transition-colors cursor-pointer"
+                  className="order-2 sm:order-1 text-xs font-bold text-ink hover:text-brand-strong flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl border border-border bg-surface-peach/70 hover:bg-surface-peach-strong transition-colors cursor-pointer"
                   aria-expanded={isExpanded}
                 >
                   <span>{isExpanded ? 'Hide details' : 'Why this result? / Trip details'}</span>
@@ -546,7 +546,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           <div className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
-                <span className="text-xs font-bold text-brand uppercase tracking-wider">
+                <span className="text-xs font-bold text-brand-strong uppercase tracking-wider">
                   Deterministic Feasibility Breakdown
                 </span>
                 <h3 className="text-lg sm:text-xl font-black text-ink">
@@ -605,12 +605,12 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   {whyModalData.adj !== 0 && (
                     <li className="flex justify-between">
                       <span>User-selected delay scenario:</span>
-                      <strong className="text-brand">{whyModalData.adj > 0 ? `+${whyModalData.adj}m` : `${whyModalData.adj}m`}</strong>
+                      <strong className="text-brand-strong">{whyModalData.adj > 0 ? `+${whyModalData.adj}m` : `${whyModalData.adj}m`}</strong>
                     </li>
                   )}
                   <li className="flex justify-between border-t border-border pt-1 font-bold text-ink">
                     <span>Total modeled one-way drive:</span>
-                    <span className="text-brand">{formatDuration(whyModalData.feasibility.outboundDriveMinutes)}</span>
+                    <span className="text-brand-strong">{formatDuration(whyModalData.feasibility.outboundDriveMinutes)}</span>
                   </li>
                 </ul>
               </div>

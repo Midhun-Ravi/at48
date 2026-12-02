@@ -219,7 +219,7 @@ export default function MonthCalendarPicker({
           <button
             type="button"
             onClick={() => handleQuickWeekendPreset(0)}
-            className="flex-1 sm:flex-none text-center rounded-lg border border-border bg-surface-peach px-2.5 py-1 text-xs font-bold text-brand hover:bg-surface-peach-strong transition-colors cursor-pointer"
+            className="flex-1 sm:flex-none text-center rounded-lg border border-border bg-surface-peach px-2.5 py-1 text-xs font-bold text-brand-strong hover:bg-surface-peach-strong transition-colors cursor-pointer"
           >
             This Weekend
           </button>
@@ -242,7 +242,7 @@ export default function MonthCalendarPicker({
               key={wd}
               className={`py-1 text-xs font-black uppercase tracking-wider rounded ${
                 isWeekendHeader
-                  ? 'text-brand bg-surface-peach-strong/40 font-black'
+                  ? 'text-brand-strong bg-surface-peach-strong/40 font-black'
                   : 'text-muted'
               }`}
             >
@@ -273,13 +273,13 @@ export default function MonthCalendarPicker({
               onClick={() => handleDateClick(cell.dateStr)}
               className={`relative aspect-square min-w-0 max-w-full flex flex-col items-center justify-center rounded-lg sm:rounded-xl p-0.5 sm:p-1 text-xs font-bold transition-all cursor-pointer ${
                 cell.isDeparture && cell.isReturn
-                  ? 'bg-brand text-white shadow-sm ring-1 sm:ring-2 ring-brand-depth'
+                  ? 'bg-brand-strong text-white shadow-sm ring-1 sm:ring-2 ring-brand-depth'
                   : cell.isDeparture
-                  ? 'bg-brand text-white shadow-sm ring-1 sm:ring-2 ring-brand'
+                  ? 'bg-brand-strong text-white shadow-sm ring-1 sm:ring-2 ring-brand'
                   : cell.isReturn
                   ? 'bg-ink text-white shadow-sm ring-1 sm:ring-2 ring-ink'
                   : cell.isInRange
-                  ? 'bg-surface-peach-strong text-brand rounded-none first-of-type:rounded-l-lg last-of-type:rounded-r-lg sm:first-of-type:rounded-l-xl sm:last-of-type:rounded-r-xl font-black'
+                  ? 'bg-surface-peach-strong text-brand-strong rounded-none first-of-type:rounded-l-lg last-of-type:rounded-r-lg sm:first-of-type:rounded-l-xl sm:last-of-type:rounded-r-xl font-black'
                   : cell.isSaturdayOrSunday
                   ? 'bg-surface-peach text-ink hover:bg-surface-peach-strong/60 border border-border'
                   : cell.isWeekend
@@ -306,7 +306,7 @@ export default function MonthCalendarPicker({
                   Ret
                 </span>
               ) : cell.isSaturdayOrSunday ? (
-                <span className="text-xs leading-none font-medium text-brand/70 hidden sm:inline">
+                <span className="text-xs leading-none font-medium text-brand-strong hidden sm:inline">
                   Wknd
                 </span>
               ) : null}
@@ -322,7 +322,7 @@ export default function MonthCalendarPicker({
             <span className="text-xs font-bold uppercase tracking-wider text-muted">
               Trip Window:
             </span>
-            <span className="rounded-lg bg-surface-peach-strong px-2.5 py-0.5 text-xs font-black text-brand">
+            <span className="rounded-lg bg-surface-peach-strong px-2.5 py-0.5 text-xs font-black text-brand-strong">
               {calendarDaysCount} {calendarDaysCount === 1 ? 'Calendar Day' : 'Calendar Days'}
             </span>
           </div>
@@ -337,7 +337,7 @@ export default function MonthCalendarPicker({
           {/* Departure */}
           <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-black uppercase tracking-wider text-brand">
+              <span className="font-black uppercase tracking-wider text-brand-strong">
                 🛫 Departure Date & Time
               </span>
               <span className="text-xs font-bold text-ink whitespace-nowrap shrink-0">
@@ -366,7 +366,7 @@ export default function MonthCalendarPicker({
                     onClick={() => handleDepTimeChange(preset)}
                     className={`rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer ${
                       currentDepTime === preset
-                        ? 'bg-brand text-white'
+                        ? 'bg-brand-strong text-white'
                         : 'bg-border text-muted hover:bg-border-strong'
                     }`}
                   >

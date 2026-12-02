@@ -46,7 +46,7 @@ export default function App() {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-surface-cream text-ink flex flex-col font-sans selection:bg-brand selection:text-white">
+    <div className="min-h-screen bg-surface-cream text-ink flex flex-col font-sans selection:bg-brand-strong selection:text-white">
       <ScrollToTop />
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur-md shadow-xs">
@@ -70,13 +70,13 @@ export default function App() {
           <div className="flex items-center gap-2.5 sm:gap-4">
             <Link
               to="/compare"
-              className="text-xs font-semibold text-ink hover:text-brand transition-colors hidden sm:inline"
+              className="text-xs font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline"
             >
               Destinations
             </Link>
             <a
               href="/#how-it-works"
-              className="text-xs font-semibold text-ink hover:text-brand transition-colors hidden sm:inline"
+              className="text-xs font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline"
             >
               How It Works
             </a>
@@ -107,7 +107,7 @@ export default function App() {
             element={
               <div className="rounded-2xl border border-border bg-white p-8 text-center space-y-3 shadow-sm">
                 <p className="text-base font-bold text-ink">Page not found.</p>
-                <Link to="/plan" className="inline-block text-sm font-semibold text-brand hover:underline">
+                <Link to="/plan" className="inline-block text-sm font-semibold text-brand-strong hover:underline">
                   Return to planning
                 </Link>
               </div>

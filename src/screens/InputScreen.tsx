@@ -82,7 +82,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
       <div className="relative text-center sm:text-left space-y-1 overflow-hidden rounded-2xl bg-gradient-to-b from-surface-peach-strong/50 to-transparent p-4 sm:p-5 border border-border">
         <ScenicBackground variant="compact" />
         <div className="relative z-10">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-peach px-3 py-1 text-xs font-bold text-brand border border-border mb-2 shadow-2xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-peach px-3 py-1 text-xs font-bold text-brand-strong border border-border mb-2 shadow-2xs">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" />
             Trip Limits & Departure
           </span>

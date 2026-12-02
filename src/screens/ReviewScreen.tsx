@@ -59,7 +59,7 @@ export default function ReviewScreen({ inputs }: Props) {
         <div className="pt-2">
           <Link
             to="/"
-            className="inline-block rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-hover-legacy transition-colors"
+            className="inline-block rounded-xl bg-brand-strong px-5 py-3 text-sm font-bold text-white hover:bg-brand-strong-hover transition-colors"
           >
             ← Create a new trip
           </Link>
@@ -73,7 +73,7 @@ export default function ReviewScreen({ inputs }: Props) {
     return (
       <div className="mx-auto max-w-xl space-y-4 py-8 text-center text-ink">
         <p className="text-lg font-bold text-ink">Unknown destination.</p>
-        <Link to="/compare" className="text-brand underline font-semibold">
+        <Link to="/compare" className="text-brand-strong underline font-semibold">
           ← Back to comparison
         </Link>
       </div>
@@ -253,7 +253,7 @@ export default function ReviewScreen({ inputs }: Props) {
                   ? 'bg-rose-100 text-rose-800 border-rose-200'
                   : isTight
                   ? 'bg-amber-100 text-amber-900 border-amber-200'
-                  : 'bg-white text-brand border-border'
+                  : 'bg-white text-brand-strong border-border'
               }`}
             >
               <span
@@ -285,7 +285,7 @@ export default function ReviewScreen({ inputs }: Props) {
 
           <Link
             to={editUrl}
-            className="text-xs font-bold text-brand hover:text-brand-hover-legacy hover:underline transition-colors"
+            className="text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline transition-colors"
           >
             ← Edit Schedule
           </Link>
@@ -303,7 +303,7 @@ export default function ReviewScreen({ inputs }: Props) {
           </div>
           <a
             href="#guest-rsvp"
-            className="rounded-xl bg-brand text-white px-3.5 py-1.5 font-bold text-xs hover:bg-brand-hover-legacy transition-colors whitespace-nowrap self-end sm:self-auto shadow-2xs"
+            className="rounded-xl bg-brand-strong text-white px-3.5 py-1.5 font-bold text-xs hover:bg-brand-strong-hover transition-colors whitespace-nowrap self-end sm:self-auto shadow-2xs"
           >
             Jump to RSVP ↓
           </a>
@@ -358,7 +358,7 @@ export default function ReviewScreen({ inputs }: Props) {
           <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-end justify-between gap-2 text-white">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider backdrop-blur-xs">
+                <span className="rounded-full bg-brand-strong px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider backdrop-blur-xs">
                   {isGroup ? 'Group Escape' : 'Solo Road Trip'}
                 </span>
                 <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-xs font-medium backdrop-blur-xs">
@@ -457,7 +457,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="block text-xs font-bold uppercase tracking-wider text-muted">
               Estimated Cost Per Traveler
             </span>
-            <strong className="mt-1 block text-lg sm:text-xl font-black text-brand">
+            <strong className="mt-1 block text-lg sm:text-xl font-black text-brand-strong">
               ₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}
             </strong>
             <span className="text-xs text-muted block mt-0.5">
@@ -528,7 +528,7 @@ export default function ReviewScreen({ inputs }: Props) {
         {isGuestView && (
           <div id="guest-rsvp" className="rounded-xl border border-border bg-white p-4 space-y-3 shadow-2xs mt-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-brand">Trip Invitation & RSVP</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">Trip Invitation & RSVP</span>
               <span className="text-xs text-muted">Confirm spot with {organizerName || 'organizer'}</span>
             </div>
             <div className="space-y-1.5">
@@ -572,7 +572,7 @@ export default function ReviewScreen({ inputs }: Props) {
         {toastMessage && (
           <p
             role="status"
-            className="text-center text-sm font-semibold text-brand animate-fade-in py-1"
+            className="text-center text-sm font-semibold text-brand-strong animate-fade-in py-1"
           >
             ✓ {toastMessage}
           </p>
@@ -592,7 +592,7 @@ export default function ReviewScreen({ inputs }: Props) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-brand">
+            <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-brand-strong">
               ₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}/person
             </span>
             <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
@@ -617,7 +617,7 @@ export default function ReviewScreen({ inputs }: Props) {
               </div>
               <div>
                 <span className="text-muted block">Cost Per Traveler:</span>
-                <strong className="text-brand font-black">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</strong>
+                <strong className="text-brand-strong font-black">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</strong>
               </div>
             </div>
           </div>
@@ -707,7 +707,7 @@ export default function ReviewScreen({ inputs }: Props) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={e => e.stopPropagation()}
-              className="text-xs font-bold text-brand hover:underline"
+              className="text-xs font-bold text-brand-strong hover:underline"
             >
               Open in Google Maps ↗
             </a>
@@ -733,7 +733,7 @@ export default function ReviewScreen({ inputs }: Props) {
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg bg-white border border-border px-3 py-1.5 text-xs font-bold text-brand hover:bg-surface-peach transition-colors"
+                    className="rounded-lg bg-white border border-border px-3 py-1.5 text-xs font-bold text-brand-strong hover:bg-surface-peach transition-colors"
                   >
                     Directions ↗
                   </a>
@@ -780,7 +780,7 @@ export default function ReviewScreen({ inputs }: Props) {
                   key={ca.id}
                   className="flex items-center gap-3 rounded-xl border border-border bg-surface-peach p-2.5"
                 >
-                  <div className="h-10 w-10 rounded-lg bg-brand text-white flex items-center justify-center text-base font-bold flex-shrink-0">
+                  <div className="h-10 w-10 rounded-lg bg-brand-strong text-white flex items-center justify-center text-base font-bold flex-shrink-0">
                     ✨
                   </div>
                   <div className="min-w-0 flex-1">
@@ -815,7 +815,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <button
               type="button"
               onClick={handleCopySummary}
-              className="text-xs font-bold text-brand hover:underline cursor-pointer"
+              className="text-xs font-bold text-brand-strong hover:underline cursor-pointer"
             >
               Copy Full Text 📋
             </button>

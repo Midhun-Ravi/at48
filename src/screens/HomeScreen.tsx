@@ -16,7 +16,7 @@ export default function HomeScreen() {
 
         <div className="relative z-10 mx-auto max-w-3xl space-y-5 sm:space-y-6 flex flex-col items-center">
           {/* Badge */}
-          <div className="inline-flex items-center justify-center text-center gap-2 rounded-full bg-surface-peach-strong border border-border px-4 py-1.5 text-xs font-bold text-brand shadow-2xs max-w-full">
+          <div className="inline-flex items-center justify-center text-center gap-2 rounded-full bg-surface-peach-strong border border-border px-4 py-1.5 text-xs font-bold text-brand-strong shadow-2xs max-w-full">
             <span className="flex h-2 w-2 shrink-0 rounded-full bg-brand animate-pulse" />
             <span>Bengaluru Weekend Escapes · 1 to 4 Days</span>
           </div>
@@ -24,7 +24,7 @@ export default function HomeScreen() {
           {/* Center-aligned headline */}
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.12] text-ink">
             Road trips,{' '}
-            <span className="text-brand underline decoration-surface-peach-strong underline-offset-8">
+            <span className="text-brand-strong underline decoration-surface-peach-strong underline-offset-8">
               without guesswork.
             </span>
           </h1>
@@ -87,7 +87,7 @@ export default function HomeScreen() {
       <section className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-brand">Curated Escapes</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-strong">Curated Escapes</p>
             <h2 className="mt-1 text-2xl font-black text-ink sm:text-3xl">
               Four verified corridors from Bengaluru
             </h2>
@@ -97,7 +97,7 @@ export default function HomeScreen() {
           </div>
           <Link
             to="/compare"
-            className="text-sm font-bold text-brand hover:text-brand-hover-legacy hover:underline"
+            className="text-sm font-bold text-brand-strong hover:text-brand-strong-hover hover:underline"
           >
             Compare All Four in Step 2 →
           </Link>
@@ -134,7 +134,7 @@ export default function HomeScreen() {
 
                 <div className="flex flex-1 flex-col p-4">
                   <h3 className="text-lg font-bold text-ink">{d.name}</h3>
-                  <p className="text-xs text-brand font-semibold mt-0.5 leading-relaxed">
+                  <p className="text-xs text-brand-strong font-semibold mt-0.5 leading-relaxed">
                     {d.routeName} · {d.oneWayDistanceKm} km
                   </p>
                   <p className="mt-2 text-xs text-muted leading-relaxed flex-1">

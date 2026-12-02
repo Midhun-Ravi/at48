@@ -38,7 +38,6 @@
   /* Brand & Accent */
   --color-brand: #C65B32;               /* Large decorative shapes, underline, active borders */
   --color-brand-strong-hover: #973E1C;  /* Accessible dark terracotta hover state (white 6.95:1) */
-  --color-brand-hover-legacy: #B04E27;  /* Removed in Commit 3c */
   --color-brand-depth: #8D3817;         /* Tactile 3D button bevel edge */
 
   /* Ink & Muted Neutrals */

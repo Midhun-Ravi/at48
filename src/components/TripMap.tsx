@@ -198,7 +198,7 @@ export default function TripMap({
             <button
               onClick={() => setViewMode('map')}
               className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
-                viewMode === 'map' ? 'bg-brand text-white shadow-xs' : 'text-muted hover:text-ink'
+                viewMode === 'map' ? 'bg-brand-strong text-white shadow-xs' : 'text-muted hover:text-ink'
               }`}
             >
               Map View
@@ -206,7 +206,7 @@ export default function TripMap({
             <button
               onClick={() => setViewMode('list')}
               className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
-                viewMode === 'list' ? 'bg-brand text-white shadow-xs' : 'text-muted hover:text-ink'
+                viewMode === 'list' ? 'bg-brand-strong text-white shadow-xs' : 'text-muted hover:text-ink'
               }`}
             >
               Stop List

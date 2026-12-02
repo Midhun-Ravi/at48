@@ -55,7 +55,7 @@ export default function DestinationGuideModal({
 
           <div className="absolute bottom-3 left-4 right-4 text-white">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">
+              <span className="rounded-full bg-brand-strong px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">
                 Destination Guide
               </span>
               <span className="rounded-full bg-white/20 backdrop-blur-xs px-2.5 py-0.5 text-xs font-semibold">
@@ -77,7 +77,7 @@ export default function DestinationGuideModal({
         <div className="p-5 sm:p-6 space-y-5 -mt-2">
           {/* Why Visit */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-brand">Why Visit?</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-brand-strong">Why Visit?</h3>
             <p className="mt-1 text-sm text-ink leading-relaxed font-medium">
               {guide.whyVisit}
             </p>
@@ -140,13 +140,13 @@ export default function DestinationGuideModal({
 
           {/* Recommended Geographical / Timing Order */}
           <div className="rounded-2xl border border-border bg-white p-4 space-y-2.5 shadow-xs">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-strong">
               🗺️ Recommended Visiting Order
             </h4>
             <div className="space-y-2 text-xs">
               {guide.recommendedOrder.map((step, i) => (
                 <div key={i} className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-surface-peach text-brand text-xs font-black border border-border">
+                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-surface-peach text-brand-strong text-xs font-black border border-border">
                     {i + 1}
                   </span>
                   <span className="text-ink leading-relaxed">{step}</span>
@@ -166,7 +166,7 @@ export default function DestinationGuideModal({
                   <div key={i} className="rounded-xl border border-border bg-surface-peach p-3 space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <strong className="text-ink">{idea.title}</strong>
-                      <span className="text-xs font-semibold text-brand capitalize shrink-0">
+                      <span className="text-xs font-semibold text-brand-strong capitalize shrink-0">
                         {idea.durationMins}m · {idea.category}
                       </span>
                     </div>
@@ -213,7 +213,7 @@ export default function DestinationGuideModal({
                   onClose();
                   onSelectDestination(guide.destinationId);
                 }}
-                className="rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-hover-legacy transition-colors cursor-pointer shadow-xs"
+                className="rounded-xl bg-brand-strong px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-strong-hover transition-colors cursor-pointer shadow-xs"
               >
                 Customize Schedule →
               </button>

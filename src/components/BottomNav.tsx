@@ -37,7 +37,7 @@ export default function BottomNav() {
             onClick={closeModal}
             className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors ${
               location.pathname === '/' && !activeModal
-                ? 'text-brand font-bold'
+                ? 'text-brand-strong font-bold'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -51,7 +51,7 @@ export default function BottomNav() {
             onClick={() => setActiveModal(activeModal === 'explore' ? null : 'explore')}
             className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'explore'
-                ? 'text-brand font-bold'
+                ? 'text-brand-strong font-bold'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -65,7 +65,7 @@ export default function BottomNav() {
             onClick={closeModal}
             className="flex flex-col items-center -mt-5 group"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-lg shadow-brand/30 border-2 border-white group-hover:bg-brand-hover-legacy group-active:scale-95 transition-all">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-strong text-white shadow-lg shadow-brand/30 border-2 border-white group-hover:bg-brand-strong-hover group-active:scale-95 transition-all">
               <span className="text-xl font-black leading-none">+</span>
             </div>
             <span className="text-xs font-bold text-ink mt-1">Plan</span>
@@ -77,7 +77,7 @@ export default function BottomNav() {
             onClick={() => setActiveModal(activeModal === 'mytrip' ? null : 'mytrip')}
             className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'mytrip'
-                ? 'text-brand font-bold'
+                ? 'text-brand-strong font-bold'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -91,7 +91,7 @@ export default function BottomNav() {
             onClick={() => setActiveModal(activeModal === 'help' ? null : 'help')}
             className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'help'
-                ? 'text-brand font-bold'
+                ? 'text-brand-strong font-bold'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -107,7 +107,7 @@ export default function BottomNav() {
           <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-border bg-white text-ink p-5 sm:p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand">Destination Directory</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">Destination Directory</span>
                 <h3 className="text-xl font-black text-ink">Bengaluru Weekend Escapes</h3>
               </div>
               <button
@@ -147,13 +147,13 @@ export default function BottomNav() {
                           <div className="min-w-0">
                             <h4 className="text-sm font-bold text-ink truncate">{d.name}</h4>
                             <p className="text-xs text-muted truncate">{d.routeName}</p>
-                            <p className="text-xs text-brand">~{d.oneWayDistanceKm} km · ~{Math.round(d.baselineOneWayDriveMinutes / 60)}h base drive</p>
+                            <p className="text-xs text-brand-strong">~{d.oneWayDistanceKm} km · ~{Math.round(d.baselineOneWayDriveMinutes / 60)}h base drive</p>
                           </div>
                         </div>
                         <Link
                           to={`/schedule/${d.id}`}
                           onClick={closeModal}
-                          className="mt-2.5 inline-block text-center rounded-lg bg-brand text-white hover:bg-brand-hover-legacy py-1 text-xs font-bold transition-colors"
+                          className="mt-2.5 inline-block text-center rounded-lg bg-brand-strong text-white hover:bg-brand-strong-hover py-1 text-xs font-bold transition-colors"
                         >
                           Plan Trip →
                         </Link>
@@ -165,7 +165,7 @@ export default function BottomNav() {
 
               <div>
                 <div className="flex items-center gap-2 mb-2 pt-2 border-t border-border">
-                  <span className="text-xs font-bold uppercase tracking-wider text-brand">
+                  <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">
                     More Escapes to Explore (8 Additional Ideas)
                   </span>
                 </div>
@@ -177,7 +177,7 @@ export default function BottomNav() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-ink">{c.name}</span>
-                        <span className="shrink-0 whitespace-nowrap rounded bg-surface-peach-strong text-brand border border-border px-1.5 py-0.5 text-xs font-bold">
+                        <span className="shrink-0 whitespace-nowrap rounded bg-surface-peach-strong text-brand-strong border border-border px-1.5 py-0.5 text-xs font-bold">
                           Trip Idea
                         </span>
                       </div>
@@ -198,7 +198,7 @@ export default function BottomNav() {
           <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-border bg-white text-ink p-5 sm:p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand">Account-Free Storage</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">Account-Free Storage</span>
                 <h3 className="text-xl font-black text-ink">Saved Trips on This Device</h3>
               </div>
               <button
@@ -222,7 +222,7 @@ export default function BottomNav() {
                   <Link
                     to="/plan"
                     onClick={closeModal}
-                    className="inline-block rounded-xl bg-brand text-white px-4 py-2 text-xs font-bold hover:bg-brand-hover-legacy transition-colors"
+                    className="inline-block rounded-xl bg-brand-strong text-white px-4 py-2 text-xs font-bold hover:bg-brand-strong-hover transition-colors"
                   >
                     Plan a New Trip →
                   </Link>
@@ -239,7 +239,7 @@ export default function BottomNav() {
                       <div className="flex items-center gap-2">
                         <strong className="text-sm font-bold text-ink">{trip.destinationName}</strong>
                         {trip.organizerName && (
-                          <span className="rounded bg-surface-peach-strong px-2 py-0.5 text-xs font-bold text-brand">
+                          <span className="rounded bg-surface-peach-strong px-2 py-0.5 text-xs font-bold text-brand-strong">
                             By {trip.organizerName}
                           </span>
                         )}
@@ -256,7 +256,7 @@ export default function BottomNav() {
                       <Link
                         to={trip.shareUrl ? trip.shareUrl.replace(/^[a-z]+:\/\/[^/]+/i, '') : `/schedule/${trip.destinationId}`}
                         onClick={closeModal}
-                        className="rounded-lg bg-brand text-white px-3 py-1.5 font-bold hover:bg-brand-hover-legacy transition-colors text-center"
+                        className="rounded-lg bg-brand-strong text-white px-3 py-1.5 font-bold hover:bg-brand-strong-hover transition-colors text-center"
                       >
                         Open Itinerary
                       </Link>
@@ -283,7 +283,7 @@ export default function BottomNav() {
           <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border border-border bg-white text-ink p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand">How @48 Works</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">How @48 Works</span>
                 <h3 className="text-xl font-black text-ink">Help & Reality-Check Guide</h3>
               </div>
               <button

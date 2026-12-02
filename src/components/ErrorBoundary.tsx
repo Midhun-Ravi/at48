@@ -38,7 +38,7 @@ export default class ErrorBoundary extends Component<Props, State> {
       >
         <p className="text-base font-bold text-ink">Something went wrong on this screen.</p>
         <p className="text-sm text-muted">Your saved trips are unaffected. Start a fresh plan to continue.</p>
-        <a href="/plan" className="inline-block text-sm font-semibold text-brand hover:underline">
+        <a href="/plan" className="inline-block text-sm font-semibold text-brand-strong hover:underline">
           Return to planning
         </a>
       </div>

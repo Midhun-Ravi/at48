@@ -90,51 +90,28 @@ const KNOWN_CONTRAST_ISSUES: Array<ContrastPair & { reason: string }> = [
     label: 'muted on surface-peach-strong (~4.22:1)',
     fg: '--color-muted',
     bg: '--color-surface-peach-strong',
-    reason: 'fixed in Phase 3',
+    reason: 'fixed in Commit 3c-3',
   },
   {
     label: 'brand-strong on surface-peach-strong (~4.24:1)',
     fg: '--color-brand-strong',
     bg: '--color-surface-peach-strong',
-    reason: 'fixed in Phase 3',
-  },
-  {
-    label: 'brand (#C65B32) on surface-card (~4.25:1)',
-    fg: '--color-brand',
-    bg: '--color-surface-card',
-    reason: 'fixed in Phase 3',
-  },
-  {
-    label: 'brand (#C65B32) on surface-cream (~4.01:1)',
-    fg: '--color-brand',
-    bg: '--color-surface-cream',
-    reason: 'fixed in Phase 3',
-  },
-  {
-    label: 'brand (#C65B32) on surface-peach (~3.84:1)',
-    fg: '--color-brand',
-    bg: '--color-surface-peach',
-    reason: 'fixed in Phase 3',
-  },
-  {
-    label: 'white on brand (#C65B32) button (~4.25:1)',
-    fg: '#FFFFFF',
-    bg: '--color-brand',
-    reason: 'fixed in Phase 3',
+    reason: 'fixed in Commit 3c-3',
   },
   {
     label: 'status-success-bright (#0E8A50) on verdict-comfortable-bg (4.18:1)',
     fg: '--color-status-success-bright',
     bg: '--color-verdict-comfortable-bg',
-    reason: 'fixed in Commit 3c',
+    reason: 'fixed in Commit 3c-4',
   },
 ];
 
 /**
- * Genuinely non-text tokens (borders, bevel depths, decorative sage hill fills, scenic gradient stops).
- * No token used for rendered text may appear in this list.
+ * Genuinely non-text tokens (borders, bevel depths, decorative sage hill fills, scenic gradient stops,
+ * and decorative `#C65B32` shapes/dots/polyline/underline). No token used for rendered text may appear here.
  */
 export const EXCLUDED_DECORATIVE_TOKENS = [
+  '--color-brand',
   '--color-sage',
   '--color-scenic-mid',
   '--color-scenic-fore',

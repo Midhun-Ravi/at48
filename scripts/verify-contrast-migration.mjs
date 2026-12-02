@@ -12,6 +12,11 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const isDecorativeBrandLine = line =>
+  /\b(?:h-1\.5\s+w-1\.5|h-2\s+w-2|h-full\s+bg-brand)\b/.test(line) ||
+  line.includes('shadow-brand/40') ||
+  line.includes("isNotRecommended ? 'bg-rose-600'");
+
 const STAGES = {
   '3c-1': {
     description: 'muted-legacy -> muted (including /60 and /80 opacity modifiers)',
@@ -23,16 +28,23 @@ const STAGES = {
     forbiddenAfter: [/\bmuted-legacy\b/],
   },
   '3c-2': {
-    description: 'text-brand, hover:text-brand, and non-TactileButton bg-brand/bg-brand-hover-legacy buttons & active pills -> brand-strong (+brand-strong-hover)',
+    description: 'text-brand, hover:text-brand, and filled bg-brand buttons/pills -> brand-strong (+brand-strong-hover), keeping decorative dots/bars',
     rules: [
+      { id: 'group-hover-bg-brand-hover-legacy', pattern: /\bgroup-hover:bg-brand-hover-legacy\b/g, replacement: 'group-hover:bg-brand-strong-hover' },
       { id: 'hover-bg-brand-hover-legacy', pattern: /\bhover:bg-brand-hover-legacy\b/g, replacement: 'hover:bg-brand-strong-hover' },
+      { id: 'hover-text-brand-hover-legacy', pattern: /\bhover:text-brand-hover-legacy\b/g, replacement: 'hover:text-brand-strong-hover' },
       { id: 'hover-text-brand', pattern: /\bhover:text-brand(?![\w-])\b/g, replacement: 'hover:text-brand-strong' },
+      { id: 'selection-bg-brand', pattern: /\bselection:bg-brand(?![\w-])\b/g, replacement: 'selection:bg-brand-strong' },
+      { id: 'text-brand-70', pattern: /\btext-brand\/70\b/g, replacement: 'text-brand-strong' },
       { id: 'text-brand', pattern: /(?<=^|[\s"'`:])text-brand(?![\w/-])/g, replacement: 'text-brand-strong' },
-      // Filled buttons, pills, toggles, badges, day-cells with bg-brand (keep decorative dots, progress segments, and map fills as brand!)
-      { id: 'bg-brand-filled', pattern: /(?<=^|[\s"'`:])bg-brand(?![\w/-])/g, replacement: 'bg-brand-strong' },
+      {
+        id: 'bg-brand-filled',
+        pattern: /(?<=^|[\s"'`:])bg-brand(?![\w/-])/g,
+        replacement: 'bg-brand-strong',
+        skipIf: isDecorativeBrandLine,
+      },
     ],
-    // Preserve explicit decorative brand uses via post-rule/line exclusions verified separately
-    forbiddenAfter: [/\btext-brand(?![\w-])/, /\bhover:text-brand(?![\w-])/, /\bbg-brand-hover-legacy\b/],
+    forbiddenAfter: [/\btext-brand(?![\w-])/, /\bhover:text-brand(?![\w-])/, /\bbrand-hover-legacy\b/, /\btext-brand\//],
   },
 };
 
@@ -68,18 +80,25 @@ function main() {
   const counts = Object.fromEntries(stage.rules.map(r => [r.id, 0]));
   const files = getTargetFiles();
 
+  const applyRulesToLine = line => {
+    let updated = line;
+    for (const rule of stage.rules) {
+      if (rule.skipIf && rule.skipIf(line)) continue;
+      const matches = updated.match(rule.pattern);
+      if (matches) {
+        counts[rule.id] += matches.length;
+        updated = updated.replace(rule.pattern, rule.replacement);
+      }
+    }
+    return updated;
+  };
+
   if (applyMode) {
     let changedFiles = 0;
     for (const file of files) {
-      let src = fs.readFileSync(file, 'utf8');
-      let updated = src;
-      for (const rule of stage.rules) {
-        const matches = updated.match(rule.pattern);
-        if (matches) {
-          counts[rule.id] += matches.length;
-          updated = updated.replace(rule.pattern, rule.replacement);
-        }
-      }
+      const src = fs.readFileSync(file, 'utf8');
+      const lines = src.split(/\r?\n/);
+      const updated = lines.map(applyRulesToLine).join(src.includes('\r\n') ? '\r\n' : '\n');
       if (updated !== src) {
         fs.writeFileSync(file, updated, 'utf8');
         changedFiles++;
@@ -122,14 +141,7 @@ function main() {
       continue;
     }
     for (let i = 0; i < h.removed.length; i++) {
-      let simulated = h.removed[i];
-      for (const rule of stage.rules) {
-        const m = simulated.match(rule.pattern);
-        if (m) {
-          counts[rule.id] += m.length;
-          simulated = simulated.replace(rule.pattern, rule.replacement);
-        }
-      }
+      const simulated = applyRulesToLine(h.removed[i]);
       if (simulated !== h.added[i]) {
         unmapped.push({ file: h.file, removed: h.removed[i], added: h.added[i], simulated });
       }

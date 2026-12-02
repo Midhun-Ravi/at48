@@ -69,7 +69,7 @@ export default function OriginPicker({
         <button
           type="button"
           onClick={handleUseCurrentLocation}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:text-brand-hover-legacy hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline cursor-pointer"
         >
           <span>🎯</span> Use current location
         </button>
@@ -77,7 +77,7 @@ export default function OriginPicker({
 
       {gpsStatus && (
         <div className="rounded-xl bg-surface-peach border border-border px-3.5 py-2 text-xs text-ink flex items-start gap-2 shadow-2xs">
-          <span className="text-brand mt-0.5">ℹ️</span>
+          <span className="text-brand-strong mt-0.5">ℹ️</span>
           <p className="leading-relaxed">{gpsStatus}</p>
         </div>
       )}
@@ -105,7 +105,7 @@ export default function OriginPicker({
                 setGpsStatus(null);
                 handleSelect('koramangala');
               }}
-              className="text-xs font-bold text-brand hover:underline self-start sm:self-auto cursor-pointer"
+              className="text-xs font-bold text-brand-strong hover:underline self-start sm:self-auto cursor-pointer"
             >
               Reset to Demo Origin
             </button>
@@ -118,7 +118,7 @@ export default function OriginPicker({
                 <strong className="text-sm font-bold text-ink break-words">
                   Koramangala, Bengaluru
                 </strong>
-                <span className="rounded-full bg-brand text-white px-2 py-0.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
+                <span className="rounded-full bg-brand-strong text-white px-2 py-0.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
                   Demo Origin
                 </span>
               </div>
@@ -164,7 +164,7 @@ export default function OriginPicker({
                   handleSelect('koramangala');
                   setShowOutOfAreaModal(false);
                 }}
-                className="w-full rounded-xl bg-brand py-2.5 px-4 text-xs font-bold text-white hover:bg-brand-hover-legacy transition-colors cursor-pointer shadow-xs"
+                className="w-full rounded-xl bg-brand-strong py-2.5 px-4 text-xs font-bold text-white hover:bg-brand-strong-hover transition-colors cursor-pointer shadow-xs"
               >
                 Try Koramangala Demo Location →
               </button>

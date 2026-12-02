@@ -22,7 +22,7 @@ export default function GroupSizePicker({
             <span className="text-xs text-muted">Modeled with single room & personal vehicle/car share</span>
           </div>
         </div>
-        <span className="rounded-lg bg-surface-peach-strong px-2.5 py-1 text-xs font-bold text-brand">
+        <span className="rounded-lg bg-surface-peach-strong px-2.5 py-1 text-xs font-bold text-brand-strong">
           Solo Mode
         </span>
       </div>
@@ -84,7 +84,7 @@ export default function GroupSizePicker({
           </span>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="text-2xl sm:text-3xl font-black text-ink">{partySize}</span>
-            <span className="text-xs sm:text-sm font-bold text-brand">
+            <span className="text-xs sm:text-sm font-bold text-brand-strong">
               {partySize === 1 ? 'traveler' : 'travelers in group'}
             </span>
           </div>
@@ -134,7 +134,7 @@ export default function GroupSizePicker({
             onClick={() => onChange(preset)}
             className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
               partySize === preset
-                ? 'bg-brand text-white shadow-xs'
+                ? 'bg-brand-strong text-white shadow-xs'
                 : 'bg-white border border-border text-muted hover:bg-surface-peach-strong/60'
             }`}
           >

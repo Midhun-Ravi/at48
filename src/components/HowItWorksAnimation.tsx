@@ -127,7 +127,7 @@ export default function HowItWorksAnimation() {
       <div className="border-b border-border bg-surface-peach p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-surface-peach-strong px-3 py-1 text-xs font-black tracking-wider text-brand uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full bg-surface-peach-strong px-3 py-1 text-xs font-black tracking-wider text-brand-strong uppercase">
               <span className="h-2 w-2 rounded-full bg-brand animate-ping" />
               Interactive Engine Explainer
             </div>
@@ -208,7 +208,7 @@ export default function HowItWorksAnimation() {
                 <div className="relative z-10 flex items-center justify-between">
                   <span
                     className={`text-xs font-black tracking-wide uppercase ${
-                      isCurrent ? 'text-brand' : 'text-muted'
+                      isCurrent ? 'text-brand-strong' : 'text-muted'
                     }`}
                   >
                     Step {s.id}
@@ -234,7 +234,7 @@ export default function HowItWorksAnimation() {
       <div className="grid md:grid-cols-12 gap-6 p-6 sm:p-8 items-center min-h-[360px]">
         {/* Left Side: Stage Text & Key Highlights */}
         <div className="md:col-span-5 space-y-4">
-          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brand">
+          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-strong">
             <span>Step {currentStage.id} of 4</span>
             <span>·</span>
             <span>{currentStage.tagline}</span>
@@ -285,12 +285,12 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
     <div className="space-y-3 font-sans">
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded-lg bg-brand text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          <div className="h-7 w-7 rounded-lg bg-brand-strong text-white flex items-center justify-center font-bold text-xs shadow-xs">
             IST
           </div>
           <span className="text-xs font-bold text-ink">Weekend Time Envelope</span>
         </div>
-        <span className="rounded bg-surface-peach-strong px-2 py-0.5 text-xs font-extrabold text-brand">
+        <span className="rounded bg-surface-peach-strong px-2 py-0.5 text-xs font-extrabold text-brand-strong">
           36h 30m Total
         </span>
       </div>
@@ -300,7 +300,7 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
         <div className="rounded-xl bg-white p-3 border border-border shadow-xs">
           <span className="text-xs font-black uppercase text-muted block">Departure</span>
           <span className="text-sm font-black text-ink block mt-0.5">Sat, 08:00 AM</span>
-          <span className="text-xs text-brand font-bold">Indiranagar, BLR</span>
+          <span className="text-xs text-brand-strong font-bold">Indiranagar, BLR</span>
         </div>
         <div className="rounded-xl bg-white p-3 border border-border shadow-xs">
           <span className="text-xs font-black uppercase text-muted block">Firm Deadline</span>
@@ -359,7 +359,7 @@ function Stage2Graphic() {
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Daylight Usable</span>
-            <span className="text-xs font-black text-brand">6h 45m</span>
+            <span className="text-xs font-black text-brand-strong">6h 45m</span>
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Return Buffer</span>
@@ -383,7 +383,7 @@ function Stage2Graphic() {
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Daylight Usable</span>
-            <span className="text-xs font-black text-brand">4h 15m</span>
+            <span className="text-xs font-black text-brand-strong">4h 15m</span>
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Return Buffer</span>
@@ -403,7 +403,7 @@ function Stage3Graphic() {
     <div className="space-y-3 font-sans">
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
         <span className="text-xs font-bold text-ink">Interactive Timeline Editor</span>
-        <span className="text-xs font-bold text-brand bg-surface-peach-strong px-2 py-0.5 rounded">
+        <span className="text-xs font-bold text-brand-strong bg-surface-peach-strong px-2 py-0.5 rounded">
           Day 1 Itinerary
         </span>
       </div>
@@ -433,12 +433,12 @@ function Stage3Graphic() {
         <div className="rounded-xl border border-dashed border-brand bg-surface-peach-strong/30 p-2.5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <span className="text-xs font-black uppercase text-brand block">
+              <span className="text-xs font-black uppercase text-brand-strong block">
                 Free Time Window
               </span>
               <span className="text-xs font-black text-ink">16:30–19:00 (2h 30m)</span>
             </div>
-            <span className="rounded-lg bg-brand text-white px-2.5 py-1 text-xs font-bold shadow-xs">
+            <span className="rounded-lg bg-brand-strong text-white px-2.5 py-1 text-xs font-bold shadow-xs">
               + Add Place / Buffer
             </span>
           </div>

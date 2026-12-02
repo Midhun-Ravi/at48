@@ -212,9 +212,9 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                         </span>
                       )}
                     </div>
-                    <p className="flex items-center gap-1 text-xs text-white/90 mt-0.5">
-                      <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span className="truncate">{d.oneWayDistanceKm} km via {d.routeName}</span>
+                    <p className="flex items-start gap-1 text-xs text-white/90 mt-0.5">
+                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{d.oneWayDistanceKm} km via {d.routeName}</span>
                     </p>
                   </div>
                 </div>
@@ -223,7 +223,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 <div className="p-4 sm:p-5 space-y-4">
                   {/* Short Subtitle / Editorial Highlight */}
                   {rec.whyRecommended && (
-                    <p className="text-xs sm:text-sm font-medium text-ink-soft leading-relaxed line-clamp-2">
+                    <p className="text-xs sm:text-sm font-medium text-ink-soft leading-relaxed">
                       {rec.whyRecommended}
                     </p>
                   )}
@@ -440,8 +440,8 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             <div className="flex items-center justify-between font-bold text-brand-strong">
                               <span>Trade-Off Impact of {adj > 0 ? `+${adj}m delay scenario` : `${adj}m shorter drive`}:</span>
                               {baseFeasibility.rating !== r.rating && (
-                                <span className="inline-flex items-center gap-1 text-verdict-blocker font-extrabold">
-                                  <TriangleAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                <span className="inline-flex items-start gap-1 text-verdict-blocker font-extrabold">
+                                  <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                                   <span>Verdict shifts: {baseFeasibility.rating} → {r.rating}</span>
                                 </span>
                               )}

@@ -145,11 +145,21 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     expect(compare).toContain('aria-expanded={isExpanded}');
 
     const schedule = readSrc('src/screens/ScheduleScreen.tsx');
-    expect(schedule).toContain('aria-label="Remove stop"');
-    expect(schedule).toContain('aria-label="Remove rest buffer"');
+    expect(schedule).toContain('aria-label={`Remove ${entry.label}`}');
+    expect(schedule).toContain('aria-label={`Remove rest buffer: ${entry.label}`}');
     expect(schedule).toContain('aria-label="Close move activity dialog"');
     expect((schedule.match(/aria-label="Close dialog"/g) || []).length).toBe(2);
     expect(schedule).toContain('aria-expanded={isPitstopsOpen}');
     expect(schedule).toContain('aria-expanded={isDelayScenarioOpen}');
+
+    for (const rel of [
+      'src/components/BottomNav.tsx',
+      'src/screens/CompareScreen.tsx',
+      'src/screens/ReviewScreen.tsx',
+      'src/screens/ScheduleScreen.tsx',
+    ]) {
+      const src = readSrc(rel);
+      expect(src, `${rel} should not truncate content text`).not.toMatch(/\btruncate\b|\bline-clamp-\d+\b|\btext-ellipsis\b/);
+    }
   });
 });

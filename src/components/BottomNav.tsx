@@ -146,9 +146,9 @@ export default function BottomNav() {
                             />
                           )}
                           <div className="min-w-0">
-                            <h4 className="text-sm font-bold text-ink truncate">{d.name}</h4>
-                            <p className="text-xs text-muted truncate">{d.routeName}</p>
-                            <p className="text-xs text-brand-strong">~{d.oneWayDistanceKm} km · ~{Math.round(d.baselineOneWayDriveMinutes / 60)}h base drive</p>
+                            <h4 className="text-sm font-bold text-ink">{d.name}</h4>
+                            <p className="text-xs text-muted leading-snug">{d.routeName}</p>
+                            <p className="text-xs text-brand-strong mt-0.5">~{d.oneWayDistanceKm} km · ~{Math.round(d.baselineOneWayDriveMinutes / 60)}h base drive</p>
                           </div>
                         </div>
                         <Link
@@ -300,8 +300,8 @@ export default function BottomNav() {
 
             <div className="space-y-3 text-xs leading-relaxed text-muted">
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
-                <h4 className="flex items-center gap-1.5 font-bold text-ink">
-                  <Timer className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                <h4 className="flex items-start gap-1.5 font-bold text-ink">
+                  <Timer className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
                   <span>Why are travel times longer than GPS navigation?</span>
                 </h4>
                 <p>
@@ -310,8 +310,8 @@ export default function BottomNav() {
               </div>
 
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
-                <h4 className="flex items-center gap-1.5 font-bold text-ink">
-                  <Users className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                <h4 className="flex items-start gap-1.5 font-bold text-ink">
+                  <Users className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
                   <span>Group Travel & Vehicle Fleet Scaling</span>
                 </h4>
                 <p>
@@ -320,8 +320,8 @@ export default function BottomNav() {
               </div>
 
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
-                <h4 className="flex items-center gap-1.5 font-bold text-ink">
-                  <IndianRupee className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                <h4 className="flex items-start gap-1.5 font-bold text-ink">
+                  <IndianRupee className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
                   <span>How are trip expenses calculated?</span>
                 </h4>
                 <p>
@@ -330,8 +330,8 @@ export default function BottomNav() {
               </div>
 
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
-                <h4 className="flex items-center gap-1.5 font-bold text-ink">
-                  <Lock className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                <h4 className="flex items-start gap-1.5 font-bold text-ink">
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
                   <span>Zero Accounts & Privacy</span>
                 </h4>
                 <p>

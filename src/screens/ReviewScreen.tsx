@@ -315,8 +315,8 @@ export default function ReviewScreen({ inputs }: Props) {
       {/* Guest Invitation Notice (if opening shared link) */}
       {isGuestView && (
         <div className="rounded-2xl border border-border bg-surface-peach p-4 text-xs leading-relaxed text-ink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-2.5">
-            <Car className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+          <div className="flex items-start gap-2.5">
+            <Car className="mt-0.5 h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Trip Invitation from {organizerName || 'your organizer'}:</strong> Review the planned timeline below, then send your RSVP via WhatsApp.
             </span>
@@ -606,8 +606,8 @@ export default function ReviewScreen({ inputs }: Props) {
       {/* Section D: Progressive Disclosure Accordion 1 - Vehicle Fleet & Cost Sharing */}
       <details className="group rounded-2xl sm:rounded-3xl border border-border bg-white p-5 sm:p-6 shadow-sm">
         <summary className="flex items-center justify-between cursor-pointer select-none">
-          <div className="flex items-center gap-2">
-            <Car className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+          <div className="flex items-start gap-2">
+            <Car className="mt-0.5 h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <h2 className="text-base font-black text-ink">Vehicle Fleet & Cost Sharing</h2>
               <p className="text-xs text-muted">
@@ -654,8 +654,8 @@ export default function ReviewScreen({ inputs }: Props) {
       {/* Section E: Progressive Disclosure Accordion 2 - Day-by-Day Itinerary Review */}
       <details className="group rounded-2xl sm:rounded-3xl border border-border bg-white p-5 sm:p-6 shadow-sm">
         <summary className="flex items-center justify-between cursor-pointer select-none">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+          <div className="flex items-start gap-2">
+            <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <h2 className="text-base font-black text-ink">Day-by-Day Itinerary Review</h2>
               <p className="text-xs text-muted">
@@ -716,8 +716,8 @@ export default function ReviewScreen({ inputs }: Props) {
       {/* Section F: Progressive Disclosure Accordion 3 - Route & Planned Places */}
       <details className="group rounded-2xl sm:rounded-3xl border border-border bg-white p-5 sm:p-6 shadow-sm">
         <summary className="flex items-center justify-between cursor-pointer select-none">
-          <div className="flex items-center gap-2">
-            <MapPin className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+          <div className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <h2 className="text-base font-black text-ink">Route & Planned Places</h2>
               <p className="text-xs text-muted">
@@ -741,8 +741,8 @@ export default function ReviewScreen({ inputs }: Props) {
           {/* Selected Pitstop Highlight */}
           {selectedStops.length > 0 && (
             <div className="rounded-xl border border-border bg-surface-peach p-4 space-y-2 text-xs">
-              <span className="flex items-center gap-1.5 font-bold text-ink uppercase tracking-wider text-xs">
-                <Coffee className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Selected Highway Pitstops ({selectedStops.length})
+              <span className="flex items-start gap-1.5 font-bold text-ink uppercase tracking-wider text-xs">
+                <Coffee className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Selected Highway Pitstops ({selectedStops.length})
               </span>
               {selectedStops.map(stop => (
                 <div key={stop.id} className="flex gap-3 items-center pt-1 border-t border-border first:border-t-0">
@@ -789,7 +789,7 @@ export default function ReviewScreen({ inputs }: Props) {
                       />
                     )}
                     <div className="min-w-0 flex-1">
-                      <strong className="block text-ink truncate">{a.name}</strong>
+                      <strong className="block text-ink">{a.name}</strong>
                       <span className="text-muted">
                         {isSkipped ? 'Skipped' : `${formatDuration(a.durationMinutes)} planned visit`}
                       </span>
@@ -807,7 +807,7 @@ export default function ReviewScreen({ inputs }: Props) {
                     <Sparkles className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <strong className="block text-ink truncate">{ca.name}</strong>
+                    <strong className="block text-ink">{ca.name}</strong>
                     <span className="text-muted">
                       Day {ca.day} · {ca.durationMinutes}m · {ca.costPerPersonINR ? `₹${ca.costPerPersonINR}` : 'Free'}
                     </span>
@@ -822,8 +822,8 @@ export default function ReviewScreen({ inputs }: Props) {
       {/* Section G: Progressive Disclosure Accordion 4 - Plain-Text Messaging Summary */}
       <details className="group rounded-2xl sm:rounded-3xl border border-border bg-white p-5 sm:p-6 shadow-sm">
         <summary className="flex items-center justify-between cursor-pointer select-none">
-          <div className="flex items-center gap-2">
-            <ClipboardCopy className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+          <div className="flex items-start gap-2">
+            <ClipboardCopy className="mt-0.5 h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <h2 className="text-base font-black text-ink">Plain-Text Messaging Summary</h2>
               <p className="text-xs text-muted">

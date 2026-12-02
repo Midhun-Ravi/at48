@@ -88,8 +88,8 @@ export default function OriginPicker({
         {isCurrentLoc ? (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-brand bg-surface-peach p-4 text-ink shadow-xs ring-1 ring-brand">
             <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+              <div className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
                 <strong className="text-sm font-bold text-ink">Current Location (Bengaluru)</strong>
                 <span className="rounded-full bg-white text-ink border border-border px-2 py-0.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
                   Verified GPS
@@ -114,8 +114,8 @@ export default function OriginPicker({
         ) : (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-surface-peach p-4 text-ink shadow-xs ring-1 ring-border">
             <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <MapPin className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+              <div className="flex flex-wrap items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
                 <strong className="text-sm font-bold text-ink break-words">
                   Koramangala, Bengaluru
                 </strong>

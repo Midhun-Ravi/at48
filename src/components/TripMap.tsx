@@ -218,21 +218,21 @@ export default function TripMap({
 
       {/* Road Geometry or Fallback Notification Badge */}
       {routeState.status === 'success' && routeState.distanceKm && (
-        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-ink flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Route className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-ink flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2">
+            <Route className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Road Route via OSRM:</strong> ~{routeState.distanceKm} km · ~{formatDuration(routeState.durationMinutes ?? 0)} driving time
             </span>
           </div>
-          <span className="text-xs text-muted">OpenStreetMap Road Graph</span>
+          <span className="text-xs text-muted shrink-0">OpenStreetMap Road Graph</span>
         </div>
       )}
 
       {routeState.status === 'fallback' && (
-        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-muted flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-muted flex items-start justify-between">
+          <div className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Verified Waypoint Pins Active:</strong> Road routing service unavailable or offline; open Google Maps for step-by-step turn guidance.
             </span>
@@ -404,8 +404,8 @@ export default function TripMap({
       {(viewMode === 'list' || tileError) && (
         <div className="space-y-2 rounded-xl border border-border bg-surface-peach p-3 text-xs">
           {tileError && (
-            <div className="flex items-center gap-1.5 rounded-lg bg-verdict-tight-bg border border-verdict-tight-border p-2 text-verdict-tight mb-2">
-              <TriangleAlert className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <div className="flex items-start gap-1.5 rounded-lg bg-verdict-tight-bg border border-verdict-tight-border p-2 text-verdict-tight mb-2">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Map tiles are currently unavailable offline. Showing verified coordinate stop list below:</span>
             </div>
           )}
@@ -472,9 +472,9 @@ export default function TripMap({
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-bold text-brand-strong hover:underline flex items-center gap-1"
+          className="font-bold text-brand-strong hover:underline flex items-start gap-1"
         >
-          <Map className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Open Google Maps Directions ({waypoints.length} stops) ↗
+          <Map className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Open Google Maps Directions ({waypoints.length} stops) ↗
         </a>
       </div>
     </div>

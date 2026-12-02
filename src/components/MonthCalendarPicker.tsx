@@ -350,9 +350,9 @@ export default function MonthCalendarPicker({
         <div className="grid sm:grid-cols-2 gap-3 text-xs">
           {/* Departure */}
           <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-black uppercase tracking-wider text-brand-strong">
-                <Navigation className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Departure Date & Time
+            <div className="flex items-start justify-between gap-2">
+              <span className="inline-flex items-start gap-1.5 font-black uppercase tracking-wider text-brand-strong">
+                <Navigation className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Departure Date & Time
               </span>
               <span className="text-xs font-bold text-ink whitespace-nowrap shrink-0">
                 {formatReadableDateWithYear(departureDateTime)}
@@ -397,9 +397,9 @@ export default function MonthCalendarPicker({
 
           {/* Return Deadline */}
           <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-black uppercase tracking-wider text-ink">
-                <Flag className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Return Deadline (IST)
+            <div className="flex items-start justify-between gap-2">
+              <span className="inline-flex items-start gap-1.5 font-black uppercase tracking-wider text-ink">
+                <Flag className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Return Deadline (IST)
               </span>
               <span className="text-xs font-bold text-ink whitespace-nowrap shrink-0">
                 {formatReadableDateWithYear(returnDeadlineDateTime)}
@@ -445,8 +445,8 @@ export default function MonthCalendarPicker({
 
         {/* Validation indicator */}
         {!isOrderValid && (
-          <div className="flex items-center gap-1.5 rounded-lg bg-verdict-blocker-bg p-2 text-xs font-bold text-verdict-blocker border border-verdict-blocker-border">
-            <TriangleAlert className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <div className="flex items-start gap-1.5 rounded-lg bg-verdict-blocker-bg p-2 text-xs font-bold text-verdict-blocker border border-verdict-blocker-border">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>Return date and time must be strictly after departure date and time in IST.</span>
           </div>
         )}

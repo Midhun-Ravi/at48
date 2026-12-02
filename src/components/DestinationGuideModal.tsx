@@ -128,8 +128,8 @@ export default function DestinationGuideModal({
           {/* Highlights & What to Prioritize */}
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-border bg-white p-4 space-y-2 shadow-xs">
-              <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
-                <Target className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+              <h4 className="flex items-start gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
                 <span>Top Must-See Highlights</span>
               </h4>
               <ul className="text-xs text-muted space-y-1.5 list-disc list-inside">
@@ -140,8 +140,8 @@ export default function DestinationGuideModal({
             </div>
 
             <div className="rounded-2xl border border-border bg-white p-4 space-y-2 shadow-xs">
-              <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
-                <OctagonAlert className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+              <h4 className="flex items-start gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                <OctagonAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
                 <span>What to Skip if Time is Tight</span>
               </h4>
               <ul className="text-xs text-muted space-y-1.5 list-disc list-inside">
@@ -154,8 +154,8 @@ export default function DestinationGuideModal({
 
           {/* Recommended Geographical / Timing Order */}
           <div className="rounded-2xl border border-border bg-white p-4 space-y-2.5 shadow-xs">
-            <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-strong">
-              <Map className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <h4 className="flex items-start gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-strong">
+              <Map className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Recommended Visiting Order</span>
             </h4>
             <div className="space-y-2 text-xs">
@@ -173,8 +173,8 @@ export default function DestinationGuideModal({
           {/* Free-Time Ideas */}
           {guide.freeTimeIdeas.length > 0 && (
             <div className="space-y-2.5">
-              <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-                <Trees className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <h4 className="flex items-start gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
+                <Trees className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Recommended Free-Time Experiences</span>
               </h4>
               <div className="grid sm:grid-cols-2 gap-2 text-xs">
@@ -195,8 +195,8 @@ export default function DestinationGuideModal({
 
           {/* Practical Cautions */}
           <div className="rounded-2xl border border-border bg-surface-peach p-4 space-y-2 text-xs text-ink">
-            <h4 className="font-bold flex items-center gap-1.5 text-ink">
-              <TriangleAlert className="h-4 w-4 shrink-0 text-verdict-tight" strokeWidth={1.75} aria-hidden="true" />
+            <h4 className="font-bold flex items-start gap-1.5 text-ink">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-verdict-tight" strokeWidth={1.75} aria-hidden="true" />
               <span>Practical Road & Operating Cautions</span>
             </h4>
             <ul className="space-y-1 list-disc list-inside text-muted">

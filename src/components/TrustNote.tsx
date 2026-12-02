@@ -43,8 +43,8 @@ export default function TrustNote() {
       {expanded && (
         <div className="mt-4 pt-3.5 border-t border-border grid sm:grid-cols-2 gap-3 text-xs animate-fadeIn">
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="flex items-center gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+            <strong className="flex items-start gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
               <span>Departure Hub Baseline</span>
             </strong>
             <p className="text-muted leading-relaxed text-xs">
@@ -53,8 +53,8 @@ export default function TrustNote() {
           </div>
 
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="flex items-center gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
-              <Timer className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+            <strong className="flex items-start gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
+              <Timer className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
               <span>Traffic Buffer Model (+20%)</span>
             </strong>
             <p className="text-muted leading-relaxed text-xs">
@@ -63,8 +63,8 @@ export default function TrustNote() {
           </div>
 
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="flex items-center gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
-              <Landmark className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+            <strong className="flex items-start gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
+              <Landmark className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
               <span>Operating Hours Database</span>
             </strong>
             <p className="text-muted leading-relaxed text-xs">
@@ -73,8 +73,8 @@ export default function TrustNote() {
           </div>
 
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="flex items-center gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
-              <IndianRupee className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+            <strong className="flex items-start gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
+              <IndianRupee className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
               <span>Transparent Cost Model</span>
             </strong>
             <p className="text-muted leading-relaxed text-xs">

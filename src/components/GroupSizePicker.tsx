@@ -146,9 +146,9 @@ export default function GroupSizePicker({
 
       {/* Vehicle Capacity Modeling Card */}
       <div className="rounded-xl bg-white border border-border p-3 text-xs space-y-1.5 shadow-2xs">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-bold text-ink flex items-center gap-1.5 min-w-0">
-            <Car className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+        <div className="flex items-start justify-between gap-2">
+          <span className="font-bold text-ink flex items-start gap-1.5 min-w-0">
+            <Car className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>{vehicleInfo.type}</span>
           </span>
           <span className={`shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-black uppercase ${vehicleInfo.badgeColor}`}>

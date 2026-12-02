@@ -1,3 +1,4 @@
+import { CircleCheck, Info, Map, Mountain, OctagonAlert, Target, Trees, TriangleAlert, X } from 'lucide-react';
 import type { DestinationGuide } from '../data/destinationGuides';
 import { getDestinationImage } from '../data/images';
 
@@ -37,8 +38,8 @@ export default function DestinationGuideModal({
               }}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-surface-peach text-4xl">
-              🏞️
+            <div className="flex h-full w-full items-center justify-center bg-surface-peach text-muted">
+              <Mountain className="h-10 w-10" strokeWidth={1.75} aria-hidden="true" />
             </div>
           )}
           <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
@@ -47,10 +48,10 @@ export default function DestinationGuideModal({
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 rounded-full bg-black/60 backdrop-blur-xs p-2 text-white hover:bg-black/80 transition-colors cursor-pointer"
+            className="absolute top-3 right-3 inline-flex items-center justify-center rounded-full bg-black/60 backdrop-blur-xs p-2 text-white hover:bg-black/80 transition-colors cursor-pointer"
             aria-label="Close Guide"
           >
-            ✕
+            <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           </button>
 
           <div className="absolute bottom-3 left-4 right-4 text-white">
@@ -90,7 +91,7 @@ export default function DestinationGuideModal({
                 Trip Duration Analysis
               </span>
               <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-bold border ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold border ${
                   guide.durationFitVerdict === 'ideal'
                     ? 'bg-surface-peach text-ink border-border'
                     : guide.durationFitVerdict === 'tight'
@@ -98,11 +99,22 @@ export default function DestinationGuideModal({
                     : 'bg-stone-50 text-ink border-border'
                 }`}
               >
-                {guide.durationFitVerdict === 'ideal'
-                  ? '✓ Ideal Window'
-                  : guide.durationFitVerdict === 'tight'
-                  ? '⚠️ Tight Schedule'
-                  : '🌿 Extended Leisure'}
+                {guide.durationFitVerdict === 'ideal' ? (
+                  <>
+                    <CircleCheck className="h-3.5 w-3.5 shrink-0 text-verdict-comfortable" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Ideal Window</span>
+                  </>
+                ) : guide.durationFitVerdict === 'tight' ? (
+                  <>
+                    <TriangleAlert className="h-3.5 w-3.5 shrink-0 text-verdict-tight" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Tight Schedule</span>
+                  </>
+                ) : (
+                  <>
+                    <Trees className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Extended Leisure</span>
+                  </>
+                )}
               </span>
             </div>
             <p className="text-xs text-ink leading-relaxed">
@@ -116,8 +128,9 @@ export default function DestinationGuideModal({
           {/* Highlights & What to Prioritize */}
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-border bg-white p-4 space-y-2 shadow-xs">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-ink">
-                🎯 Top Must-See Highlights
+              <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                <Target className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                <span>Top Must-See Highlights</span>
               </h4>
               <ul className="text-xs text-muted space-y-1.5 list-disc list-inside">
                 {guide.whatToPrioritize.map((item, i) => (
@@ -127,8 +140,9 @@ export default function DestinationGuideModal({
             </div>
 
             <div className="rounded-2xl border border-border bg-white p-4 space-y-2 shadow-xs">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-ink">
-                🛑 What to Skip if Time is Tight
+              <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                <OctagonAlert className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                <span>What to Skip if Time is Tight</span>
               </h4>
               <ul className="text-xs text-muted space-y-1.5 list-disc list-inside">
                 {guide.whatToSkipIfTight.map((item, i) => (
@@ -140,8 +154,9 @@ export default function DestinationGuideModal({
 
           {/* Recommended Geographical / Timing Order */}
           <div className="rounded-2xl border border-border bg-white p-4 space-y-2.5 shadow-xs">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-strong">
-              🗺️ Recommended Visiting Order
+            <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-strong">
+              <Map className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Recommended Visiting Order</span>
             </h4>
             <div className="space-y-2 text-xs">
               {guide.recommendedOrder.map((step, i) => (
@@ -158,8 +173,9 @@ export default function DestinationGuideModal({
           {/* Free-Time Ideas */}
           {guide.freeTimeIdeas.length > 0 && (
             <div className="space-y-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
-                🌿 Recommended Free-Time Experiences
+              <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
+                <Trees className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>Recommended Free-Time Experiences</span>
               </h4>
               <div className="grid sm:grid-cols-2 gap-2 text-xs">
                 {guide.freeTimeIdeas.map((idea, i) => (
@@ -180,7 +196,7 @@ export default function DestinationGuideModal({
           {/* Practical Cautions */}
           <div className="rounded-2xl border border-border bg-surface-peach p-4 space-y-2 text-xs text-ink">
             <h4 className="font-bold flex items-center gap-1.5 text-ink">
-              <span>⚠️</span>
+              <TriangleAlert className="h-4 w-4 shrink-0 text-verdict-tight" strokeWidth={1.75} aria-hidden="true" />
               <span>Practical Road & Operating Cautions</span>
             </h4>
             <ul className="space-y-1 list-disc list-inside text-muted">
@@ -192,8 +208,11 @@ export default function DestinationGuideModal({
 
           {/* Trust Disclosure Banner */}
           {!guide.isSchedulable && (
-            <div className="rounded-xl bg-surface-peach border border-border p-3 text-xs text-muted leading-relaxed">
-              ℹ️ <strong>Trip Inspiration:</strong> This destination is part of our upcoming curated corridor catalog. Verified attraction timetables and deterministic feasibility calculations will unlock as field data is finalized.
+            <div className="flex items-start gap-2 rounded-xl bg-surface-peach border border-border p-3 text-xs text-muted leading-relaxed">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+              <span>
+                <strong>Trip Inspiration:</strong> This destination is part of our upcoming curated corridor catalog. Verified attraction timetables and deterministic feasibility calculations will unlock as field data is finalized.
+              </span>
             </div>
           )}
 

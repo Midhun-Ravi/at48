@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { ChevronLeft, ChevronRight, Flag, Navigation, TriangleAlert } from 'lucide-react';
 import { getCalendarDaysCount } from '../engine/scheduler';
 import { formatReadableDateWithYear } from '../utils/formatters';
 import TactileButton from './ui/TactileButton';
@@ -211,7 +212,7 @@ export default function MonthCalendarPicker({
             title="Previous month"
             className="!px-2.5 !py-1 text-xs"
           >
-            ←
+            <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           </TactileButton>
 
           <span className="text-sm sm:text-base font-black tracking-tight text-ink flex-1 sm:flex-none text-center sm:min-w-[140px]">
@@ -226,7 +227,7 @@ export default function MonthCalendarPicker({
             title="Next month"
             className="!px-2.5 !py-1 text-xs"
           >
-            →
+            <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           </TactileButton>
         </div>
 
@@ -350,8 +351,8 @@ export default function MonthCalendarPicker({
           {/* Departure */}
           <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-black uppercase tracking-wider text-brand-strong">
-                🛫 Departure Date & Time
+              <span className="inline-flex items-center gap-1.5 font-black uppercase tracking-wider text-brand-strong">
+                <Navigation className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Departure Date & Time
               </span>
               <span className="text-xs font-bold text-ink whitespace-nowrap shrink-0">
                 {formatReadableDateWithYear(departureDateTime)}
@@ -397,8 +398,8 @@ export default function MonthCalendarPicker({
           {/* Return Deadline */}
           <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-black uppercase tracking-wider text-ink">
-                🏁 Return Deadline (IST)
+              <span className="inline-flex items-center gap-1.5 font-black uppercase tracking-wider text-ink">
+                <Flag className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Return Deadline (IST)
               </span>
               <span className="text-xs font-bold text-ink whitespace-nowrap shrink-0">
                 {formatReadableDateWithYear(returnDeadlineDateTime)}
@@ -444,8 +445,9 @@ export default function MonthCalendarPicker({
 
         {/* Validation indicator */}
         {!isOrderValid && (
-          <div className="rounded-lg bg-verdict-blocker-bg p-2 text-xs font-bold text-verdict-blocker border border-verdict-blocker-border">
-            ⚠️ Return date and time must be strictly after departure date and time in IST.
+          <div className="flex items-center gap-1.5 rounded-lg bg-verdict-blocker-bg p-2 text-xs font-bold text-verdict-blocker border border-verdict-blocker-border">
+            <TriangleAlert className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>Return date and time must be strictly after departure date and time in IST.</span>
           </div>
         )}
       </div>

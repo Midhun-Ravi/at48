@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { CircleCheck, ShieldCheck } from 'lucide-react';
 import TactileButton from './ui/TactileButton';
 
 export interface StageInfo {
@@ -468,7 +469,7 @@ function Stage4Graphic() {
       {/* Main Verdict Card */}
       <div className="rounded-2xl bg-white p-4 border border-border shadow-xs text-center space-y-2">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-verdict-comfortable-bg border border-verdict-comfortable-border px-3 py-1 text-xs font-black text-verdict-comfortable">
-          <span>✓</span>
+          <CircleCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span>Trip Feasible & Within Bounds</span>
         </div>
 
@@ -489,7 +490,7 @@ function Stage4Graphic() {
       {/* Checkpoint Curfew Check */}
       <div className="rounded-xl bg-white p-2.5 border border-border flex items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="text-sm">🛡️</span>
+          <ShieldCheck className="h-4 w-4 shrink-0 text-verdict-comfortable" strokeWidth={1.75} aria-hidden="true" />
           <div>
             <span className="font-bold text-ink block text-xs">Highway Night Curfew Check</span>
             <span className="text-xs text-muted">Bandipur NH 766 (Closed 21:00–06:00)</span>

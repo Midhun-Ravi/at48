@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Lightbulb } from 'lucide-react';
 
 interface BudgetPickerProps {
   budgetINR: number;
@@ -101,10 +102,13 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
       </div>
 
       {/* Advisory explanation */}
-      <div className="rounded-xl bg-white border border-border p-3 text-xs text-muted leading-relaxed shadow-2xs">
-        💡 <strong>Soft Reality Check:</strong> Budget caps are non-blocking advisory limits.
-        If estimated fuel, tolls, stays, and entry tickets exceed your target, @48 shows a clear
-        budget breakdown and advisory warning instead of preventing trip planning.
+      <div className="rounded-xl bg-white border border-border p-3 text-xs text-muted leading-relaxed shadow-2xs flex items-start gap-2">
+        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+        <span>
+          <strong>Soft Reality Check:</strong> Budget caps are non-blocking advisory limits.
+          If estimated fuel, tolls, stays, and entry tickets exceed your target, @48 shows a clear
+          budget breakdown and advisory warning instead of preventing trip planning.
+        </span>
       </div>
     </div>
   );

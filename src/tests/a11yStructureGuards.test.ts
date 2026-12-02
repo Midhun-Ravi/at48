@@ -78,3 +78,61 @@ describe('Phase 3 Accessibility & Touch-Target Guards (3d & 3e)', () => {
     }
   });
 });
+
+describe('Phase 4 Icon Accessibility & Pictograph Guards (4a Components)', () => {
+  const MIGRATED_COMPONENTS = [
+    'src/components/BottomNav.tsx',
+    'src/components/BudgetPicker.tsx',
+    'src/components/DestinationGuideModal.tsx',
+    'src/components/GroupSizePicker.tsx',
+    'src/components/HowItWorksAnimation.tsx',
+    'src/components/MonthCalendarPicker.tsx',
+    'src/components/OriginPicker.tsx',
+    'src/components/TripMap.tsx',
+    'src/components/TrustNote.tsx',
+  ];
+
+  it('uses named tree-shaken lucide-react imports with aria-hidden="true" and zero UI emojis in migrated components', () => {
+    const pictographRe = /[\u{1F300}-\u{1FAFF}\u{23F0}-\u{23F3}\u{2600}-\u{26FF}\u{2700}-\u{2712}\u{2715}-\u{27BF}\uFE0F▲▼]/u;
+
+    for (const rel of MIGRATED_COMPONENTS) {
+      const src = readSrc(rel);
+      expect(src, `${rel} still contains pictograph emoji or ▲/▼ glyph`).not.toMatch(pictographRe);
+      expect(src, `${rel} must not barrel-import lucide-react`).not.toMatch(/import\s+\*\s+as\s+\w+\s+from\s+['"]lucide-react['"]/);
+
+      const importMatch = src.match(/import\s*\{([^}]+)\}\s*from\s*['"]lucide-react['"]/);
+      if (!importMatch) continue;
+
+      const iconNames = importMatch[1]
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      for (const icon of iconNames) {
+        const tagRe = new RegExp(`<${icon}\\b[^>]*>`, 'g');
+        const tags = src.match(tagRe) || [];
+        expect(tags.length, `${rel} imports unused icon ${icon}`).toBeGreaterThan(0);
+        for (const tag of tags) {
+          expect(tag, `${rel}: <${icon}> must be decorative (aria-hidden="true")`).toContain('aria-hidden="true"');
+        }
+      }
+    }
+  });
+
+  it('requires accessible names on icon-only buttons in components', () => {
+    const bottomNav = readSrc('src/components/BottomNav.tsx');
+    expect((bottomNav.match(/aria-label="Close"/g) || []).length).toBe(3);
+    expect(bottomNav).toContain('aria-label="Delete saved trip"');
+
+    const guideModal = readSrc('src/components/DestinationGuideModal.tsx');
+    expect(guideModal).toContain('aria-label="Close Guide"');
+
+    const cal = readSrc('src/components/MonthCalendarPicker.tsx');
+    expect(cal).toContain('aria-label="Previous month"');
+    expect(cal).toContain('aria-label="Next month"');
+
+    const trustNote = readSrc('src/components/TrustNote.tsx');
+    expect(trustNote).toContain('aria-expanded={expanded}');
+    expect(trustNote).toContain('<ChevronDown');
+  });
+});

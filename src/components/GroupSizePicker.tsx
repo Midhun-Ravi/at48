@@ -1,4 +1,5 @@
 import React from 'react';
+import { Car, User } from 'lucide-react';
 import TactileButton from './ui/TactileButton';
 
 interface GroupSizePickerProps {
@@ -16,7 +17,7 @@ export default function GroupSizePicker({
     return (
       <div className="rounded-2xl border border-border bg-surface-peach p-4 text-xs text-muted flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xl">👤</span>
+          <User className="h-5 w-5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
           <div>
             <span className="font-bold text-ink block">Solo Traveler (1 person)</span>
             <span className="text-xs text-muted">Modeled with single room & personal vehicle/car share</span>
@@ -147,7 +148,7 @@ export default function GroupSizePicker({
       <div className="rounded-xl bg-white border border-border p-3 text-xs space-y-1.5 shadow-2xs">
         <div className="flex items-center justify-between gap-2">
           <span className="font-bold text-ink flex items-center gap-1.5 min-w-0">
-            <span className="shrink-0">🚗</span>
+            <Car className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>{vehicleInfo.type}</span>
           </span>
           <span className={`shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-black uppercase ${vehicleInfo.badgeColor}`}>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDown, IndianRupee, Landmark, MapPin, ShieldCheck, Timer } from 'lucide-react';
 
 /**
  * Compact, expandable trust note "How @48 plans your trip"
@@ -12,7 +13,7 @@ export default function TrustNote() {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-white border border-border text-brand-strong text-xs">
-            🛡️
+            <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
@@ -27,17 +28,24 @@ export default function TrustNote() {
         <button
           type="button"
           onClick={() => setExpanded(prev => !prev)}
-          className="flex-shrink-0 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-bold text-brand-strong hover:bg-surface-cream transition-colors cursor-pointer"
+          aria-expanded={expanded}
+          className="inline-flex items-center gap-1 flex-shrink-0 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-bold text-brand-strong hover:bg-surface-cream transition-colors cursor-pointer"
         >
-          {expanded ? 'Hide Details ▲' : 'Learn More ▼'}
+          <span>{expanded ? 'Hide Details' : 'Learn More'}</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}
+            strokeWidth={2}
+            aria-hidden="true"
+          />
         </button>
       </div>
 
       {expanded && (
         <div className="mt-4 pt-3.5 border-t border-border grid sm:grid-cols-2 gap-3 text-xs animate-fadeIn">
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
-              📍 Departure Hub Baseline
+            <strong className="flex items-center gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+              <span>Departure Hub Baseline</span>
             </strong>
             <p className="text-muted leading-relaxed text-xs">
               Calculated from Central Bengaluru (MG Road baseline) with corridor adjustments for Whitefield, Hebbal, Indiranagar, and Electronic City.
@@ -45,8 +53,9 @@ export default function TrustNote() {
           </div>
 
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
-              ⏱️ Traffic Buffer Model (+20%)
+            <strong className="flex items-center gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
+              <Timer className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+              <span>Traffic Buffer Model (+20%)</span>
             </strong>
             <p className="text-muted leading-relaxed text-xs">
               Applies a conservative +20% weekend highway contingency buffer to absorb city crawl, NICE road delays, and toll plaza queues.
@@ -54,8 +63,9 @@ export default function TrustNote() {
           </div>
 
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
-              🏛️ Operating Hours Database
+            <strong className="flex items-center gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
+              <Landmark className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+              <span>Operating Hours Database</span>
             </strong>
             <p className="text-muted leading-relaxed text-xs">
               Monitored attraction timings prevent being locked out. Checkpoints like Bandipur Forest Gate (21:00–06:00 curfew) are flagged before booking.
@@ -63,8 +73,9 @@ export default function TrustNote() {
           </div>
 
           <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-            <strong className="block text-ink text-xs uppercase tracking-wider font-bold">
-              💰 Transparent Cost Model
+            <strong className="flex items-center gap-1.5 text-ink text-xs uppercase tracking-wider font-bold">
+              <IndianRupee className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+              <span>Transparent Cost Model</span>
             </strong>
             <p className="text-muted leading-relaxed text-xs">
               Models fuel, tolls, twin-sharing hotel rooms, and official landmark entry tickets. Scales transparently across solo, SUV, or multi-car groups.

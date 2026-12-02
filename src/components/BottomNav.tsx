@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
+import { CircleQuestionMark, Compass, House, IndianRupee, Lock, Luggage, Timer, Trash2, Users, X } from 'lucide-react';
 import { DESTINATIONS } from '../data/destinations';
 import { getDestinationImage } from '../data/images';
 import { getSavedTrips, deleteSavedTrip, type SavedTrip } from '../utils/savedTrips';
@@ -41,7 +42,7 @@ export default function BottomNav() {
                 : 'text-muted hover:text-ink'
             }`}
           >
-            <span className="text-lg leading-none">🏠</span>
+            <House className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>Home</span>
           </Link>
 
@@ -55,7 +56,7 @@ export default function BottomNav() {
                 : 'text-muted hover:text-ink'
             }`}
           >
-            <span className="text-lg leading-none">🧭</span>
+            <Compass className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>Explore</span>
           </button>
 
@@ -81,7 +82,7 @@ export default function BottomNav() {
                 : 'text-muted hover:text-ink'
             }`}
           >
-            <span className="text-lg leading-none">🎒</span>
+            <Luggage className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>My Trip</span>
           </button>
 
@@ -95,7 +96,7 @@ export default function BottomNav() {
                 : 'text-muted hover:text-ink'
             }`}
           >
-            <span className="text-lg leading-none">💡</span>
+            <CircleQuestionMark className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>Help</span>
           </button>
         </div>
@@ -113,10 +114,10 @@ export default function BottomNav() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
                 aria-label="Close"
               >
-                ✕
+                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
 
@@ -204,16 +205,16 @@ export default function BottomNav() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
                 aria-label="Close"
               >
-                ✕
+                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
 
             {savedTrips.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border p-8 text-center space-y-3">
-                <span className="text-3xl">🎒</span>
+                <Luggage className="mx-auto h-8 w-8 text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <h4 className="text-base font-bold text-ink">No saved trips yet</h4>
                 <p className="text-xs text-muted max-w-xs mx-auto">
                   When you review a trip in Step 4, click "Save Trip to This Device" to keep your customized itinerary right here without an account.
@@ -263,10 +264,11 @@ export default function BottomNav() {
                       <button
                         type="button"
                         onClick={() => handleDelete(trip.id)}
-                        className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-verdict-blocker hover:bg-verdict-blocker-bg font-bold transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center rounded-lg border border-border bg-white px-2.5 py-1.5 text-verdict-blocker hover:bg-verdict-blocker-bg font-bold transition-colors cursor-pointer"
+                        aria-label="Delete saved trip"
                         title="Delete saved trip"
                       >
-                        🗑️
+                        <Trash2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -289,37 +291,49 @@ export default function BottomNav() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
                 aria-label="Close"
               >
-                ✕
+                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs leading-relaxed text-muted">
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
-                <h4 className="font-bold text-ink">⏱️ Why are travel times longer than GPS navigation?</h4>
+                <h4 className="flex items-center gap-1.5 font-bold text-ink">
+                  <Timer className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Why are travel times longer than GPS navigation?</span>
+                </h4>
                 <p>
                   Navigation apps show best-case driving times with no stops. @48 adds mandatory 20% highway contingency buffers, handles ghat climbs, and checks checkpoint curfews (such as Bandipur NH 766 21:00 cutoff) so you arrive home on schedule.
                 </p>
               </div>
 
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
-                <h4 className="font-bold text-ink">👥 Group Travel & Vehicle Fleet Scaling</h4>
+                <h4 className="flex items-center gap-1.5 font-bold text-ink">
+                  <Users className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Group Travel & Vehicle Fleet Scaling</span>
+                </h4>
                 <p>
                   Groups of 1–4 are modeled as a standard car. Groups of 5–6 are modeled as an SUV. Groups of 7+ automatically scale fuel and toll allowances for a multi-car convoy or a Tempo Traveller arrangement.
                 </p>
               </div>
 
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
-                <h4 className="font-bold text-ink">💰 How are trip expenses calculated?</h4>
+                <h4 className="flex items-center gap-1.5 font-bold text-ink">
+                  <IndianRupee className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                  <span>How are trip expenses calculated?</span>
+                </h4>
                 <p>
                   We model round-trip fuel, toll plaza charges, hotel stays (twin-sharing rooms), and official landmark entry tickets. Food and shopping are personal choices and excluded from automated estimates.
                 </p>
               </div>
 
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
-                <h4 className="font-bold text-ink">🔒 Zero Accounts & Privacy</h4>
+                <h4 className="flex items-center gap-1.5 font-bold text-ink">
+                  <Lock className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Zero Accounts & Privacy</span>
+                </h4>
                 <p>
                   @48 requires no login, passwords, cookies, or phone numbers. Saved trips live only in your browser's private localStorage. Share links encode all itinerary parameters cleanly into the URL.
                 </p>

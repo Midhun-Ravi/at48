@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Map, MapPin, Route, TriangleAlert } from 'lucide-react';
 import L from 'leaflet';
 import type { LatLngBoundsExpression } from 'leaflet';
 import { CircleMarker, MapContainer, Popup, TileLayer, Polyline, Tooltip, useMap } from 'react-leaflet';
@@ -183,8 +184,8 @@ export default function TripMap({
               Verified Pins
             </span>
             {routeState.status === 'success' && (
-              <span className="rounded-full bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-bold text-brand-strong">
-                🛣️ Road Geometry
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-bold text-brand-strong">
+                <Route className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Road Geometry
               </span>
             )}
           </div>
@@ -219,7 +220,7 @@ export default function TripMap({
       {routeState.status === 'success' && routeState.distanceKm && (
         <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-ink flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span>🛣️</span>
+            <Route className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Road Route via OSRM:</strong> ~{routeState.distanceKm} km · ~{formatDuration(routeState.durationMinutes ?? 0)} driving time
             </span>
@@ -231,7 +232,7 @@ export default function TripMap({
       {routeState.status === 'fallback' && (
         <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-muted flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span>📍</span>
+            <MapPin className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Verified Waypoint Pins Active:</strong> Road routing service unavailable or offline; open Google Maps for step-by-step turn guidance.
             </span>
@@ -360,7 +361,10 @@ export default function TripMap({
                         )}
 
                         {place.address && (
-                          <p className="text-xs text-slate-500 leading-relaxed">📍 {place.address}</p>
+                          <p className="flex items-start gap-1 text-xs text-slate-500 leading-relaxed">
+                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{place.address}</span>
+                          </p>
                         )}
 
                         <div className="pt-1 flex flex-col gap-1.5">
@@ -400,8 +404,9 @@ export default function TripMap({
       {(viewMode === 'list' || tileError) && (
         <div className="space-y-2 rounded-xl border border-border bg-surface-peach p-3 text-xs">
           {tileError && (
-            <div className="rounded-lg bg-verdict-tight-bg border border-verdict-tight-border p-2 text-verdict-tight mb-2">
-              ⚠️ Map tiles are currently unavailable offline. Showing verified coordinate stop list below:
+            <div className="flex items-center gap-1.5 rounded-lg bg-verdict-tight-bg border border-verdict-tight-border p-2 text-verdict-tight mb-2">
+              <TriangleAlert className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Map tiles are currently unavailable offline. Showing verified coordinate stop list below:</span>
             </div>
           )}
 
@@ -469,7 +474,7 @@ export default function TripMap({
           rel="noopener noreferrer"
           className="font-bold text-brand-strong hover:underline flex items-center gap-1"
         >
-          <span>🗺️</span> Open Google Maps Directions ({waypoints.length} stops) ↗
+          <Map className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Open Google Maps Directions ({waypoints.length} stops) ↗
         </a>
       </div>
     </div>

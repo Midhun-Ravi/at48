@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Compass, Info, LocateFixed, MapPin } from 'lucide-react';
 
 interface OriginPickerProps {
   selectedOrigin?: string;
@@ -71,13 +72,13 @@ export default function OriginPicker({
           onClick={handleUseCurrentLocation}
           className="inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] -my-2 px-1.5 -mx-1.5 text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline cursor-pointer"
         >
-          <span>🎯</span> Use current location
+          <LocateFixed className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Use current location
         </button>
       </div>
 
       {gpsStatus && (
         <div className="rounded-xl bg-surface-peach border border-border px-3.5 py-2 text-xs text-ink flex items-start gap-2 shadow-2xs">
-          <span className="text-brand-strong mt-0.5">ℹ️</span>
+          <Info className="h-4 w-4 shrink-0 text-brand-strong mt-0.5" strokeWidth={1.75} aria-hidden="true" />
           <p className="leading-relaxed">{gpsStatus}</p>
         </div>
       )}
@@ -88,7 +89,7 @@ export default function OriginPicker({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-brand bg-surface-peach p-4 text-ink shadow-xs ring-1 ring-brand">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-base">📍</span>
+                <MapPin className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
                 <strong className="text-sm font-bold text-ink">Current Location (Bengaluru)</strong>
                 <span className="rounded-full bg-white text-ink border border-border px-2 py-0.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
                   Verified GPS
@@ -114,7 +115,7 @@ export default function OriginPicker({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-surface-peach p-4 text-ink shadow-xs ring-1 ring-border">
             <div className="space-y-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-base">📍</span>
+                <MapPin className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
                 <strong className="text-sm font-bold text-ink break-words">
                   Koramangala, Bengaluru
                 </strong>
@@ -144,7 +145,9 @@ export default function OriginPicker({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-2xl border border-border bg-white p-6 text-ink shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
-              <span className="text-3xl p-2 bg-surface-peach rounded-xl border border-border">🧭</span>
+              <span className="p-2 bg-surface-peach rounded-xl border border-border text-brand-strong shrink-0">
+                <Compass className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
+              </span>
               <div>
                 <h4 className="text-base font-bold text-ink">You appear to be outside Bengaluru</h4>
                 <p className="text-xs text-muted mt-0.5">

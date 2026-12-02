@@ -1,5 +1,32 @@
 import { useState, useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import {
+  Armchair,
+  ArrowLeftRight,
+  BedDouble,
+  Calendar,
+  Car,
+  ChevronDown,
+  CircleCheck,
+  CircleX,
+  Clock,
+  Coffee,
+  Gauge,
+  Map,
+  MapPin,
+  Moon,
+  Pencil,
+  RotateCcw,
+  Route,
+  Sun,
+  Ticket,
+  Timer,
+  TriangleAlert,
+  Users,
+  Utensils,
+  X,
+  Zap,
+} from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { CustomPlannedActivity, Destination, UserConstraints, TimetableEntry } from '../types';
 import { getDestination } from '../data/destinations';
@@ -60,7 +87,9 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
   if (parsedTrip && !parsedTrip.valid) {
     return (
       <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-verdict-blocker-border bg-verdict-blocker-bg p-6 text-center text-verdict-blocker">
-        <div className="text-3xl">⚠️</div>
+        <div className="flex justify-center">
+          <TriangleAlert className="h-8 w-8 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        </div>
         <h2 className="text-xl font-bold text-verdict-blocker">Trip Link Could Not Be Loaded</h2>
         <p className="text-sm text-verdict-blocker">{parsedTrip.error}</p>
         <p className="text-xs text-verdict-blocker">
@@ -512,8 +541,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 <span className="h-1.5 w-1.5 rounded-full bg-brand" />
                 Step 3 · Trip Workspace
               </span>
-              <span className="rounded-full bg-white/80 border border-border px-2.5 py-0.5 text-xs font-semibold text-ink">
-                📍 {dest.name} ({dest.routeName})
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-border px-2.5 py-0.5 text-xs font-semibold text-ink">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                <span>{dest.name} ({dest.routeName})</span>
               </span>
             </div>
 
@@ -547,28 +577,29 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
           {/* Editable Trip Summary Pill Bar */}
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-border px-3 py-1.5 font-bold text-ink">
-              <span>📅</span>
+              <Calendar className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {formatReadableDateTime(currentInputs.departureDateTime)} – {formatReadableDateTime(currentInputs.returnDeadlineDateTime)}
               </span>
             </span>
 
             <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-border px-3 py-1.5 font-bold text-ink">
-              <span>👥</span>
+              <Users className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
               <span>{currentInputs.partySize} {currentInputs.partySize === 1 ? 'Traveler' : 'Travelers'}</span>
             </span>
 
             <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-border px-3 py-1.5 font-bold text-ink">
-              <span>⚡</span>
+              <Gauge className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
               <span className="capitalize">{currentInputs.pace} pace</span>
             </span>
 
             {!isGuestView && (
               <Link
                 to="/plan"
-                className="text-xs font-bold text-brand-strong hover:underline px-2 py-1 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-bold text-brand-strong hover:underline px-2 py-1 transition-colors"
               >
-                Edit dates & limits ✎
+                <span>Edit dates & limits</span>
+                <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </Link>
             )}
           </div>
@@ -590,7 +621,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             disabled={historyStack.length === 0}
             className="flex items-center gap-1.5 rounded-xl bg-surface-peach border border-border hover:bg-surface-peach-strong px-3 py-1.5 text-xs font-black text-brand-strong transition-colors shrink-0 shadow-2xs cursor-pointer"
           >
-            <span>↩</span>
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
             <span>Undo</span>
           </button>
         </div>
@@ -610,7 +641,13 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   : 'bg-verdict-blocker-bg text-verdict-blocker border-verdict-blocker-border'
               }`}
             >
-              <span>{isComfortable ? '✓' : isTight ? '⚠️' : '✕'}</span>
+              {isComfortable ? (
+                <CircleCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              ) : isTight ? (
+                <TriangleAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <CircleX className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              )}
               <span>{isComfortable ? 'Comfortable' : isTight ? 'Tight Schedule' : 'Not Recommended'}</span>
             </span>
 
@@ -651,9 +688,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               size="sm"
               disabled={isGuestView}
               onClick={() => handleOpenMoveModal()}
+              leftIcon={<ArrowLeftRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
               className="!px-3 !py-1 text-xs font-bold"
             >
-              🔄 Move Activity / Make Fit
+              Move Activity / Make Fit
             </TactileButton>
 
             <TactileButton
@@ -670,9 +708,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
         {/* Subtitle / Advisory text if tight or blocker exists */}
         {!isComfortable && (
           <p className="text-xs leading-relaxed text-muted mt-1.5 pt-1.5 border-t border-border font-medium">
+            <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-verdict-tight" strokeWidth={1.75} aria-hidden="true" />
             {hasBlocker
-              ? `⚠️ Schedule conflict: ${activeBlockers[0]?.message || 'Operating window or transfer exceeded.'} Click "Move Activity / Make Fit" to resolve.`
-              : `⚠️ Return buffer is tight (+${r.returnDeadlineMarginMinutes}m). Highway traffic or prolonged stops risk missing the return deadline.`}
+              ? `Schedule conflict: ${activeBlockers[0]?.message || 'Operating window or transfer exceeded.'} Click "Move Activity / Make Fit" to resolve.`
+              : `Return buffer is tight (+${r.returnDeadlineMarginMinutes}m). Highway traffic or prolonged stops risk missing the return deadline.`}
           </p>
         )}
       </div>
@@ -685,6 +724,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <TactileButton
               variant="primary"
               size="sm"
+              leftIcon={<Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
               onClick={() => {
                 const params = buildShareableParams(dest.id, currentInputs);
                 // Make an independent editable copy, not another guest invitation.
@@ -696,7 +736,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 nav(`/schedule/${dest.id}?${params.toString()}`);
               }}
             >
-              ✏️ Edit My Own Copy
+              Edit My Own Copy
             </TactileButton>
             <TactileButton variant="secondary" size="sm" onClick={goToReviewScreen}>Review & RSVP →</TactileButton>
           </div>
@@ -706,7 +746,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       {/* Road & Operating Advisories Banner (if night curfew active) */}
       {dest.routeRestriction && (
         <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-3 text-xs text-verdict-tight flex items-start gap-2">
-          <span className="text-sm">⚠️</span>
+          <TriangleAlert className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
           <p className="leading-relaxed">
             <strong>Night Curfew in Effect:</strong> {dest.routeRestriction.name} gates close between {dest.routeRestriction.startTime} and {dest.routeRestriction.endTime}. Transit through the reserve must clear before 21:00.
           </p>
@@ -716,7 +756,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       {/* Mobile Map Toggle Button (Collapsible) */}
       <div className="lg:hidden flex items-center justify-between bg-white border border-border p-2.5 rounded-2xl shadow-2xs">
         <span className="text-xs font-bold text-ink flex items-center gap-1.5">
-          <span>🗺️</span>
+          <Map className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
           <span>Corridor Map & Stops</span>
         </span>
         <button
@@ -724,7 +764,17 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
           onClick={() => setShowMobileMap(!showMobileMap)}
           className="flex items-center gap-1.5 rounded-xl border border-border bg-surface-peach hover:bg-surface-peach-strong px-3 py-1.5 text-xs font-bold text-brand-strong shadow-2xs cursor-pointer transition-colors"
         >
-          <span>{showMobileMap ? '✕ Hide Map' : '🗺️ Show Map'}</span>
+          {showMobileMap ? (
+            <>
+              <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <span>Hide Map</span>
+            </>
+          ) : (
+            <>
+              <Map className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Show Map</span>
+            </>
+          )}
         </button>
       </div>
 
@@ -853,9 +903,15 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                                 )}
                               </div>
                               <div className="text-xs text-muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <span className="font-bold text-ink">⏰ {entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST</span>
+                                <span className="inline-flex items-center gap-1 font-bold text-ink">
+                                  <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                  <span>{entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST</span>
+                                </span>
                                 {actCost !== undefined && actCost > 0 && (
-                                  <span>🎟️ ₹{actCost}/person</span>
+                                  <span className="inline-flex items-center gap-1">
+                                    <Ticket className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                    <span>₹{actCost}/person</span>
+                                  </span>
                                 )}
                               </div>
                             </div>
@@ -869,7 +925,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                               className="rounded-lg border border-border bg-surface-peach hover:bg-surface-peach-strong px-2.5 py-1 text-xs font-bold text-ink transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
                               title="Edit visit timing & duration"
                             >
-                              <span>✏️</span>
+                              <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                               <span>Edit</span>
                             </button>
 
@@ -879,7 +935,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                               className="rounded-lg border border-border bg-white hover:bg-surface-peach px-2.5 py-1 text-xs font-bold text-brand-strong transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
                               title="Move stop to another day"
                             >
-                              <span>🔄</span>
+                              <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                               <span>Move</span>
                             </button>
 
@@ -894,9 +950,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                                   }
                                 }}
                                 className="h-7 w-7 rounded-lg border border-verdict-blocker-border text-xs font-bold text-verdict-blocker hover:bg-verdict-blocker-bg transition-colors flex items-center justify-center cursor-pointer"
+                                aria-label="Remove stop"
                                 title="Remove stop"
                               >
-                                ✕
+                                <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                               </button>
                             )}
                           </div>
@@ -920,13 +977,16 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         className="rounded-xl border border-border bg-surface-peach/60 p-3 text-xs transition-all shadow-2xs hover:border-brand/30 flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="text-base">🚗</span>
+                          <Car className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
                           <div>
                             <div className="font-bold text-ink text-xs">
                               {entry.label}
                             </div>
                             <div className="text-xs text-muted mt-0.5 flex flex-wrap items-center gap-x-2">
-                              <span>⏱️ <strong>{transferMins}m</strong> ({entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST)</span>
+                              <span className="inline-flex items-center gap-1">
+                                <Timer className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span><strong>{transferMins}m</strong> ({entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST)</span>
+                              </span>
                               <span>·</span>
                               <span className={isAdjusted ? 'text-brand-strong font-semibold' : 'text-muted'}>
                                 {isAdjusted ? 'User planning allowance' : 'Corridor baseline estimate'}
@@ -960,7 +1020,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         className="rounded-xl border-2 border-dashed border-sage-strong/40 bg-surface-sage/40 p-3.5 text-xs transition-all shadow-2xs hover:border-sage-strong flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="text-base">{isEvening ? '🌙' : '☀️'}</span>
+                          {isEvening ? (
+                            <Moon className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                          ) : (
+                            <Sun className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                          )}
                           <div>
                             <div className="flex items-center gap-2">
                               <h4 className="text-xs font-black text-ink">{entry.label}</h4>
@@ -968,8 +1032,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                                 {isEvening ? 'Evening Leisure' : 'Daytime Free Time'}
                               </span>
                             </div>
-                            <div className="text-xs text-muted mt-0.5">
-                              ⏰ <strong>{entry.startTime.slice(11)}–{entry.endTime.slice(11)}</strong> IST ({freeMins}m available)
+                            <div className="flex items-center gap-1 text-xs text-muted mt-0.5">
+                              <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <span><strong>{entry.startTime.slice(11)}–{entry.endTime.slice(11)}</strong> IST ({freeMins}m available)</span>
                             </div>
                           </div>
                         </div>
@@ -980,7 +1045,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                           className="rounded-lg bg-sage-strong hover:bg-sage-pressed text-white px-3 py-1.5 text-xs font-bold transition-all shadow-2xs shrink-0 flex items-center gap-1 cursor-pointer"
                           title="Use available free time to schedule a visit"
                         >
-                          <span>⚡</span>
+                          <Zap className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           <span>Use This Time</span>
                         </button>
                       </div>
@@ -999,7 +1064,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                           className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs flex items-center justify-between"
                         >
                           <div className="flex items-center gap-2.5">
-                            <span className="text-base">🧘</span>
+                            <Armchair className="h-4 w-4 shrink-0 text-indigo-700" strokeWidth={1.75} aria-hidden="true" />
                             <div>
                               <strong className="text-indigo-950 font-bold">{entry.label}</strong>
                               <span className="block text-xs text-indigo-700">
@@ -1011,9 +1076,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                             type="button"
                             onClick={() => handleRemoveCustomActivity(entry.activityId!)}
                             className="h-6 w-6 rounded-md border border-verdict-blocker-border text-xs font-bold text-verdict-blocker hover:bg-verdict-blocker-bg flex items-center justify-center cursor-pointer"
+                            aria-label="Remove rest buffer"
                             title="Remove buffer"
                           >
-                            ✕
+                            <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                           </button>
                         </div>
                       );
@@ -1025,7 +1091,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         className="rounded-xl border border-border bg-surface-peach p-3 text-xs flex items-center justify-between"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="text-base">🛌</span>
+                          <BedDouble className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
                           <div>
                             <strong className="text-ink font-bold">{entry.label}</strong>
                             <span className="block text-xs text-muted">
@@ -1047,9 +1113,13 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       className="rounded-xl border border-border bg-white p-3 text-xs flex items-center justify-between text-ink"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="text-base">
-                          {entry.category === 'DRIVE' ? '🛣️' : entry.category === 'PITSTOP' ? '☕' : '🍽️'}
-                        </span>
+                        {entry.category === 'DRIVE' ? (
+                          <Route className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                        ) : entry.category === 'PITSTOP' ? (
+                          <Coffee className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                        ) : (
+                          <Utensils className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                        )}
                         <div>
                           <strong className="text-ink font-bold">{entry.label}</strong>
                           <span className="block text-xs text-muted">
@@ -1080,9 +1150,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 <button
                   type="button"
                   onClick={() => setActiveTab('schedule')}
-                  className="text-xs font-bold text-muted hover:text-brand-strong cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-muted hover:text-brand-strong cursor-pointer"
                 >
-                  ✕ Close
+                  <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>Close</span>
                 </button>
               </div>
 
@@ -1172,7 +1243,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               aria-expanded={isPitstopsOpen}
             >
               <div className="flex items-center gap-2.5">
-                <span className="text-base">☕</span>
+                <Coffee className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
                 <div>
                   <h3 className="text-sm font-black text-ink">
                     Verified Highway Pitstops ({filteredStops.length} Along Corridor)
@@ -1187,7 +1258,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               <span className="rounded-xl border border-border bg-surface-peach px-3 py-1 text-xs font-bold text-ink flex items-center gap-1">
                 <span>{isPitstopsOpen ? 'Hide' : 'Explore'}</span>
-                <span className={`text-xs transition-transform duration-200 ${isPitstopsOpen ? 'rotate-180' : ''}`}>▼</span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${isPitstopsOpen ? 'rotate-180' : ''}`}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
               </span>
             </button>
 
@@ -1235,7 +1310,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                             </span>
                           </div>
                           <p className="text-xs leading-relaxed text-muted">
-                            📍 {stop.location.address} · {stop.dwellMinutes}m dwell · {stop.dietary || 'Food & Rest'}
+                            <MapPin className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                            {stop.location.address} · {stop.dwellMinutes}m dwell · {stop.dietary || 'Food & Rest'}
                           </p>
                         </div>
 
@@ -1264,7 +1340,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               aria-expanded={isDelayScenarioOpen}
             >
               <div className="flex items-center gap-2.5">
-                <span className="text-base">⏱️</span>
+                <Timer className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
                 <div>
                   <h2 className="text-sm sm:text-base font-black text-ink">What if the drive takes longer?</h2>
                   <p className="text-xs leading-relaxed text-muted">
@@ -1277,7 +1353,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
               <span className="rounded-xl border border-border bg-surface-peach px-3 py-1 text-xs font-bold text-ink flex items-center gap-1">
                 <span>{isDelayScenarioOpen ? 'Hide' : 'Test Scenarios'}</span>
-                <span className={`text-xs transition-transform duration-200 ${isDelayScenarioOpen ? 'rotate-180' : ''}`}>▼</span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${isDelayScenarioOpen ? 'rotate-180' : ''}`}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
               </span>
             </button>
 
@@ -1403,7 +1483,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 className="group shrink-0 h-11 w-11 -m-1.5 flex items-center justify-center rounded-full cursor-pointer"
               >
                 <span className="h-8 w-8 rounded-full bg-surface-peach text-ink group-hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center transition-colors">
-                  ✕
+                  <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                 </span>
               </button>
             </div>
@@ -1566,10 +1646,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               </div>
               <button
                 type="button"
+                aria-label="Close dialog"
                 onClick={() => setIsVisitEditorOpen(false)}
                 className="h-8 w-8 rounded-full bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center cursor-pointer"
               >
-                ✕
+                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
 
@@ -1765,10 +1846,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               </div>
               <button
                 type="button"
+                aria-label="Close dialog"
                 onClick={() => setIsTransferModalOpen(false)}
                 className="h-8 w-8 rounded-full bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center cursor-pointer"
               >
-                ✕
+                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
 

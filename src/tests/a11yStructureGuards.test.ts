@@ -79,8 +79,8 @@ describe('Phase 3 Accessibility & Touch-Target Guards (3d & 3e)', () => {
   });
 });
 
-describe('Phase 4 Icon Accessibility & Pictograph Guards (4a Components)', () => {
-  const MIGRATED_COMPONENTS = [
+describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)', () => {
+  const MIGRATED_FILES = [
     'src/components/BottomNav.tsx',
     'src/components/BudgetPicker.tsx',
     'src/components/DestinationGuideModal.tsx',
@@ -90,17 +90,22 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (4a Components)', () =>
     'src/components/OriginPicker.tsx',
     'src/components/TripMap.tsx',
     'src/components/TrustNote.tsx',
+    'src/screens/HomeScreen.tsx',
+    'src/screens/InputScreen.tsx',
+    'src/screens/CompareScreen.tsx',
+    'src/screens/ScheduleScreen.tsx',
+    'src/screens/ReviewScreen.tsx',
   ];
 
-  it('uses named tree-shaken lucide-react imports with aria-hidden="true" and zero UI emojis in migrated components', () => {
-    const pictographRe = /[\u{1F300}-\u{1FAFF}\u{23F0}-\u{23F3}\u{2600}-\u{26FF}\u{2700}-\u{2712}\u{2715}-\u{27BF}\uFE0F▲▼]/u;
+  it('uses named tree-shaken lucide-react imports with aria-hidden="true" and zero UI emojis across components and screens', () => {
+    const pictographRe = /[\u{1F300}-\u{1FAFF}\u{2139}\u{21A9}\u{23F0}-\u{23F3}\u{2600}-\u{26FF}\u{2700}-\u{2712}\u{2715}-\u{27BF}\uFE0F▲▼]/u;
 
-    for (const rel of MIGRATED_COMPONENTS) {
+    for (const rel of MIGRATED_FILES) {
       const src = readSrc(rel);
-      expect(src, `${rel} still contains pictograph emoji or ▲/▼ glyph`).not.toMatch(pictographRe);
+      expect(src, `${rel} still contains pictograph emoji or ▲/▼/↩/ℹ glyph`).not.toMatch(pictographRe);
       expect(src, `${rel} must not barrel-import lucide-react`).not.toMatch(/import\s+\*\s+as\s+\w+\s+from\s+['"]lucide-react['"]/);
 
-      const importMatch = src.match(/import\s*\{([^}]+)\}\s*from\s*['"]lucide-react['"]/);
+      const importMatch = src.match(/import\s*\{([^}]*)\}\s*from\s*['"]lucide-react['"]/);
       if (!importMatch) continue;
 
       const iconNames = importMatch[1]
@@ -109,7 +114,7 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (4a Components)', () =>
         .filter(Boolean);
 
       for (const icon of iconNames) {
-        const tagRe = new RegExp(`<${icon}\\b[^>]*>`, 'g');
+        const tagRe = new RegExp(`<${icon}\\b(?:[^>"']|"[^"]*"|'[^']*')*>`, 'g');
         const tags = src.match(tagRe) || [];
         expect(tags.length, `${rel} imports unused icon ${icon}`).toBeGreaterThan(0);
         for (const tag of tags) {
@@ -119,7 +124,7 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (4a Components)', () =>
     }
   });
 
-  it('requires accessible names on icon-only buttons in components', () => {
+  it('requires accessible names on icon-only buttons and aria-expanded on accordions across components and screens', () => {
     const bottomNav = readSrc('src/components/BottomNav.tsx');
     expect((bottomNav.match(/aria-label="Close"/g) || []).length).toBe(3);
     expect(bottomNav).toContain('aria-label="Delete saved trip"');
@@ -134,5 +139,17 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (4a Components)', () =>
     const trustNote = readSrc('src/components/TrustNote.tsx');
     expect(trustNote).toContain('aria-expanded={expanded}');
     expect(trustNote).toContain('<ChevronDown');
+
+    const compare = readSrc('src/screens/CompareScreen.tsx');
+    expect(compare).toContain('aria-label="Close mathematical breakdown"');
+    expect(compare).toContain('aria-expanded={isExpanded}');
+
+    const schedule = readSrc('src/screens/ScheduleScreen.tsx');
+    expect(schedule).toContain('aria-label="Remove stop"');
+    expect(schedule).toContain('aria-label="Remove rest buffer"');
+    expect(schedule).toContain('aria-label="Close move activity dialog"');
+    expect((schedule.match(/aria-label="Close dialog"/g) || []).length).toBe(2);
+    expect(schedule).toContain('aria-expanded={isPitstopsOpen}');
+    expect(schedule).toContain('aria-expanded={isDelayScenarioOpen}');
   });
 });

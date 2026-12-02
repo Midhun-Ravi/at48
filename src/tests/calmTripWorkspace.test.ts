@@ -17,7 +17,7 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
     // Header structure
     expect(scheduleSrc).toContain('Step 3 · Trip Workspace');
     expect(scheduleSrc).toContain('What should we explore along the way?');
-    expect(scheduleSrc).toContain('Edit dates & limits ✎');
+    expect(scheduleSrc).toMatch(/<Pencil[^>]*\/>(?:(?!<\/Link>)[\s\S]){0,120}Edit dates & limits|Edit dates & limits(?:(?!<\/Link>)[\s\S]){0,120}<Pencil\b/);
     expect(scheduleSrc).toContain('formatReadableDateTime(currentInputs.departureDateTime)');
     expect(scheduleSrc).toContain('currentInputs.partySize');
   });
@@ -29,7 +29,7 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
     expect(scheduleSrc).toContain('sticky top-16 z-30');
     expect(scheduleSrc).toContain('Return Margin:');
     expect(scheduleSrc).toContain('Blocker Violation');
-    expect(scheduleSrc).toContain('🔄 Move Activity / Make Fit');
+    expect(scheduleSrc).toMatch(/leftIcon=\{<ArrowLeftRight\b(?:(?!<\/TactileButton>)[\s\S]){0,220}Move Activity \/ Make Fit|<ArrowLeftRight[^>]*\/>(?:(?!<\/(?:button|TactileButton)>)[\s\S]){0,120}Move Activity \/ Make Fit/);
     expect(scheduleSrc).toContain('Review & Share →');
   });
 

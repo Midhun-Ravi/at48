@@ -1,5 +1,23 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
+import {
+  Bookmark,
+  Calendar,
+  Car,
+  Check,
+  ChevronDown,
+  ClipboardCopy,
+  Coffee,
+  IndianRupee,
+  Info,
+  Lightbulb,
+  Link2,
+  Lock,
+  MapPin,
+  MessageCircle,
+  Sparkles,
+  TriangleAlert,
+} from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { UserConstraints } from '../types';
 import { getDestination } from '../data/destinations';
@@ -50,7 +68,9 @@ export default function ReviewScreen({ inputs }: Props) {
   if (parsedTrip && !parsedTrip.valid) {
     return (
       <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-verdict-blocker-border bg-verdict-blocker-bg p-6 text-center text-verdict-blocker">
-        <div className="text-3xl">⚠️</div>
+        <div className="flex justify-center">
+          <TriangleAlert className="h-8 w-8 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        </div>
         <h2 className="text-xl font-bold text-verdict-blocker">Trip Link Could Not Be Loaded</h2>
         <p className="text-sm text-verdict-blocker">{parsedTrip.error}</p>
         <p className="text-xs text-verdict-blocker">
@@ -296,7 +316,7 @@ export default function ReviewScreen({ inputs }: Props) {
       {isGuestView && (
         <div className="rounded-2xl border border-border bg-surface-peach p-4 text-xs leading-relaxed text-ink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-center gap-2.5">
-            <span className="text-xl">🚗</span>
+            <Car className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Trip Invitation from {organizerName || 'your organizer'}:</strong> Review the planned timeline below, then send your RSVP via WhatsApp.
             </span>
@@ -314,7 +334,7 @@ export default function ReviewScreen({ inputs }: Props) {
       {isNotRecommended && (
         <div className="rounded-2xl border-2 border-verdict-blocker-border bg-verdict-blocker-bg p-4 sm:p-5 text-verdict-blocker space-y-3 shadow-xs">
           <div className="flex items-center gap-2">
-            <span className="text-xl">⚠️</span>
+            <TriangleAlert className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <h2 className="text-sm sm:text-base font-extrabold text-verdict-blocker uppercase tracking-wide">
               Critical Schedule Blockers
             </h2>
@@ -337,7 +357,7 @@ export default function ReviewScreen({ inputs }: Props) {
             ))}
           </ul>
           <p className="text-xs leading-relaxed text-verdict-blocker pt-1 border-t border-verdict-blocker-border">
-            💡 Recommended action: Use <strong>← Edit Schedule</strong> above to adjust departure time, prune optional activities, or extend your return deadline.
+            <Lightbulb className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={1.75} aria-hidden="true" />Recommended action: Use <strong>← Edit Schedule</strong> above to adjust departure time, prune optional activities, or extend your return deadline.
           </p>
         </div>
       )}
@@ -482,20 +502,24 @@ export default function ReviewScreen({ inputs }: Props) {
             variant="primary"
             size="md"
             onClick={handleCopyTripLink}
+            leftIcon={<Link2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             className="w-full justify-center"
           >
-            <span>🔗</span>
-            <span>Share Trip (Copy Link)</span>
+            Share Trip (Copy Link)
           </TactileButton>
 
           <TactileButton
             variant="secondary"
             size="md"
             onClick={handleSaveTrip}
+            leftIcon={
+              savedSuccess
+                ? <Check className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                : <Bookmark className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            }
             className="w-full justify-center"
           >
-            <span>{savedSuccess ? '✓' : '💾'}</span>
-            <span>{savedSuccess ? 'Saved to My Trip!' : 'Save Trip (This Device)'}</span>
+            {savedSuccess ? 'Saved to My Trip!' : 'Save Trip (This Device)'}
           </TactileButton>
         </div>
 
@@ -506,21 +530,21 @@ export default function ReviewScreen({ inputs }: Props) {
             onClick={handleShareInviteWhatsApp}
             className="flex items-center justify-center gap-2 rounded-xl bg-whatsapp px-3.5 py-2.5 text-xs font-bold text-whatsapp-ink shadow-xs hover:bg-whatsapp-hover active:scale-[0.99] transition-all cursor-pointer"
           >
-            <span>💬</span> WhatsApp Invite
+            <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> WhatsApp Invite
           </button>
           <button
             type="button"
             onClick={handleCopySummary}
             className="flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-bold text-ink hover:bg-surface-peach shadow-xs active:scale-[0.99] transition-all cursor-pointer"
           >
-            <span>📋</span> Copy Text Summary
+            <ClipboardCopy className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Copy Text Summary
           </button>
           <button
             type="button"
             onClick={handleShareSummaryWhatsApp}
             className="flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-bold text-ink hover:bg-surface-peach shadow-xs active:scale-[0.99] transition-all cursor-pointer"
           >
-            <span>💬</span> WhatsApp Summary
+            <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> WhatsApp Summary
           </button>
         </div>
 
@@ -552,7 +576,7 @@ export default function ReviewScreen({ inputs }: Props) {
                   onClick={handleGuestRSVP}
                   className="flex items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 py-2.5 text-xs font-bold text-whatsapp-ink shadow-xs hover:bg-whatsapp-hover active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
                 >
-                  <span>💬</span> Join Trip & Send RSVP via WhatsApp
+                  <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Join Trip & Send RSVP via WhatsApp
                 </button>
               </div>
             </div>
@@ -563,7 +587,7 @@ export default function ReviewScreen({ inputs }: Props) {
               </p>
             )}
             <p className="text-xs leading-relaxed text-muted pt-1 border-t border-border">
-              ℹ️ WhatsApp opens with a prefilled RSVP message. Choose the appropriate recipient and tap Send to complete your response. Guest actions on this link never modify the organizer's original trip schedule.
+              <Info className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />WhatsApp opens with a prefilled RSVP message. Choose the appropriate recipient and tap Send to complete your response. Guest actions on this link never modify the organizer's original trip schedule.
             </p>
           </div>
         )}
@@ -583,7 +607,7 @@ export default function ReviewScreen({ inputs }: Props) {
       <details className="group rounded-2xl sm:rounded-3xl border border-border bg-white p-5 sm:p-6 shadow-sm">
         <summary className="flex items-center justify-between cursor-pointer select-none">
           <div className="flex items-center gap-2">
-            <span className="text-lg">🚗</span>
+            <Car className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <h2 className="text-base font-black text-ink">Vehicle Fleet & Cost Sharing</h2>
               <p className="text-xs text-muted">
@@ -595,7 +619,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-brand-strong">
               ₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}/person
             </span>
-            <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180 transition-transform duration-200 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
           </div>
         </summary>
         <div className="mt-4 space-y-3 pt-3 border-t border-border">
@@ -622,7 +646,7 @@ export default function ReviewScreen({ inputs }: Props) {
             </div>
           </div>
           <p className="text-xs text-muted leading-relaxed">
-            💡 Fuel and toll expenses are divided equally among all {activeInputs.partySize} travelers. Accommodation assumes twin sharing rooms. Personal dining and souvenir purchases are excluded.
+            <Lightbulb className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />Fuel and toll expenses are divided equally among all {activeInputs.partySize} travelers. Accommodation assumes twin sharing rooms. Personal dining and souvenir purchases are excluded.
           </p>
         </div>
       </details>
@@ -631,7 +655,7 @@ export default function ReviewScreen({ inputs }: Props) {
       <details className="group rounded-2xl sm:rounded-3xl border border-border bg-white p-5 sm:p-6 shadow-sm">
         <summary className="flex items-center justify-between cursor-pointer select-none">
           <div className="flex items-center gap-2">
-            <span className="text-lg">📅</span>
+            <Calendar className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <h2 className="text-base font-black text-ink">Day-by-Day Itinerary Review</h2>
               <p className="text-xs text-muted">
@@ -643,7 +667,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-ink">
               Verified Schedule
             </span>
-            <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180 transition-transform duration-200 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
           </div>
         </summary>
         <div className="mt-4 space-y-4 pt-3 border-t border-border">
@@ -693,7 +717,7 @@ export default function ReviewScreen({ inputs }: Props) {
       <details className="group rounded-2xl sm:rounded-3xl border border-border bg-white p-5 sm:p-6 shadow-sm">
         <summary className="flex items-center justify-between cursor-pointer select-none">
           <div className="flex items-center gap-2">
-            <span className="text-lg">📍</span>
+            <MapPin className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <h2 className="text-base font-black text-ink">Route & Planned Places</h2>
               <p className="text-xs text-muted">
@@ -701,7 +725,7 @@ export default function ReviewScreen({ inputs }: Props) {
               </p>
             </div>
           </div>
-          <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180 transition-transform duration-200 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
         </summary>
         <div className="mt-4 space-y-4 pt-3 border-t border-border">
           <div className="flex justify-end">
@@ -717,8 +741,8 @@ export default function ReviewScreen({ inputs }: Props) {
           {/* Selected Pitstop Highlight */}
           {selectedStops.length > 0 && (
             <div className="rounded-xl border border-border bg-surface-peach p-4 space-y-2 text-xs">
-              <span className="font-bold text-ink block uppercase tracking-wider text-xs">
-                ☕ Selected Highway Pitstops ({selectedStops.length})
+              <span className="flex items-center gap-1.5 font-bold text-ink uppercase tracking-wider text-xs">
+                <Coffee className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Selected Highway Pitstops ({selectedStops.length})
               </span>
               {selectedStops.map(stop => (
                 <div key={stop.id} className="flex gap-3 items-center pt-1 border-t border-border first:border-t-0">
@@ -779,8 +803,8 @@ export default function ReviewScreen({ inputs }: Props) {
                   key={ca.id}
                   className="flex items-center gap-3 rounded-xl border border-border bg-surface-peach p-2.5"
                 >
-                  <div className="h-10 w-10 rounded-lg bg-brand-strong text-white flex items-center justify-center text-base font-bold flex-shrink-0">
-                    ✨
+                  <div className="h-10 w-10 rounded-lg bg-brand-strong text-white flex items-center justify-center flex-shrink-0">
+                    <Sparkles className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <strong className="block text-ink truncate">{ca.name}</strong>
@@ -799,7 +823,7 @@ export default function ReviewScreen({ inputs }: Props) {
       <details className="group rounded-2xl sm:rounded-3xl border border-border bg-white p-5 sm:p-6 shadow-sm">
         <summary className="flex items-center justify-between cursor-pointer select-none">
           <div className="flex items-center gap-2">
-            <span className="text-lg">📋</span>
+            <ClipboardCopy className="h-5 w-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <h2 className="text-base font-black text-ink">Plain-Text Messaging Summary</h2>
               <p className="text-xs text-muted">
@@ -807,16 +831,17 @@ export default function ReviewScreen({ inputs }: Props) {
               </p>
             </div>
           </div>
-          <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180 transition-transform duration-200 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
         </summary>
         <div className="mt-4 space-y-3 pt-3 border-t border-border">
           <div className="flex justify-end">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex items-center min-h-[44px] min-w-[44px] -my-2 px-2 -mx-2 text-xs font-bold text-brand-strong hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] -my-2 px-2 -mx-2 text-xs font-bold text-brand-strong hover:underline cursor-pointer"
             >
-              Copy Full Text 📋
+              <span>Copy Full Text</span>
+              <ClipboardCopy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
           <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border bg-surface-peach p-4 text-xs text-ink font-mono leading-relaxed">
@@ -832,31 +857,31 @@ export default function ReviewScreen({ inputs }: Props) {
         </h3>
         <ul className="space-y-2 list-none">
           <li className="flex items-start gap-2">
-            <span className="text-base leading-none">🚗</span>
+            <Car className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>20% Driving Contingency:</strong> Highway travel times include a mandatory 20% traffic buffer above Google Maps / OSM baseline times. This is a deterministic planning assumption, not live GPS traffic.
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-base leading-none">💰</span>
+            <IndianRupee className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Transparent Estimated Costs:</strong> Cost per person assumes {activeInputs.partySize} {activeInputs.partySize === 1 ? 'traveler' : 'travelers'} sharing {fleet.vehicles} vehicle{fleet.vehicles > 1 ? 's' : ''} and {Math.ceil(activeInputs.partySize / 2)} twin-sharing hotel room{Math.ceil(activeInputs.partySize / 2) > 1 ? 's' : ''}. Personal meals, activities, and discretionary shopping are excluded.
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-base leading-none">🔒</span>
+            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Account-Free Device Storage:</strong> "Save Trip" saves your itinerary locally to this browser's <code>localStorage</code>. No account creation or cloud sync is involved. Clearing your browser data will delete it. To share across devices or with your crew, use the share link or WhatsApp invite.
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-base leading-none">📍</span>
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Reference Corridor:</strong> Calculations use MG Road, Bengaluru as the common origin and final arrival point. Actual travel time within Bengaluru city limits before hitting the highway corridor may vary.
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-base leading-none">🔗</span>
+            <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Shareable Link Fidelity:</strong> Shared trip links serialize your complete customized itinerary: departure/return dates, party size, budget, vehicle fleet, selected highway stops, reordered activities, moved days, custom visit times, and transfer allowances. Guests opening the link enter in read-only preview mode and can RSVP via WhatsApp without altering your saved itinerary.
             </span>

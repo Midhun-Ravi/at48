@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { User, Users } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { UserConstraints } from '../types';
 import { parseIST, getCalendarDaysCount } from '../engine/scheduler';
@@ -106,18 +107,20 @@ export default function InputScreen({ inputs, setInputs }: Props) {
               variant={isGroup ? 'primary' : 'secondary'}
               size="md"
               onClick={() => modify({ planningMode: 'group', partySize: inputs.partySize === 1 ? 2 : inputs.partySize })}
+              leftIcon={<Users className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
               className="w-full justify-center"
             >
-              👥 Group
+              Group
             </TactileButton>
 
             <TactileButton
               variant={!isGroup ? 'primary' : 'secondary'}
               size="md"
               onClick={() => modify({ planningMode: 'solo', partySize: 1 })}
+              leftIcon={<User className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
               className="w-full justify-center"
             >
-              🎒 Solo
+              Solo
             </TactileButton>
           </div>
         </div>

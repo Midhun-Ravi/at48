@@ -1,5 +1,6 @@
 import { useState, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { BookOpen, Camera, ChevronDown, CircleCheck, CircleX, Info, MapPin, TriangleAlert, X } from 'lucide-react';
 import type { UserConstraints, PacePreference } from '../types';
 import { formatDuration, formatReadableDateTime } from '../utils/formatters';
 import { getDestinationImage } from '../data/images';
@@ -194,8 +195,9 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   {/* Verified Photo Attribution */}
                   {img && (
                     <div className="absolute top-3 right-3">
-                      <span className="rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 text-xs font-medium text-white/90">
-                        📷 {img.author}
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 text-xs font-medium text-white/90">
+                        <Camera className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span>{img.author}</span>
                       </span>
                     </div>
                   )}
@@ -210,8 +212,9 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-white/90 line-clamp-1 mt-0.5">
-                      📍 {d.oneWayDistanceKm} km via {d.routeName}
+                    <p className="flex items-center gap-1 text-xs text-white/90 mt-0.5">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="truncate">{d.oneWayDistanceKm} km via {d.routeName}</span>
                     </p>
                   </div>
                 </div>
@@ -285,19 +288,25 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   <div className="rounded-xl bg-surface-peach/70 border border-border p-3 text-xs leading-relaxed text-ink">
                     {r.returnDeadlineMarginMinutes >= 60 ? (
                       <p>
-                        <strong className="text-verdict-comfortable">✓ On schedule:</strong> You arrive back in Bengaluru around{' '}
+                        <strong className="text-verdict-comfortable">
+                          <CircleCheck className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />On schedule:
+                        </strong> You arrive back in Bengaluru around{' '}
                         <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, comfortably ahead of your{' '}
                         <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> return deadline with traffic contingency included.
                       </p>
                     ) : r.returnDeadlineMarginMinutes >= 0 ? (
                       <p>
-                        <strong className="text-verdict-tight">⚠️ Narrow buffer:</strong> You arrive back around{' '}
+                        <strong className="text-verdict-tight">
+                          <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />Narrow buffer:
+                        </strong> You arrive back around{' '}
                         <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, leaving only{' '}
                         <strong>{formatDuration(r.returnDeadlineMarginMinutes)}</strong> before your deadline. Highway slowdowns risk cutting into return buffer.
                       </p>
                     ) : (
                       <p>
-                        <strong className="text-verdict-blocker">✕ Projected late:</strong> Expected return arrival is{' '}
+                        <strong className="text-verdict-blocker">
+                          <CircleX className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />Projected late:
+                        </strong> Expected return arrival is{' '}
                         <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, which exceeds your{' '}
                         <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> deadline by{' '}
                         <strong>{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}</strong>.
@@ -431,8 +440,9 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             <div className="flex items-center justify-between font-bold text-brand-strong">
                               <span>Trade-Off Impact of {adj > 0 ? `+${adj}m delay scenario` : `${adj}m shorter drive`}:</span>
                               {baseFeasibility.rating !== r.rating && (
-                                <span className="text-verdict-blocker font-extrabold">
-                                  ⚠️ Verdict shifts: {baseFeasibility.rating} → {r.rating}
+                                <span className="inline-flex items-center gap-1 text-verdict-blocker font-extrabold">
+                                  <TriangleAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                  <span>Verdict shifts: {baseFeasibility.rating} → {r.rating}</span>
                                 </span>
                               )}
                             </div>
@@ -476,7 +486,8 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       {/* Curfew Warning (if present) */}
                       {d.routeRestriction && (
                         <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-2.5 text-xs text-verdict-tight leading-relaxed">
-                          ⚠️ <strong>Night Curfew:</strong> {d.routeRestriction.name} ({d.routeRestriction.startTime}–{d.routeRestriction.endTime} closure). Transit through reserve must clear before 21:00.
+                          <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <strong>Night Curfew:</strong> {d.routeRestriction.name} ({d.routeRestriction.startTime}–{d.routeRestriction.endTime} closure). Transit through reserve must clear before 21:00.
                         </div>
                       )}
 
@@ -485,17 +496,19 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                         <button
                           type="button"
                           onClick={() => setWhyModalData({ dest: d, feasibility: r, baseFeasibility, adj })}
-                          className="text-xs font-bold text-muted hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
                         >
-                          Detailed Mathematical Breakdown ℹ️
+                          <span>Detailed Mathematical Breakdown</span>
+                          <Info className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setActiveGuideId(d.id)}
-                          className="text-xs font-bold text-ink hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-ink hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
                         >
-                          Explore Guide 📖
+                          <span>Explore Guide</span>
+                          <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         </button>
 
                         <TactileButton
@@ -522,7 +535,11 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   aria-expanded={isExpanded}
                 >
                   <span>{isExpanded ? 'Hide details' : 'Why this result? / Trip details'}</span>
-                  <span className={`text-xs transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>▼</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${isExpanded ? 'rotate-180' : ''}`}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
                 </button>
 
                 {/* Primary CTA: Explore This Trip */}
@@ -556,9 +573,10 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
               <button
                 type="button"
                 onClick={() => setWhyModalData(null)}
-                className="rounded-full h-8 w-8 flex items-center justify-center bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm cursor-pointer"
+                aria-label="Close mathematical breakdown"
+                className="rounded-full h-8 w-8 flex items-center justify-center bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm cursor-pointer shrink-0"
               >
-                ✕
+                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
 

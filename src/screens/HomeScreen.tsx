@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Mountain } from 'lucide-react';
 import { DESTINATIONS } from '../data/destinations';
 import { getDestinationImage } from '../data/images';
 import TrustNote from '../components/TrustNote';
@@ -123,7 +124,9 @@ export default function HomeScreen() {
                       }}
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-3xl">🏞️</div>
+                    <div className="flex h-full w-full items-center justify-center text-muted">
+                      <Mountain className="h-8 w-8 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    </div>
                   )}
                   <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
                   {img && (

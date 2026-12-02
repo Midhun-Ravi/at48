@@ -23,25 +23,30 @@ const OLD_CLASS_RE = new RegExp(
 
 function parseAndResolveTheme(cssPath) {
   const css = fs.readFileSync(cssPath, 'utf8');
-  const start = css.indexOf('@theme');
-  const open = css.indexOf('{', start);
-  let depth = 0;
-  let close = -1;
-  for (let i = open; i < css.length; i++) {
-    if (css[i] === '{') depth++;
-    else if (css[i] === '}' && --depth === 0) {
-      close = i;
-      break;
-    }
-  }
-  const body = css.slice(open + 1, close).replace(/\/\*[\s\S]*?\*\//g, '');
   const map = {};
-  for (const decl of body.split(';')) {
-    const idx = decl.indexOf(':');
-    if (idx === -1) continue;
-    const k = decl.slice(0, idx).trim();
-    const v = decl.slice(idx + 1).trim();
-    if (k.startsWith('--')) map[k] = v;
+  let searchFrom = 0;
+  while (true) {
+    const start = css.indexOf('@theme', searchFrom);
+    if (start === -1) break;
+    const open = css.indexOf('{', start);
+    let depth = 0;
+    let close = -1;
+    for (let i = open; i < css.length; i++) {
+      if (css[i] === '{') depth++;
+      else if (css[i] === '}' && --depth === 0) {
+        close = i;
+        break;
+      }
+    }
+    const body = css.slice(open + 1, close).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const decl of body.split(';')) {
+      const idx = decl.indexOf(':');
+      if (idx === -1) continue;
+      const k = decl.slice(0, idx).trim();
+      const v = decl.slice(idx + 1).trim();
+      if (k.startsWith('--')) map[k] = v;
+    }
+    searchFrom = close + 1;
   }
 
   const resolve = key => {

@@ -13,48 +13,58 @@ function readIndexCss(cssContent?: string): string {
  */
 export function parseThemeTokens(cssContent?: string): Record<string, string> {
   const css = readIndexCss(cssContent);
-  const themeStart = css.indexOf('@theme');
-  if (themeStart === -1) {
-    throw new Error('Could not find @theme block in src/index.css');
-  }
+  const tokens: Record<string, string> = {};
+  let searchFrom = 0;
+  let foundAny = false;
 
-  const openBrace = css.indexOf('{', themeStart);
-  if (openBrace === -1) {
-    throw new Error('Malformed @theme block in src/index.css');
-  }
+  while (true) {
+    const themeStart = css.indexOf('@theme', searchFrom);
+    if (themeStart === -1) break;
+    foundAny = true;
 
-  let depth = 0;
-  let closeBrace = -1;
-  for (let i = openBrace; i < css.length; i++) {
-    if (css[i] === '{') depth++;
-    else if (css[i] === '}') {
-      depth--;
-      if (depth === 0) {
-        closeBrace = i;
-        break;
+    const openBrace = css.indexOf('{', themeStart);
+    if (openBrace === -1) {
+      throw new Error('Malformed @theme block in src/index.css');
+    }
+
+    let depth = 0;
+    let closeBrace = -1;
+    for (let i = openBrace; i < css.length; i++) {
+      if (css[i] === '{') depth++;
+      else if (css[i] === '}') {
+        depth--;
+        if (depth === 0) {
+          closeBrace = i;
+          break;
+        }
       }
     }
-  }
 
-  if (closeBrace === -1) {
-    throw new Error('Unterminated @theme block in src/index.css');
-  }
-
-  const body = css
-    .slice(openBrace + 1, closeBrace)
-    .replace(/\/\*[\s\S]*?\*\//g, '');
-
-  const tokens: Record<string, string> = {};
-  for (const decl of body.split(';')) {
-    const trimmed = decl.trim();
-    if (!trimmed) continue;
-    const colonIdx = trimmed.indexOf(':');
-    if (colonIdx === -1) continue;
-    const name = trimmed.slice(0, colonIdx).trim();
-    const value = trimmed.slice(colonIdx + 1).trim();
-    if (name.startsWith('--')) {
-      tokens[name] = value;
+    if (closeBrace === -1) {
+      throw new Error('Unterminated @theme block in src/index.css');
     }
+
+    const body = css
+      .slice(openBrace + 1, closeBrace)
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+
+    for (const decl of body.split(';')) {
+      const trimmed = decl.trim();
+      if (!trimmed) continue;
+      const colonIdx = trimmed.indexOf(':');
+      if (colonIdx === -1) continue;
+      const name = trimmed.slice(0, colonIdx).trim();
+      const value = trimmed.slice(colonIdx + 1).trim();
+      if (name.startsWith('--')) {
+        tokens[name] = value;
+      }
+    }
+
+    searchFrom = closeBrace + 1;
+  }
+
+  if (!foundAny) {
+    throw new Error('Could not find @theme block in src/index.css');
   }
 
   return tokens;

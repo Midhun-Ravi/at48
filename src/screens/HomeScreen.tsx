@@ -97,7 +97,7 @@ export default function HomeScreen() {
           </div>
           <Link
             to="/compare"
-            className="text-sm font-bold text-brand-strong hover:text-brand-strong-hover hover:underline"
+            className="inline-flex items-center min-h-[44px] min-w-[44px] -my-2.5 px-1 -mx-1 text-sm font-bold text-brand-strong hover:text-brand-strong-hover hover:underline"
           >
             Compare All Four in Step 2 →
           </Link>

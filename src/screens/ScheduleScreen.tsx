@@ -1398,10 +1398,13 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               </div>
               <button
                 type="button"
+                aria-label="Close move activity dialog"
                 onClick={() => setIsMoveModalOpen(false)}
-                className="h-8 w-8 rounded-full bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center cursor-pointer"
+                className="group shrink-0 h-11 w-11 -m-1.5 flex items-center justify-center rounded-full cursor-pointer"
               >
-                ✕
+                <span className="h-8 w-8 rounded-full bg-surface-peach text-ink group-hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center transition-colors">
+                  ✕
+                </span>
               </button>
             </div>
 

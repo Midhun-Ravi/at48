@@ -69,7 +69,7 @@ export default function OriginPicker({
         <button
           type="button"
           onClick={handleUseCurrentLocation}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] -my-2 px-1.5 -mx-1.5 text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline cursor-pointer"
         >
           <span>🎯</span> Use current location
         </button>

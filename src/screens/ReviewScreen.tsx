@@ -285,7 +285,7 @@ export default function ReviewScreen({ inputs }: Props) {
 
           <Link
             to={editUrl}
-            className="text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline transition-colors"
+            className="inline-flex items-center min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline transition-colors"
           >
             ← Edit Schedule
           </Link>
@@ -815,7 +815,7 @@ export default function ReviewScreen({ inputs }: Props) {
             <button
               type="button"
               onClick={handleCopySummary}
-              className="text-xs font-bold text-brand-strong hover:underline cursor-pointer"
+              className="inline-flex items-center min-h-[44px] min-w-[44px] -my-2 px-2 -mx-2 text-xs font-bold text-brand-strong hover:underline cursor-pointer"
             >
               Copy Full Text 📋
             </button>

@@ -105,7 +105,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           </div>
           <Link
             to="/plan"
-            className="text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline transition-colors flex items-center gap-1"
+            className="inline-flex items-center gap-1 min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline transition-colors"
           >
             ← Edit dates & limits
           </Link>

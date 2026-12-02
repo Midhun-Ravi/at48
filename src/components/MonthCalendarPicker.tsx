@@ -358,19 +358,23 @@ export default function MonthCalendarPicker({
                   className="rounded-lg border border-border bg-surface-peach px-2 py-1 font-bold text-ink focus:border-brand-strong"
                 />
               </div>
-              <div className="flex gap-1 overflow-x-auto">
+              <div className="flex flex-wrap gap-1 pt-1">
                 {TIME_PRESETS_DEP.slice(0, 3).map(preset => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => handleDepTimeChange(preset)}
-                    className={`rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer ${
-                      currentDepTime === preset
-                        ? 'bg-brand-strong text-white'
-                        : 'bg-surface-peach text-ink border border-border hover:bg-surface-peach-strong/60'
-                    }`}
+                    className="group inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 cursor-pointer"
                   >
-                    {preset}
+                    <span
+                      className={`inline-flex items-center justify-center min-h-[24px] rounded px-2 py-0.5 text-xs font-bold transition-colors ${
+                        currentDepTime === preset
+                          ? 'bg-brand-strong text-white'
+                          : 'bg-surface-peach text-ink border border-border group-hover:bg-surface-peach-strong/60'
+                      }`}
+                    >
+                      {preset}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -401,19 +405,23 @@ export default function MonthCalendarPicker({
                   className="rounded-lg border border-border bg-surface-peach px-2 py-1 font-bold text-ink focus:border-brand-strong"
                 />
               </div>
-              <div className="flex gap-1 overflow-x-auto">
+              <div className="flex flex-wrap gap-1 pt-1">
                 {TIME_PRESETS_RET.slice(1, 4).map(preset => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => handleRetTimeChange(preset)}
-                    className={`rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer ${
-                      currentRetTime === preset
-                        ? 'bg-ink text-white'
-                        : 'bg-surface-peach text-ink border border-border hover:bg-surface-peach-strong/60'
-                    }`}
+                    className="group inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 cursor-pointer"
                   >
-                    {preset}
+                    <span
+                      className={`inline-flex items-center justify-center min-h-[24px] rounded px-2 py-0.5 text-xs font-bold transition-colors ${
+                        currentRetTime === preset
+                          ? 'bg-ink text-white'
+                          : 'bg-surface-peach text-ink border border-border group-hover:bg-surface-peach-strong/60'
+                      }`}
+                    >
+                      {preset}
+                    </span>
                   </button>
                 ))}
               </div>

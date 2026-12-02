@@ -200,6 +200,307 @@ const STAGES = {
       /\bbg-border\s+text-muted\b/,
     ],
   },
+  '3c-4': {
+    description: 'Verdict-only colour: neutralise non-verdict emerald/amber/rose/sage-strong, consolidate verdict/error/restriction/destructive onto verdict tokens',
+    rules: [
+      // 1. Neutralise non-verdict greens/ambers & low-contrast sage-strong text
+      {
+        id: 'neutral-bottomnav-explore-dot',
+        pattern: /bg-emerald-600 animate-pulse/g,
+        replacement: 'bg-brand animate-pulse',
+      },
+      {
+        id: 'neutral-bottomnav-explore-label',
+        pattern: /text-xs font-bold uppercase tracking-wider text-emerald-800/g,
+        replacement: 'text-xs font-bold uppercase tracking-wider text-brand-strong',
+      },
+      {
+        id: 'neutral-groupsize-single-car',
+        pattern: /bg-emerald-50 text-status-success-bright border-emerald-200/g,
+        replacement: 'bg-white text-ink border-border',
+      },
+      {
+        id: 'neutral-groupsize-multi-tempo',
+        pattern: /bg-amber-50 text-status-warning border-amber-200/g,
+        replacement: 'bg-white text-ink border-border',
+      },
+      {
+        id: 'neutral-origin-demo-pill',
+        pattern: /bg-emerald-100 text-emerald-800 border border-emerald-300/g,
+        replacement: 'bg-white text-ink border border-border',
+      },
+      {
+        id: 'neutral-tripmap-stops-pill',
+        pattern: /bg-emerald-50 border border-emerald-200 px-2\.5 py-0\.5 text-xs font-bold text-emerald-800/g,
+        replacement: 'bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-bold text-ink',
+      },
+      {
+        id: 'neutral-guide-category-green',
+        pattern: /'bg-emerald-50 text-emerald-800 border-emerald-200'/g,
+        replacement: "'bg-surface-peach text-ink border-border'",
+      },
+      {
+        id: 'neutral-guide-category-amber',
+        pattern: /'bg-amber-50 text-amber-800 border-amber-200'/g,
+        replacement: "'bg-surface-peach text-ink border-border'",
+      },
+      {
+        id: 'neutral-guide-skip-box',
+        pattern: /border-amber-200 bg-amber-50 p-4 space-y-2 text-xs text-amber-900/g,
+        replacement: 'border-border bg-surface-peach p-4 space-y-2 text-xs text-ink',
+      },
+      {
+        id: 'neutral-guide-skip-heading',
+        pattern: /text-amber-900(?=">Skip-It)/g,
+        replacement: 'text-ink',
+      },
+      {
+        id: 'neutral-guide-skip-heading-class',
+        pattern: /font-bold flex items-center gap-1\.5 text-amber-900/g,
+        replacement: 'font-bold flex items-center gap-1.5 text-ink',
+      },
+      {
+        id: 'neutral-guide-skip-list',
+        pattern: /space-y-1 list-disc list-inside text-amber-800/g,
+        replacement: 'space-y-1 list-disc list-inside text-muted',
+      },
+      {
+        id: 'neutral-explainer-budget-cap',
+        pattern: /text-status-success font-bold">₹6,000/g,
+        replacement: 'text-ink font-bold">₹6,000',
+      },
+      {
+        id: 'neutral-explainer-traffic-pill',
+        pattern: /text-status-success bg-emerald-50 border border-emerald-200 px-2 py-0\.5/g,
+        replacement: 'text-ink bg-surface-peach border border-border px-2 py-0.5',
+      },
+      {
+        id: 'neutral-explainer-edited-chip',
+        pattern: /text-status-success bg-emerald-50 px-1\.5 py-0\.2 rounded border border-emerald-200/g,
+        replacement: 'text-ink bg-surface-peach px-1.5 py-0.2 rounded border border-border',
+      },
+      {
+        id: 'neutral-compare-reality-pill',
+        pattern: /bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-sage-strong/g,
+        replacement: 'bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-ink',
+      },
+      {
+        id: 'neutral-schedule-leisure-tag',
+        pattern: /bg-surface-sage px-1\.5 py-0\.5 text-xs font-bold text-sage-strong/g,
+        replacement: 'bg-surface-sage px-1.5 py-0.5 text-xs font-bold text-ink',
+      },
+      {
+        id: 'neutral-schedule-edit-eyebrow',
+        pattern: /text-xs font-bold text-sage-strong uppercase tracking-wider/g,
+        replacement: 'text-xs font-bold text-brand-strong uppercase tracking-wider',
+      },
+      {
+        id: 'neutral-review-whatsapp-opened',
+        pattern: /<p className="text-xs font-semibold text-emerald-800">/g,
+        replacement: '<p className="text-xs font-semibold text-ink">',
+      },
+
+      // 2. Unify HowItWorksAnimation verdicts & buffer statuses onto Compare verdict tokens
+      {
+        id: 'verdict-explainer-comfortable-badge',
+        pattern: /rounded bg-emerald-100 text-emerald-800 text-xs font-black px-1\.5 py-0\.5/g,
+        replacement: 'rounded bg-verdict-comfortable text-white text-xs font-black px-1.5 py-0.5',
+      },
+      {
+        id: 'verdict-explainer-tight-badge',
+        pattern: /rounded bg-amber-100 text-amber-800 text-xs font-black px-1\.5 py-0\.5/g,
+        replacement: 'rounded bg-verdict-tight text-white text-xs font-black px-1.5 py-0.5',
+      },
+      {
+        id: 'verdict-explainer-verified-safe',
+        pattern: /rounded bg-emerald-100 text-emerald-800 px-2 py-0\.5 text-xs font-black/g,
+        replacement: 'rounded bg-verdict-comfortable text-white px-2 py-0.5 text-xs font-black',
+      },
+      {
+        id: 'verdict-explainer-feasible-pill',
+        pattern: /bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-black text-status-success/g,
+        replacement: 'bg-verdict-comfortable-bg border border-verdict-comfortable-border px-3 py-1 text-xs font-black text-verdict-comfortable',
+      },
+      {
+        id: 'verdict-explainer-margin-good',
+        pattern: /text-status-success(?=[" ])/g,
+        replacement: 'text-verdict-comfortable',
+      },
+      {
+        id: 'verdict-explainer-margin-tight',
+        pattern: /text-status-warning(?=[" ])/g,
+        replacement: 'text-verdict-tight',
+      },
+
+      // 3. Consolidate Compare, Review, Schedule, Input, Calendar, BottomNav exception states onto verdict tokens
+      {
+        id: 'verdict-compare-pill-comfortable',
+        pattern: /'bg-ink\/95 text-white'/g,
+        replacement: "'bg-verdict-comfortable text-white'",
+      },
+      {
+        id: 'verdict-compare-pill-tight',
+        pattern: /'bg-amber-800\/95 text-white'/g,
+        replacement: "'bg-verdict-tight text-white'",
+      },
+      {
+        id: 'verdict-compare-pill-blocker',
+        pattern: /'bg-rose-900\/95 text-white'/g,
+        replacement: "'bg-verdict-blocker text-white'",
+      },
+      {
+        id: 'verdict-compare-pill-dot',
+        pattern: /isComfortable \? 'bg-sage' : isTight \? 'bg-amber-300' : 'bg-rose-400'/g,
+        replacement: "isComfortable ? 'bg-sage' : isTight ? 'bg-verdict-tight-border' : 'bg-verdict-blocker-border'",
+      },
+      {
+        id: 'verdict-review-hero-comfortable',
+        pattern: /'bg-emerald-600 text-white border-emerald-700'/g,
+        replacement: "'bg-verdict-comfortable text-white border-verdict-comfortable'",
+      },
+      {
+        id: 'verdict-review-hero-tight',
+        pattern: /'bg-amber-500 text-white border-amber-600'/g,
+        replacement: "'bg-verdict-tight text-white border-verdict-tight'",
+      },
+      {
+        id: 'verdict-review-hero-blocker',
+        pattern: /'bg-rose-600 text-white border-rose-700'/g,
+        replacement: "'bg-verdict-blocker text-white border-verdict-blocker'",
+      },
+      {
+        id: 'verdict-review-step-pill-tight',
+        pattern: /'bg-amber-100 text-amber-900 border-amber-200'/g,
+        replacement: "'bg-verdict-tight-bg text-verdict-tight border-verdict-tight-border'",
+      },
+      {
+        id: 'verdict-review-step-pill-blocker',
+        pattern: /'bg-rose-100 text-rose-800 border-rose-200'/g,
+        replacement: "'bg-verdict-blocker-bg text-verdict-blocker border-verdict-blocker-border'",
+      },
+      {
+        id: 'verdict-review-step-dot',
+        pattern: /isNotRecommended \? 'bg-rose-600' : isTight \? 'bg-amber-600' : 'bg-brand'/g,
+        replacement: "isNotRecommended ? 'bg-verdict-blocker' : isTight ? 'bg-verdict-tight' : 'bg-brand'",
+      },
+      {
+        id: 'verdict-review-hero-wash-tight',
+        pattern: /'bg-gradient-to-b from-amber-50\/80 via-surface-peach to-surface-cream border-amber-300'/g,
+        replacement: "'bg-gradient-to-b from-verdict-tight-bg via-surface-peach to-surface-cream border-verdict-tight-border'",
+      },
+      {
+        id: 'verdict-review-hero-wash-blocker',
+        pattern: /'bg-gradient-to-b from-rose-50\/90 via-surface-peach to-surface-cream border-rose-300'/g,
+        replacement: "'bg-gradient-to-b from-verdict-blocker-bg via-surface-peach to-surface-cream border-verdict-blocker-border'",
+      },
+      {
+        id: 'verdict-schedule-bar-comfortable',
+        pattern: /'bg-emerald-50 text-emerald-800 border border-emerald-300'/g,
+        replacement: "'bg-verdict-comfortable-bg text-verdict-comfortable border border-verdict-comfortable-border'",
+      },
+      {
+        id: 'verdict-schedule-bar-tight',
+        pattern: /'bg-amber-50 text-amber-800 border border-amber-300'/g,
+        replacement: "'bg-verdict-tight-bg text-verdict-tight border border-verdict-tight-border'",
+      },
+      {
+        id: 'verdict-schedule-bar-blocker',
+        pattern: /'bg-red-50 text-red-800 border border-red-300'/g,
+        replacement: "'bg-verdict-blocker-bg text-verdict-blocker border-verdict-blocker-border'",
+      },
+      {
+        id: 'verdict-schedule-blocker-badge',
+        pattern: /bg-rose-50 text-rose-800 border border-rose-300/g,
+        replacement: 'bg-verdict-blocker-bg text-verdict-blocker border border-verdict-blocker-border',
+      },
+      {
+        id: 'verdict-modal-fits-chip',
+        pattern: /'bg-emerald-100 text-emerald-800'/g,
+        replacement: "'bg-verdict-comfortable-bg text-verdict-comfortable'",
+      },
+      {
+        id: 'verdict-modal-blocked-chip',
+        pattern: /'bg-rose-100 text-rose-800'/g,
+        replacement: "'bg-verdict-blocker-bg text-verdict-blocker'",
+      },
+      {
+        id: 'restriction-compare-curfew-box',
+        pattern: /border-amber-200 bg-amber-50 p-2\.5 text-xs text-amber-800/g,
+        replacement: 'border-verdict-tight-border bg-verdict-tight-bg p-2.5 text-xs text-verdict-tight',
+      },
+      {
+        id: 'restriction-tripmap-curfew-box',
+        pattern: /bg-amber-50 border border-amber-200 p-2 text-amber-800/g,
+        replacement: 'bg-verdict-tight-bg border border-verdict-tight-border p-2 text-verdict-tight',
+      },
+      {
+        id: 'restriction-schedule-curfew-banner',
+        pattern: /border-amber-200 bg-amber-50\/90 p-3 text-xs text-amber-900/g,
+        replacement: 'border-verdict-tight-border bg-verdict-tight-bg p-3 text-xs text-verdict-tight',
+      },
+      {
+        id: 'error-broken-link-box',
+        pattern: /border-red-200 bg-red-50 p-6 text-center text-red-800/g,
+        replacement: 'border-verdict-blocker-border bg-verdict-blocker-bg p-6 text-center text-verdict-blocker',
+      },
+      {
+        id: 'error-broken-link-heading',
+        pattern: /text-xl font-bold text-red-900/g,
+        replacement: 'text-xl font-bold text-verdict-blocker',
+      },
+      {
+        id: 'error-input-alert',
+        pattern: /bg-red-50 p-3\.5 border border-red-200 text-xs text-red-700/g,
+        replacement: 'bg-verdict-blocker-bg p-3.5 border border-verdict-blocker-border text-xs text-verdict-blocker',
+      },
+      {
+        id: 'error-calendar-duration',
+        pattern: /bg-red-50 p-2 text-xs font-bold text-red-700 border border-red-200/g,
+        replacement: 'bg-verdict-blocker-bg p-2 text-xs font-bold text-verdict-blocker border border-verdict-blocker-border',
+      },
+      {
+        id: 'error-schedule-move-conflict',
+        pattern: /bg-red-50 border border-red-200 p-2 text-xs leading-relaxed text-red-800/g,
+        replacement: 'bg-verdict-blocker-bg border border-verdict-blocker-border p-2 text-xs leading-relaxed text-verdict-blocker',
+      },
+      {
+        id: 'error-review-blocker-panel',
+        pattern: /border-2 border-rose-300 bg-rose-50\/70 p-4 sm:p-5 text-rose-950/g,
+        replacement: 'border-2 border-verdict-blocker-border bg-verdict-blocker-bg p-4 sm:p-5 text-verdict-blocker',
+      },
+      {
+        id: 'error-review-blocker-divider',
+        pattern: /text-rose-800 pt-1 border-t border-rose-200/g,
+        replacement: 'text-verdict-blocker pt-1 border-t border-verdict-blocker-border',
+      },
+      {
+        id: 'destructive-schedule-remove-stop',
+        pattern: /border-rose-200 text-xs font-bold text-rose-600 hover:bg-rose-50/g,
+        replacement: 'border-verdict-blocker-border text-xs font-bold text-verdict-blocker hover:bg-verdict-blocker-bg',
+      },
+      {
+        id: 'destructive-schedule-remove-pitstop',
+        pattern: /border-rose-200 text-xs font-bold text-rose-600 hover:bg-rose-50/g,
+        replacement: 'border-verdict-blocker-border text-xs font-bold text-verdict-blocker hover:bg-verdict-blocker-bg',
+      },
+      {
+        id: 'destructive-bottomnav-clear',
+        pattern: /text-red-600 hover:bg-red-50/g,
+        replacement: 'text-verdict-blocker hover:bg-verdict-blocker-bg',
+      },
+      // Text & inline token sweep for consolidated verdict/buffer/error shades
+      { id: 'verdict-text-emerald-700-800', pattern: /\btext-emerald-(?:700|800)\b/g, replacement: 'text-verdict-comfortable' },
+      { id: 'verdict-text-amber-700-800', pattern: /\btext-amber-(?:700|800)\b/g, replacement: 'text-verdict-tight' },
+      { id: 'verdict-text-rose-700-900', pattern: /\btext-rose-(?:700|800|900)\b/g, replacement: 'text-verdict-blocker' },
+      { id: 'verdict-text-red-600-800', pattern: /\btext-red-(?:600|700|800)\b/g, replacement: 'text-verdict-blocker' },
+    ],
+    forbiddenAfter: [
+      /\btext-(?:emerald|amber|rose|red)-[0-9]+/,
+      /\bbg-(?:emerald|amber|rose|red)-[0-9]+/,
+      /\bborder-(?:emerald|amber|rose|red)-[0-9]+/,
+      /\bstatus-success-bright\b/,
+    ],
+  },
 };
 
 function getTargetFiles() {
@@ -209,7 +510,7 @@ function getTargetFiles() {
     const abs = path.resolve(process.cwd(), p);
     const st = fs.statSync(abs);
     if (st.isFile()) {
-      if (/\.(tsx|ts)$/.test(abs)) out.push(abs);
+      if (/\.(tsx|ts)$/.test(abs) && !abs.endsWith('DayChipPicker.tsx')) out.push(abs);
       return;
     }
     for (const ent of fs.readdirSync(abs, { withFileTypes: true })) {

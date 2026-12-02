@@ -90,7 +90,7 @@ export default function OriginPicker({
               <div className="flex items-center gap-2">
                 <span className="text-base">📍</span>
                 <strong className="text-sm font-bold text-ink">Current Location (Bengaluru)</strong>
-                <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
+                <span className="rounded-full bg-white text-ink border border-border px-2 py-0.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
                   Verified GPS
                 </span>
               </div>

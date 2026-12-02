@@ -123,8 +123,8 @@ export default function BottomNav() {
             <div className="space-y-4">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="flex h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                  <span className="flex h-2 w-2 rounded-full bg-brand animate-pulse" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">
                     4 Verified & Schedulable Corridors
                   </span>
                 </div>
@@ -263,7 +263,7 @@ export default function BottomNav() {
                       <button
                         type="button"
                         onClick={() => handleDelete(trip.id)}
-                        className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-red-600 hover:bg-red-50 font-bold transition-colors cursor-pointer"
+                        className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-verdict-blocker hover:bg-verdict-blocker-bg font-bold transition-colors cursor-pointer"
                         title="Delete saved trip"
                       >
                         🗑️

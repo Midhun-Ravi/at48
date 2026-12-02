@@ -179,7 +179,7 @@ export default function TripMap({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold text-ink">Interactive Trip Route & Stops</h2>
-            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+            <span className="rounded-full bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-bold text-ink">
               Verified Pins
             </span>
             {routeState.status === 'success' && (
@@ -400,7 +400,7 @@ export default function TripMap({
       {(viewMode === 'list' || tileError) && (
         <div className="space-y-2 rounded-xl border border-border bg-surface-peach p-3 text-xs">
           {tileError && (
-            <div className="rounded-lg bg-amber-50 border border-amber-200 p-2 text-amber-800 mb-2">
+            <div className="rounded-lg bg-verdict-tight-bg border border-verdict-tight-border p-2 text-verdict-tight mb-2">
               ⚠️ Map tiles are currently unavailable offline. Showing verified coordinate stop list below:
             </div>
           )}

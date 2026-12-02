@@ -160,8 +160,8 @@ export default function InputScreen({ inputs, setInputs }: Props) {
 
         {/* Actionable date validation feedback */}
         {error && (
-          <div className="rounded-xl bg-red-50 p-3.5 border border-red-200 text-xs text-red-700 leading-relaxed" role="alert">
-            <span className="font-bold text-red-800">Notice:</span> {error}
+          <div className="rounded-xl bg-verdict-blocker-bg p-3.5 border border-verdict-blocker-border text-xs text-verdict-blocker leading-relaxed" role="alert">
+            <span className="font-bold text-verdict-blocker">Notice:</span> {error}
           </div>
         )}
 

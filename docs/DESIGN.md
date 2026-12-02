@@ -39,11 +39,10 @@
 | `--color-whatsapp-ink` | `#0B1F1A` | Dark ink text on WhatsApp CTAs (`8.64:1` on `#25D366`, `6.72:1` on `#20BA5A`) |
 
 > [!NOTE]
-> **Remaining Known Contrast Issues (Pending Commit 3c Screen Migration):**
-> - `--color-muted` (`#5E6F6A`) on `--color-surface-peach-strong` (`#F8E1D2`) = **4.22:1** and `--color-brand-strong` (`#B04D27`) on `#F8E1D2` = **4.24:1** (fixed in Commit 3c by moving pill/chip fills to `bg-surface-peach` and reserving `#F8E1D2` for non-text decoration)
-> - `--color-muted-legacy` (`#6B7C77`) and `--color-brand` (`#C65B32`) usages inside non-TactileButton components & screens (migrated in Commit 3c)
-> - `--color-status-success-bright` (`#0E8A50`) in `GroupSizePicker` (`4.18:1`, neutralised in Commit 3c)
-> - Resolved in Commit 3b: `--color-brand-strong` / `--color-brand-strong-hover` on `TactileButton`, `--color-status-warning` updated to `#92400E` (`7.09:1` white-on-fill, `6.84:1` on `verdict-tight-bg`), and `--color-whatsapp-ink` (`#0B1F1A`, `8.64:1`) on `ReviewScreen` WhatsApp CTAs.
+> **Phase 3 Contrast Gate Status:** `KNOWN_CONTRAST_ISSUES` is now **empty (`[]`)**.
+> - `3a`: Self-hosted U+20B9 Rupee WOFF2 (`1.21 kB`) + `latin` (`48.26 kB`) preloaded cleanly.
+> - `3b`: `--color-brand-strong` (`#B04D27`), `--color-brand-strong-hover` (`#973E1C`), `--color-whatsapp-ink` (`#0B1F1A`), `--color-status-warning` (`#92400E`), and global `:focus-visible` (`@theme static`).
+> - `3c-1` – `3c-4`: `--color-muted` (`#5E6F6A`), `bg-brand-strong` / `text-brand-strong`, `bg-surface-peach` + border pills, `text-ink` stats, verdict-only colours (`HowItWorksAnimation` unified onto `--color-verdict-*`), and removal of `--color-muted-legacy`, `--color-brand-hover-legacy`, and `--color-status-success-bright`.
 
 ---
 

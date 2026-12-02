@@ -423,7 +423,7 @@ export default function MonthCalendarPicker({
 
         {/* Validation indicator */}
         {!isOrderValid && (
-          <div className="rounded-lg bg-red-50 p-2 text-xs font-bold text-red-700 border border-red-200">
+          <div className="rounded-lg bg-verdict-blocker-bg p-2 text-xs font-bold text-verdict-blocker border border-verdict-blocker-border">
             ⚠️ Return date and time must be strictly after departure date and time in IST.
           </div>
         )}

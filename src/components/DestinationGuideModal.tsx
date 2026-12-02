@@ -92,9 +92,9 @@ export default function DestinationGuideModal({
               <span
                 className={`rounded-full px-2.5 py-0.5 text-xs font-bold border ${
                   guide.durationFitVerdict === 'ideal'
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    ? 'bg-surface-peach text-ink border-border'
                     : guide.durationFitVerdict === 'tight'
-                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    ? 'bg-surface-peach text-ink border-border'
                     : 'bg-stone-50 text-ink border-border'
                 }`}
               >
@@ -178,12 +178,12 @@ export default function DestinationGuideModal({
           )}
 
           {/* Practical Cautions */}
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-2 text-xs text-amber-900">
-            <h4 className="font-bold flex items-center gap-1.5 text-amber-900">
+          <div className="rounded-2xl border border-border bg-surface-peach p-4 space-y-2 text-xs text-ink">
+            <h4 className="font-bold flex items-center gap-1.5 text-ink">
               <span>⚠️</span>
               <span>Practical Road & Operating Cautions</span>
             </h4>
-            <ul className="space-y-1 list-disc list-inside text-amber-800">
+            <ul className="space-y-1 list-disc list-inside text-muted">
               {guide.practicalCautions.map((c, i) => (
                 <li key={i}>{c}</li>
               ))}

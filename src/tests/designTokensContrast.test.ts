@@ -85,14 +85,7 @@ const PASSING_TEXT_PAIRS: ContrastPair[] = [
  * Known sub-4.5:1 text pairs currently used in rendered components.
  * All entries here MUST be removed once fixed in Phase 3 (the test fails if any crosses >= 4.5:1).
  */
-const KNOWN_CONTRAST_ISSUES: Array<ContrastPair & { reason: string }> = [
-  {
-    label: 'status-success-bright (#0E8A50) on verdict-comfortable-bg (4.18:1)',
-    fg: '--color-status-success-bright',
-    bg: '--color-verdict-comfortable-bg',
-    reason: 'fixed in Commit 3c-4',
-  },
-];
+const KNOWN_CONTRAST_ISSUES: Array<ContrastPair & { reason: string }> = [];
 
 /**
  * Genuinely non-text tokens (borders, bevel depths, decorative sage hill fills, scenic gradient stops,
@@ -133,17 +126,7 @@ describe('Design System WCAG Contrast Gate', () => {
     }
   });
 
-  it('tracks all current sub-4.5:1 text pairs honestly in KNOWN_CONTRAST_ISSUES until Phase 3 fixes them', () => {
-    for (const issue of KNOWN_CONTRAST_ISSUES) {
-      const fg = resolveColor(issue.fg);
-      const bg = resolveColor(issue.bg);
-      const ratio = contrastRatio(fg, bg);
-
-      // Forces removal from KNOWN_CONTRAST_ISSUES once Phase 3 raises contrast >= 4.5:1
-      expect(
-        ratio,
-        `Known issue "${issue.label}" now meets AA (${ratio.toFixed(2)}:1) — move it to PASSING_TEXT_PAIRS.`
-      ).toBeLessThan(4.5);
-    }
+  it('has resolved every tracked KNOWN_CONTRAST_ISSUES entry (list is empty)', () => {
+    expect(KNOWN_CONTRAST_ISSUES).toEqual([]);
   });
 });

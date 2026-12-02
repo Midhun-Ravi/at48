@@ -5,6 +5,23 @@ import { describe, expect, it } from 'vitest';
 const TARGET_ROOTS = ['src/components', 'src/screens', 'src/App.tsx'];
 const EXCLUDED_FILES = new Set(['src/components/DayChipPicker.tsx']);
 
+/**
+ * Explicit structural patterns that mark a decorative `bg-brand` or `border-brand`/`ring-brand`
+ * usage in JSX className attributes (no file:line allowlisting).
+ */
+const DECORATIVE_BG_BRAND_MARKERS = [
+  // Size-limited indicator dots (`h-1.5 w-1.5 rounded-full` / `h-2 w-2 ... rounded-full`)
+  /(?=.*\brounded-full\b)(?=.*\b(?:h-1\.5\s+w-1\.5|h-2\s+w-2)\b)/,
+  // Horizontal progress bar fill (`h-full bg-brand rounded-full` or `h-2 rounded-full ... shadow-brand/40`)
+  /\bh-full\s+bg-brand\s+rounded-full\b/,
+  /(?=.*\bh-2\s+rounded-full\b)(?=.*\bshadow-brand\/40\b)/,
+];
+
+const DECORATIVE_BORDER_RING_MARKERS = [
+  // Only card/tile/container borders and active outline rings (must not be used for text colour)
+  /\b(?:border-brand(?:\/[0-9]+)?|hover:border-brand(?:\/[0-9]+)?|ring-brand)\b/,
+];
+
 function collectFiles(): string[] {
   const results: string[] = [];
   const walk = (rel: string) => {
@@ -24,22 +41,17 @@ function collectFiles(): string[] {
   return results;
 }
 
-const DECORATIVE_BG_BRAND_FILES = new Set([
-  'src/components/HowItWorksAnimation.tsx',
-  'src/components/ProgressBar.tsx',
-  'src/screens/CompareScreen.tsx',
-  'src/screens/HomeScreen.tsx',
-  'src/screens/InputScreen.tsx',
-  'src/screens/ReviewScreen.tsx',
-  'src/screens/ScheduleScreen.tsx',
-]);
-
-function isDecorativeBgBrandLine(line: string): boolean {
-  return (
-    /\b(?:h-1\.5\s+w-1\.5|h-2\s+w-2|h-full\s+bg-brand)\b/.test(line) ||
-    line.includes('shadow-brand/40') ||
-    line.includes("isNotRecommended ? 'bg-rose-600'")
-  );
+/** Extracts normalized single-line strings for every `className="..."` and `className={...}` attribute. */
+function extractClassExpressions(src: string): Array<{ line: number; expr: string }> {
+  const found: Array<{ line: number; expr: string }> = [];
+  const re = /className=(?:"([^"]*)"|'([^']*)'|\{(`[\s\S]*?`|[^}]+(?:\{[^}]*\}[^}]*)*)\})/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(src)) !== null) {
+    const raw = match[1] ?? match[2] ?? match[3] ?? '';
+    const line = src.slice(0, match.index).split(/\r?\n/).length;
+    found.push({ line, expr: raw.replace(/\s+/g, ' ').trim() });
+  }
+  return found;
 }
 
 describe('Phase 3 Contrast Token Guards', () => {
@@ -54,23 +66,51 @@ describe('Phase 3 Contrast Token Guards', () => {
     expect(violations, `Found legacy muted token in: ${violations.join(', ')}`).toEqual([]);
   });
 
-  it('forbids text-brand, hover:text-brand, bg-brand-hover-legacy, and non-decorative bg-brand outside explicit decorative allowlist', () => {
+  it('forbids text-brand, hover:text-brand, brand-hover-legacy, and non-decorative bg-brand / border-brand', () => {
     const textViolations: string[] = [];
     const bgViolations: string[] = [];
+    const borderViolations: string[] = [];
+
     for (const rel of collectFiles()) {
-      const lines = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8').split(/\r?\n/);
+      const src = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+      const lines = src.split(/\r?\n/);
       lines.forEach((line, idx) => {
         if (/\btext-brand(?![\w-])|\btext-brand\/|\bhover:text-brand(?![\w-])|\bbrand-hover-legacy\b/.test(line)) {
           textViolations.push(`${rel}:${idx + 1}: ${line.trim()}`);
         }
-        if (/(?:^|[\s"'`:])bg-brand(?![\w/-])/.test(line)) {
-          if (!DECORATIVE_BG_BRAND_FILES.has(rel) || !isDecorativeBgBrandLine(line)) {
-            bgViolations.push(`${rel}:${idx + 1}: ${line.trim()}`);
+      });
+
+      for (const { line, expr } of extractClassExpressions(src)) {
+        if (/(?:^|[\s"'`:])bg-brand(?![\w/-])/.test(expr)) {
+          const isDecorative = DECORATIVE_BG_BRAND_MARKERS.some(pattern => pattern.test(expr));
+          if (!isDecorative) {
+            bgViolations.push(`${rel}:${line}: ${expr}`);
           }
+        }
+        if (/\b(?:border-brand|ring-brand)\b/.test(expr)) {
+          const isBorderOrRing = DECORATIVE_BORDER_RING_MARKERS.some(pattern => pattern.test(expr));
+          if (!isBorderOrRing) {
+            borderViolations.push(`${rel}:${line}: ${expr}`);
+          }
+        }
+      }
+    }
+
+    expect(textViolations, `Found low-contrast brand text/hover utilities:\n${textViolations.join('\n')}`).toEqual([]);
+    expect(bgViolations, `Found non-decorative bg-brand outside dot/bar markers:\n${bgViolations.join('\n')}`).toEqual([]);
+    expect(borderViolations, `Found invalid border/ring brand token:\n${borderViolations.join('\n')}`).toEqual([]);
+  });
+
+  it('forbids raw emerald/amber/rose/red utilities in consumer UI (verdict tokens only)', () => {
+    const rawVerdictColors: string[] = [];
+    for (const rel of collectFiles()) {
+      const lines = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        if (/\b(?:text|bg|border)-(?:emerald|amber|rose|red)-[0-9]+/.test(line)) {
+          rawVerdictColors.push(`${rel}:${idx + 1}: ${line.trim()}`);
         }
       });
     }
-    expect(textViolations, `Found low-contrast brand text/hover utilities:\n${textViolations.join('\n')}`).toEqual([]);
-    expect(bgViolations, `Found non-decorative bg-brand outside allowlist:\n${bgViolations.join('\n')}`).toEqual([]);
+    expect(rawVerdictColors, `Found non-token emerald/amber/rose/red utilities:\n${rawVerdictColors.join('\n')}`).toEqual([]);
   });
 });

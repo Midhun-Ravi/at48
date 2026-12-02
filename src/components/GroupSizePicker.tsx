@@ -49,7 +49,7 @@ export default function GroupSizePicker({
       return {
         type: '1 Standard Car (Hatchback/Sedan)',
         badge: 'Single Car',
-        badgeColor: 'bg-emerald-50 text-status-success-bright border-emerald-200',
+        badgeColor: 'bg-white text-ink border-border',
         note: 'Fits up to 4 adults comfortably. Standard 1x fuel and toll calculations apply.',
         vehicleCount: 1,
       };
@@ -67,7 +67,7 @@ export default function GroupSizePicker({
     return {
       type: `${vehiclesNeeded} Vehicles (Multi-Car Convoy or Tempo Traveller)`,
       badge: `${vehiclesNeeded} Vehicles / Tempo`,
-      badgeColor: 'bg-amber-50 text-status-warning border-amber-200',
+      badgeColor: 'bg-white text-ink border-border',
       note: `For groups of ${size}, models ${vehiclesNeeded} vehicles or a 12/17-seater Tempo Traveller. Fuel and toll allowances scale accordingly.`,
       vehicleCount: vehiclesNeeded,
     };

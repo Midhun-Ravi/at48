@@ -313,7 +313,7 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
       <div className="rounded-xl bg-white p-3 border border-border space-y-2">
         <div className="flex justify-between gap-2 text-xs font-bold text-muted">
           <span>Party: 4 travelers (1 car)</span>
-          <span className="text-status-success font-bold">₹6,000 / person cap</span>
+          <span className="text-ink font-bold">₹6,000 / person cap</span>
         </div>
         <div className="h-2 w-full bg-border rounded-full overflow-hidden relative">
           <div
@@ -339,7 +339,7 @@ function Stage2Graphic() {
     <div className="space-y-3 font-sans">
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
         <span className="text-xs font-bold text-ink">Corridors Compared</span>
-        <span className="text-xs font-extrabold text-status-success bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+        <span className="text-xs font-extrabold text-ink bg-surface-peach border border-border px-2 py-0.5 rounded">
           +20% Traffic Buffer Included
         </span>
       </div>
@@ -348,7 +348,7 @@ function Stage2Graphic() {
       <div className="rounded-xl bg-white p-3 border border-border shadow-xs space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-black text-ink">Mysuru Heritage Corridor</span>
-          <span className="rounded bg-emerald-100 text-emerald-800 text-xs font-black px-1.5 py-0.5">
+          <span className="rounded bg-verdict-comfortable text-white text-xs font-black px-1.5 py-0.5">
             Comfortable
           </span>
         </div>
@@ -363,7 +363,7 @@ function Stage2Graphic() {
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Return Buffer</span>
-            <span className="text-xs font-black text-status-success">+2h 10m</span>
+            <span className="text-xs font-black text-verdict-comfortable">+2h 10m</span>
           </div>
         </div>
       </div>
@@ -372,7 +372,7 @@ function Stage2Graphic() {
       <div className="rounded-xl bg-white p-3 border border-border shadow-xs space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-black text-ink">Coorg Madikeri Highlands</span>
-          <span className="rounded bg-amber-100 text-amber-800 text-xs font-black px-1.5 py-0.5">
+          <span className="rounded bg-verdict-tight text-white text-xs font-black px-1.5 py-0.5">
             Tight Margin
           </span>
         </div>
@@ -387,7 +387,7 @@ function Stage2Graphic() {
           </div>
           <div className="rounded bg-surface-cream p-1.5 border border-border">
             <span className="text-muted block font-bold">Return Buffer</span>
-            <span className="text-xs font-black text-status-warning">+45m</span>
+            <span className="text-xs font-black text-verdict-tight">+45m</span>
           </div>
         </div>
       </div>
@@ -423,7 +423,7 @@ function Stage3Graphic() {
           <span className="h-2 w-2 rounded-full bg-sage-strong shrink-0" />
           <div className="flex-1 flex flex-wrap items-center justify-between gap-1">
             <span className="font-bold text-ink">Mysore Palace Visit</span>
-            <span className="text-xs font-bold text-status-success bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+            <span className="text-xs font-bold text-ink bg-surface-peach px-1.5 py-0.2 rounded border border-border">
               Edited (2h)
             </span>
           </div>
@@ -460,14 +460,14 @@ function Stage4Graphic() {
     <div className="space-y-3 font-sans">
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
         <span className="text-xs font-bold text-ink">Deterministic Feasibility Gate</span>
-        <span className="rounded bg-emerald-100 text-emerald-800 px-2 py-0.5 text-xs font-black">
+        <span className="rounded bg-verdict-comfortable text-white px-2 py-0.5 text-xs font-black">
           VERIFIED SAFE
         </span>
       </div>
 
       {/* Main Verdict Card */}
       <div className="rounded-2xl bg-white p-4 border border-border shadow-xs text-center space-y-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-black text-status-success">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-verdict-comfortable-bg border border-verdict-comfortable-border px-3 py-1 text-xs font-black text-verdict-comfortable">
           <span>✓</span>
           <span>Trip Feasible & Within Bounds</span>
         </div>
@@ -476,11 +476,11 @@ function Stage4Graphic() {
           <div className="rounded-xl bg-surface-cream p-2.5 border border-border">
             <span className="text-xs font-bold text-muted block">Projected Home</span>
             <span className="text-base font-black text-ink">19:45 IST</span>
-            <span className="text-xs text-status-success font-bold">Before 20:30 cut-off</span>
+            <span className="text-xs text-verdict-comfortable font-bold">Before 20:30 cut-off</span>
           </div>
           <div className="rounded-xl bg-surface-cream p-2.5 border border-border">
             <span className="text-xs font-bold text-muted block">Safety Margin</span>
-            <span className="text-base font-black text-status-success">+45 Minutes</span>
+            <span className="text-base font-black text-verdict-comfortable">+45 Minutes</span>
             <span className="text-xs text-muted">Spare buffer</span>
           </div>
         </div>
@@ -495,7 +495,7 @@ function Stage4Graphic() {
             <span className="text-xs text-muted">Bandipur NH 766 (Closed 21:00–06:00)</span>
           </div>
         </div>
-        <span className="text-xs font-black text-status-success">PASSED (17:40 ETA)</span>
+        <span className="text-xs font-black text-verdict-comfortable">PASSED (17:40 ETA)</span>
       </div>
     </div>
   );

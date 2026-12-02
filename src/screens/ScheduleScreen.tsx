@@ -59,11 +59,11 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
   // Defensive fallback: If URL parameters were provided but corrupted/invalid, render friendly error
   if (parsedTrip && !parsedTrip.valid) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-800">
+      <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-verdict-blocker-border bg-verdict-blocker-bg p-6 text-center text-verdict-blocker">
         <div className="text-3xl">⚠️</div>
-        <h2 className="text-xl font-bold text-red-900">Trip Link Could Not Be Loaded</h2>
-        <p className="text-sm text-red-700">{parsedTrip.error}</p>
-        <p className="text-xs text-red-600">
+        <h2 className="text-xl font-bold text-verdict-blocker">Trip Link Could Not Be Loaded</h2>
+        <p className="text-sm text-verdict-blocker">{parsedTrip.error}</p>
+        <p className="text-xs text-verdict-blocker">
           The link may be corrupted, truncated, or contains out-of-range travel dates.
         </p>
         <div className="pt-2">
@@ -604,10 +604,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider ${
                 isComfortable
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                  ? 'bg-verdict-comfortable-bg text-verdict-comfortable border border-verdict-comfortable-border'
                   : isTight
-                  ? 'bg-amber-50 text-amber-800 border border-amber-300'
-                  : 'bg-red-50 text-red-800 border border-red-300'
+                  ? 'bg-verdict-tight-bg text-verdict-tight border border-verdict-tight-border'
+                  : 'bg-verdict-blocker-bg text-verdict-blocker border-verdict-blocker-border'
               }`}
             >
               <span>{isComfortable ? '✓' : isTight ? '⚠️' : '✕'}</span>
@@ -620,10 +620,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               <strong
                 className={`font-black ${
                   r.returnDeadlineMarginMinutes >= 60
-                    ? 'text-emerald-700'
+                    ? 'text-verdict-comfortable'
                     : r.returnDeadlineMarginMinutes >= 0
-                    ? 'text-amber-700'
-                    : 'text-red-700'
+                    ? 'text-verdict-tight'
+                    : 'text-verdict-blocker'
                 }`}
               >
                 {r.returnDeadlineMarginMinutes >= 0
@@ -638,7 +638,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             </span>
 
             {hasBlocker && (
-              <span className="rounded-full bg-rose-50 text-rose-800 border border-rose-300 px-2.5 py-0.5 text-xs font-bold animate-pulse">
+              <span className="rounded-full bg-verdict-blocker-bg text-verdict-blocker border border-verdict-blocker-border px-2.5 py-0.5 text-xs font-bold animate-pulse">
                 {activeBlockers.length} Blocker Violation
               </span>
             )}
@@ -705,7 +705,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
       {/* Road & Operating Advisories Banner (if night curfew active) */}
       {dest.routeRestriction && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-900 flex items-start gap-2">
+        <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-3 text-xs text-verdict-tight flex items-start gap-2">
           <span className="text-sm">⚠️</span>
           <p className="leading-relaxed">
             <strong>Night Curfew in Effect:</strong> {dest.routeRestriction.name} gates close between {dest.routeRestriction.startTime} and {dest.routeRestriction.endTime}. Transit through the reserve must clear before 21:00.
@@ -893,7 +893,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                                     toggleActivity(entry.activityId!);
                                   }
                                 }}
-                                className="h-7 w-7 rounded-lg border border-rose-200 text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer"
+                                className="h-7 w-7 rounded-lg border border-verdict-blocker-border text-xs font-bold text-verdict-blocker hover:bg-verdict-blocker-bg transition-colors flex items-center justify-center cursor-pointer"
                                 title="Remove stop"
                               >
                                 ✕
@@ -964,7 +964,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                           <div>
                             <div className="flex items-center gap-2">
                               <h4 className="text-xs font-black text-ink">{entry.label}</h4>
-                              <span className="rounded-md bg-surface-sage px-1.5 py-0.5 text-xs font-bold text-sage-strong uppercase tracking-wider">
+                              <span className="rounded-md bg-surface-sage px-1.5 py-0.5 text-xs font-bold text-ink uppercase tracking-wider">
                                 {isEvening ? 'Evening Leisure' : 'Daytime Free Time'}
                               </span>
                             </div>
@@ -1010,7 +1010,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                           <button
                             type="button"
                             onClick={() => handleRemoveCustomActivity(entry.activityId!)}
-                            className="h-6 w-6 rounded-md border border-rose-200 text-xs font-bold text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                            className="h-6 w-6 rounded-md border border-verdict-blocker-border text-xs font-bold text-verdict-blocker hover:bg-verdict-blocker-bg flex items-center justify-center cursor-pointer"
                             title="Remove buffer"
                           >
                             ✕
@@ -1489,8 +1489,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     <span
                       className={`rounded-md px-2 py-0.5 text-xs font-black ${
                         movePreview.isValid
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-rose-100 text-rose-800'
+                          ? 'bg-verdict-comfortable-bg text-verdict-comfortable'
+                          : 'bg-verdict-blocker-bg text-verdict-blocker'
                       }`}
                     >
                       {movePreview.resolutionLabel}
@@ -1516,7 +1516,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </div>
 
                   {(movePreview.validationError || movePreview.deltas.newConflicts.length > 0) && (
-                    <div className="rounded-lg bg-red-50 border border-red-200 p-2 text-xs leading-relaxed text-red-800 space-y-0.5">
+                    <div className="rounded-lg bg-verdict-blocker-bg border border-verdict-blocker-border p-2 text-xs leading-relaxed text-verdict-blocker space-y-0.5">
                       {movePreview.validationError && <div>• {movePreview.validationError}</div>}
                       {movePreview.deltas.newConflicts.map((c, idx) => (
                         <div key={idx}>• {c}</div>
@@ -1554,7 +1554,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
           <div className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
-                <span className="text-xs font-bold text-sage-strong uppercase tracking-wider">
+                <span className="text-xs font-bold text-brand-strong uppercase tracking-wider">
                   {editorMode === 'edit_visit' ? 'Edit Scheduled Stop' : 'Use Free Time Window'}
                 </span>
                 <h3 className="text-lg sm:text-xl font-black text-ink">
@@ -1701,8 +1701,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     <span
                       className={`rounded px-1.5 py-0.2 font-black ${
                         visitSchedulingPreview.isValid
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-rose-100 text-rose-800'
+                          ? 'bg-verdict-comfortable-bg text-verdict-comfortable'
+                          : 'bg-verdict-blocker-bg text-verdict-blocker'
                       }`}
                     >
                       {visitSchedulingPreview.isValid ? 'Fits Schedule' : 'Schedule Conflict'}
@@ -1715,7 +1715,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     </strong>
                   </div>
                   {visitSchedulingPreview.validationError && (
-                    <div className="text-red-700 font-medium">
+                    <div className="text-verdict-blocker font-medium">
                       • {visitSchedulingPreview.validationError}
                     </div>
                   )}

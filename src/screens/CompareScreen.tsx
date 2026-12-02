@@ -122,7 +122,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
             Ranked by return deadline safety margin, usable daylight leisure, and route curfews.
           </p>
         </div>
-        <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-sage-strong">
+        <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-ink">
           ✓ Deterministic Reality Check
         </span>
       </div>
@@ -176,15 +176,15 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-sm backdrop-blur-md ${
                         isComfortable
-                          ? 'bg-ink/95 text-white'
+                          ? 'bg-verdict-comfortable text-white'
                           : isTight
-                          ? 'bg-amber-800/95 text-white'
-                          : 'bg-rose-900/95 text-white'
+                          ? 'bg-verdict-tight text-white'
+                          : 'bg-verdict-blocker text-white'
                       }`}
                     >
                       <span
                         className={`h-2 w-2 rounded-full ${
-                          isComfortable ? 'bg-sage' : isTight ? 'bg-amber-300' : 'bg-rose-400'
+                          isComfortable ? 'bg-sage' : isTight ? 'bg-verdict-tight-border' : 'bg-verdict-blocker-border'
                         }`}
                       />
                       <span>{isComfortable ? 'Comfortable' : isTight ? 'Tight Schedule' : 'Not Recommended'}</span>
@@ -261,10 +261,10 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       <div
                         className={`text-base sm:text-lg font-black ${
                           r.returnDeadlineMarginMinutes >= 60
-                            ? 'text-emerald-700'
+                            ? 'text-verdict-comfortable'
                             : r.returnDeadlineMarginMinutes >= 0
-                            ? 'text-amber-700'
-                            : 'text-rose-700'
+                            ? 'text-verdict-tight'
+                            : 'text-verdict-blocker'
                         }`}
                       >
                         {r.returnDeadlineMarginMinutes >= 0
@@ -285,19 +285,19 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   <div className="rounded-xl bg-surface-peach/70 border border-border p-3 text-xs leading-relaxed text-ink">
                     {r.returnDeadlineMarginMinutes >= 60 ? (
                       <p>
-                        <strong className="text-emerald-800">✓ On schedule:</strong> You arrive back in Bengaluru around{' '}
+                        <strong className="text-verdict-comfortable">✓ On schedule:</strong> You arrive back in Bengaluru around{' '}
                         <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, comfortably ahead of your{' '}
                         <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> return deadline with traffic contingency included.
                       </p>
                     ) : r.returnDeadlineMarginMinutes >= 0 ? (
                       <p>
-                        <strong className="text-amber-800">⚠️ Narrow buffer:</strong> You arrive back around{' '}
+                        <strong className="text-verdict-tight">⚠️ Narrow buffer:</strong> You arrive back around{' '}
                         <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, leaving only{' '}
                         <strong>{formatDuration(r.returnDeadlineMarginMinutes)}</strong> before your deadline. Highway slowdowns risk cutting into return buffer.
                       </p>
                     ) : (
                       <p>
-                        <strong className="text-rose-800">✕ Projected late:</strong> Expected return arrival is{' '}
+                        <strong className="text-verdict-blocker">✕ Projected late:</strong> Expected return arrival is{' '}
                         <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, which exceeds your{' '}
                         <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> deadline by{' '}
                         <strong>{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}</strong>.
@@ -315,10 +315,10 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                           <span
                             className={`font-black ${
                               r.returnDeadlineMarginMinutes >= 60
-                                ? 'text-emerald-700'
+                                ? 'text-verdict-comfortable'
                                 : r.returnDeadlineMarginMinutes >= 0
-                                ? 'text-amber-700'
-                                : 'text-rose-700'
+                                ? 'text-verdict-tight'
+                                : 'text-verdict-blocker'
                             }`}
                           >
                             {r.returnDeadlineMarginMinutes >= 0
@@ -431,7 +431,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             <div className="flex items-center justify-between font-bold text-brand-strong">
                               <span>Trade-Off Impact of {adj > 0 ? `+${adj}m delay scenario` : `${adj}m shorter drive`}:</span>
                               {baseFeasibility.rating !== r.rating && (
-                                <span className="text-red-700 font-extrabold">
+                                <span className="text-verdict-blocker font-extrabold">
                                   ⚠️ Verdict shifts: {baseFeasibility.rating} → {r.rating}
                                 </span>
                               )}
@@ -455,10 +455,10 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                                 <span
                                   className={`font-extrabold ${
                                     r.returnDeadlineMarginMinutes >= 60
-                                      ? 'text-emerald-700'
+                                      ? 'text-verdict-comfortable'
                                       : r.returnDeadlineMarginMinutes >= 0
-                                      ? 'text-amber-700'
-                                      : 'text-red-700'
+                                      ? 'text-verdict-tight'
+                                      : 'text-verdict-blocker'
                                   }`}
                                 >
                                   {formatDuration(baseFeasibility.returnDeadlineMarginMinutes, true)} → {formatDuration(r.returnDeadlineMarginMinutes, true)}
@@ -475,7 +475,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                       {/* Curfew Warning (if present) */}
                       {d.routeRestriction && (
-                        <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800 leading-relaxed">
+                        <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-2.5 text-xs text-verdict-tight leading-relaxed">
                           ⚠️ <strong>Night Curfew:</strong> {d.routeRestriction.name} ({d.routeRestriction.startTime}–{d.routeRestriction.endTime} closure). Transit through reserve must clear before 21:00.
                         </div>
                       )}
@@ -622,10 +622,10 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   <span
                     className={`font-black ${
                       whyModalData.feasibility.returnDeadlineMarginMinutes >= 60
-                        ? 'text-emerald-700'
+                        ? 'text-verdict-comfortable'
                         : whyModalData.feasibility.returnDeadlineMarginMinutes >= 0
-                        ? 'text-amber-700'
-                        : 'text-rose-700'
+                        ? 'text-verdict-tight'
+                        : 'text-verdict-blocker'
                     }`}
                   >
                     {whyModalData.feasibility.returnDeadlineMarginMinutes >= 0

@@ -49,11 +49,11 @@ export default function ReviewScreen({ inputs }: Props) {
   // Defensive fallback if invalid or corrupted URL parameters
   if (parsedTrip && !parsedTrip.valid) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-800">
+      <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-verdict-blocker-border bg-verdict-blocker-bg p-6 text-center text-verdict-blocker">
         <div className="text-3xl">⚠️</div>
-        <h2 className="text-xl font-bold text-red-900">Trip Link Could Not Be Loaded</h2>
-        <p className="text-sm text-red-700">{parsedTrip.error}</p>
-        <p className="text-xs text-red-600">
+        <h2 className="text-xl font-bold text-verdict-blocker">Trip Link Could Not Be Loaded</h2>
+        <p className="text-sm text-verdict-blocker">{parsedTrip.error}</p>
+        <p className="text-xs text-verdict-blocker">
           The link may be corrupted, truncated, or contains out-of-range travel dates.
         </p>
         <div className="pt-2">
@@ -238,9 +238,9 @@ export default function ReviewScreen({ inputs }: Props) {
       <div
         className={`relative overflow-hidden rounded-2xl sm:rounded-3xl border p-4 sm:p-6 transition-all ${
           isNotRecommended
-            ? 'bg-gradient-to-b from-rose-50/90 via-surface-peach to-surface-cream border-rose-300'
+            ? 'bg-gradient-to-b from-verdict-blocker-bg via-surface-peach to-surface-cream border-verdict-blocker-border'
             : isTight
-            ? 'bg-gradient-to-b from-amber-50/80 via-surface-peach to-surface-cream border-amber-300'
+            ? 'bg-gradient-to-b from-verdict-tight-bg via-surface-peach to-surface-cream border-verdict-tight-border'
             : 'bg-gradient-to-b from-surface-peach-strong/50 via-surface-peach to-surface-cream border-border'
         }`}
       >
@@ -250,15 +250,15 @@ export default function ReviewScreen({ inputs }: Props) {
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border shadow-2xs ${
                 isNotRecommended
-                  ? 'bg-rose-100 text-rose-800 border-rose-200'
+                  ? 'bg-verdict-blocker-bg text-verdict-blocker border-verdict-blocker-border'
                   : isTight
-                  ? 'bg-amber-100 text-amber-900 border-amber-200'
+                  ? 'bg-verdict-tight-bg text-verdict-tight border-verdict-tight-border'
                   : 'bg-white text-brand-strong border-border'
               }`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  isNotRecommended ? 'bg-rose-600' : isTight ? 'bg-amber-600' : 'bg-brand'
+                  isNotRecommended ? 'bg-verdict-blocker' : isTight ? 'bg-verdict-tight' : 'bg-brand'
                 }`}
               />
               {isNotRecommended
@@ -312,14 +312,14 @@ export default function ReviewScreen({ inputs }: Props) {
 
       {/* Prominent Blocker Alert Box (if Not Recommended or violations exist) */}
       {isNotRecommended && (
-        <div className="rounded-2xl border-2 border-rose-300 bg-rose-50/70 p-4 sm:p-5 text-rose-950 space-y-3 shadow-xs">
+        <div className="rounded-2xl border-2 border-verdict-blocker-border bg-verdict-blocker-bg p-4 sm:p-5 text-verdict-blocker space-y-3 shadow-xs">
           <div className="flex items-center gap-2">
             <span className="text-xl">⚠️</span>
-            <h2 className="text-sm sm:text-base font-extrabold text-rose-900 uppercase tracking-wide">
+            <h2 className="text-sm sm:text-base font-extrabold text-verdict-blocker uppercase tracking-wide">
               Critical Schedule Blockers
             </h2>
           </div>
-          <ul className="space-y-1.5 text-xs leading-relaxed text-rose-900 list-disc list-inside">
+          <ul className="space-y-1.5 text-xs leading-relaxed text-verdict-blocker list-disc list-inside">
             {r.returnDeadlineMarginMinutes < 0 && (
               <li>
                 <strong>Missed Return Deadline:</strong> Projected home arrival is {formatReadableDateTime(r.homeArrivalTime)}, which is <strong>{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} after your deadline</strong> ({formatReadableDateTime(activeInputs.returnDeadlineDateTime)}).
@@ -336,7 +336,7 @@ export default function ReviewScreen({ inputs }: Props) {
               </li>
             ))}
           </ul>
-          <p className="text-xs leading-relaxed text-rose-800 pt-1 border-t border-rose-200">
+          <p className="text-xs leading-relaxed text-verdict-blocker pt-1 border-t border-verdict-blocker-border">
             💡 Recommended action: Use <strong>← Edit Schedule</strong> above to adjust departure time, prune optional activities, or extend your return deadline.
           </p>
         </div>
@@ -373,10 +373,10 @@ export default function ReviewScreen({ inputs }: Props) {
               <span
                 className={`rounded-xl px-3 py-1 text-xs font-extrabold uppercase tracking-wide border shadow-xs ${
                   r.rating === 'Not Recommended'
-                    ? 'bg-rose-600 text-white border-rose-700'
+                    ? 'bg-verdict-blocker text-white border-verdict-blocker'
                     : r.rating === 'Tight'
-                    ? 'bg-amber-500 text-white border-amber-600'
-                    : 'bg-emerald-600 text-white border-emerald-700'
+                    ? 'bg-verdict-tight text-white border-verdict-tight'
+                    : 'bg-verdict-comfortable text-white border-verdict-comfortable'
                 }`}
               >
                 {r.rating === 'Tight' ? 'Tight Schedule' : r.rating}
@@ -442,7 +442,7 @@ export default function ReviewScreen({ inputs }: Props) {
             </span>
             <strong
               className={`mt-1 block text-lg sm:text-xl font-black ${
-                r.returnDeadlineMarginMinutes < 0 ? 'text-rose-700' : 'text-emerald-700'
+                r.returnDeadlineMarginMinutes < 0 ? 'text-verdict-blocker' : 'text-verdict-comfortable'
               }`}
             >
               {formatDuration(r.returnDeadlineMarginMinutes, true)}
@@ -556,9 +556,9 @@ export default function ReviewScreen({ inputs }: Props) {
                 </button>
               </div>
             </div>
-            {guestError && <p className="text-xs font-semibold text-rose-700">{guestError}</p>}
+            {guestError && <p className="text-xs font-semibold text-verdict-blocker">{guestError}</p>}
             {whatsappOpened && (
-              <p className="text-xs font-semibold text-emerald-800">
+              <p className="text-xs font-semibold text-ink">
                 ✓ WhatsApp opened. Send the message there to complete your RSVP.
               </p>
             )}
@@ -640,7 +640,7 @@ export default function ReviewScreen({ inputs }: Props) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-sage-strong">
+            <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-ink">
               Verified Schedule
             </span>
             <span className="text-muted group-open:rotate-180 transition-transform">▼</span>

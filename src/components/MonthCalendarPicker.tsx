@@ -16,7 +16,7 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-function formatCalendarDayAriaLabel(
+export function formatCalendarDayAriaLabel(
   dateStr: string,
   dayNumber: number,
   isDeparture: boolean,

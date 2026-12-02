@@ -30,7 +30,7 @@ export default function HomeScreen() {
           </h1>
 
           {/* Center-aligned explanatory text */}
-          <p className="text-base sm:text-lg text-muted leading-relaxed max-w-2xl mx-auto px-1">
+          <p className="text-base sm:text-lg text-ink leading-relaxed max-w-2xl mx-auto px-1">
             Set your departure time and firm return deadline in Indian Standard Time (IST). @48 models your real highway driving,
             mandatory 20% traffic buffers, landmark operating hours, and return margin deterministically—before you start the car.
           </p>
@@ -66,7 +66,7 @@ export default function HomeScreen() {
           </div>
 
           {/* Trust badges */}
-          <div className="pt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-muted">
+          <div className="pt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-ink">
             <span className="font-bold text-ink">✓ 100% Free & Account-Free</span>
             <span>•</span>
             <span className="font-bold text-ink">✓ 20% Highway Contingency Buffers</span>
@@ -125,6 +125,7 @@ export default function HomeScreen() {
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-3xl">🏞️</div>
                   )}
+                  <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
                   {img && (
                     <div className="absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white/90 backdrop-blur-sm pointer-events-none">
                       {img.license}

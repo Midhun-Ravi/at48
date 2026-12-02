@@ -10,7 +10,7 @@ export default function ScenicBackground({
   if (variant === 'compact') {
     return (
       <div
-        className={`pointer-events-none absolute inset-0 overflow-hidden opacity-40 ${className}`}
+        className={`pointer-events-none absolute inset-0 overflow-hidden opacity-25 ${className}`}
         aria-hidden="true"
       >
         <svg
@@ -38,7 +38,7 @@ export default function ScenicBackground({
 
   return (
     <div
-      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden opacity-65 ${className}`}
       aria-hidden="true"
     >
       <svg

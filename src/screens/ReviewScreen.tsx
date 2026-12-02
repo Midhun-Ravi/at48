@@ -354,7 +354,7 @@ export default function ReviewScreen({ inputs }: Props) {
               className="h-full w-full object-cover"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
+          <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
           <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-end justify-between gap-2 text-white">
             <div>
               <div className="flex flex-wrap items-center gap-2">

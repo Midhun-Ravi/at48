@@ -17,12 +17,12 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const scenicSrc = readSrc('components/scenic/ScenicBackground.tsx');
     const tactileSrc = readSrc('components/ui/TactileButton.tsx');
 
-    // Warm palette tokens in CSS (checked via resolved values so aliases remain future-proof)
-    expect(resolveThemeToken('--color-warm-bg', css)).toBe('#FFF7F0');
-    expect(resolveThemeToken('--color-warm-peach', css)).toBe('#F8E1D2');
-    expect(resolveThemeToken('--color-warm-terracotta', css)).toBe('#C65B32');
-    expect(resolveThemeToken('--color-warm-forest', css)).toBe('#344F48');
-    expect(resolveThemeToken('--color-warm-sage', css)).toBe('#A3B5A4');
+    // Semantic warm palette tokens in CSS
+    expect(resolveThemeToken('--color-surface-cream', css)).toBe('#FFF7F0');
+    expect(resolveThemeToken('--color-surface-peach-strong', css)).toBe('#F8E1D2');
+    expect(resolveThemeToken('--color-brand', css)).toBe('#C65B32');
+    expect(resolveThemeToken('--color-ink', css)).toBe('#344F48');
+    expect(resolveThemeToken('--color-sage', css)).toBe('#A3B5A4');
     expect(css).toContain('background-color: var(--color-surface-cream)');
     expect(css).toContain('color: var(--color-ink)');
 

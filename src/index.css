@@ -92,22 +92,17 @@
   --color-whatsapp: #25D366;
   --color-whatsapp-hover: #20BA5A;
   --color-whatsapp-ink: #0B1F1A;        /* 8.64:1 on #25D366, 6.72:1 on #20BA5A */
+}
 
-  /* Legacy --color-warm-* Aliases (removed in Commit 3c/Phase 5) */
-  --color-warm-bg: var(--color-surface-cream);
-  --color-warm-card: var(--color-surface-card);
-  --color-warm-card-subtle: var(--color-surface-peach);
-  --color-warm-text: var(--color-ink);
-  --color-warm-muted: var(--color-muted);
-  --color-warm-terracotta: var(--color-brand);
-  --color-warm-terracotta-hover: var(--color-brand-strong-hover);
-  --color-warm-peach: var(--color-surface-peach-strong);
-  --color-warm-peach-border: var(--color-border);
-  --color-warm-forest: var(--color-ink);
-  --color-warm-forest-hover: var(--color-ink-hover);
-  --color-warm-sage: var(--color-sage);
-  --color-warm-sage-dark: var(--color-sage-strong);
-  --color-warm-border: var(--color-border);
+/* Shared photo-card bottom scrim for crisp white overlay typography (>= 3.5:1 worst-pixel) */
+@utility photo-card-scrim {
+  background-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.72) 45%,
+    rgba(0, 0, 0, 0.24) 76%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
 }
 
 :root {

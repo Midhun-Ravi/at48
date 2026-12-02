@@ -169,7 +169,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       className="h-full w-full object-cover group-hover:scale-102 transition-transform duration-500 ease-out"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
+                  <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
 
                   {/* Grounded Feasibility Verdict Pill */}
                   <div className="absolute top-3 left-3">

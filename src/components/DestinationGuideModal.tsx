@@ -41,7 +41,7 @@ export default function DestinationGuideModal({
               🏞️
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
 
           {/* Close Button */}
           <button

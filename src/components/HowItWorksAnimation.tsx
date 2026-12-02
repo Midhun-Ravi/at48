@@ -218,7 +218,7 @@ export default function HowItWorksAnimation() {
                   )}
                 </div>
                 <div
-                  className={`relative z-10 mt-0.5 text-xs font-bold truncate ${
+                  className={`relative z-10 mt-0.5 text-xs font-bold leading-snug ${
                     isCurrent ? 'text-ink' : 'text-muted'
                   }`}
                 >

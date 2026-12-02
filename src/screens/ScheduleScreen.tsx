@@ -1093,7 +1093,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     type="text"
                     value={customPlaceName}
                     onChange={e => setCustomPlaceName(e.target.value)}
-                    placeholder="e.g. Local Silk Weaving Center / Cafe Stop"
+                    placeholder="e.g. Silk Store or Cafe"
                     required
                     className="w-full rounded-xl border border-border bg-surface-peach p-2.5 text-xs text-ink focus:border-brand focus:bg-white focus:outline-none"
                   />

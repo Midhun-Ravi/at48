@@ -55,7 +55,7 @@ async function main() {
     const browser = await launchBrowser();
 
     try {
-      // 1. Token scale & first-load font network + Rupee/glyph check
+      // 1. Token scale & first-load font network + Inter symbols/glyph check
       const checkCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
       const checkPage = await checkCtx.newPage();
       const loadedFonts = [];

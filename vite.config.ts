@@ -3,7 +3,7 @@ import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-/** Injects preload hints for the latin and U+20B9 Rupee Inter Variable WOFF2 subsets in production builds. */
+/** Injects preload hints for the latin and symbols Inter Variable WOFF2 subsets in production builds. */
 function interFontPreload(): Plugin {
   return {
     name: 'at48-inter-font-preload',
@@ -17,13 +17,13 @@ function interFontPreload(): Plugin {
       if (latinFonts.length === 0) {
         throw new Error('interFontPreload: expected an Inter latin wght-normal .woff2 asset in the build bundle, found none.');
       }
-      const rupeeFonts = bundleKeys.filter(
-        file => /^assets\/inter-rupee-wght-normal.*\.woff2$/.test(file)
+      const symbolFonts = bundleKeys.filter(
+        file => /^assets\/inter-symbols-wght-normal.*\.woff2$/.test(file)
       );
-      if (rupeeFonts.length === 0) {
-        throw new Error('interFontPreload: expected an Inter Rupee (U+20B9) wght-normal .woff2 asset in the build bundle, found none.');
+      if (symbolFonts.length === 0) {
+        throw new Error('interFontPreload: expected an Inter symbols (U+20B9,U+2190,U+2192,U+2197,U+2713) wght-normal .woff2 asset in the build bundle, found none.');
       }
-      return [...latinFonts, ...rupeeFonts].map(href => ({
+      return [...latinFonts, ...symbolFonts].map(href => ({
         tag: 'link',
         attrs: {
           rel: 'preload',

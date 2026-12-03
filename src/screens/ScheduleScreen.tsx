@@ -1,11 +1,8 @@
 import { useState, useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
-  Armchair,
   ArrowLeftRight,
-  BedDouble,
   Calendar,
-  Car,
   ChevronDown,
   CircleCheck,
   CircleX,
@@ -14,16 +11,12 @@ import {
   Gauge,
   Map,
   MapPin,
-  Moon,
   Pencil,
   RotateCcw,
-  Route,
-  Sun,
   Ticket,
   Timer,
   TriangleAlert,
   Users,
-  Utensils,
   X,
   Zap,
 } from 'lucide-react';
@@ -54,6 +47,7 @@ import {
 import TactileButton from '../components/ui/TactileButton';
 import ScenicBackground from '../components/scenic/ScenicBackground';
 import DestinationGuideModal from '../components/DestinationGuideModal';
+import TimelineCategoryIcon from '../components/TimelineCategoryIcon';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
 
@@ -977,7 +971,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         className="rounded-xl border border-border bg-surface-peach/60 p-3 text-xs transition-all shadow-2xs hover:border-brand/30 flex items-center justify-between gap-3"
                       >
                         <div className="flex items-start gap-2.5">
-                          <Car className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                          <TimelineCategoryIcon category={entry.category} isRestBuffer={entry.isRestBuffer} />
                           <div>
                             <div className="font-bold text-ink text-xs">
                               {entry.label}
@@ -1020,11 +1014,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         className="rounded-xl border-2 border-dashed border-sage-strong/40 bg-surface-sage/40 p-3.5 text-xs transition-all shadow-2xs hover:border-sage-strong flex items-center justify-between gap-3"
                       >
                         <div className="flex items-start gap-2.5">
-                          {isEvening ? (
-                            <Moon className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
-                          ) : (
-                            <Sun className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
-                          )}
+                          <TimelineCategoryIcon
+                            category={entry.category}
+                            isRestBuffer={entry.isRestBuffer}
+                            isEvening={isEvening}
+                          />
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <h4 className="text-xs font-black text-ink">{entry.label}</h4>
@@ -1064,7 +1058,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                           className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs flex items-center justify-between"
                         >
                           <div className="flex items-start gap-2.5">
-                            <Armchair className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700" strokeWidth={1.75} aria-hidden="true" />
+                            <TimelineCategoryIcon category={entry.category} isRestBuffer={entry.isRestBuffer} />
                             <div>
                               <strong className="text-indigo-950 font-bold">{entry.label}</strong>
                               <span className="block text-xs text-indigo-700">
@@ -1091,7 +1085,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         className="rounded-xl border border-border bg-surface-peach p-3 text-xs flex items-center justify-between"
                       >
                         <div className="flex items-start gap-2.5">
-                          <BedDouble className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                          <TimelineCategoryIcon category={entry.category} isRestBuffer={entry.isRestBuffer} />
                           <div>
                             <strong className="text-ink font-bold">{entry.label}</strong>
                             <span className="block text-xs text-muted">
@@ -1113,13 +1107,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       className="rounded-xl border border-border bg-white p-3 text-xs flex items-center justify-between text-ink"
                     >
                       <div className="flex items-start gap-2.5">
-                        {entry.category === 'DRIVE' ? (
-                          <Route className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
-                        ) : entry.category === 'PITSTOP' ? (
-                          <Coffee className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
-                        ) : (
-                          <Utensils className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
-                        )}
+                        <TimelineCategoryIcon category={entry.category} isRestBuffer={entry.isRestBuffer} />
                         <div>
                           <strong className="text-ink font-bold">{entry.label}</strong>
                           <span className="block text-xs text-muted">

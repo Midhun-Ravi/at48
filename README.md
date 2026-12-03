@@ -25,4 +25,4 @@ Push the repository to GitHub, import it on Vercel. Vite preset, build command `
 ## Disclosure
 Travel times, many activity data points and costs are labelled as estimates or assumptions. This app does **not** provide real-time traffic forecasts or location tracking. Use the source/evidence annotations in `src/data/destinations.ts` and verify before real-world decisions.
 
-**Save & Resume** is planned after a working core build; it is not yet in this package.
+**Saved trips:** trips are saved locally in your browser's `localStorage` (no login, no server). They stay on that device and browser only; clearing site data removes them. See `src/utils/savedTrips.ts`.

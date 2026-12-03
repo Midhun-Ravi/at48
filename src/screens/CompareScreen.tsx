@@ -1,5 +1,6 @@
 import { useState, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { BookOpen, Camera, ChevronDown, CircleCheck, CircleX, Info, MapPin, TriangleAlert } from 'lucide-react';
 import type { UserConstraints, PacePreference } from '../types';
 import { formatDuration, formatReadableDateTime } from '../utils/formatters';
 import { getDestinationImage } from '../data/images';
@@ -10,6 +11,7 @@ import { getCalendarDaysCount, parseIST, evaluateFeasibility } from '../engine/s
 import { getDestinationRecommendations } from '../engine/recommendations';
 import { buildShareableParams } from '../utils/tripShare';
 import TactileButton from '../components/ui/TactileButton';
+import Modal from '../components/ui/Modal';
 import ScenicBackground from '../components/scenic/ScenicBackground';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
@@ -87,25 +89,25 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
       <ProgressBar currentStep={2} />
 
       {/* Screen Hero Banner with Warm Scenic Layers */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-b from-[#F8E1D2]/50 via-[#FAF2EB] to-[#FFF7F0] p-4 sm:p-6 border border-[#EADBCE]">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-b from-surface-peach-strong/50 via-surface-peach to-surface-cream p-4 sm:p-6 border border-border">
         <ScenicBackground variant="compact" />
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#C65B32] border border-[#EADBCE] shadow-2xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C65B32]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-strong border border-border shadow-2xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
               Step 2 · Destination Chooser
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#344F48] tracking-tight leading-snug">
+            <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight leading-snug">
               Compare weekend escapes before you commit
             </h1>
-            <p className="text-xs sm:text-sm text-[#6B7C77] max-w-2xl leading-relaxed">
-              Deterministic feasibility calculations for your <strong className="text-[#344F48]">{numDays} calendar date(s)</strong> ({durationHours} hours).
+            <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
+              Deterministic feasibility calculations for your <strong className="text-ink">{numDays} calendar date(s)</strong> ({durationHours} hours).
               We calculate return buffers, daylight leisure, and toll traffic for Bengaluru weekend corridors.
             </p>
           </div>
           <Link
             to="/plan"
-            className="text-xs font-bold text-[#C65B32] hover:text-[#B04E27] hover:underline transition-colors flex items-center gap-1"
+            className="inline-flex items-center gap-1 min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline transition-colors"
           >
             ← Edit dates & limits
           </Link>
@@ -113,16 +115,16 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
       </div>
 
       {/* Comparison Grid Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EADBCE] pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
         <div>
-          <h2 className="text-base sm:text-lg font-black text-[#344F48]">
+          <h2 className="text-base sm:text-lg font-black text-ink">
             Weekend Escapes ({verifiedRecs.length} Corridors Evaluated)
           </h2>
-          <p className="text-xs text-[#6B7C77]">
+          <p className="text-xs text-muted leading-relaxed">
             Ranked by return deadline safety margin, usable daylight leisure, and route curfews.
           </p>
         </div>
-        <span className="rounded-full bg-[#FAF2EB] border border-[#EADBCE] px-3 py-1 text-xs font-bold text-[#5F7B6B]">
+        <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-ink">
           ✓ Deterministic Reality Check
         </span>
       </div>
@@ -156,7 +158,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           return (
             <article
               key={d.id}
-              className="group flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-[#C65B32]/40 transition-all duration-300"
+              className="group flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-border bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-brand/40 transition-all duration-300"
             >
               <div>
                 {/* 1. Large Real Destination Photo Header with Subtle Bottom Gradient */}
@@ -169,22 +171,22 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       className="h-full w-full object-cover group-hover:scale-102 transition-transform duration-500 ease-out"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
+                  <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
 
                   {/* Grounded Feasibility Verdict Pill */}
                   <div className="absolute top-3 left-3">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-sm backdrop-blur-md ${
                         isComfortable
-                          ? 'bg-[#344F48]/95 text-white'
+                          ? 'bg-verdict-comfortable text-white'
                           : isTight
-                          ? 'bg-amber-800/95 text-white'
-                          : 'bg-rose-900/95 text-white'
+                          ? 'bg-verdict-tight text-white'
+                          : 'bg-verdict-blocker text-white'
                       }`}
                     >
                       <span
                         className={`h-2 w-2 rounded-full ${
-                          isComfortable ? 'bg-[#A3B5A4]' : isTight ? 'bg-amber-300' : 'bg-rose-400'
+                          isComfortable ? 'bg-sage' : isTight ? 'bg-verdict-tight-border' : 'bg-verdict-blocker-border'
                         }`}
                       />
                       <span>{isComfortable ? 'Comfortable' : isTight ? 'Tight Schedule' : 'Not Recommended'}</span>
@@ -194,8 +196,9 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   {/* Verified Photo Attribution */}
                   {img && (
                     <div className="absolute top-3 right-3">
-                      <span className="rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-medium text-white/90">
-                        📷 {img.author}
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 text-xs font-medium text-white/90">
+                        <Camera className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span>{img.author}</span>
                       </span>
                     </div>
                   )}
@@ -205,13 +208,14 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">{d.name}</h3>
                       {rec.tierLabel && (
-                        <span className="text-[10px] font-bold text-[#F8E1D2] uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
+                        <span className="text-xs font-bold text-white uppercase tracking-wider bg-black/55 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
                           {rec.tierLabel}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-white/90 line-clamp-1 mt-0.5">
-                      📍 {d.oneWayDistanceKm} km via {d.routeName}
+                    <p className="flex items-start gap-1 text-xs text-white/90 mt-0.5">
+                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{d.oneWayDistanceKm} km via {d.routeName}</span>
                     </p>
                   </div>
                 </div>
@@ -220,58 +224,58 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 <div className="p-4 sm:p-5 space-y-4">
                   {/* Short Subtitle / Editorial Highlight */}
                   {rec.whyRecommended && (
-                    <p className="text-xs sm:text-sm font-medium text-[#4A5D57] leading-relaxed line-clamp-2">
+                    <p className="text-xs sm:text-sm font-medium text-ink-soft leading-relaxed">
                       {rec.whyRecommended}
                     </p>
                   )}
 
                   {/* 3. Three Prominent Metrics Bar */}
-                  <div className="grid grid-cols-3 gap-2 bg-[#FAF2EB] p-3 sm:p-3.5 rounded-2xl border border-[#EADBCE] text-center">
+                  <div className="grid grid-cols-3 gap-2 bg-surface-peach p-3 sm:p-3.5 rounded-2xl border border-border text-center">
                     {/* Metric 1: One-Way Drive Time (including buffer) */}
                     <div className="space-y-0.5">
-                      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#6B7C77] block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                         One-Way Drive
                       </span>
-                      <div className="text-base sm:text-lg font-black text-[#344F48]">
+                      <div className="text-base sm:text-lg font-black text-ink">
                         {formatDuration(totalOneWayMinutes)}
                       </div>
-                      <span className="text-[10px] text-[#6B7C77] block">
+                      <span className="text-xs text-muted block">
                         incl. +20% traffic
                       </span>
                     </div>
 
                     {/* Metric 2: Usable Sightseeing Time */}
-                    <div className="space-y-0.5 border-x border-[#EADBCE] px-1">
-                      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#6B7C77] block">
+                    <div className="space-y-0.5 border-x border-border px-1">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                         Sightseeing
                       </span>
-                      <div className="text-base sm:text-lg font-black text-[#C65B32]">
+                      <div className="text-base sm:text-lg font-black text-ink">
                         {formatDuration(totalSlack)}
                       </div>
-                      <span className="text-[10px] text-[#6B7C77] block">
+                      <span className="text-xs text-muted block">
                         usable leisure
                       </span>
                     </div>
 
                     {/* Metric 3: Return-Deadline Margin */}
                     <div className="space-y-0.5">
-                      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#6B7C77] block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
                         Return Margin
                       </span>
                       <div
                         className={`text-base sm:text-lg font-black ${
                           r.returnDeadlineMarginMinutes >= 60
-                            ? 'text-emerald-700'
+                            ? 'text-verdict-comfortable'
                             : r.returnDeadlineMarginMinutes >= 0
-                            ? 'text-amber-700'
-                            : 'text-rose-700'
+                            ? 'text-verdict-tight'
+                            : 'text-verdict-blocker'
                         }`}
                       >
                         {r.returnDeadlineMarginMinutes >= 0
                           ? `+${formatDuration(r.returnDeadlineMarginMinutes)}`
                           : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}`}
                       </div>
-                      <span className="text-[10px] text-[#6B7C77] block">
+                      <span className="text-xs text-muted block">
                         {r.returnDeadlineMarginMinutes >= 60
                           ? 'safe return buffer'
                           : r.returnDeadlineMarginMinutes >= 0
@@ -282,22 +286,28 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   </div>
 
                   {/* 4. One Concise, Plain-Language Feasibility Explanation */}
-                  <div className="rounded-xl bg-[#FAF2EB]/70 border border-[#EADBCE] p-3 text-xs leading-relaxed text-[#344F48]">
+                  <div className="rounded-xl bg-surface-peach/70 border border-border p-3 text-xs leading-relaxed text-ink">
                     {r.returnDeadlineMarginMinutes >= 60 ? (
                       <p>
-                        <strong className="text-emerald-800">✓ On schedule:</strong> You arrive back in Bengaluru around{' '}
+                        <strong className="text-verdict-comfortable">
+                          <CircleCheck className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />On schedule:
+                        </strong> You arrive back in Bengaluru around{' '}
                         <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, comfortably ahead of your{' '}
                         <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> return deadline with traffic contingency included.
                       </p>
                     ) : r.returnDeadlineMarginMinutes >= 0 ? (
                       <p>
-                        <strong className="text-amber-800">⚠️ Narrow buffer:</strong> You arrive back around{' '}
+                        <strong className="text-verdict-tight">
+                          <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />Narrow buffer:
+                        </strong> You arrive back around{' '}
                         <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, leaving only{' '}
                         <strong>{formatDuration(r.returnDeadlineMarginMinutes)}</strong> before your deadline. Highway slowdowns risk cutting into return buffer.
                       </p>
                     ) : (
                       <p>
-                        <strong className="text-rose-800">✕ Projected late:</strong> Expected return arrival is{' '}
+                        <strong className="text-verdict-blocker">
+                          <CircleX className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />Projected late:
+                        </strong> Expected return arrival is{' '}
                         <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, which exceeds your{' '}
                         <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> deadline by{' '}
                         <strong>{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}</strong>.
@@ -307,18 +317,18 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                   {/* EXPANDABLE DETAILS PANEL (Moved out of default view, fully accessible) */}
                   {isExpanded && (
-                    <div className="rounded-2xl border border-[#EADBCE] bg-[#FAF2EB]/40 p-4 space-y-4 text-xs animate-in fade-in duration-200">
+                    <div className="rounded-2xl border border-border bg-surface-peach/40 p-4 space-y-4 text-xs animate-in fade-in duration-200">
                       {/* Checkpoint Timeline & Will I Return Box */}
-                      <div className="rounded-xl border border-[#EADBCE] bg-white p-3 space-y-2">
-                        <div className="flex items-center justify-between font-bold text-[#344F48]">
+                      <div className="rounded-xl border border-border bg-white p-3 space-y-2">
+                        <div className="flex items-center justify-between font-bold text-ink">
                           <span>Will I return before my deadline?</span>
                           <span
                             className={`font-black ${
                               r.returnDeadlineMarginMinutes >= 60
-                                ? 'text-emerald-700'
+                                ? 'text-verdict-comfortable'
                                 : r.returnDeadlineMarginMinutes >= 0
-                                ? 'text-amber-700'
-                                : 'text-rose-700'
+                                ? 'text-verdict-tight'
+                                : 'text-verdict-blocker'
                             }`}
                           >
                             {r.returnDeadlineMarginMinutes >= 0
@@ -326,80 +336,80 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                               : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} projected late`}
                           </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 text-[11px] text-[#6B7C77] pt-1 border-t border-[#EADBCE]">
+                        <div className="grid grid-cols-2 gap-2 text-xs text-muted pt-1 border-t border-border">
                           <div>
                             <span className="block font-medium">Depart Bangalore:</span>
-                            <strong className="text-[#344F48]">{formatReadableDateTime(activeInputs.departureDateTime)}</strong>
+                            <strong className="text-ink">{formatReadableDateTime(activeInputs.departureDateTime)}</strong>
                           </div>
                           <div>
                             <span className="block font-medium">Return Arrival:</span>
-                            <strong className="text-[#344F48]">{formatReadableDateTime(r.homeArrivalTime)}</strong>
+                            <strong className="text-ink">{formatReadableDateTime(r.homeArrivalTime)}</strong>
                           </div>
                         </div>
                       </div>
 
                       {/* Usable Destination Leisure Time Breakdown */}
-                      <div className="rounded-xl border border-[#EADBCE] bg-white p-3 space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-[#344F48]">
+                      <div className="rounded-xl border border-border bg-white p-3 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs font-bold text-ink">
                           <span>Usable Destination Leisure Time</span>
-                          <span className="text-[#C65B32] font-black">{formatDuration(totalSlack)}</span>
+                          <span className="text-ink font-black">{formatDuration(totalSlack)}</span>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-[#6B7C77]">
-                          <span>Usable Daylight: <strong className="text-[#344F48]">{formatDuration(daylightMins)}</strong></span>
-                          <span>Evening Leisure: <strong className="text-[#344F48]">+{formatDuration(eveningMins)} evening</strong></span>
+                        <div className="flex items-center justify-between text-xs text-muted">
+                          <span>Usable Daylight: <strong className="text-ink">{formatDuration(daylightMins)}</strong></span>
+                          <span>Evening Leisure: <strong className="text-ink">+{formatDuration(eveningMins)} evening</strong></span>
                         </div>
                       </div>
 
                       {/* 20% Highway Traffic Buffer Breakdown */}
-                      <div className="rounded-xl border border-[#EADBCE] bg-white p-3 space-y-1">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-[#344F48]">
+                      <div className="rounded-xl border border-border bg-white p-3 space-y-1">
+                        <div className="flex items-center justify-between text-xs font-bold text-ink">
                           <span>Drive Breakdown (One Way):</span>
-                          <span className="text-[#C65B32]">
+                          <span className="text-brand-strong">
                             {formatDuration(baseDriveMinutes)} base + {formatDuration(trafficBufferMinutes)} traffic buffer
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#6B7C77] leading-relaxed">
+                        <p className="text-xs text-muted leading-relaxed">
                           Includes 20% traffic contingency buffer to account for NICE Road toll plaza queues, highway construction, and weekend outbound congestion.
                         </p>
                       </div>
 
                       {/* Delay Scenarios: What if the drive takes longer? */}
-                      <div className="rounded-xl border border-[#EADBCE] bg-white p-3.5 space-y-3">
+                      <div className="rounded-xl border border-border bg-white p-3.5 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-1">
                           <div>
-                            <h4 className="font-bold text-[#344F48] text-xs">
+                            <h4 className="font-bold text-ink text-xs">
                               What if the drive takes longer?
                             </h4>
-                            <p className="text-[11px] text-[#6B7C77] mt-0.5">
+                            <p className="text-xs text-muted leading-relaxed mt-0.5">
                               Add extra travel time to see how it affects your itinerary and return deadline.
                             </p>
                           </div>
-                          <span className="rounded-full bg-[#FAF2EB] border border-[#EADBCE] px-2 py-0.5 text-[10px] font-semibold text-[#344F48]">
+                          <span className="rounded-full bg-surface-peach border border-border px-2 py-0.5 text-xs font-semibold text-ink">
                             Planning scenario · Not live GPS
                           </span>
                         </div>
 
                         {/* Allowance Adjustment Controls & Presets */}
                         <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <span className="text-[11px] font-bold text-[#344F48]">Extra travel allowance:</span>
+                          <span className="text-xs font-bold text-ink">Extra travel allowance:</span>
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => updateAdj(d.id, -15)}
                               disabled={adj <= -60}
-                              className="h-7 w-7 rounded-lg bg-[#FAF2EB] border border-[#EADBCE] text-xs font-bold text-[#344F48] hover:bg-[#F8E1D2] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                              className="h-7 w-7 rounded-lg bg-surface-peach border border-border text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                               title="Reduce allowance by 15m"
                             >
                               −15
                             </button>
-                            <span className="min-w-12 text-center text-xs font-extrabold text-[#C65B32]">
+                            <span className="min-w-12 text-center text-xs font-extrabold text-ink">
                               {adj > 0 ? `+${adj}m` : adj < 0 ? `${adj}m` : '0m'}
                             </span>
                             <button
                               type="button"
                               onClick={() => updateAdj(d.id, 15)}
                               disabled={adj >= 120}
-                              className="h-7 w-7 rounded-lg bg-[#FAF2EB] border border-[#EADBCE] text-xs font-bold text-[#344F48] hover:bg-[#F8E1D2] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                              className="h-7 w-7 rounded-lg bg-surface-peach border border-border text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                               title="Add 15m delay allowance"
                             >
                               +15
@@ -413,10 +423,10 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                                 key={preset}
                                 type="button"
                                 onClick={() => setExactAdj(d.id, preset)}
-                                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                                className={`rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
                                   adj === preset
-                                    ? 'bg-[#C65B32] text-white shadow-xs'
-                                    : 'bg-[#FAF2EB] border border-[#EADBCE] text-[#344F48] hover:bg-white'
+                                    ? 'bg-brand-strong text-white shadow-xs'
+                                    : 'bg-surface-peach border border-border text-ink hover:bg-white'
                                 }`}
                               >
                                 {preset === 0 ? 'Baseline' : `+${preset}m`}
@@ -427,38 +437,39 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                         {/* Trade-Off Impact */}
                         {adj !== 0 ? (
-                          <div className="rounded-lg bg-[#FAF2EB] border border-[#EADBCE] p-2.5 space-y-1.5 text-[11px]">
-                            <div className="flex items-center justify-between font-bold text-[#C65B32]">
+                          <div className="rounded-lg bg-surface-peach border border-border p-2.5 space-y-1.5 text-xs">
+                            <div className="flex items-center justify-between font-bold text-brand-strong">
                               <span>Trade-Off Impact of {adj > 0 ? `+${adj}m delay scenario` : `${adj}m shorter drive`}:</span>
                               {baseFeasibility.rating !== r.rating && (
-                                <span className="text-red-700 font-extrabold">
-                                  ⚠️ Verdict shifts: {baseFeasibility.rating} → {r.rating}
+                                <span className="inline-flex items-start gap-1 text-verdict-blocker font-extrabold">
+                                  <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                  <span>Verdict shifts: {baseFeasibility.rating} → {r.rating}</span>
                                 </span>
                               )}
                             </div>
 
                             <div className="grid grid-cols-3 gap-2 text-center">
-                              <div className="bg-white p-2 rounded-lg border border-[#EADBCE]">
-                                <span className="block text-[#6B7C77] text-[10px]">One-Way Drive</span>
-                                <span className="font-extrabold text-[#344F48]">
+                              <div className="bg-white p-2 rounded-lg border border-border">
+                                <span className="block text-muted text-xs">One-Way Drive</span>
+                                <span className="font-extrabold text-ink">
                                   {formatDuration(baseFeasibility.outboundDriveMinutes)} → {formatDuration(r.outboundDriveMinutes)}
                                 </span>
                               </div>
-                              <div className="bg-white p-2 rounded-lg border border-[#EADBCE]">
-                                <span className="block text-[#6B7C77] text-[10px]">Leisure Time</span>
-                                <span className="font-extrabold text-[#344F48]">
+                              <div className="bg-white p-2 rounded-lg border border-border">
+                                <span className="block text-muted text-xs">Leisure Time</span>
+                                <span className="font-extrabold text-ink">
                                   {formatDuration(baseFeasibility.destinationSlackMinutes)} → {formatDuration(r.destinationSlackMinutes)}
                                 </span>
                               </div>
-                              <div className="bg-white p-2 rounded-lg border border-[#EADBCE]">
-                                <span className="block text-[#6B7C77] text-[10px]">Return Margin</span>
+                              <div className="bg-white p-2 rounded-lg border border-border">
+                                <span className="block text-muted text-xs">Return Margin</span>
                                 <span
                                   className={`font-extrabold ${
                                     r.returnDeadlineMarginMinutes >= 60
-                                      ? 'text-emerald-700'
+                                      ? 'text-verdict-comfortable'
                                       : r.returnDeadlineMarginMinutes >= 0
-                                      ? 'text-amber-700'
-                                      : 'text-red-700'
+                                      ? 'text-verdict-tight'
+                                      : 'text-verdict-blocker'
                                   }`}
                                 >
                                   {formatDuration(baseFeasibility.returnDeadlineMarginMinutes, true)} → {formatDuration(r.returnDeadlineMarginMinutes, true)}
@@ -467,7 +478,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                             </div>
                           </div>
                         ) : (
-                          <p className="text-[11px] text-[#6B7C77] leading-relaxed">
+                          <p className="text-xs text-muted leading-relaxed">
                             Currently showing baseline calculation with standard 20% highway traffic buffer included. Select +30m or +45m above to test how highway delays impact your return deadline.
                           </p>
                         )}
@@ -475,27 +486,30 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                       {/* Curfew Warning (if present) */}
                       {d.routeRestriction && (
-                        <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800">
-                          ⚠️ <strong>Night Curfew:</strong> {d.routeRestriction.name} ({d.routeRestriction.startTime}–{d.routeRestriction.endTime} closure). Transit through reserve must clear before 21:00.
+                        <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-2.5 text-xs text-verdict-tight leading-relaxed">
+                          <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <strong>Night Curfew:</strong> {d.routeRestriction.name} ({d.routeRestriction.startTime}–{d.routeRestriction.endTime} closure). Transit through reserve must clear before 21:00.
                         </div>
                       )}
 
                       {/* Secondary Actions inside Expanded Drawer */}
-                      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#EADBCE]">
+                      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border">
                         <button
                           type="button"
                           onClick={() => setWhyModalData({ dest: d, feasibility: r, baseFeasibility, adj })}
-                          className="text-xs font-bold text-[#6B7C77] hover:text-[#C65B32] py-2 px-3 rounded-xl border border-[#EADBCE] bg-white hover:bg-[#FAF2EB] transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
                         >
-                          Detailed Mathematical Breakdown ℹ️
+                          <span>Detailed Mathematical Breakdown</span>
+                          <Info className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setActiveGuideId(d.id)}
-                          className="text-xs font-bold text-[#344F48] hover:text-[#C65B32] py-2 px-3 rounded-xl border border-[#EADBCE] bg-white hover:bg-[#FAF2EB] transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-ink hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors"
                         >
-                          Explore Guide 📖
+                          <span>Explore Guide</span>
+                          <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         </button>
 
                         <TactileButton
@@ -513,16 +527,20 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
               </div>
 
               {/* 5. Primary CTA and 6. Secondary Expandable Action Footer */}
-              <div className="p-4 sm:p-5 pt-0 mt-1 border-t border-[#EADBCE] flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-3.5">
+              <div className="p-4 sm:p-5 pt-0 mt-1 border-t border-border flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-3.5">
                 {/* Secondary Action: Why this result? / Trip details */}
                 <button
                   type="button"
                   onClick={() => setExpandedCardId(isExpanded ? null : d.id)}
-                  className="order-2 sm:order-1 text-xs font-bold text-[#344F48] hover:text-[#C65B32] flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl border border-[#EADBCE] bg-[#FAF2EB]/70 hover:bg-[#F8E1D2] transition-colors cursor-pointer"
+                  className="order-2 sm:order-1 text-xs font-bold text-ink hover:text-brand-strong flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl border border-border bg-surface-peach/70 hover:bg-surface-peach-strong transition-colors cursor-pointer"
                   aria-expanded={isExpanded}
                 >
                   <span>{isExpanded ? 'Hide details' : 'Why this result? / Trip details'}</span>
-                  <span className={`text-[10px] transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>▼</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${isExpanded ? 'rotate-180' : ''}`}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
                 </button>
 
                 {/* Primary CTA: Explore This Trip */}
@@ -541,91 +559,99 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
       </div>
 
       {/* "Why this result?" Mathematical Breakdown Modal */}
-      {whyModalData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EADBCE] space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-[#EADBCE] pb-3">
-              <div>
-                <span className="text-[10px] font-bold text-[#C65B32] uppercase tracking-wider">
-                  Deterministic Feasibility Breakdown
-                </span>
-                <h3 className="text-lg sm:text-xl font-black text-[#344F48]">
-                  Why {whyModalData.dest.name} is rated "{whyModalData.feasibility.rating}"
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setWhyModalData(null)}
-                className="rounded-full h-8 w-8 flex items-center justify-center bg-[#FAF2EB] text-[#344F48] hover:bg-[#F8E1D2] font-black text-sm cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-3.5 text-xs text-[#344F48]">
+      <Modal
+        open={Boolean(whyModalData)}
+        onClose={() => setWhyModalData(null)}
+        eyebrow="Deterministic Feasibility Breakdown"
+        title={
+          whyModalData
+            ? `Why ${whyModalData.dest.name} is rated "${whyModalData.feasibility.rating}"`
+            : ''
+        }
+        closeLabel="Close mathematical breakdown"
+        maxWidth="lg"
+        footer={
+          whyModalData ? (
+            <TactileButton
+              variant="primary"
+              size="md"
+              fullWidth
+              onClick={() => {
+                const targetId = whyModalData.dest.id;
+                setWhyModalData(null);
+                navigate(`/schedule/${targetId}?${buildShareableParams(targetId, activeInputs).toString()}`);
+              }}
+            >
+              Select & Build Itinerary →
+            </TactileButton>
+          ) : undefined
+        }
+      >
+        {whyModalData && (
+          <div className="space-y-3.5 text-xs text-ink">
               {/* Checkpoint Timeline */}
-              <div className="rounded-xl bg-[#FAF2EB] p-3.5 space-y-2 border border-[#EADBCE]">
-                <span className="font-black text-[#344F48] block uppercase tracking-wider text-[10px]">
+              <div className="rounded-xl bg-surface-peach p-3.5 space-y-2 border border-border">
+                <span className="font-black text-ink block uppercase tracking-wider text-xs">
                   Simulated Itinerary Checkpoints
                 </span>
-                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span className="text-[#6B7C77] block">Outbound Departure:</span>
+                    <span className="text-muted block">Outbound Departure:</span>
                     <strong>{formatReadableDateTime(activeInputs.departureDateTime)}</strong>
                   </div>
                   <div>
-                    <span className="text-[#6B7C77] block">Destination Arrival:</span>
+                    <span className="text-muted block">Destination Arrival:</span>
                     <strong>{formatReadableDateTime(whyModalData.feasibility.destinationArrivalDay1Time || whyModalData.feasibility.homeArrivalTime)}</strong>
                   </div>
                   <div>
-                    <span className="text-[#6B7C77] block">Return Departure:</span>
+                    <span className="text-muted block">Return Departure:</span>
                     <strong>{formatReadableDateTime(whyModalData.feasibility.inboundDepartureTime || whyModalData.feasibility.homeArrivalTime)}</strong>
                   </div>
                   <div>
-                    <span className="text-[#6B7C77] block">Home Arrival (MG Road):</span>
+                    <span className="text-muted block">Home Arrival (MG Road):</span>
                     <strong>{formatReadableDateTime(whyModalData.feasibility.homeArrivalTime)}</strong>
                   </div>
                 </div>
               </div>
 
               {/* Driving Time & Buffer Math */}
-              <div className="rounded-xl border border-[#EADBCE] p-3.5 space-y-1.5">
-                <span className="font-black text-[#344F48] block uppercase tracking-wider text-[10px]">
+              <div className="rounded-xl border border-border p-3.5 space-y-1.5">
+                <span className="font-black text-ink block uppercase tracking-wider text-xs">
                   One-Way Highway Timing Math
                 </span>
-                <ul className="space-y-1 text-[11px] text-[#6B7C77]">
+                <ul className="space-y-1 text-xs text-muted">
                   <li className="flex justify-between">
                     <span>Base highway drive time:</span>
-                    <strong className="text-[#344F48]">{formatDuration(whyModalData.dest.baselineOneWayDriveMinutes)}</strong>
+                    <strong className="text-ink">{formatDuration(whyModalData.dest.baselineOneWayDriveMinutes)}</strong>
                   </li>
                   <li className="flex justify-between">
                     <span>+20% highway traffic & toll buffer:</span>
-                    <strong className="text-[#344F48]">+{formatDuration(Math.round(whyModalData.dest.baselineOneWayDriveMinutes * 0.20))}</strong>
+                    <strong className="text-ink">+{formatDuration(Math.round(whyModalData.dest.baselineOneWayDriveMinutes * 0.20))}</strong>
                   </li>
                   {whyModalData.adj !== 0 && (
                     <li className="flex justify-between">
                       <span>User-selected delay scenario:</span>
-                      <strong className="text-[#C65B32]">{whyModalData.adj > 0 ? `+${whyModalData.adj}m` : `${whyModalData.adj}m`}</strong>
+                      <strong className="text-ink">{whyModalData.adj > 0 ? `+${whyModalData.adj}m` : `${whyModalData.adj}m`}</strong>
                     </li>
                   )}
-                  <li className="flex justify-between border-t border-[#EADBCE] pt-1 font-bold text-[#344F48]">
+                  <li className="flex justify-between border-t border-border pt-1 font-bold text-ink">
                     <span>Total modeled one-way drive:</span>
-                    <span className="text-[#C65B32]">{formatDuration(whyModalData.feasibility.outboundDriveMinutes)}</span>
+                    <span className="text-ink">{formatDuration(whyModalData.feasibility.outboundDriveMinutes)}</span>
                   </li>
                 </ul>
               </div>
 
               {/* Return Safety Margin */}
-              <div className="rounded-xl border border-[#EADBCE] p-3.5 space-y-1">
+              <div className="rounded-xl border border-border p-3.5 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#344F48]">Return Deadline Safety Margin:</span>
+                  <span className="font-bold text-ink">Return Deadline Safety Margin:</span>
                   <span
                     className={`font-black ${
                       whyModalData.feasibility.returnDeadlineMarginMinutes >= 60
-                        ? 'text-emerald-700'
+                        ? 'text-verdict-comfortable'
                         : whyModalData.feasibility.returnDeadlineMarginMinutes >= 0
-                        ? 'text-amber-700'
-                        : 'text-rose-700'
+                        ? 'text-verdict-tight'
+                        : 'text-verdict-blocker'
                     }`}
                   >
                     {whyModalData.feasibility.returnDeadlineMarginMinutes >= 0
@@ -633,41 +659,25 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                       : `−${formatDuration(Math.abs(whyModalData.feasibility.returnDeadlineMarginMinutes))} late`}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#6B7C77] leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   Calculated against your hard return deadline of {formatReadableDateTime(activeInputs.returnDeadlineDateTime)}.
                   A positive margin means you have buffer for unexpected slowdowns. A negative margin indicates you cannot finish all stops and return in time.
                 </p>
               </div>
 
               {/* Cost Estimate Breakdown */}
-              <div className="rounded-xl border border-[#EADBCE] p-3.5 space-y-1">
-                <span className="font-black text-[#344F48] block uppercase tracking-wider text-[10px]">
+              <div className="rounded-xl border border-border p-3.5 space-y-1">
+                <span className="font-black text-ink block uppercase tracking-wider text-xs">
                   Estimated Cost Per Traveler (₹{whyModalData.feasibility.estimatedCostPerPersonINR.toLocaleString('en-IN')})
                 </span>
-                <p className="text-[11px] text-[#6B7C77] leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   Includes shared round-trip fuel (₹{whyModalData.dest.approximateRoundTripFuelINR}), round-trip highway tolls (₹{whyModalData.dest.approximateRoundTripTollsINR}),
                   twin-sharing accommodation (₹{whyModalData.dest.approximateOneNightStayINR}/night), and official attraction entry tickets divided across {activeInputs.partySize} travelers.
                 </p>
               </div>
             </div>
-
-            <div className="pt-2">
-              <TactileButton
-                variant="primary"
-                size="md"
-                fullWidth
-                onClick={() => {
-                  const targetId = whyModalData.dest.id;
-                  setWhyModalData(null);
-                  navigate(`/schedule/${targetId}?${buildShareableParams(targetId, activeInputs).toString()}`);
-                }}
-              >
-                Select & Build Itinerary →
-              </TactileButton>
-            </div>
-          </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Destination Guide Modal (Preserved for verified destinations) */}
       <DestinationGuideModal

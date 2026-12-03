@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { evaluateFeasibility, getCalendarDaysCount } from '../engine/scheduler';
 import { getDestination } from '../data/destinations';
 import { getDestinationRecommendations, CANDIDATE_DESTINATIONS } from '../engine/recommendations';
-import { buildShareableParams, parseShareableTrip } from '../utils/tripShare';
+import { buildShareableParams, buildShareableTripUrl, parseShareableTrip } from '../utils/tripShare';
 import type { UserConstraints } from '../types';
 
 describe('Checkpoint 1: Multi-Day Feasibility Engine & Smart Destination Recommendations', () => {
@@ -284,7 +284,19 @@ describe('Checkpoint 1: Multi-Day Feasibility Engine & Smart Destination Recomme
       expect(guestParsed.data.inputs.disabledActivityIds).toEqual(['ooty-doddabetta']);
       expect(guestParsed.data.inputs.selectedPitstopIds).toEqual(['maddur-tiffanys']);
       expect(guestParsed.data.organizerName).toBe('Sujil');
-      expect(guestParsed.data.isGuestView).toBe(true);
+      // Plain share params are the organizer's editable planning URL, not a guest invitation.
+      expect(guestParsed.data.isGuestView).toBe(false);
+
+      // Only the explicit invitation URL (guest=1) reconstructs the same trip in read-only guest mode.
+      const invitationParsed = parseShareableTrip(
+        new URL(buildShareableTripUrl('ooty', fourDayInputs, 'https://at48.example')).searchParams,
+        'ooty'
+      );
+      expect(invitationParsed.valid).toBe(true);
+      if (!invitationParsed.valid) return;
+      expect(invitationParsed.data.isGuestView).toBe(true);
+      expect(invitationParsed.data.inputs.partySize).toBe(4);
+      expect(invitationParsed.data.inputs.returnDeadlineDateTime).toBe('2026-11-02T20:30');
 
       // Deterministic feasibility recalculation produces 4-day timetable
       const dest = getDestination('ooty')!;

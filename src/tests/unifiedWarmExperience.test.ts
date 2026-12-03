@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { getDestination } from '../data/destinations';
+import { resolveThemeToken } from './helpers/themeTokens';
 import { evaluateFeasibility, parseIST, getCalendarDaysCount } from '../engine/scheduler';
 import { evaluateActivityMove } from '../engine/moveActivity';
 import { evaluateTransferAdjustment, evaluateVisitScheduling } from '../engine/timelineEditing';
@@ -15,26 +16,32 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const css = readSrc('index.css');
     const scenicSrc = readSrc('components/scenic/ScenicBackground.tsx');
     const tactileSrc = readSrc('components/ui/TactileButton.tsx');
+    const buttonSrc = readSrc('components/ui/Button.tsx');
 
-    // Warm palette tokens in CSS
-    expect(css).toContain('--color-warm-bg: #FFF7F0');
-    expect(css).toContain('--color-warm-peach: #F8E1D2');
-    expect(css).toContain('--color-warm-terracotta: #C65B32');
-    expect(css).toContain('--color-warm-forest: #344F48');
-    expect(css).toContain('--color-warm-sage: #A3B5A4');
-    expect(css).toContain('background-color: #FFF7F0');
-    expect(css).toContain('color: #344F48');
+    // Semantic warm palette tokens in CSS
+    expect(resolveThemeToken('--color-surface-cream', css)).toBe('#FFF7F0');
+    expect(resolveThemeToken('--color-surface-peach-strong', css)).toBe('#F8E1D2');
+    expect(resolveThemeToken('--color-brand', css)).toBe('#C65B32');
+    expect(resolveThemeToken('--color-ink', css)).toBe('#344F48');
+    expect(resolveThemeToken('--color-sage', css)).toBe('#A3B5A4');
+    expect(css).toContain('background-color: var(--color-surface-cream)');
+    expect(css).toContain('color: var(--color-ink)');
 
     // Scenic background pure 2D SVG
     expect(scenicSrc).toContain('ScenicBackground');
     expect(scenicSrc).toContain('viewBox="0 0 1200 240"');
-    expect(scenicSrc).toContain('fill="#F8E1D2"');
+    expect(scenicSrc).toMatch(/(?:fill|stopColor):\s*['"]var\(--color-surface-peach-strong\)['"]/);
 
-    // TactileButton styling with warm palette
-    expect(tactileSrc).toContain('#C65B32');
-    expect(tactileSrc).toContain('#8D3817'); // beveled terracotta depth
-    expect(tactileSrc).toContain('#344F48');
-    expect(tactileSrc).toContain('#1A2A26'); // beveled forest ink depth
+    // Button (and TactileButton re-export) styling with warm palette
+    expect(tactileSrc).toContain("from './Button'");
+    expect(buttonSrc).toMatch(/\bbg-brand-strong(?![\w-])/);
+    expect(buttonSrc).toMatch(/\bborder-brand-depth(?![\w-])/);
+    expect(buttonSrc).toMatch(/\bbg-ink(?![\w-])/);
+    expect(buttonSrc).toMatch(/\bborder-ink-depth(?![\w-])/);
+    expect(resolveThemeToken('--color-brand', css)).toBe('#C65B32');
+    expect(resolveThemeToken('--color-brand-depth', css)).toBe('#8D3817');
+    expect(resolveThemeToken('--color-ink', css)).toBe('#344F48');
+    expect(resolveThemeToken('--color-ink-depth', css)).toBe('#1A2A26');
   });
 
   it('2. verifies exact @48 logo preservation without illustrations or Bengaluru Edition pill', () => {

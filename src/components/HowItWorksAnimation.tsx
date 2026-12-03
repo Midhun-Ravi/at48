@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { CircleCheck, ShieldCheck } from 'lucide-react';
 import TactileButton from './ui/TactileButton';
 
 export interface StageInfo {
@@ -120,21 +121,21 @@ export default function HowItWorksAnimation() {
 
   return (
     <div
-      className="overflow-hidden rounded-3xl border border-[#EADBCE] bg-white text-[#344F48] shadow-sm transition-all"
+      className="overflow-hidden rounded-3xl border border-border bg-white text-ink shadow-sm transition-all"
       aria-label="How @48 Works Explainer Animation"
     >
       {/* Top Header & Stage Navigation */}
-      <div className="border-b border-[#EADBCE] bg-[#FAF2EB] p-4 sm:p-6">
+      <div className="border-b border-border bg-surface-peach p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#F8E1D2] px-3 py-1 text-xs font-black tracking-wider text-[#C65B32] uppercase">
-              <span className="h-2 w-2 rounded-full bg-[#C65B32] animate-ping" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-black tracking-wider text-brand-strong uppercase">
+              <span className="h-2 w-2 rounded-full bg-brand animate-ping" />
               Interactive Engine Explainer
             </div>
-            <h3 className="mt-2 text-xl sm:text-2xl font-black tracking-tight text-[#344F48]">
+            <h3 className="mt-2 text-xl sm:text-2xl font-black tracking-tight text-ink">
               How @48 Works in 4 Steps
             </h3>
-            <p className="mt-0.5 text-xs sm:text-sm text-[#6B7C77]">
+            <p className="mt-0.5 text-xs sm:text-sm text-muted">
               No optimistic guestimates. A deterministic engine built for Bengaluru road trips.
             </p>
           </div>
@@ -193,33 +194,33 @@ export default function HowItWorksAnimation() {
                 onClick={() => selectStage(s.id)}
                 className={`group relative overflow-hidden rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
                   isCurrent
-                    ? 'border-[#C65B32] bg-white shadow-xs'
-                    : 'border-[#EADBCE] bg-white/70 hover:bg-white hover:border-[#D1BFB0]'
+                    ? 'border-brand bg-white shadow-xs'
+                    : 'border-border bg-white/70 hover:bg-white hover:border-border-subtle'
                 }`}
                 aria-pressed={isCurrent}
               >
                 {/* Progress bar inside active pill */}
                 {isCurrent && !prefersReducedMotion && (
                   <div
-                    className="absolute top-0 left-0 bottom-0 bg-[#F8E1D2]/80 -z-0 transition-all ease-linear"
+                    className="absolute top-0 left-0 bottom-0 bg-surface-peach -z-0 transition-all ease-linear"
                     style={{ width: `${progress}%` }}
                   />
                 )}
                 <div className="relative z-10 flex items-center justify-between">
                   <span
-                    className={`text-[11px] font-black tracking-wide uppercase ${
-                      isCurrent ? 'text-[#C65B32]' : 'text-[#6B7C77]'
+                    className={`text-xs font-black tracking-wide uppercase ${
+                      isCurrent ? 'text-brand-strong' : 'text-muted'
                     }`}
                   >
                     Step {s.id}
                   </span>
                   {isCurrent && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#C65B32]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand" />
                   )}
                 </div>
                 <div
-                  className={`relative z-10 mt-0.5 text-xs font-bold truncate ${
-                    isCurrent ? 'text-[#344F48]' : 'text-[#6B7C77]'
+                  className={`relative z-10 mt-0.5 text-xs font-bold leading-snug ${
+                    isCurrent ? 'text-ink' : 'text-muted'
                   }`}
                 >
                   {s.title.replace('Your ', '').replace(' Side-by-Side', '')}
@@ -234,17 +235,17 @@ export default function HowItWorksAnimation() {
       <div className="grid md:grid-cols-12 gap-6 p-6 sm:p-8 items-center min-h-[360px]">
         {/* Left Side: Stage Text & Key Highlights */}
         <div className="md:col-span-5 space-y-4">
-          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#C65B32]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-strong">
             <span>Step {currentStage.id} of 4</span>
             <span>·</span>
             <span>{currentStage.tagline}</span>
           </div>
 
-          <h4 className="text-2xl sm:text-3xl font-black text-[#344F48] leading-tight">
+          <h4 className="text-2xl sm:text-3xl font-black text-ink leading-tight">
             {currentStage.title}
           </h4>
 
-          <p className="text-sm text-[#6B7C77] leading-relaxed">
+          <p className="text-sm text-muted leading-relaxed">
             {currentStage.description}
           </p>
 
@@ -257,7 +258,7 @@ export default function HowItWorksAnimation() {
               Plan Your Limits →
             </TactileButton>
 
-            <span className="text-[11px] text-[#6B7C77] font-medium">
+            <span className="text-xs text-muted font-medium">
               Deterministic calculations
             </span>
           </div>
@@ -265,7 +266,7 @@ export default function HowItWorksAnimation() {
 
         {/* Right Side: Animated 2D Vector Visuals */}
         <div className="md:col-span-7 flex justify-center">
-          <div className="w-full max-w-md rounded-2xl border border-[#EADBCE] bg-[#FAF2EB] p-5 shadow-inner">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface-peach p-5 shadow-inner">
             {activeStage === 1 && <Stage1Graphic prefersReducedMotion={prefersReducedMotion} />}
             {activeStage === 2 && <Stage2Graphic />}
             {activeStage === 3 && <Stage3Graphic />}
@@ -283,46 +284,46 @@ export default function HowItWorksAnimation() {
 function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean }) {
   return (
     <div className="space-y-3 font-sans">
-      <div className="flex items-center justify-between pb-2 border-b border-[#EADBCE]">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded-lg bg-[#C65B32] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          <div className="h-7 w-7 rounded-lg bg-brand-strong text-white flex items-center justify-center font-bold text-xs shadow-xs">
             IST
           </div>
-          <span className="text-xs font-bold text-[#344F48]">Weekend Time Envelope</span>
+          <span className="text-xs font-bold text-ink">Weekend Time Envelope</span>
         </div>
-        <span className="rounded bg-[#F8E1D2] px-2 py-0.5 text-[10px] font-extrabold text-[#C65B32]">
+        <span className="rounded bg-surface-peach border border-border px-2 py-0.5 text-xs font-extrabold text-ink">
           36h 30m Total
         </span>
       </div>
 
       {/* Date & Time Badges */}
       <div className="grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-xl bg-white p-3 border border-[#EADBCE] shadow-xs">
-          <span className="text-[10px] font-black uppercase text-[#6B7C77] block">Departure</span>
-          <span className="text-sm font-black text-[#344F48] block mt-0.5">Sat, 08:00 AM</span>
-          <span className="text-[10px] text-[#C65B32] font-bold">Indiranagar, BLR</span>
+        <div className="rounded-xl bg-white p-3 border border-border shadow-xs">
+          <span className="text-xs font-black uppercase text-muted block">Departure</span>
+          <span className="text-sm font-black text-ink block mt-0.5">Sat, 08:00 AM</span>
+          <span className="text-xs text-brand-strong font-bold">Indiranagar, BLR</span>
         </div>
-        <div className="rounded-xl bg-white p-3 border border-[#EADBCE] shadow-xs">
-          <span className="text-[10px] font-black uppercase text-[#6B7C77] block">Firm Deadline</span>
-          <span className="text-sm font-black text-[#344F48] block mt-0.5">Sun, 08:30 PM</span>
-          <span className="text-[10px] text-[#5F7B6B] font-bold">Home Arrival</span>
+        <div className="rounded-xl bg-white p-3 border border-border shadow-xs">
+          <span className="text-xs font-black uppercase text-muted block">Firm Deadline</span>
+          <span className="text-sm font-black text-ink block mt-0.5">Sun, 08:30 PM</span>
+          <span className="text-xs text-sage-strong font-bold">Home Arrival</span>
         </div>
       </div>
 
       {/* Constraints Bar with animated tick */}
-      <div className="rounded-xl bg-white p-3 border border-[#EADBCE] space-y-2">
-        <div className="flex justify-between text-[11px] font-bold text-[#6B7C77]">
+      <div className="rounded-xl bg-white p-3 border border-border space-y-2">
+        <div className="flex justify-between gap-2 text-xs font-bold text-muted">
           <span>Party: 4 travelers (1 car)</span>
-          <span className="text-[#3D694E] font-bold">₹6,000 / person cap</span>
+          <span className="text-ink font-bold">₹6,000 / person cap</span>
         </div>
-        <div className="h-2 w-full bg-[#EADBCE] rounded-full overflow-hidden relative">
+        <div className="h-2 w-full bg-border rounded-full overflow-hidden relative">
           <div
-            className={`h-full bg-[#C65B32] rounded-full ${
+            className={`h-full bg-brand rounded-full ${
               prefersReducedMotion ? 'w-3/4' : 'w-3/4 transition-all duration-1000'
             }`}
           />
         </div>
-        <div className="flex justify-between text-[10px] text-[#6B7C77]">
+        <div className="flex justify-between gap-2 text-xs text-muted">
           <span>✓ Zero login required</span>
           <span>✓ No cookies or tracking</span>
         </div>
@@ -337,57 +338,57 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
 function Stage2Graphic() {
   return (
     <div className="space-y-3 font-sans">
-      <div className="flex items-center justify-between pb-2 border-b border-[#EADBCE]">
-        <span className="text-xs font-bold text-[#344F48]">Corridors Compared</span>
-        <span className="text-[10px] font-extrabold text-[#3D694E] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
+        <span className="text-xs font-bold text-ink">Corridors Compared</span>
+        <span className="text-xs font-extrabold text-ink bg-surface-peach border border-border px-2 py-0.5 rounded">
           +20% Traffic Buffer Included
         </span>
       </div>
 
       {/* Corridor 1: Mysuru */}
-      <div className="rounded-xl bg-white p-3 border border-[#EADBCE] shadow-xs space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-black text-[#344F48]">Mysuru Heritage Corridor</span>
-          <span className="rounded bg-emerald-100 text-emerald-800 text-[10px] font-black px-1.5 py-0.5">
+      <div className="rounded-xl bg-white p-3 border border-border shadow-xs space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-black text-ink">Mysuru Heritage Corridor</span>
+          <span className="rounded bg-verdict-comfortable text-white text-xs font-black px-1.5 py-0.5">
             Comfortable
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
-          <div className="rounded bg-[#FFF7F0] p-1.5 border border-[#EADBCE]">
-            <span className="text-[#6B7C77] block font-bold">Drive (1-Way)</span>
-            <span className="text-xs font-black text-[#344F48]">3h 15m</span>
+        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+          <div className="rounded bg-surface-cream p-1.5 border border-border">
+            <span className="text-muted block font-bold">Drive (1-Way)</span>
+            <span className="text-xs font-black text-ink">3h 15m</span>
           </div>
-          <div className="rounded bg-[#FFF7F0] p-1.5 border border-[#EADBCE]">
-            <span className="text-[#6B7C77] block font-bold">Daylight Usable</span>
-            <span className="text-xs font-black text-[#C65B32]">6h 45m</span>
+          <div className="rounded bg-surface-cream p-1.5 border border-border">
+            <span className="text-muted block font-bold">Daylight Usable</span>
+            <span className="text-xs font-black text-ink">6h 45m</span>
           </div>
-          <div className="rounded bg-[#FFF7F0] p-1.5 border border-[#EADBCE]">
-            <span className="text-[#6B7C77] block font-bold">Return Buffer</span>
-            <span className="text-xs font-black text-[#3D694E]">+2h 10m</span>
+          <div className="rounded bg-surface-cream p-1.5 border border-border">
+            <span className="text-muted block font-bold">Return Buffer</span>
+            <span className="text-xs font-black text-verdict-comfortable">+2h 10m</span>
           </div>
         </div>
       </div>
 
       {/* Corridor 2: Coorg */}
-      <div className="rounded-xl bg-white p-3 border border-[#EADBCE] shadow-xs space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-black text-[#344F48]">Coorg Madikeri Highlands</span>
-          <span className="rounded bg-amber-100 text-amber-800 text-[10px] font-black px-1.5 py-0.5">
+      <div className="rounded-xl bg-white p-3 border border-border shadow-xs space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-black text-ink">Coorg Madikeri Highlands</span>
+          <span className="rounded bg-verdict-tight text-white text-xs font-black px-1.5 py-0.5">
             Tight Margin
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
-          <div className="rounded bg-[#FFF7F0] p-1.5 border border-[#EADBCE]">
-            <span className="text-[#6B7C77] block font-bold">Drive (1-Way)</span>
-            <span className="text-xs font-black text-[#344F48]">5h 45m</span>
+        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+          <div className="rounded bg-surface-cream p-1.5 border border-border">
+            <span className="text-muted block font-bold">Drive (1-Way)</span>
+            <span className="text-xs font-black text-ink">5h 45m</span>
           </div>
-          <div className="rounded bg-[#FFF7F0] p-1.5 border border-[#EADBCE]">
-            <span className="text-[#6B7C77] block font-bold">Daylight Usable</span>
-            <span className="text-xs font-black text-[#C65B32]">4h 15m</span>
+          <div className="rounded bg-surface-cream p-1.5 border border-border">
+            <span className="text-muted block font-bold">Daylight Usable</span>
+            <span className="text-xs font-black text-ink">4h 15m</span>
           </div>
-          <div className="rounded bg-[#FFF7F0] p-1.5 border border-[#EADBCE]">
-            <span className="text-[#6B7C77] block font-bold">Return Buffer</span>
-            <span className="text-xs font-black text-[#D97706]">+45m</span>
+          <div className="rounded bg-surface-cream p-1.5 border border-border">
+            <span className="text-muted block font-bold">Return Buffer</span>
+            <span className="text-xs font-black text-verdict-tight">+45m</span>
           </div>
         </div>
       </div>
@@ -401,9 +402,9 @@ function Stage2Graphic() {
 function Stage3Graphic() {
   return (
     <div className="space-y-3 font-sans">
-      <div className="flex items-center justify-between pb-2 border-b border-[#EADBCE]">
-        <span className="text-xs font-bold text-[#344F48]">Interactive Timeline Editor</span>
-        <span className="text-[10px] font-bold text-[#C65B32] bg-[#F8E1D2] px-2 py-0.5 rounded">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
+        <span className="text-xs font-bold text-ink">Interactive Timeline Editor</span>
+        <span className="text-xs font-bold text-brand-strong bg-surface-peach border border-border px-2 py-0.5 rounded">
           Day 1 Itinerary
         </span>
       </div>
@@ -411,41 +412,41 @@ function Stage3Graphic() {
       {/* Timeline items */}
       <div className="space-y-1.5 text-xs">
         {/* Drive block */}
-        <div className="flex items-center gap-2 rounded-lg bg-white p-2 border border-[#EADBCE]">
-          <span className="w-16 font-mono text-[10px] font-bold text-[#6B7C77]">08:00–11:30</span>
-          <span className="h-2 w-2 rounded-full bg-[#C65B32]" />
-          <span className="font-bold text-[#344F48]">Bengaluru → Mysuru Expressway</span>
+        <div className="flex items-center gap-2 rounded-lg bg-white p-2 border border-border">
+          <span className="font-mono text-xs font-bold text-muted shrink-0">08:00–11:30</span>
+          <span className="h-2 w-2 rounded-full bg-brand shrink-0" />
+          <span className="font-bold text-ink">Bengaluru → Mysuru Expressway</span>
         </div>
 
         {/* Palace visit */}
-        <div className="flex items-center gap-2 rounded-lg bg-white p-2 border border-[#EADBCE]">
-          <span className="w-16 font-mono text-[10px] font-bold text-[#6B7C77]">14:30–16:30</span>
-          <span className="h-2 w-2 rounded-full bg-[#5F7B6B]" />
-          <div className="flex-1 flex items-center justify-between">
-            <span className="font-bold text-[#344F48]">Mysore Palace Visit</span>
-            <span className="text-[10px] font-bold text-[#3D694E] bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+        <div className="flex items-center gap-2 rounded-lg bg-white p-2 border border-border">
+          <span className="font-mono text-xs font-bold text-muted shrink-0">14:30–16:30</span>
+          <span className="h-2 w-2 rounded-full bg-sage-strong shrink-0" />
+          <div className="flex-1 flex flex-wrap items-center justify-between gap-1">
+            <span className="font-bold text-ink">Mysore Palace Visit</span>
+            <span className="text-xs font-bold text-ink bg-surface-peach px-1.5 py-0.2 rounded border border-border">
               Edited (2h)
             </span>
           </div>
         </div>
 
         {/* Free Window with "Use This Time" button */}
-        <div className="rounded-xl border border-dashed border-[#C65B32] bg-[#F8E1D2]/30 p-2.5">
-          <div className="flex items-center justify-between">
+        <div className="rounded-xl border border-dashed border-brand bg-surface-peach p-2.5">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <span className="text-[10px] font-black uppercase text-[#C65B32] block">
+              <span className="text-xs font-black uppercase text-brand-strong block">
                 Free Time Window
               </span>
-              <span className="text-xs font-black text-[#344F48]">16:30–19:00 (2h 30m)</span>
+              <span className="text-xs font-black text-ink">16:30–19:00 (2h 30m)</span>
             </div>
-            <span className="rounded-lg bg-[#C65B32] text-white px-2.5 py-1 text-[10px] font-bold shadow-xs">
+            <span className="rounded-lg bg-brand-strong text-white px-2.5 py-1 text-xs font-bold shadow-xs">
               + Add Place / Buffer
             </span>
           </div>
         </div>
       </div>
 
-      <div className="text-[10px] text-[#6B7C77] text-center">
+      <div className="text-xs text-muted text-center">
         Every tweak updates downstream arrival times deterministically.
       </div>
     </div>
@@ -458,44 +459,44 @@ function Stage3Graphic() {
 function Stage4Graphic() {
   return (
     <div className="space-y-3 font-sans">
-      <div className="flex items-center justify-between pb-2 border-b border-[#EADBCE]">
-        <span className="text-xs font-bold text-[#344F48]">Deterministic Feasibility Gate</span>
-        <span className="rounded bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-black">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
+        <span className="text-xs font-bold text-ink">Deterministic Feasibility Gate</span>
+        <span className="rounded bg-verdict-comfortable text-white px-2 py-0.5 text-xs font-black">
           VERIFIED SAFE
         </span>
       </div>
 
       {/* Main Verdict Card */}
-      <div className="rounded-2xl bg-white p-4 border border-[#EADBCE] shadow-xs text-center space-y-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-black text-[#3D694E]">
-          <span>✓</span>
+      <div className="rounded-2xl bg-white p-4 border border-border shadow-xs text-center space-y-2">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-verdict-comfortable-bg border border-verdict-comfortable-border px-3 py-1 text-xs font-black text-verdict-comfortable">
+          <CircleCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span>Trip Feasible & Within Bounds</span>
         </div>
 
         <div className="grid grid-cols-2 gap-3 pt-1">
-          <div className="rounded-xl bg-[#FFF7F0] p-2.5 border border-[#EADBCE]">
-            <span className="text-[10px] font-bold text-[#6B7C77] block">Projected Home</span>
-            <span className="text-base font-black text-[#344F48]">19:45 IST</span>
-            <span className="text-[10px] text-[#3D694E] font-bold">Before 20:30 cut-off</span>
+          <div className="rounded-xl bg-surface-cream p-2.5 border border-border">
+            <span className="text-xs font-bold text-muted block">Projected Home</span>
+            <span className="text-base font-black text-ink">19:45 IST</span>
+            <span className="text-xs text-verdict-comfortable font-bold">Before 20:30 cut-off</span>
           </div>
-          <div className="rounded-xl bg-[#FFF7F0] p-2.5 border border-[#EADBCE]">
-            <span className="text-[10px] font-bold text-[#6B7C77] block">Safety Margin</span>
-            <span className="text-base font-black text-[#3D694E]">+45 Minutes</span>
-            <span className="text-[10px] text-[#6B7C77]">Spare buffer</span>
+          <div className="rounded-xl bg-surface-cream p-2.5 border border-border">
+            <span className="text-xs font-bold text-muted block">Safety Margin</span>
+            <span className="text-base font-black text-verdict-comfortable">+45 Minutes</span>
+            <span className="text-xs text-muted">Spare buffer</span>
           </div>
         </div>
       </div>
 
       {/* Checkpoint Curfew Check */}
-      <div className="rounded-xl bg-white p-2.5 border border-[#EADBCE] flex items-center justify-between text-xs">
+      <div className="rounded-xl bg-white p-2.5 border border-border flex items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="text-sm">🛡️</span>
+          <ShieldCheck className="h-4 w-4 shrink-0 text-verdict-comfortable" strokeWidth={1.75} aria-hidden="true" />
           <div>
-            <span className="font-bold text-[#344F48] block text-[11px]">Highway Night Curfew Check</span>
-            <span className="text-[10px] text-[#6B7C77]">Bandipur NH 766 (Closed 21:00–06:00)</span>
+            <span className="font-bold text-ink block text-xs">Highway Night Curfew Check</span>
+            <span className="text-xs text-muted">Bandipur NH 766 (Closed 21:00–06:00)</span>
           </div>
         </div>
-        <span className="text-[10px] font-black text-[#3D694E]">PASSED (17:40 ETA)</span>
+        <span className="text-xs font-black text-verdict-comfortable">PASSED (17:40 ETA)</span>
       </div>
     </div>
   );

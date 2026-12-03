@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Map, MapPin, Route, TriangleAlert } from 'lucide-react';
 import L from 'leaflet';
 import type { LatLngBoundsExpression } from 'leaflet';
-import { CircleMarker, MapContainer, Popup, TileLayer, Polyline, useMap } from 'react-leaflet';
+import { CircleMarker, MapContainer, Popup, TileLayer, Polyline, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 
 import type { Destination, FeasibilityResult, UserConstraints } from '../types';
 import { getPlacesForDestination, type RoutePlace } from '../data/routePlaces';
 import { formatDuration, formatTimelineTime } from '../utils/formatters';
+import { MAP_COLORS, type MapPinStyle } from '../styles/mapColors';
 
 interface TripMapProps {
   destination: Destination;
@@ -172,32 +174,32 @@ export default function TripMap({
   }, [destination.name, selectedPitstops, places]);
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[#E1ECF2] bg-white p-4 sm:p-5 shadow-sm text-[#193953]">
+    <div className="space-y-3 rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-sm text-ink">
       {/* Header and Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-[#193953]">Interactive Trip Route & Stops</h2>
-            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+            <h2 className="text-lg font-bold text-ink">Interactive Trip Route & Stops</h2>
+            <span className="rounded-full bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-bold text-ink">
               Verified Pins
             </span>
             {routeState.status === 'success' && (
-              <span className="rounded-full bg-[#DDF0F6] border border-[#176EA8]/30 px-2.5 py-0.5 text-xs font-bold text-[#176EA8]">
-                🛣️ Road Geometry
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-bold text-brand-strong">
+                <Route className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Road Geometry
               </span>
             )}
           </div>
-          <p className="text-xs text-[#5A7184]">
+          <p className="text-xs text-muted">
             Geographically grounded markers for origin, destination, attractions, and highway stops.
           </p>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <div className="inline-flex rounded-lg border border-[#E1ECF2] bg-[#F4F9FC] p-0.5">
+          <div className="inline-flex rounded-lg border border-border bg-surface-peach p-0.5">
             <button
               onClick={() => setViewMode('map')}
               className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
-                viewMode === 'map' ? 'bg-[#C65B32] text-white shadow-xs' : 'text-[#6B7C77] hover:text-[#344F48]'
+                viewMode === 'map' ? 'bg-brand-strong text-white shadow-xs' : 'text-muted hover:text-ink'
               }`}
             >
               Map View
@@ -205,7 +207,7 @@ export default function TripMap({
             <button
               onClick={() => setViewMode('list')}
               className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
-                viewMode === 'list' ? 'bg-[#C65B32] text-white shadow-xs' : 'text-[#6B7C77] hover:text-[#344F48]'
+                viewMode === 'list' ? 'bg-brand-strong text-white shadow-xs' : 'text-muted hover:text-ink'
               }`}
             >
               Stop List
@@ -216,21 +218,21 @@ export default function TripMap({
 
       {/* Road Geometry or Fallback Notification Badge */}
       {routeState.status === 'success' && routeState.distanceKm && (
-        <div className="rounded-xl bg-[#FAF2EB] border border-[#EADBCE] p-2.5 text-xs text-[#344F48] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span>🛣️</span>
+        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-ink flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2">
+            <Route className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Road Route via OSRM:</strong> ~{routeState.distanceKm} km · ~{formatDuration(routeState.durationMinutes ?? 0)} driving time
             </span>
           </div>
-          <span className="text-[11px] text-[#6B7C77]">OpenStreetMap Road Graph</span>
+          <span className="text-xs text-muted shrink-0">OpenStreetMap Road Graph</span>
         </div>
       )}
 
       {routeState.status === 'fallback' && (
-        <div className="rounded-xl bg-[#FAF2EB] border border-[#EADBCE] p-2.5 text-xs text-[#6B7C77] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span>📍</span>
+        <div className="rounded-xl bg-surface-peach border border-border p-2.5 text-xs text-muted flex items-start justify-between">
+          <div className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>Verified Waypoint Pins Active:</strong> Road routing service unavailable or offline; open Google Maps for step-by-step turn guidance.
             </span>
@@ -240,12 +242,12 @@ export default function TripMap({
 
       {/* Map View */}
       {viewMode === 'map' && !tileError && (
-        <div className="relative w-full overflow-hidden rounded-xl border border-[#EADBCE] bg-[#FAF2EB]">
+        <div className="relative w-full overflow-hidden rounded-xl border border-border bg-surface-peach">
           <div className="h-72 sm:h-96 w-full">
             <MapContainer
               bounds={bounds}
               scrollWheelZoom={false}
-              className="h-full w-full z-0 text-[#344F48]"
+              className="h-full w-full z-0 text-ink"
               style={{ minHeight: '280px' }}
             >
               <TileLayer
@@ -264,7 +266,7 @@ export default function TripMap({
                 <Polyline
                   positions={routeState.geometry}
                   pathOptions={{
-                    color: '#C65B32',
+                    color: MAP_COLORS.routePolyline,
                     weight: 4.5,
                     opacity: 0.85,
                     lineJoin: 'round',
@@ -287,72 +289,70 @@ export default function TripMap({
                   return false;
                 });
 
-                // Distinct CircleMarker styling per place type using Coastal Explorer palette
-                let color = '#5A7184';
-                let fillColor = '#E1ECF2';
-                let radius = 8;
-                let fillOpacity = 0.9;
+                // Distinct CircleMarker styling per place type (non-verdict palette + varied size/ring/fill)
+                let pinStyle: MapPinStyle = MAP_COLORS.defaultPin;
 
                 if (isOrigin) {
-                  color = '#065f46';
-                  fillColor = '#10b981';
-                  radius = 10;
+                  pinStyle = MAP_COLORS.origin;
                 } else if (isDestination) {
-                  color = '#176EA8';
-                  fillColor = '#193953';
-                  radius = 11;
+                  pinStyle = MAP_COLORS.destination;
                 } else if (isPitstop) {
-                  color = isSelectedPitstop ? '#b45309' : '#5A7184';
-                  fillColor = isSelectedPitstop ? '#FF9870' : '#E1ECF2';
-                  radius = isSelectedPitstop ? 10 : 7;
-                  fillOpacity = isSelectedPitstop ? 0.95 : 0.7;
+                  pinStyle = isSelectedPitstop
+                    ? MAP_COLORS.pitstopSelected
+                    : MAP_COLORS.pitstopUnselected;
                 } else if (isAttraction) {
-                  color = '#6d28d9';
-                  fillColor = '#a855f7';
-                  radius = 9;
+                  pinStyle = MAP_COLORS.attraction;
                 } else if (isStay) {
-                  color = '#0e7490';
-                  fillColor = '#06b6d4';
-                  radius = 8;
+                  pinStyle = MAP_COLORS.stay;
                 }
 
                 return (
                   <CircleMarker
                     key={place.id}
                     center={[place.latitude, place.longitude]}
-                    radius={radius}
+                    radius={pinStyle.radius}
                     pathOptions={{
-                      color,
-                      fillColor,
-                      fillOpacity,
-                      weight: 2.5,
+                      color: pinStyle.color,
+                      fillColor: pinStyle.fillColor,
+                      fillOpacity: pinStyle.fillOpacity,
+                      weight: pinStyle.weight,
                     }}
                   >
+                    {isOrigin && (
+                      <Tooltip permanent direction="top" offset={[0, -10]} className="at48-pin-label">
+                        Start
+                      </Tooltip>
+                    )}
+                    {isSelectedPitstop && (
+                      <Tooltip direction="top" offset={[0, -9]} className="at48-pin-label">
+                        {place.shortName}
+                      </Tooltip>
+                    )}
                     <Popup className="at48-marker-popup">
                       <div className="p-1 space-y-1.5 max-w-xs text-xs text-slate-800">
                         <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">
                           <strong className="font-bold text-slate-900 text-sm leading-tight">{place.name}</strong>
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                            className={`rounded px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
                               isOrigin
-                                ? 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-ink text-white'
                                 : isDestination
-                                ? 'bg-blue-100 text-blue-800'
+                                ? 'bg-surface-peach border border-border text-brand-strong'
                                 : isPitstop
-                                ? 'bg-amber-100 text-amber-900'
+                                ? 'bg-surface-sage text-ink'
                                 : isStay
-                                ? 'bg-cyan-100 text-cyan-800'
-                                : 'bg-purple-100 text-purple-800'
+                                ? 'bg-surface-peach text-ink'
+                                : 'bg-surface-peach text-brand-strong'
                             }`}
                           >
                             {place.type}
                           </span>
                         </div>
 
-                        {place.description && <p className="text-slate-600">{place.description}</p>}
+                        {place.description && <p className="text-slate-600 leading-relaxed">{place.description}</p>}
 
                         {scheduledEntry && (
-                          <div className="rounded bg-slate-50 border border-slate-200 p-1.5 text-[11px]">
+                          <div className="rounded bg-slate-50 border border-slate-200 p-1.5 text-xs">
                             <span className="font-semibold text-slate-700">Scheduled Time: </span>
                             <strong>
                               {formatTimelineTime(scheduledEntry.startTime)} → {formatTimelineTime(scheduledEntry.endTime)}
@@ -361,7 +361,10 @@ export default function TripMap({
                         )}
 
                         {place.address && (
-                          <p className="text-[11px] text-slate-500">📍 {place.address}</p>
+                          <p className="flex items-start gap-1 text-xs text-slate-500 leading-relaxed">
+                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{place.address}</span>
+                          </p>
                         )}
 
                         <div className="pt-1 flex flex-col gap-1.5">
@@ -370,7 +373,7 @@ export default function TripMap({
                               onClick={() => onTogglePitstop(place.pitstopId!)}
                               className={`w-full rounded-md px-2.5 py-1.5 font-bold text-xs transition-colors cursor-pointer ${
                                 isSelectedPitstop
-                                  ? 'border border-amber-600 bg-amber-600 text-white hover:bg-amber-700'
+                                  ? 'border border-sage-strong bg-sage-strong text-white hover:bg-sage-hover'
                                   : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
                               }`}
                             >
@@ -382,7 +385,7 @@ export default function TripMap({
                             href={place.sourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[11px] text-blue-600 hover:underline"
+                            className="text-xs text-brand-strong hover:underline"
                           >
                             View OpenStreetMap Source ↗
                           </a>
@@ -399,14 +402,15 @@ export default function TripMap({
 
       {/* Fallback View if Tile Error or List Mode */}
       {(viewMode === 'list' || tileError) && (
-        <div className="space-y-2 rounded-xl border border-[#E1ECF2] bg-[#F4F9FC] p-3 text-xs">
+        <div className="space-y-2 rounded-xl border border-border bg-surface-peach p-3 text-xs">
           {tileError && (
-            <div className="rounded-lg bg-amber-50 border border-amber-200 p-2 text-amber-800 mb-2">
-              ⚠️ Map tiles are currently unavailable offline. Showing verified coordinate stop list below:
+            <div className="flex items-start gap-1.5 rounded-lg bg-verdict-tight-bg border border-verdict-tight-border p-2 text-verdict-tight mb-2">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Map tiles are currently unavailable offline. Showing verified coordinate stop list below:</span>
             </div>
           )}
 
-          <div className="divide-y divide-[#E1ECF2]">
+          <div className="divide-y divide-border">
             {places.map(place => {
               const isPitstop = place.type === 'pitstop';
               const isSelected = isPitstop && place.pitstopId && selectedPitstops.includes(place.pitstopId);
@@ -415,24 +419,24 @@ export default function TripMap({
                 <div key={place.id} className="py-2.5 flex items-start justify-between gap-2">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <strong className="text-sm font-bold text-[#193953]">{place.name}</strong>
-                      <span className="rounded bg-white border border-[#E1ECF2] px-1.5 py-0.2 text-[10px] uppercase font-bold text-[#5A7184]">
+                      <strong className="text-sm font-bold text-ink">{place.name}</strong>
+                      <span className="rounded bg-white border border-border px-1.5 py-0.2 text-xs uppercase font-bold text-muted">
                         {place.type}
                       </span>
                       {isSelected && (
-                        <span className="rounded bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.2 text-[10px] font-bold">
+                        <span className="rounded bg-surface-sage text-ink border border-border px-1.5 py-0.2 text-xs font-bold">
                           Selected Pitstop
                         </span>
                       )}
                     </div>
-                    {place.address && <p className="text-[11px] text-[#5A7184]">{place.address}</p>}
-                    <p className="text-[10px] text-[#5A7184]">
+                    {place.address && <p className="text-xs text-muted leading-relaxed">{place.address}</p>}
+                    <p className="text-xs text-muted">
                       Coordinates: {place.latitude.toFixed(4)}°N, {place.longitude.toFixed(4)}°E ·{' '}
                       <a
                         href={place.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#176EA8] underline"
+                        className="text-brand-strong underline"
                       >
                         OSM Source
                       </a>
@@ -444,8 +448,8 @@ export default function TripMap({
                       onClick={() => onTogglePitstop(place.pitstopId!)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-amber-600 text-white hover:bg-amber-700'
-                          : 'bg-white border border-[#E1ECF2] text-[#193953] hover:bg-slate-50'
+                          ? 'bg-sage-strong text-white hover:bg-sage-hover'
+                          : 'bg-white border border-border text-ink hover:bg-surface-cream'
                       }`}
                     >
                       {isSelected ? '✓ Remove' : '+ Add'}
@@ -459,8 +463,8 @@ export default function TripMap({
       )}
 
       {/* Footer Directions Link */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E1ECF2] text-xs">
-        <span className="text-[#5A7184]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border text-xs">
+        <span className="text-muted">
           {places.length} verified places mapped along the {destination.routeName} corridor.
         </span>
 
@@ -468,9 +472,9 @@ export default function TripMap({
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-bold text-[#176EA8] hover:underline flex items-center gap-1"
+          className="font-bold text-brand-strong hover:underline flex items-start gap-1"
         >
-          <span>🗺️</span> Open Google Maps Directions ({waypoints.length} stops) ↗
+          <Map className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Open Google Maps Directions ({waypoints.length} stops) ↗
         </a>
       </div>
     </div>

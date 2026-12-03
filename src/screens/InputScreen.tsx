@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { User, Users } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { UserConstraints } from '../types';
 import { parseIST, getCalendarDaysCount } from '../engine/scheduler';
@@ -79,26 +80,26 @@ export default function InputScreen({ inputs, setInputs }: Props) {
       {/* 4-part segmented progress meter */}
       <ProgressBar currentStep={1} />
 
-      <div className="relative text-center sm:text-left space-y-1 overflow-hidden rounded-2xl bg-gradient-to-b from-[#F8E1D2]/50 to-transparent p-4 sm:p-5 border border-[#EADBCE]">
+      <div className="relative text-center sm:text-left space-y-1 overflow-hidden rounded-2xl bg-gradient-to-b from-surface-peach-strong/50 to-transparent p-4 sm:p-5 border border-border">
         <ScenicBackground variant="compact" />
         <div className="relative z-10">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF2EB] px-3 py-1 text-[11px] font-bold text-[#C65B32] border border-[#EADBCE] mb-2 shadow-2xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#C65B32]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-peach px-3 py-1 text-xs font-bold text-brand-strong border border-border mb-2 shadow-2xs">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
             Trip Limits & Departure
           </span>
-          <h1 className="text-xl sm:text-3xl font-black text-[#344F48] tracking-tight leading-snug">
+          <h1 className="text-xl sm:text-3xl font-black text-ink tracking-tight leading-snug">
             When are we hitting the road?
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B7C77] mt-1">
+          <p className="text-xs sm:text-sm text-muted leading-relaxed mt-1">
             Set your real limits. We'll compare weekend escapes by usable daylight and return buffer, not just optimistic distance.
           </p>
         </div>
       </div>
 
-      <div className="space-y-4 sm:space-y-5 rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-3.5 sm:p-6 shadow-sm">
+      <div className="space-y-4 sm:space-y-5 rounded-2xl sm:rounded-3xl border border-border bg-white p-3.5 sm:p-6 shadow-sm">
         {/* Planning Mode: Group vs Solo */}
         <div>
-          <label className="block text-xs font-black uppercase tracking-wider text-[#6B7C77]">
+          <label className="block text-xs font-black uppercase tracking-wider text-muted">
             Planning Mode
           </label>
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -106,37 +107,39 @@ export default function InputScreen({ inputs, setInputs }: Props) {
               variant={isGroup ? 'primary' : 'secondary'}
               size="md"
               onClick={() => modify({ planningMode: 'group', partySize: inputs.partySize === 1 ? 2 : inputs.partySize })}
+              leftIcon={<Users className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
               className="w-full justify-center"
             >
-              👥 Group
+              Group
             </TactileButton>
 
             <TactileButton
               variant={!isGroup ? 'primary' : 'secondary'}
               size="md"
               onClick={() => modify({ planningMode: 'solo', partySize: 1 })}
+              leftIcon={<User className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
               className="w-full justify-center"
             >
-              🎒 Solo
+              Solo
             </TactileButton>
           </div>
         </div>
 
         {/* Organizer Display Name */}
         <div>
-          <label className="block text-xs font-black uppercase tracking-wider text-[#6B7C77]">
+          <label className="block text-xs font-black uppercase tracking-wider text-muted">
             Organizer Name {isGroup ? '' : '(Optional)'}
           </label>
           <input
             type="text"
             maxLength={40}
             placeholder={isGroup ? 'e.g. Sujil Kumar' : 'Your name'}
-            className="mt-1.5 block w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-3 text-sm text-[#344F48] placeholder:text-[#6B7C77]/60 focus:border-[#C65B32] focus:bg-white focus:outline-none transition-colors shadow-2xs"
+            className="mt-1.5 block w-full rounded-xl border border-border bg-surface-peach p-3 text-sm text-ink placeholder:text-muted focus:border-brand-strong focus:bg-white transition-colors shadow-2xs"
             value={inputs.organizerName ?? ''}
             onChange={e => modify({ organizerName: cleanInputDisplayName(e.target.value) })}
             onBlur={e => modify({ organizerName: sanitizeDisplayName(e.target.value) })}
           />
-          <span className="mt-1 block text-[11px] text-[#6B7C77]">
+          <span className="mt-1 block text-xs text-muted leading-relaxed">
             {isGroup
               ? 'Used in shareable invitation links and WhatsApp RSVPs.'
               : 'Appears on your itinerary summary.'}
@@ -148,7 +151,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
 
         {/* Month Calendar Picker */}
         <div>
-          <label className="block text-xs font-black uppercase tracking-wider text-[#6B7C77] mb-2">
+          <label className="block text-xs font-black uppercase tracking-wider text-muted mb-2">
             Trip Dates & Times (1 to 4 Calendar Days)
           </label>
           <MonthCalendarPicker
@@ -160,8 +163,8 @@ export default function InputScreen({ inputs, setInputs }: Props) {
 
         {/* Actionable date validation feedback */}
         {error && (
-          <div className="rounded-xl bg-red-50 p-3.5 border border-red-200 text-xs text-red-700 leading-relaxed" role="alert">
-            <span className="font-bold text-red-800">Notice:</span> {error}
+          <div className="rounded-xl bg-verdict-blocker-bg p-3.5 border border-verdict-blocker-border text-xs text-verdict-blocker leading-relaxed" role="alert">
+            <span className="font-bold text-verdict-blocker">Notice:</span> {error}
           </div>
         )}
 

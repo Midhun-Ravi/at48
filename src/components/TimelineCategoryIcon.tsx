@@ -40,7 +40,7 @@ export function resolveTimelineCategoryIcon(
     return {
       name: 'Armchair',
       Icon: Armchair,
-      className: 'mt-0.5 h-4 w-4 shrink-0 text-indigo-700',
+      className: DEFAULT_ICON_CLASS,
     };
   }
   if (category === 'REST') {

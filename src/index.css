@@ -63,11 +63,10 @@
   --color-sage-strong: #5F7B6B;         /* Dark sage action / free-time button */
   --color-sage-hover: #4E6759;          /* Hover shade for dark sage controls */
   --color-sage-pressed: #485E52;        /* Pressed shade for dark sage controls */
-  --color-sage-depth: #394C41;          /* Tactile bevel edge for sage controls */
   --color-scenic-mid: #8EA38F;          /* Scenic hill SVG gradient stop (decorative) */
   --color-scenic-fore: #E6D3C3;         /* Scenic meadow SVG gradient stop (decorative) */
 
-  /* Feasibility Verdicts & Status Accents */
+  /* Feasibility Verdicts */
   --color-verdict-comfortable: #166534;
   --color-verdict-comfortable-bg: #ECFDF5;
   --color-verdict-comfortable-border: #A7F3D0;
@@ -77,16 +76,6 @@
   --color-verdict-blocker: #9F1239;
   --color-verdict-blocker-bg: #FFF1F2;
   --color-verdict-blocker-border: #FECDD3;
-
-  --color-status-success: #3D694E;
-  --color-status-success-hover: #30553E;
-  --color-status-success-depth: #203D2A;
-  --color-status-warning: #92400E;
-  --color-status-warning-hover: #78350F;
-  --color-status-warning-depth: #823A03;
-  --color-status-danger: #C64032;
-  --color-status-danger-hover: #A83226;
-  --color-status-danger-depth: #782017;
 
   /* Third-Party Brand Colours (Exact Literals) */
   --color-whatsapp: #25D366;

@@ -1055,13 +1055,13 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       return (
                         <div
                           key={entry.id}
-                          className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs flex items-center justify-between"
+                          className="rounded-xl border border-dashed border-border-strong bg-surface-peach p-3 text-xs flex items-center justify-between"
                         >
                           <div className="flex items-start gap-2.5">
                             <TimelineCategoryIcon category={entry.category} isRestBuffer={entry.isRestBuffer} />
                             <div>
-                              <strong className="text-indigo-950 font-bold">{entry.label}</strong>
-                              <span className="block text-xs text-indigo-700">
+                              <strong className="text-ink font-bold">{entry.label}</strong>
+                              <span className="block text-xs text-muted">
                                 {entry.startTime.slice(11)}–{entry.endTime.slice(11)} IST ({bufferMins}m reserved)
                               </span>
                             </div>

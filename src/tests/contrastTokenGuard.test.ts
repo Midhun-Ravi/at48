@@ -3,7 +3,11 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const TARGET_ROOTS = ['src/components', 'src/screens', 'src/App.tsx'];
-const EXCLUDED_FILES = new Set(['src/components/DayChipPicker.tsx']);
+const EXCLUDED_FILES = new Set([
+  'src/components/DayChipPicker.tsx',
+  // Engine files are off-limits per AGENTS.md; recommendations badgeClass/tierBadgeClass strings are unrendered in consumer UI.
+  'src/engine/recommendations.ts',
+]);
 
 /**
  * Explicit structural patterns that mark a decorative `bg-brand` or `border-brand`/`ring-brand`
@@ -101,16 +105,16 @@ describe('Phase 3 Contrast Token Guards', () => {
     expect(borderViolations, `Found invalid border/ring brand token:\n${borderViolations.join('\n')}`).toEqual([]);
   });
 
-  it('forbids raw emerald/amber/rose/red utilities in consumer UI (verdict tokens only)', () => {
+  it('forbids raw chromatic Tailwind colour utilities in consumer UI (palette/verdict tokens only)', () => {
     const rawVerdictColors: string[] = [];
     for (const rel of collectFiles()) {
       const lines = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8').split(/\r?\n/);
       lines.forEach((line, idx) => {
-        if (/\b(?:text|bg|border)-(?:emerald|amber|rose|red)-[0-9]+/.test(line)) {
+        if (/\b(?:text|bg|border)-(?:indigo|blue|green|emerald|amber|rose|red|yellow|orange|teal|cyan|sky|violet|purple|fuchsia|pink|lime)-[0-9]+/.test(line)) {
           rawVerdictColors.push(`${rel}:${idx + 1}: ${line.trim()}`);
         }
       });
     }
-    expect(rawVerdictColors, `Found non-token emerald/amber/rose/red utilities:\n${rawVerdictColors.join('\n')}`).toEqual([]);
+    expect(rawVerdictColors, `Found non-token Tailwind colour utilities:\n${rawVerdictColors.join('\n')}`).toEqual([]);
   });
 });

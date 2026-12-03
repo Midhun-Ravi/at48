@@ -16,6 +16,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const css = readSrc('index.css');
     const scenicSrc = readSrc('components/scenic/ScenicBackground.tsx');
     const tactileSrc = readSrc('components/ui/TactileButton.tsx');
+    const buttonSrc = readSrc('components/ui/Button.tsx');
 
     // Semantic warm palette tokens in CSS
     expect(resolveThemeToken('--color-surface-cream', css)).toBe('#FFF7F0');
@@ -31,11 +32,12 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     expect(scenicSrc).toContain('viewBox="0 0 1200 240"');
     expect(scenicSrc).toMatch(/(?:fill|stopColor):\s*['"]var\(--color-surface-peach-strong\)['"]/);
 
-    // TactileButton styling with warm palette
-    expect(tactileSrc).toMatch(/\bbg-brand-strong(?![\w-])/);
-    expect(tactileSrc).toMatch(/\bborder-brand-depth(?![\w-])/);
-    expect(tactileSrc).toMatch(/\bbg-ink(?![\w-])/);
-    expect(tactileSrc).toMatch(/\bborder-ink-depth(?![\w-])/);
+    // Button (and TactileButton re-export) styling with warm palette
+    expect(tactileSrc).toContain("from './Button'");
+    expect(buttonSrc).toMatch(/\bbg-brand-strong(?![\w-])/);
+    expect(buttonSrc).toMatch(/\bborder-brand-depth(?![\w-])/);
+    expect(buttonSrc).toMatch(/\bbg-ink(?![\w-])/);
+    expect(buttonSrc).toMatch(/\bborder-ink-depth(?![\w-])/);
     expect(resolveThemeToken('--color-brand', css)).toBe('#C65B32');
     expect(resolveThemeToken('--color-brand-depth', css)).toBe('#8D3817');
     expect(resolveThemeToken('--color-ink', css)).toBe('#344F48');

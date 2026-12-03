@@ -69,16 +69,10 @@ const PASSING_TEXT_PAIRS: ContrastPair[] = [
   { label: 'whatsapp-ink (#0B1F1A) on whatsapp', fg: '--color-whatsapp-ink', bg: '--color-whatsapp' },
   { label: 'whatsapp-ink (#0B1F1A) on whatsapp-hover', fg: '--color-whatsapp-ink', bg: '--color-whatsapp-hover' },
 
-  // Feasibility verdict & passing status pairs
+  // Feasibility verdict pairs
   { label: 'verdict-comfortable text on bg', fg: '--color-verdict-comfortable', bg: '--color-verdict-comfortable-bg' },
   { label: 'verdict-tight text on bg', fg: '--color-verdict-tight', bg: '--color-verdict-tight-bg' },
   { label: 'verdict-blocker text on bg', fg: '--color-verdict-blocker', bg: '--color-verdict-blocker-bg' },
-  { label: 'status-success on surface-card', fg: '--color-status-success', bg: '--color-surface-card' },
-  { label: 'status-success on verdict-comfortable-bg', fg: '--color-status-success', bg: '--color-verdict-comfortable-bg' },
-  { label: 'status-warning on surface-card', fg: '--color-status-warning', bg: '--color-surface-card' },
-  { label: 'status-warning on verdict-tight-bg', fg: '--color-status-warning', bg: '--color-verdict-tight-bg' },
-  { label: 'white on status-warning CTA', fg: '#FFFFFF', bg: '--color-status-warning' },
-  { label: 'white on status-danger CTA', fg: '#FFFFFF', bg: '--color-status-danger' },
 ];
 
 /**
@@ -103,10 +97,6 @@ export const EXCLUDED_DECORATIVE_TOKENS = [
   '--color-border-strong',
   '--color-brand-depth',
   '--color-ink-depth',
-  '--color-sage-depth',
-  '--color-status-success-depth',
-  '--color-status-warning-depth',
-  '--color-status-danger-depth',
 ] as const;
 
 describe('Design System WCAG Contrast Gate', () => {

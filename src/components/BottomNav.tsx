@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
-import { CircleQuestionMark, Compass, House, IndianRupee, Lock, Luggage, Timer, Trash2, Users, X } from 'lucide-react';
+import { CircleQuestionMark, Compass, House, IndianRupee, Lock, Luggage, Timer, Trash2, Users } from 'lucide-react';
 import { DESTINATIONS } from '../data/destinations';
 import { getDestinationImage } from '../data/images';
 import { getSavedTrips, deleteSavedTrip, type SavedTrip } from '../utils/savedTrips';
 import { CANDIDATE_DESTINATIONS } from '../engine/recommendations';
+import Modal from './ui/Modal';
 
 export default function BottomNav() {
   const location = useLocation();
@@ -103,25 +104,17 @@ export default function BottomNav() {
       </nav>
 
       {/* Explore Modal */}
-      {activeModal === 'explore' && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-3 animate-fadeIn">
-          <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-border bg-white text-ink p-5 sm:p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">Destination Directory</span>
-                <h3 className="text-xl font-black text-ink">Bengaluru Weekend Escapes</h3>
-              </div>
-              <button
-                type="button"
-                onClick={closeModal}
-                className="inline-flex items-center justify-center rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="space-y-4">
+      <Modal
+        open={activeModal === 'explore'}
+        onClose={closeModal}
+        eyebrow="Destination Directory"
+        title="Bengaluru Weekend Escapes"
+        closeLabel="Close"
+        maxWidth="xl"
+        backdropClassName="items-end sm:items-center p-3"
+        panelClassName="max-h-[85dvh] text-ink"
+      >
+        <div className="space-y-4">
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="flex h-2 w-2 rounded-full bg-brand animate-pulse" />
@@ -189,28 +182,19 @@ export default function BottomNav() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* My Trip Modal */}
-      {activeModal === 'mytrip' && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-3 animate-fadeIn">
-          <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-border bg-white text-ink p-5 sm:p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">Account-Free Storage</span>
-                <h3 className="text-xl font-black text-ink">Saved Trips on This Device</h3>
-              </div>
-              <button
-                type="button"
-                onClick={closeModal}
-                className="inline-flex items-center justify-center rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
+      <Modal
+        open={activeModal === 'mytrip'}
+        onClose={closeModal}
+        eyebrow="Account-Free Storage"
+        title="Saved Trips on This Device"
+        closeLabel="Close"
+        maxWidth="xl"
+        backdropClassName="items-end sm:items-center p-3"
+        panelClassName="max-h-[85dvh] text-ink"
+      >
 
             {savedTrips.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border p-8 text-center space-y-3">
@@ -275,28 +259,19 @@ export default function BottomNav() {
                 ))}
               </div>
             )}
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* Help Modal */}
-      {activeModal === 'help' && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-3 animate-fadeIn">
-          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border border-border bg-white text-ink p-5 sm:p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">How @48 Works</span>
-                <h3 className="text-xl font-black text-ink">Help & Reality-Check Guide</h3>
-              </div>
-              <button
-                type="button"
-                onClick={closeModal}
-                className="inline-flex items-center justify-center rounded-full bg-surface-peach p-2 text-muted hover:text-ink transition-colors cursor-pointer"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
+      <Modal
+        open={activeModal === 'help'}
+        onClose={closeModal}
+        eyebrow="How @48 Works"
+        title="Help & Reality-Check Guide"
+        closeLabel="Close"
+        maxWidth="lg"
+        backdropClassName="items-end sm:items-center p-3"
+        panelClassName="max-h-[85dvh] text-ink"
+      >
 
             <div className="space-y-3 text-xs leading-relaxed text-muted">
               <div className="rounded-xl bg-surface-peach p-3 space-y-1">
@@ -339,9 +314,7 @@ export default function BottomNav() {
                 </p>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   );
 }

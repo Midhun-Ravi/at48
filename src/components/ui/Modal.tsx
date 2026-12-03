@@ -17,7 +17,7 @@ export interface ModalProps {
   bodyClassName?: string;
   panelClassName?: string;
   backdropClassName?: string;
-  closeLabel?: string;
+  closeLabel: string;
   children: React.ReactNode;
 }
 
@@ -142,7 +142,7 @@ export default function Modal({
   bodyClassName = '',
   panelClassName = '',
   backdropClassName = '',
-  closeLabel = 'Close dialog',
+  closeLabel,
   children,
 }: ModalProps) {
   const titleId = useId();
@@ -163,8 +163,8 @@ export default function Modal({
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     acquireModalEnvironment(modalId);
 
-    // Move initial focus inside panel after portal mounts
-    const focusTimer = window.requestAnimationFrame(() => {
+    // Move initial focus inside panel immediately upon mount so focus never drops to document.body
+    const applyInitialFocus = () => {
       const panel = panelRef.current;
       if (!panel) return;
       if (initialFocusRef?.current && panel.contains(initialFocusRef.current)) {
@@ -180,6 +180,13 @@ export default function Modal({
         focusables[idx].focus({ preventScroll: true });
       } else {
         panel.focus({ preventScroll: true });
+      }
+    };
+    applyInitialFocus();
+    const focusTimer = window.requestAnimationFrame(() => {
+      const panel = panelRef.current;
+      if (panel && !panel.contains(document.activeElement)) {
+        applyInitialFocus();
       }
     });
 

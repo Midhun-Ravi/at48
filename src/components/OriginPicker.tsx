@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Compass, Info, LocateFixed, MapPin } from 'lucide-react';
+import Modal from './ui/Modal';
 
 interface OriginPickerProps {
   selectedOrigin?: string;
@@ -141,40 +142,37 @@ export default function OriginPicker({
       </div>
 
       {/* Out-of-Area Friendly Modal */}
-      {showOutOfAreaModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-white p-6 text-ink shadow-2xl space-y-4">
-            <div className="flex items-start gap-3">
-              <span className="p-2 bg-surface-peach rounded-xl border border-border text-brand-strong shrink-0">
-                <Compass className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <div>
-                <h4 className="text-base font-bold text-ink">You appear to be outside Bengaluru</h4>
-                <p className="text-xs text-muted mt-0.5">
-                  @48 currently supports Bengaluru road-trip planning.
-                </p>
-              </div>
-            </div>
-
-            <p className="text-xs text-muted leading-relaxed">
+      <Modal
+        open={showOutOfAreaModal}
+        onClose={() => setShowOutOfAreaModal(false)}
+        title="You appear to be outside Bengaluru"
+        closeLabel="Close origin notice"
+        maxWidth="md"
+        panelClassName="text-ink"
+        footer={
+          <button
+            type="button"
+            onClick={() => {
+              handleSelect('koramangala');
+              setShowOutOfAreaModal(false);
+            }}
+            className="w-full rounded-xl bg-brand-strong py-2.5 px-4 text-xs font-bold text-white hover:bg-brand-strong-hover transition-colors cursor-pointer shadow-xs"
+          >
+            Try Koramangala Demo Location →
+          </button>
+        }
+      >
+        <div className="space-y-3">
+          <div className="flex items-start gap-3">
+            <span className="p-2 bg-surface-peach rounded-xl border border-border text-brand-strong shrink-0">
+              <Compass className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <p className="text-xs text-muted mt-1 leading-relaxed">
               @48 currently supports Bengaluru road-trip planning. For now, try the <strong>Koramangala Demo Location</strong> to explore the experience.
             </p>
-
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  handleSelect('koramangala');
-                  setShowOutOfAreaModal(false);
-                }}
-                className="w-full rounded-xl bg-brand-strong py-2.5 px-4 text-xs font-bold text-white hover:bg-brand-strong-hover transition-colors cursor-pointer shadow-xs"
-              >
-                Try Koramangala Demo Location →
-              </button>
-            </div>
           </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

@@ -53,7 +53,12 @@ describe('Phase 3 Accessibility & Touch-Target Guards (3d & 3e)', () => {
       {
         file: 'src/screens/ScheduleScreen.tsx',
         snippet: 'Close move activity dialog',
-        classCheck: /aria-label="Close move activity dialog"[\s\S]*?className="[^"]*\bshrink-0\b[^"]*\bh-11\b[^"]*\bw-11\b[^"]*"/,
+        classCheck: /closeLabel="Close move activity dialog"/,
+      },
+      {
+        file: 'src/components/ui/Modal.tsx',
+        snippet: 'Modal close button 44x44',
+        classCheck: /min-h-\[44px\][^"]*min-w-\[44px\][\s\S]{0,160}aria-label=\{closeLabel\}|aria-label=\{closeLabel\}[\s\S]{0,160}min-h-\[44px\][^"]*min-w-\[44px\]/,
       },
       {
         file: 'src/screens/ReviewScreen.tsx',
@@ -125,12 +130,37 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
   });
 
   it('requires accessible names on icon-only buttons and aria-expanded on accordions across components and screens', () => {
+    const modalSrc = readSrc('src/components/ui/Modal.tsx');
+    expect(modalSrc).toContain('aria-label={closeLabel}');
+    expect(modalSrc).toContain('role="dialog"');
+    expect(modalSrc).toContain('aria-modal="true"');
+    expect(modalSrc).toContain('aria-labelledby={titleId}');
+    expect(modalSrc).toMatch(/\btitle:\s*React\.ReactNode\s*;/);
+    expect(modalSrc).toMatch(/\bcloseLabel:\s*string\s*;/);
+
+    const modalConsumerFiles = [
+      'src/components/BottomNav.tsx',
+      'src/components/DestinationGuideModal.tsx',
+      'src/components/OriginPicker.tsx',
+      'src/screens/CompareScreen.tsx',
+      'src/screens/ScheduleScreen.tsx',
+    ];
+    for (const rel of modalConsumerFiles) {
+      const src = readSrc(rel);
+      const modalOpens = src.match(/<Modal\b[\s\S]*?(?=\n\s*(?:footer=\{|headerHero=\{|>))/g) || [];
+      expect(modalOpens.length, `${rel} expected <Modal usages`).toBeGreaterThan(0);
+      for (const block of modalOpens) {
+        expect(block, `${rel}: <Modal> must pass title= for aria-labelledby`).toMatch(/\btitle=/);
+        expect(block, `${rel}: <Modal> must pass closeLabel=`).toMatch(/\bcloseLabel=/);
+      }
+    }
+
     const bottomNav = readSrc('src/components/BottomNav.tsx');
-    expect((bottomNav.match(/aria-label="Close"/g) || []).length).toBe(3);
+    expect((bottomNav.match(/closeLabel="Close"/g) || []).length).toBe(3);
     expect(bottomNav).toContain('aria-label="Delete saved trip"');
 
     const guideModal = readSrc('src/components/DestinationGuideModal.tsx');
-    expect(guideModal).toContain('aria-label="Close Guide"');
+    expect(guideModal).toContain('closeLabel="Close Guide"');
 
     const cal = readSrc('src/components/MonthCalendarPicker.tsx');
     expect(cal).toContain('aria-label="Previous month"');
@@ -141,14 +171,14 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     expect(trustNote).toContain('<ChevronDown');
 
     const compare = readSrc('src/screens/CompareScreen.tsx');
-    expect(compare).toContain('aria-label="Close mathematical breakdown"');
+    expect(compare).toContain('closeLabel="Close mathematical breakdown"');
     expect(compare).toContain('aria-expanded={isExpanded}');
 
     const schedule = readSrc('src/screens/ScheduleScreen.tsx');
     expect(schedule).toContain('aria-label={`Remove ${entry.label}`}');
     expect(schedule).toContain('aria-label={`Remove rest buffer: ${entry.label}`}');
-    expect(schedule).toContain('aria-label="Close move activity dialog"');
-    expect((schedule.match(/aria-label="Close dialog"/g) || []).length).toBe(2);
+    expect(schedule).toContain('closeLabel="Close move activity dialog"');
+    expect((schedule.match(/closeLabel="Close dialog"/g) || []).length).toBe(2);
     expect(schedule).toContain('aria-expanded={isPitstopsOpen}');
     expect(schedule).toContain('aria-expanded={isDelayScenarioOpen}');
 

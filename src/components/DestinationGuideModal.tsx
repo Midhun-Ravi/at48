@@ -1,6 +1,7 @@
-import { CircleCheck, Info, Map, Mountain, OctagonAlert, Target, Trees, TriangleAlert, X } from 'lucide-react';
+import { CircleCheck, Info, Map, Mountain, OctagonAlert, Target, Trees, TriangleAlert } from 'lucide-react';
 import type { DestinationGuide } from '../data/destinationGuides';
 import { getDestinationImage } from '../data/images';
+import Modal from './ui/Modal';
 
 interface DestinationGuideModalProps {
   guide: DestinationGuide | null;
@@ -17,65 +18,85 @@ export default function DestinationGuideModal({
 
   const heroImg = getDestinationImage(guide.destinationId);
 
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="guide-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fadeIn"
-    >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-white text-ink shadow-2xl space-y-5">
-        {/* Modal Hero Header with Image */}
-        <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-slate-100 rounded-t-3xl">
-          {heroImg ? (
-            <img
-              src={heroImg.src}
-              alt={heroImg.alt}
-              loading="lazy"
-              className="h-full w-full object-cover"
-              onError={e => {
-                (e.target as HTMLElement).style.display = 'none';
-              }}
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-surface-peach text-muted">
-              <Mountain className="h-10 w-10" strokeWidth={1.75} aria-hidden="true" />
-            </div>
-          )}
-          <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
-
-          {/* Close Button */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-3 right-3 inline-flex items-center justify-center rounded-full bg-black/60 backdrop-blur-xs p-2 text-white hover:bg-black/80 transition-colors cursor-pointer"
-            aria-label="Close Guide"
-          >
-            <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-          </button>
-
-          <div className="absolute bottom-3 left-4 right-4 text-white">
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="rounded-full bg-brand-strong px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">
-                Destination Guide
-              </span>
-              <span className="rounded-full bg-white/20 backdrop-blur-xs px-2.5 py-0.5 text-xs font-semibold">
-                {guide.durationDays} Calendar Day{guide.durationDays > 1 ? 's' : ''}
-              </span>
-            </div>
-            <h2 id="guide-title" className="text-2xl sm:text-3xl font-black">
-              {guide.destinationName}
-            </h2>
-            {heroImg && (
-              <span className="text-xs text-white/80 block mt-0.5">
-                Photo: {heroImg.author} · {heroImg.license}
-              </span>
-            )}
-          </div>
+  const heroHeader = (
+    <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-slate-100 rounded-t-2xl sm:rounded-t-3xl">
+      {heroImg ? (
+        <img
+          src={heroImg.src}
+          alt={heroImg.alt}
+          loading="lazy"
+          className="h-full w-full object-cover"
+          onError={e => {
+            (e.target as HTMLElement).style.display = 'none';
+          }}
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-surface-peach text-muted">
+          <Mountain className="h-10 w-10" strokeWidth={1.75} aria-hidden="true" />
         </div>
+      )}
+      <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
 
-        {/* Content Body */}
-        <div className="p-5 sm:p-6 space-y-5 -mt-2">
+      <div className="absolute bottom-3 left-4 right-4 text-white">
+        <div className="flex flex-wrap items-center gap-2 mb-1">
+          <span className="rounded-full bg-brand-strong px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">
+            Destination Guide
+          </span>
+          <span className="rounded-full bg-white/20 backdrop-blur-xs px-2.5 py-0.5 text-xs font-semibold">
+            {guide.durationDays} Calendar Day{guide.durationDays > 1 ? 's' : ''}
+          </span>
+        </div>
+        <p className="text-2xl sm:text-3xl font-black">
+          {guide.destinationName}
+        </p>
+        {heroImg && (
+          <span className="text-xs text-white/80 block mt-0.5">
+            Photo: {heroImg.author} · {heroImg.license}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+
+  const footerActions = (
+    <div className="flex items-center justify-end gap-3">
+      <button
+        type="button"
+        onClick={onClose}
+        className="rounded-xl border border-border bg-white px-5 py-2.5 text-xs font-bold text-muted hover:bg-surface-peach transition-colors cursor-pointer"
+      >
+        Close
+      </button>
+      {guide.isSchedulable && onSelectDestination && (
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            onSelectDestination(guide.destinationId);
+          }}
+          className="rounded-xl bg-brand-strong px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-strong-hover transition-colors cursor-pointer shadow-xs"
+        >
+          Customize Schedule →
+        </button>
+      )}
+    </div>
+  );
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={guide.destinationName}
+      closeLabel="Close Guide"
+      maxWidth="2xl"
+      headerHero={heroHeader}
+      footer={footerActions}
+      backdropClassName="items-end sm:items-center p-3 sm:p-4"
+      panelClassName="text-ink"
+      bodyClassName="space-y-5"
+    >
+      {/* Content Body */}
+      <div className="space-y-5">
           {/* Why Visit */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-brand-strong">Why Visit?</h3>
@@ -215,31 +236,7 @@ export default function DestinationGuideModal({
               </span>
             </div>
           )}
-
-          {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-border bg-white px-5 py-2.5 text-xs font-bold text-muted hover:bg-surface-peach transition-colors cursor-pointer"
-            >
-              Close
-            </button>
-            {guide.isSchedulable && onSelectDestination && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onSelectDestination(guide.destinationId);
-                }}
-                className="rounded-xl bg-brand-strong px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-strong-hover transition-colors cursor-pointer shadow-xs"
-              >
-                Customize Schedule →
-              </button>
-            )}
-          </div>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 }

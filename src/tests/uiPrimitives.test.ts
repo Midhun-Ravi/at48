@@ -36,6 +36,12 @@ describe('UI Primitives (5b)', () => {
     expect(html).toContain('after:min-h-[44px]');
     expect(html).toContain('after:min-w-[44px]');
     expect(html.split(/\s+/)).not.toContain('min-h-[44px]');
+
+    const fullHtml = renderToStaticMarkup(
+      createElement(Button, { size: 'sm', touchTarget: 'min-44' }, 'Copy Text Summary'),
+    );
+    const fullClasses = (fullHtml.match(/class="([^"]+)"/)?.[1] || '').split(/\s+/);
+    expect(fullClasses).toContain('min-h-[44px]');
   });
 
   it('renders Badge tones and Card dashed / solid surfaces cleanly', () => {

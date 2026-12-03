@@ -1,6 +1,6 @@
 import { useState, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { BookOpen, Camera, ChevronDown, CircleCheck, CircleX, Info, MapPin, TriangleAlert, X } from 'lucide-react';
+import { BookOpen, Camera, ChevronDown, CircleCheck, CircleX, Info, MapPin, TriangleAlert } from 'lucide-react';
 import type { UserConstraints, PacePreference } from '../types';
 import { formatDuration, formatReadableDateTime } from '../utils/formatters';
 import { getDestinationImage } from '../data/images';
@@ -11,6 +11,7 @@ import { getCalendarDaysCount, parseIST, evaluateFeasibility } from '../engine/s
 import { getDestinationRecommendations } from '../engine/recommendations';
 import { buildShareableParams } from '../utils/tripShare';
 import TactileButton from '../components/ui/TactileButton';
+import Modal from '../components/ui/Modal';
 import ScenicBackground from '../components/scenic/ScenicBackground';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
@@ -558,29 +559,36 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
       </div>
 
       {/* "Why this result?" Mathematical Breakdown Modal */}
-      {whyModalData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-border pb-3">
-              <div>
-                <span className="text-xs font-bold text-brand-strong uppercase tracking-wider">
-                  Deterministic Feasibility Breakdown
-                </span>
-                <h3 className="text-lg sm:text-xl font-black text-ink">
-                  Why {whyModalData.dest.name} is rated "{whyModalData.feasibility.rating}"
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setWhyModalData(null)}
-                aria-label="Close mathematical breakdown"
-                className="rounded-full h-8 w-8 flex items-center justify-center bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm cursor-pointer shrink-0"
-              >
-                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="space-y-3.5 text-xs text-ink">
+      <Modal
+        open={Boolean(whyModalData)}
+        onClose={() => setWhyModalData(null)}
+        eyebrow="Deterministic Feasibility Breakdown"
+        title={
+          whyModalData
+            ? `Why ${whyModalData.dest.name} is rated "${whyModalData.feasibility.rating}"`
+            : ''
+        }
+        closeLabel="Close mathematical breakdown"
+        maxWidth="lg"
+        footer={
+          whyModalData ? (
+            <TactileButton
+              variant="primary"
+              size="md"
+              fullWidth
+              onClick={() => {
+                const targetId = whyModalData.dest.id;
+                setWhyModalData(null);
+                navigate(`/schedule/${targetId}?${buildShareableParams(targetId, activeInputs).toString()}`);
+              }}
+            >
+              Select & Build Itinerary →
+            </TactileButton>
+          ) : undefined
+        }
+      >
+        {whyModalData && (
+          <div className="space-y-3.5 text-xs text-ink">
               {/* Checkpoint Timeline */}
               <div className="rounded-xl bg-surface-peach p-3.5 space-y-2 border border-border">
                 <span className="font-black text-ink block uppercase tracking-wider text-xs">
@@ -668,24 +676,8 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 </p>
               </div>
             </div>
-
-            <div className="pt-2">
-              <TactileButton
-                variant="primary"
-                size="md"
-                fullWidth
-                onClick={() => {
-                  const targetId = whyModalData.dest.id;
-                  setWhyModalData(null);
-                  navigate(`/schedule/${targetId}?${buildShareableParams(targetId, activeInputs).toString()}`);
-                }}
-              >
-                Select & Build Itinerary →
-              </TactileButton>
-            </div>
-          </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Destination Guide Modal (Preserved for verified destinations) */}
       <DestinationGuideModal

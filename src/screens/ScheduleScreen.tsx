@@ -45,6 +45,7 @@ import {
   type ParseTripResult,
 } from '../utils/tripShare';
 import TactileButton from '../components/ui/TactileButton';
+import Modal from '../components/ui/Modal';
 import ScenicBackground from '../components/scenic/ScenicBackground';
 import DestinationGuideModal from '../components/DestinationGuideModal';
 import TimelineCategoryIcon from '../components/TimelineCategoryIcon';
@@ -1451,32 +1452,38 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
       {/* ===================== MODALS ===================== */}
 
       {/* 1. MOVE ACTIVITY MODAL ("Make This Trip Fit") */}
-      {!isGuestView && isMoveModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-border pb-3">
-              <div>
-                <span className="text-xs font-bold text-brand-strong uppercase tracking-wider">
-                  Make This Trip Fit · Schedule Adjustment
-                </span>
-                <h3 className="text-lg sm:text-xl font-black text-ink">Move an Activity Between Days</h3>
-                <p className="text-xs leading-relaxed text-muted mt-0.5">
-                  Simulate proposed activity insertion against opening hours, transfers, and your return deadline.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close move activity dialog"
-                onClick={() => setIsMoveModalOpen(false)}
-                className="group shrink-0 h-11 w-11 -m-1.5 flex items-center justify-center rounded-full cursor-pointer"
-              >
-                <span className="h-8 w-8 rounded-full bg-surface-peach text-ink group-hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center transition-colors">
-                  <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                </span>
-              </button>
-            </div>
-
-            <div className="space-y-4 text-xs">
+      <Modal
+        open={!isGuestView && isMoveModalOpen}
+        onClose={() => setIsMoveModalOpen(false)}
+        eyebrow="Make This Trip Fit · Schedule Adjustment"
+        title="Move an Activity Between Days"
+        closeLabel="Close move activity dialog"
+        maxWidth="2xl"
+        initialFocus="cancel"
+        footer={
+          <div className="flex justify-end gap-2">
+            <TactileButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsMoveModalOpen(false)}
+            >
+              Cancel
+            </TactileButton>
+            <TactileButton
+              variant="primary"
+              size="sm"
+              disabled={!movePreview || !movePreview.isValid}
+              onClick={handleConfirmMove}
+            >
+              Confirm & Apply Move →
+            </TactileButton>
+          </div>
+        }
+      >
+        <div className="space-y-4 text-xs">
+          <p className="text-xs leading-relaxed text-muted -mt-1">
+            Simulate proposed activity insertion against opening hours, transfers, and your return deadline.
+          </p>
               {/* Activity Selection */}
               <div>
                 <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
@@ -1596,53 +1603,39 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   )}
                 </div>
               )}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-border">
-              <TactileButton
-                variant="secondary"
-                size="sm"
-                onClick={() => setIsMoveModalOpen(false)}
-              >
-                Cancel
-              </TactileButton>
-              <TactileButton
-                variant="primary"
-                size="sm"
-                disabled={!movePreview || !movePreview.isValid}
-                onClick={handleConfirmMove}
-              >
-                Confirm & Apply Move →
-              </TactileButton>
-            </div>
-          </div>
         </div>
-      )}
+      </Modal>
 
       {/* 2. VISIT SCHEDULING MODAL ("Use This Time") */}
-      {!isGuestView && isVisitEditorOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-border pb-3">
-              <div>
-                <span className="text-xs font-bold text-brand-strong uppercase tracking-wider">
-                  {editorMode === 'edit_visit' ? 'Edit Scheduled Stop' : 'Use Free Time Window'}
-                </span>
-                <h3 className="text-lg sm:text-xl font-black text-ink">
-                  {editorMode === 'edit_visit' ? 'Adjust Stop Timing' : 'Schedule Activity or Buffer'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                aria-label="Close dialog"
-                onClick={() => setIsVisitEditorOpen(false)}
-                className="h-8 w-8 rounded-full bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center cursor-pointer"
-              >
-                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="space-y-3.5 text-xs">
+      <Modal
+        open={!isGuestView && isVisitEditorOpen}
+        onClose={() => setIsVisitEditorOpen(false)}
+        eyebrow={editorMode === 'edit_visit' ? 'Edit Scheduled Stop' : 'Use Free Time Window'}
+        title={editorMode === 'edit_visit' ? 'Adjust Stop Timing' : 'Schedule Activity or Buffer'}
+        closeLabel="Close dialog"
+        maxWidth="lg"
+        initialFocus="cancel"
+        footer={
+          <div className="flex justify-end gap-2">
+            <TactileButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsVisitEditorOpen(false)}
+            >
+              Cancel
+            </TactileButton>
+            <TactileButton
+              variant="primary"
+              size="sm"
+              disabled={!visitSchedulingPreview || !visitSchedulingPreview.isValid}
+              onClick={handleConfirmVisitScheduling}
+            >
+              Confirm & Apply →
+            </TactileButton>
+          </div>
+        }
+      >
+        <div className="space-y-3.5 text-xs">
               {/* Free Window Info */}
               {selectedFreeWindowInfo && (
                 <div className="rounded-xl bg-surface-peach p-3 border border-border text-xs text-ink flex justify-between items-center">
@@ -1798,51 +1791,40 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   )}
                 </div>
               )}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-border">
-              <TactileButton
-                variant="secondary"
-                size="sm"
-                onClick={() => setIsVisitEditorOpen(false)}
-              >
-                Cancel
-              </TactileButton>
-              <TactileButton
-                variant="primary"
-                size="sm"
-                disabled={!visitSchedulingPreview || !visitSchedulingPreview.isValid}
-                onClick={handleConfirmVisitScheduling}
-              >
-                Confirm & Apply →
-              </TactileButton>
-            </div>
-          </div>
         </div>
-      )}
+      </Modal>
 
       {/* 3. LOCAL TRANSFER ADJUSTMENT MODAL */}
-      {!isGuestView && isTransferModalOpen && selectedTransferEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-border space-y-4">
-            <div className="flex items-start justify-between border-b border-border pb-3">
-              <div>
-                <span className="text-xs font-bold text-brand-strong uppercase tracking-wider">
-                  Transfer Planning Allowance
-                </span>
-                <h3 className="text-lg font-black text-ink">Review & Adjust Transfer</h3>
-              </div>
-              <button
-                type="button"
-                aria-label="Close dialog"
-                onClick={() => setIsTransferModalOpen(false)}
-                className="h-8 w-8 rounded-full bg-surface-peach text-ink hover:bg-surface-peach-strong font-black text-sm flex items-center justify-center cursor-pointer"
-              >
-                <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs">
+      <Modal
+        open={!isGuestView && isTransferModalOpen && Boolean(selectedTransferEntry)}
+        onClose={() => setIsTransferModalOpen(false)}
+        eyebrow="Transfer Planning Allowance"
+        title="Review & Adjust Transfer"
+        closeLabel="Close dialog"
+        maxWidth="md"
+        initialFocus="cancel"
+        footer={
+          <div className="flex justify-end gap-2">
+            <TactileButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsTransferModalOpen(false)}
+            >
+              Cancel
+            </TactileButton>
+            <TactileButton
+              variant="primary"
+              size="sm"
+              disabled={!transferPreview || !transferPreview.isValid}
+              onClick={handleConfirmTransferAdjustment}
+            >
+              Apply Allowance →
+            </TactileButton>
+          </div>
+        }
+      >
+        {selectedTransferEntry && (
+          <div className="space-y-3 text-xs">
               <div className="rounded-xl bg-surface-peach p-3 border border-border">
                 <strong className="block text-ink">{selectedTransferEntry.label}</strong>
                 <span className="text-xs text-muted">
@@ -1880,28 +1862,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   </strong>
                 </div>
               )}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-border">
-              <TactileButton
-                variant="secondary"
-                size="sm"
-                onClick={() => setIsTransferModalOpen(false)}
-              >
-                Cancel
-              </TactileButton>
-              <TactileButton
-                variant="primary"
-                size="sm"
-                disabled={!transferPreview || !transferPreview.isValid}
-                onClick={handleConfirmTransferAdjustment}
-              >
-                Apply Allowance →
-              </TactileButton>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Destination Guide Modal */}
       <DestinationGuideModal

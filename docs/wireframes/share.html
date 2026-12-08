@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@48 Round 4 — 4. Share (was Review)</title>
+  <link rel="stylesheet" href="tokens.css" />
+</head>
+<body>
+  <div class="wf-bar">
+    <a href="index.html">Directory</a>
+    <a href="plan.html">1. Plan</a>
+    <a href="results.html">2. Results</a>
+    <a href="trip.html">3. Trip</a>
+    <span class="wf-active">4. Share</span>
+    <span>| State:</span>
+    <a href="?state=default" id="sw-default">Default</a>
+    <a href="?state=open" id="sw-open">Extras Open</a>
+    <a href="?state=guest" id="sw-guest">Guest Read-Only</a>
+  </div>
+
+  <!-- Minimal Header: Brand + Step + ONE way back (← Trip) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="plan.html" class="brand-link">
+        <img src="../../public/images/at48-logo.png" alt="@48 Logo" class="brand-logo" />
+        <span class="brand-name">@48</span>
+      </a>
+      <span class="text-xs text-muted">Step <span class="num">4</span> of <span class="num">4</span> · Share</span>
+      <a href="trip.html" class="btn-link">← Trip</a>
+    </div>
+  </header>
+
+  <main class="container narrow">
+    <!-- Slim Header Card + 3 Primary Facts -->
+    <section class="card" style="padding:0; overflow:hidden;">
+      <div style="position:relative; height:96px;">
+        <img src="../../public/images/destinations/mysuru.jpg" alt="Mysuru" style="width:100%; height:100%; object-fit:cover; display:block;" />
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 55%);"></div>
+        <span class="pill badge-comfortable" style="position:absolute; top:8px; right:8px;">✓ Comfortable</span>
+        <div style="position:absolute; bottom:8px; left:12px; color:#FFFFFF;">
+          <h1 class="h3" style="color:#FFFFFF;">Mysuru Weekend (Sample)</h1>
+          <div class="text-xs" style="color:#FFFFFF; opacity:0.92;"><span class="nowrap">Sat 5–Sun 6 Dec</span> · <span class="num">2</span> people</div>
+        </div>
+      </div>
+
+      <div class="grid-3 card-peach" style="padding:10px; text-align:center;">
+        <div>
+          <div class="text-xs text-muted">Home by</div>
+          <strong class="nowrap num">Sun 6:30 pm</strong>
+        </div>
+        <div>
+          <div class="text-xs text-muted">Planned buffer</div>
+          <strong class="nowrap num" style="color:var(--color-verdict-comfortable);">+2h 00m</strong>
+        </div>
+        <div>
+          <div class="text-xs text-muted">Est. / person</div>
+          <strong class="nowrap num">₹3,750</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Stops List -->
+    <section class="card card-tight mt-2">
+      <strong class="text-sm">Planned stops</strong>
+      <div class="text-xs text-soft mt-2" style="display:flex; flex-direction:column; gap:5px;">
+        <div class="flex justify-between"><span><strong><span class="num">1</span>. Mysore Palace</strong> · Day 1</span><span class="nowrap num">14:45–17:15 (2h 30m)</span></div>
+        <div class="sec-copy">Local drive · about <span class="nowrap num">30 min</span></div>
+        <div class="flex justify-between"><span><strong><span class="num">2</span>. Devaraja Market Walk</strong> · Day 1</span><span class="nowrap num">17:45–18:45 (1h)</span></div>
+        <div class="text-muted">Day 2: Open morning · Return drive <span class="nowrap num">14:36–18:30 IST</span> (<span class="nowrap num">3h 54m</span>)</div>
+      </div>
+    </section>
+
+    <!-- Organizer Name + Kept Save Trip (?state=default / ?state=open) -->
+    <section data-when="default open" class="card card-tight mt-2">
+      <label for="org-input" class="text-xs text-muted" style="text-transform:uppercase; letter-spacing:0.04em;">
+        Your name for invitation (optional)
+      </label>
+      <input id="org-input" type="text" placeholder="e.g. Sujil (appears on WhatsApp link)" style="width:100%; margin-top:4px; min-height:44px; border-radius:10px; border:1px solid var(--color-border); background:var(--color-surface-peach); padding:6px 10px; font-size:14px;" />
+      <div class="flex items-center justify-between flex-wrap gap-2 mt-2">
+        <button type="button" class="btn btn-secondary btn-sm">Save Trip (This Device)</button>
+        <span class="text-xs text-muted">Saved under My Trip</span>
+      </div>
+    </section>
+
+    <!-- Guest Read-Only View (?state=guest) -->
+    <section data-when="guest" class="card card-peach card-tight mt-2">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <strong class="text-sm">Read-only invitation from Midhun</strong>
+        <a href="trip.html?state=guest" class="btn btn-secondary btn-sm">Edit My Own Copy</a>
+      </div>
+      <div class="mt-2">
+        <label for="rsvp-name" class="text-xs text-muted">Your name to RSVP</label>
+        <input id="rsvp-name" type="text" placeholder="e.g. Arun" style="width:100%; margin-top:4px; min-height:44px; border-radius:10px; border:1px solid var(--color-border); background:#FFFFFF; padding:6px 10px; font-size:14px;" />
+        <div class="sec-copy mt-1">WhatsApp opens with a prefilled reply. Opening WhatsApp does not confirm delivery automatically.</div>
+      </div>
+    </section>
+
+    <!-- Collapsed Extras -->
+    <section class="mt-2" style="display:flex; flex-direction:column; gap:6px;">
+      <details class="card card-tight" id="acc-days">
+        <summary class="text-sm" style="min-height:44px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+          <span>Day-by-day summary &amp; vehicle costs</span><span>▾</span>
+        </summary>
+        <div class="sec-copy mt-1">
+          1 Standard Car · Fuel <span class="num">₹2,800</span> · Tolls <span class="num">₹660</span> · Stay <span class="num">₹3,800</span> · Tickets <span class="num">₹240</span> (planning estimates).
+        </div>
+      </details>
+
+      <details class="card card-tight" id="acc-more">
+        <summary class="text-sm" style="min-height:44px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+          <span>More ways to share &amp; assumptions</span><span>▾</span>
+        </summary>
+        <div class="mt-2 flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-secondary btn-sm">Copy text summary</button>
+          <a href="#" class="btn btn-secondary btn-sm">Open in Maps ↗</a>
+        </div>
+        <div class="sec-copy mt-2">
+          MG Road, Bengaluru start · +20% traffic cushion · No live traffic, booking, or account sync.
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- ONE Sticky Share Bar -->
+  <div class="sticky-action-bar">
+    <div class="sticky-action-inner">
+      <button type="button" class="btn btn-secondary btn-sm" style="flex:1;">Copy link</button>
+      <button type="button" class="btn btn-whatsapp btn-sm" style="flex:1.6;" id="primary-wa">WhatsApp invite</button>
+    </div>
+  </div>
+
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.get('clean') === '1') document.body.classList.add('is-clean');
+    const st = q.get('state') || 'default';
+    document.querySelectorAll('[data-when]').forEach(el => {
+      if (el.getAttribute('data-when').split(' ').includes(st)) el.classList.add('show');
+    });
+    const sw = document.getElementById('sw-' + st);
+    if (sw) sw.classList.add('wf-active');
+    if (st === 'open') {
+      document.getElementById('acc-days').open = true;
+      document.getElementById('acc-more').open = true;
+    }
+    if (st === 'guest') {
+      document.getElementById('primary-wa').textContent = 'Send RSVP via WhatsApp';
+    }
+  </script>
+</body>
+</html>

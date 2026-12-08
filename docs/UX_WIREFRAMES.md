@@ -4,6 +4,7 @@
 > **Brief hashes verified:**
 > - `ANTIGRAVITY_UX_WIREFRAMES.md`: `b11166e3d1f0ca2976ae51594d200383aa25ea81fca6a1bf12431d157db0de5b`
 > - `ANTIGRAVITY_UX_MAP_ADDENDUM.md`: `52d2e365c0dfae0404f214efb4dc8ec0583083a6b081324b552707ac03551d51`
+> - `ANTIGRAVITY_WIREFRAME_ROUND4.md`: `d2c917b979109dbc6872f657de132b7dc057635373c70bad60b46bdcdf434d88`
 
 ---
 
@@ -170,42 +171,47 @@ Do **not** delete without PO approval. Re-author as behavior tests during implem
 
 ---
 
-## 3. Core Screens (1–5) & Map Addendum Screens (A–F) Specification
+## 3. Round 4 Four-Screen Architecture & Specification (`plan`, `results`, `trip`, `share`, `planner-v2`)
 
-All mockups live in `docs/wireframes/` (`tokens.css`, `index.html`, `home.html`, `plan.html`, `compare.html`, `schedule.html`, `review.html`, `map-planning.html`) and use **only** `@48` design tokens (`--color-surface-cream`, `--color-ink`, `--color-muted`, `--color-brand-strong`, `--color-verdict-*` for verdicts only, `--color-sage-strong`), `>= 12px` typography, `>= 44×44px` interactive tap targets (`375×667`, `390×844`, `1280×800`). Screenshots are archived outside the repo at `..\at48-shots-originals\wireframes\`.
+All mockups live in `docs/wireframes/` (`tokens.css`, `index.html`, `plan.html`, `results.html`, `trip.html`, `share.html`, `planner-v2.html`), use **only** `@48` design tokens, `Inter Variable`, **compact type scale by default** (`titles 16–18px`, `body 14–15px`, `secondary 13px`, `labels 12px floor`, `max weight 600 except numeric readouts`), `>= 44×44px` tap targets, and non-wrapping times/durations across `375×667`, `390×844`, and `1280×800`. Screenshots live in `..\at48-shots-originals\wireframes\`.
 
-### 3.1 Screens 1–5 Summary & Tap Behavior
+### 3.1 Four-Screen Inventory (Merges & Duplicate Deletions)
 
-| Screen | States Covered (`docs/wireframes/`) | Key Tap Targets (`>= 44×44px`) & Tap Outcome |
-|---|---|---|
-| **1. Home** (`home.html`) | Default hero + 3 static steps + 4 browse cards | `@48` home (`/`), `Plan a weekend` (`/plan`), `See destinations` (`/#destinations` or `/compare`), `BottomNav` tabs (`Home`, `Plan`, `My Trip`). Approved `<h1>` `"Will you be back by Sunday?"` + approved supporting line (`"Tell us when you leave and when you must be home. @48 checks the drive, a 20% traffic cushion and opening hours where known, before you go."`); header tagline `"Road trips, without the guesswork."` verbatim from `src/App.tsx:67` (`hidden sm:inline`). |
-| **2. Plan** (`plan.html`) | `default`, `adjust` (`Adjust details` open + `Pick dates` `>=44px` calendar at `375`/`390`), `error` (`role="alert"`) | `This weekend` / `Next weekend` / `Pick dates` (`44px`), visibly editable **Return home by (IST)** selector (`44px`), single-layer calendar day buttons (`>= 44×44` at `375`/`390`), Party stepper `−` / `+` (`44×44`; `1 car · 1 room` backed by `scheduler.ts:944-948`), `Budget` chips (`44px`), `Adjust details` toggle (`44px`, shows `MG Road, Bengaluru` without `"demo"`), approved 5+ day error (`"Trips covering 5 or more calendar dates are outside what @48 can plan today."`), `Compare escapes` primary CTA (`/compare`, `48px` tall, above fold at `375×667`). |
-| **3. Compare** (`compare.html`) | `comfortable` (`+ scale=compact`), `mixed`, `expanded` | `← Edit` (`/plan`), `★ Best fit` (first-ranked & `Comfortable` only) + approved rule (`"Best fit: the place that suits a trip this long, if it still gets you home on time. Others follow by free time at the destination."`), engine-provable card facts only when true (`"Shortest drive of the four · Most free time"`), `Why this result?` expand (`44px`), Delay `−15` / `+15` / presets (`44×44`), `Breakdown` & `Guide` modal triggers (`44px`), Single card CTA `"Build itinerary →"` (`/schedule/:id`). Drive times reconciled to `destinations.ts` (`105m`/`195m`/`345m`/`465m` base, `+20%` buffered). |
-| **4. Schedule** (`schedule.html`) | `default` (`+ scale=compact`), `tight`, `blocker`, `multiday` (Day 2 `0 stops`), `ooty` (Bandipur curfew), `guest` (Option A), `long` (5+ stops + budget warning), `variants` (Variant C default), `modal-pace` (plain duration chips), `modal-move`, `modal-transfer`, `map-expanded`, `map-clustered` | Compact header `Edit` (`44px`), `Expand map` (`44px`), **one quiet non-editable `11:54–14:45` `"Check-in window (est.)"` row** (verified real engine blocks custom stops in `11:54–14:45` with `COLLISION_CONFLICT` against `'WAIT'`/`'CHECK_IN'`/`'TRANSFER'`; `18:45–21:00` is the real `FREE` `+ Add / Use time` window), pairwise stop transfer row **`Local drive · about 30 min`** (no km shown where engine has none), reconciled `3h 15m` free-flow / `3h 54m` buffered caption + map legend (`◇` muted pitstops vs `①②` solid stops), non-wrapping times/durations (`.nowrap`), Day tabs (`44px`), Stop card duration pill -> Duration sheet (`30m`, `45m`, `1h`, `1.5h` + `15m` stepper + Live Buffer Meter), `...` menu (`44×44`), `"More options"`, Sticky bottom bar with Live Buffer Meter + `"Review & Share →"`. |
-| **5. Review** (`review.html`) | `default` (Organizer + `Save Trip` + Planned Stops above accordions), `open` (accordions expanded), `guest` (Option A RSVP) | `← Edit Schedule` (`44px`), Organizer name `<input>`, **`Save Trip (This Device)`** (`44px`, preserved for `My Trip`), compact **Planned stops** list above accordions, 4 `<details>` headers (`>= 44px`), Sticky bottom bar with **`"WhatsApp invite"`** + **`"Copy link"`**. |
+| Screen | Merged From | States Covered | Key Controls & Deleted Duplicates |
+|---|---|---|---|
+| **1. Plan** (`plan.html`) | `Home` + `Plan` (`/` route) | `default`, `error` (`5+` dates), `adjust` (`Adjust details` + `Pick dates` `>=44px`), `mytrip` (`Navigation D`) | Header: `@48` + **`My Trip (2)`**. Body: `Will you be back by Sunday?`, approved supporting line, 3 rows (`When`, `Who`, `Return home by`), **ONE CTA `See results →`**, quiet `See an example trip` (`guest=1` share link), `No account required · Free`. **Removed:** 4 destination browse cards before inputs, `"How @48 works"` animation box, duplicate `"Plan a Trip"` header button, redundant `"Leave ... → back ..."` summary pill, `Group/Solo`, `Origin GPS`. |
+| **2. Results** (`results.html`) | `Compare` (`/compare`) | `comfortable`, `mixed`, `expanded` (`Rule ⓘ` & `Why this result?`) | Context line **`Sat 5–Sun 6 Dec (Sample) · 2 people · home by 8:30 pm · Edit`** (ONE way back; replaces `"Pick one corridor..."`). `★ Best fit` ONLY on #1 ranked (`Mysuru`) when `Comfortable`; rule text moved behind **`Best fit ⓘ`** and inside `Why this result?`. Engine-provable facts only (`Shortest drive of the four · Most free time` on Nandi Hills). **Removed:** extra `← Plan` vs `Edit` duplicate, unapproved card taglines, unapproved rule text on card list front. |
+| **3. Trip** (`trip.html`) | `Schedule` + `Map` (`/schedule/:id`) | `peek`, `default` (`~45%` map), `full`, `selected`, `duration`, `pin`, `confirm`, `confirm-over`, `search`, `search-outside`, `filter` | Map on top + draggable bottom sheet below (`1280px`: `380px` left panel + map right). Map pins & list rows stay 2-way synced (`?state=selected`). Stop duration sheet (`30m, 45m, 1h, 1.5h` + `15m` stepper + live buffer), quiet non-editable **`Check-in window`** (`11:54–14:45`), **`Local drive · about 30 min`**, evening free slot **`18:45–21:00 · 2h 15m free · + Add place`**. **Removed:** `"Expand map"` button, `"Review & Share"` header duplicate + sheet `"Share"` duplicate (now ONE sticky **`Share trip →`** bar), `"Maps ↗"` vs `"Directions ↗"` duplicate (now ONE **`Open in Maps ↗`** per day), `"Edit"` vs `"Edit limits"` duplicate (ONE **`← Results`** back link), `"Locate-me"` control. Filter sheet shows real counts: `Food (4)`, `Fuel (0 · planned)`, `Restrooms (0 · planned)`, `Viewpoints (2 in plan · planned)`, `Added only (2)`. |
+| **4. Share** (`share.html`) | `Review` (`/review/:id`) | `default`, `open` (`Extras Open`), `guest` (Read-Only) | Slim header hero + 3 facts (`Home by`, `Planned buffer`, `Est. / person`), compact **Planned stops** list above extras, optional organizer name + **`Save Trip (This Device)`**, collapsed extras, **ONE sticky bar (`Copy link` + `WhatsApp invite`)**, **ONE way back (`← Trip`)**. |
+| **C. Planner v2 Concept** (`planner-v2.html`) | *Future separate module* | `default` (`08:00`), `later` (`Leave +2h`) | Clearly labelled **`Planner v2 — not Phase 6`**. Shows user-set stay on each stop, drive recalculated from previous stop, editable hotel check-in time, and live `What if I leave later?` verdict preview. |
 
-### 3.2 Map-First Addendum Screens A–F (`docs/wireframes/map-planning.html`)
+### 3.2 Trip Sheet Height Geometry & Touch-Conflict Resolution (`375×667`)
 
-- **Screen A — Map Planning Screen:** Full-height interactive corridor map (`routePolyline`, `origin` dot `#344F48` placed cleanly below top chrome, `destination` ringed dot `#B04D27`, numbered Stop pins `1`/`2` matching list, smaller square/diamond muted POI pins so they cannot be mistaken for stops — zero verdict green/amber/red on POIs), single bottom map legend + OSM bar (`● Start · ①② Stops · ■ Food · ◇ Planned · © OSM`), fixed `←` back icon before `.chips-scroll` (`flex: 1; min-width: 0`) so `"Back to plan"` never overlaps chips at `375px`, collapsed top-right Search icon (`44×44`), bottom-right `Layers` + `+` / `−` Zoom (`Locate-me` removed). Bottom sheet has 3 snap heights: **Peek** / **Half** / **Full**. Desktop `1280×800`: fixed `380px` left panel + fluid right map.
-- **Screen B — Pin Card:** Overlay card pinned cleanly above Peek/map footer: POI name (`Sample: Maddur Tiffanys`), type (`Sample Food` / `Fuel & EV` / `Restroom` planned), `"+10 min detour"`, `"Hours not verified · Sample snapshot 2026-10-25"`, `"+ Add stop"`, `"Directions ↗"`, `"Close"` (`44×44`).
-- **Screen C — Add-Stop Confirm Sheet:** Plain stay duration chips (`30m / 45m / 1h / 1.5h / Custom`, `44px`), mandatory pre-confirm engine impact line with consistent buffer arithmetic (`2h 00m -> 1h 05m (Tight)` for `+10m` detour + `+45m` stay), approved over-limit copy (`"This would put you [N] min past your return time. Try a shorter stay or remove another stop."` with `N` from the engine), and `"Added ✓ ▾"` menu (`View in plan` / `Add again` / `Remove`). Pairwise detours for corridor places are precomputed offline and stored with a snapshot date (decision pending PO confirmation).
-- **Screen D — Search State:** Collapsed icon (`44×44`) -> top search bar -> grouped suggestions (`FOOD & FUEL (FUEL/EV PLANNED DATA)`, `TOWNS`, `PLACES ON YOUR ROUTE`), approved outside-coverage message (`"That place is outside the area @48 covers today."` plus nearest covered town), plus Empty, Loading, and Error fallbacks.
-- **Screen E — Plan List with Map Linked:** Two-way row <-> pin highlight, `Local drive · about 30 min` between stops (no km shown where engine has none), `"Distances"` toggle, per-day `+ Add`, Undo / Redo, single `"Open in Maps ↗"` per day.
-- **Screen F — Full-Screen Map:** Full-viewport map (`375×667`, `390×844`, `1280×800`) with single slim top row (`← Plan` fixed left + scrollable category toggles `Food ✓` / `Fuel/EV (planned)` + Search `⌕`) and single bottom legend/attribution bar (`● Start · ①② Stops · ■ Food · ◇ Planned · © OSM`) — zero stacked top boxes and zero chip overlap at `375px`.
+Viewport `667px` minus fixed `54px` header leaves **`613px` map stage height**:
+- **Top map bar (`52px` zone from `y=8..54`):** Fixed `≡ Filter (2)` on left, scrollable quick summary chips (`flex: 1; min-width: 0`) in middle, fixed Search `⌕` on right.
+- **Peek (`?state=peek`):** Sheet = **`128px`** (`44px` drag handle + `32px` verdict strip + `52px` sticky `Share trip →` footer). **Visible map = `485px` (`79%`)**.
+- **Default (`?state=default`):** Sheet = **`337px`** (`44px` drag handle + `34px` verdict strip + `205px` scrollable timeline + `54px` sticky footer). **Visible map = `276px` (`45%`)**.
+- **Full List (`?state=full`):** Sheet = **`565px`** (`92%` of stage). **Visible map peek = `48px`**.
+- **Scroll/Touch Isolation:** Only the **`44px` `.drag-handle-zone`** carries `touch-action: none` to snap between `128px`, `337px`, and `565px`. Inside `.sheet-body`, CSS sets `overflow-y: auto; overscroll-behavior-y: contain; touch-action: pan-y;` so list scrolling never leaks into sheet resizing or map panning. All zoom/legend controls sit cleanly above the sheet top border without overlapping map start labels (`cy=120`).
+
+### 3.3 Navigation & `My Trip` `[PROPOSAL D]`
+Because **Home and Plan are now one merged screen (`/`)**, **Explore** moved to Results, and **Help** disclosures sit on Share, keeping a 3-tab floating bottom bar (`Home | Plan | My Trip`) creates redundant navigation (`Home === Plan`) and consumes `~68px` vertically above the fold on `375×667`.
+- **Proposed (`plan.html?state=mytrip`):** Retire the floating bottom nav across all 4 screens, retain **`Save Trip (This Device)`** on Share, and expose **`My Trip (N)`** as a compact `>=44px` top-right utility chip on Plan opening the saved-trips modal (`[PROPOSAL]`).
 
 ---
 
-## 4. Map & List Touch-Conflict Resolution (Addendum §8 Requirement)
+## 4. `[PROPOSAL]` Copy, Unverified Engine Data & Open Questions
 
-**Where map & list can conflict on touch:**
-1. Dragging upward/downward inside the mobile Bottom Sheet (`Half` state) could accidentally pan the underlying map or fight vertical list scrolling when the list is scrolled midway down.
-2. Pinch/pan gestures near the top summary chips or bottom-right map chrome (`Zoom`, `Layers`) could register unintentional map taps or pin clicks.
-3. Tapping a clustered POI pin vs adjacent stop pins along NH 275 (`maddur-tiffanys`, `kamat-lokaruchi`, `shivalli-channapatna` — documented `9.5–11.4 px` spacing at `375px`) causes mis-taps.
+### Proposed New Copy (`[PROPOSAL]`, Awaiting Approval)
+1. **Navigation D:** `My Trip (2)` top-right header chip label and drawer explainer (`"Retire floating bottom nav; access saved itineraries from top-right My Trip"`).
+2. **Planner v2 Concept labels (non-Phase 6):** `"What if I leave later?"`, `"Hotel check-in time (Editable anchor in Planner v2)"`, `"Drive recalculated from <Previous Stop>"`, `"Illustrative v2 recalculation"`.
+3. **Plan `Adjust details` summary label:** `"Adjust details (leave 8:00 am · budget ₹6,000)"`.
 
-**Resolution in Wireframes & Implementation Spec:**
-- **Strict Drag-Handle Isolation (`Peek` / `Half` / `Full`):** Only the `48px` tall top handle bar (`touch-action: none`) snaps the sheet (`Peek` <-> `Half` <-> `Full`). Inside the sheet body (`overflow-y: auto; overscroll-behavior-y: contain; touch-action: pan-y`), touch scrolls only the list and never drags the sheet height or pans the map behind it.
-- **Pointer Barrier on Backdrop / Header Chrome:** Top chips strip and bottom sheet carry `pointer-events: auto` with `stopPropagation` so swiping on chrome never leaks to Leaflet/map canvas; map panning is active strictly in the visible map band between top chips and bottom sheet top edge.
-- **Cluster Disambiguation:** Close-together NH 275 pins cluster at overview zoom (`>= 44×44px` invisible hit wrapper per cluster) and expand or list selectable options when tapped instead of overlapping `10px` dots.
+### Blocked on Missing Data / Deferred to Planner v2
+- **Fuel (0), Restrooms (0), Extra Viewpoints (0):** Only `7` highway **Food** entries exist in `src/data/pitstops.ts` (`4` on NH 275, `3` on NH 44); remaining categories stay `"planned data"`.
+- **Precomputed offline corridor detours + snapshot date:** Needed before non-pitstop places join `Search` & `Pin Card`.
+- **Pairwise stop-to-stop road drives & editable stays:** Deferred to the standalone **Planner v2** engine module (verified Phase 6 `scheduler.ts` keeps `11:54–14:45` as an occupied non-editable Wait/Check-in/Transfer window).
+- **`lastEntryTime` (`7` of `8` attractions missing) & `MG Road, Bengaluru` origin wording:** Pending final confirmation before `src/` implementation.
 
 ---
 

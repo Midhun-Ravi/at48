@@ -1134,7 +1134,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
           {/* TAB 2: Add Place or Custom Spot View */}
           {activeTab === 'places' && (
-            <Card surface="white" padding="md" className="space-y-4">
+            <div className="space-y-4 rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-sm">
               <div className="flex items-center justify-between border-b border-border pb-2">
                 <div>
                   <h3 className="text-sm font-black text-ink">Add Place to Day {currentActiveDay}</h3>
@@ -1145,7 +1145,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                 <button
                   type="button"
                   onClick={() => setActiveTab('schedule')}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 text-xs font-bold text-muted hover:text-brand-strong cursor-pointer"
+                  className="relative flex items-center gap-1 text-xs font-bold text-muted hover:text-brand-strong cursor-pointer after:content-[''] after:absolute after:-inset-y-2.5 after:-inset-x-1 after:min-h-[44px] after:min-w-[44px]"
                 >
                   <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                   <span>Close</span>
@@ -1213,6 +1213,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   <TactileButton
                     variant="secondary"
                     size="sm"
+                    touchTarget="compact-44"
                     onClick={() => setActiveTab('schedule')}
                   >
                     Cancel
@@ -1220,13 +1221,14 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                   <TactileButton
                     variant="primary"
                     size="sm"
+                    touchTarget="compact-44"
                     type="submit"
                   >
                     + Add to Day {currentActiveDay}
                   </TactileButton>
                 </div>
               </form>
-            </Card>
+            </div>
           )}
 
           {/* PROGRESSIVE DISCLOSURE 1: Verified Highway Pitstops (Collapsible Drawer) */}

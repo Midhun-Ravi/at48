@@ -5,7 +5,11 @@ import Button, { type ButtonVariant } from '../components/ui/Button';
 import TactileButton from '../components/ui/TactileButton';
 import Badge from '../components/ui/Badge';
 import Card from '../components/ui/Card';
-import { getNextTrapElement, selectInitialFocusIndex } from '../components/ui/Modal';
+import {
+  getNextTrapElement,
+  selectInitialFocusIndex,
+  shouldMakeBodyScrollableRegion,
+} from '../components/ui/Modal';
 
 describe('UI Primitives (5b)', () => {
   it('re-exports Button as TactileButton so legacy imports stay thin and identical', () => {
@@ -73,5 +77,15 @@ describe('UI Primitives (5b)', () => {
     expect(selectInitialFocusIndex(labels, 'first')).toBe(0);
     expect(selectInitialFocusIndex(['Close dialog', 'Select Koramangala'], 'cancel')).toBe(0);
     expect(selectInitialFocusIndex([], 'cancel')).toBe(-1);
+  });
+
+  it('makes Modal body a keyboard-focusable region ONLY when scrollable and free of focusable controls', () => {
+    // Scrollable without focusable content (e.g. DestinationGuideModal on mobile) -> reachable region
+    expect(shouldMakeBodyScrollableRegion(900, 480, 0)).toBe(true);
+    // Scrollable WITH focusable controls inside body (e.g. Move, VisitEditor, OriginPicker) -> no extra tab stop
+    expect(shouldMakeBodyScrollableRegion(900, 480, 3)).toBe(false);
+    // Non-scrollable without focusable content (<= 1px rounding slack) -> no unnecessary tab stop
+    expect(shouldMakeBodyScrollableRegion(480, 480, 0)).toBe(false);
+    expect(shouldMakeBodyScrollableRegion(481, 480, 0)).toBe(false);
   });
 });

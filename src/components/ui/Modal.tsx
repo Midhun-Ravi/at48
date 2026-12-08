@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -80,6 +80,15 @@ export function selectInitialFocusIndex(
   return 0;
 }
 
+/** Pure helper determining when Modal body should become a keyboard-focusable region (scrollable AND zero focusable descendants). */
+export function shouldMakeBodyScrollableRegion(
+  scrollHeight: number,
+  clientHeight: number,
+  bodyFocusableCount: number,
+): boolean {
+  return scrollHeight > clientHeight + 1 && bodyFocusableCount === 0;
+}
+
 let activeModalStack: symbol[] = [];
 let scrollLockCount = 0;
 let savedOverflow = '';
@@ -147,14 +156,43 @@ export default function Modal({
 }: ModalProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   const modalTokenRef = useRef<symbol>(Symbol('modal'));
+  const [isBodyKeyboardScrollable, setIsBodyKeyboardScrollable] = useState(false);
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') {
+      setIsBodyKeyboardScrollable(false);
+      return;
+    }
+    const updateScrollable = () => {
+      const el = bodyRef.current;
+      if (!el) return;
+      const focusableCount = getFocusableElements(el).length;
+      const next = shouldMakeBodyScrollableRegion(el.scrollHeight, el.clientHeight, focusableCount);
+      setIsBodyKeyboardScrollable(prev => (prev === next ? prev : next));
+    };
+    updateScrollable();
+    const rafId = window.requestAnimationFrame(updateScrollable);
+    window.addEventListener('resize', updateScrollable);
+    const observer =
+      typeof ResizeObserver !== 'undefined' && bodyRef.current
+        ? new ResizeObserver(updateScrollable)
+        : null;
+    if (observer && bodyRef.current) observer.observe(bodyRef.current);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', updateScrollable);
+      observer?.disconnect();
+    };
+  }, [open, children]);
 
   useEffect(() => {
     if (!open || typeof document === 'undefined') return;
@@ -306,8 +344,15 @@ export default function Modal({
         )}
 
         <div
+          ref={bodyRef}
+          role={isBodyKeyboardScrollable ? 'region' : undefined}
+          aria-labelledby={isBodyKeyboardScrollable ? titleId : undefined}
+          tabIndex={isBodyKeyboardScrollable ? 0 : undefined}
           className={[
             'flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6',
+            isBodyKeyboardScrollable
+              ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-strong'
+              : '',
             bodyClassName,
           ].filter(Boolean).join(' ')}
         >

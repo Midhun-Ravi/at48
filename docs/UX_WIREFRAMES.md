@@ -11,10 +11,10 @@
 
 1. **Plan:** Remove `Group/Solo` toggle (`partySize` implies solo when `1`); ask for `organizerName` only at share time on Review.
 2. **Origin:** Remove `"Use current location"`; keep the Bengaluru reference baseline (`MG Road, Bengaluru` in corridor model — see UI label discrepancy below).
-3. **Compare "Best fit":** Mark ONE `"Best fit"` card using a stated rule shown in one line on the page (after reconciling the `src/engine/recommendations.ts` contradiction in §2.1 below).
-4. **Mobile Map:** Collapsible card above the timeline with numbered pins that expands to full screen (extended in Map Addendum Screens A–F).
-5. **Navigation:** Use `ProgressBar` step indicator during planning (`/plan`, `/compare`, `/schedule/:id`, `/review/:id`); keep `BottomNav` only on Home (and evaluate dropping `Explore` & `Help` drawers on Home).
-6. **Guest Mode:** Option A — guests edit a local, ephemeral copy without ever mutating the organizer's saved trip (`localStorage`), keeping WhatsApp handoff honest and share-URL schema unchanged.
+3. **Compare "Best fit":** Mark ONE `"Best fit"` card using a rule line that matches `src/engine/recommendations.ts` without changing the engine or creating a second ranking (proposed rule line in §2.1 awaiting PO approval; `"Best fit rule"` text omitted from wireframes until approved).
+4. **Mobile Map:** Collapsible card above the timeline with numbered pins that expands to full screen (extended in Map Addendum Screens A–F; `Locate-me` removed).
+5. **Navigation:** Use `ProgressBar` step indicator during planning (`/plan`, `/compare`, `/schedule/:id`, `/review/:id`); keep `BottomNav` only on Home with `Home`, `Plan`, and **`My Trip`** kept (`Explore` & `Help` evaluated for removal).
+6. **Guest Mode & Local Save:** Option A — guests edit a local, ephemeral copy without mutating the organizer's saved trip (`localStorage`). **`Save Trip (This Device)`** on Review and **`My Trip`** on Home stay intact.
 
 ---
 
@@ -28,7 +28,7 @@
 | Header `Destinations` & `How It Works` links (`sm+`) | `App.tsx:74-85` | **KEEP (Home) / REMOVE (Steps 1–4)** | Keeps planning funnel single-purpose once inside `/plan`–`/review`. |
 | Header `Plan a Trip` CTA button | `App.tsx:86-94` | **KEEP (Home only) / COLLAPSE (Steps 1–4)** | On `/plan`–`/review`, top CTA competes with per-screen primary CTA; replace with step progress during planning. |
 | `ProgressBar` (Steps 1–4) | `InputScreen.tsx:81`, `CompareScreen.tsx:89`, `ScheduleScreen.tsx:530`, `ReviewScreen.tsx:256` | **KEEP** | Decision 5: step indicator replaces floating bottom nav during planning. |
-| `BottomNav` (5 tabs + Explore/My Trip/Help modals) | `BottomNav.tsx:31-319` | **REMOVE on Steps 1–4; KEEP/SIMPLIFY on Home** | Decision 5: keeps floating bottom nav only on Home (`Home`, `Plan`; `Explore` & `Help` flagged for removal/simplification; `My Trip` saved trips modal stays reachable if retained or linked). |
+| `BottomNav` (5 tabs + Explore/My Trip/Help modals) | `BottomNav.tsx:31-319` | **REMOVE on Steps 1–4; KEEP on Home (`Home`, `Plan`, `My Trip`)** | Decision 5 & 6: keeps `My Trip` modal/tab intact on Home (`Explore` & `Help` flagged for simplification). |
 | Fallback `*` 404 route (`Page not found.`) | `App.tsx:107-117` | **KEEP** | Preserves safe not-found landing (including removed `/prototype/v2`). |
 
 ### 1.2 Screen 1 — Home (`src/screens/HomeScreen.tsx`, `src/components/HowItWorksAnimation.tsx`, `src/components/TrustNote.tsx`)
@@ -56,9 +56,9 @@
 | Hero badge + heading (`When are we hitting the road?`) + subtitle | `InputScreen.tsx:86-95` | **SIMPLIFY** | Compact step title + 1-line live summary (`Leave Sat 8:00 -> back Sun 8:30 pm`); drop multi-line badge + marketing subtitle. |
 | `Planning Mode` (`Group` / `Solo`) toggle | `InputScreen.tsx:102-124`, `GroupSizePicker.tsx:21-30` | **REMOVE** | Decision 1: group size `1` implies solo. |
 | `Organizer Name` input + helper caption | `InputScreen.tsx:130-146` | **MOVE** | Decision 1: move to Review (at share time). |
-| `OriginPicker` (`Use current location`, GPS status, Demo Origin card, modal) | `InputScreen.tsx:150`, `OriginPicker.tsx:65-177` | **REMOVE GPS / COLLAPSE Origin** | Decision 2: remove `"Use current location"` and modal; keep Bengaluru baseline inside collapsed `"Adjust details"` as a read-only baseline note. *(Note UI vs data mismatch: `OriginPicker.tsx:122` says "Koramangala", `routePlaces.ts:29` & `ReviewScreen.tsx:890` say "MG Road" — flag for PO.)* |
+| `OriginPicker` (`Use current location`, GPS status, Demo Origin card, modal) | `InputScreen.tsx:150`, `OriginPicker.tsx:65-177` | **REMOVE GPS / SIMPLIFY to `MG Road, Bengaluru`** | Removes `"Use current location"` and modal; all `destinations.ts` baseline times (`105m`/`195m`/`345m`/`465m`) and `routePlaces.ts:29` use `MG Road, Bengaluru` (`Koramangala` existed only in `OriginPicker.tsx`). Collapsed under `"Adjust details"` using label **`MG Road, Bengaluru`** (without `"demo"`). |
 | `MonthCalendarPicker` quick buttons (`This Weekend`, `Next Weekend`) | `MonthCalendarPicker.tsx:236-249` | **KEEP (Top-level WHEN pills)** | Promote `This weekend` / `Next weekend` / `Pick dates` as the primary `WHEN` selector; calendar grid opens when `Pick dates` is chosen. |
-| `MonthCalendarPicker` day grid + nav | `MonthCalendarPicker.tsx:207-330` | **COLLAPSE behind `Pick dates`** | Keeps default Plan screen clean and above-the-fold at `375x667`; opens cleanly when custom dates needed (`>=36px` `@320px`, `~40.5px` `@360px`, `~42.5px` `@375px`, `>=44px` `@390px+`). |
+| `MonthCalendarPicker` day grid + nav | `MonthCalendarPicker.tsx:207-330` | **COLLAPSE behind `Pick dates`** | Keeps default Plan screen clean and above-the-fold at `375x667`. Removing nested double-card horizontal padding gives `>= 44×44px` cells even at `375px` (`45px` wide) and `390px` (`47px` wide). |
 | Trip window summary pill (`N Calendar Day(s)`, IST note) | `MonthCalendarPicker.tsx:336-346` | **MERGE** | Merged into single live envelope line: `"Leave Sat 8:00 -> back Sun 8:30 pm (IST)"`. |
 | Departure time & Return deadline `<input type="time">` + presets (`06:00/07:00/08:00`, `19:30/20:30/21:30`) | `MonthCalendarPicker.tsx:353-440` | **COLLAPSE** | Move into `"Adjust details"` (collapsed by default with `Sat 08:00` / `Sun 20:30` defaults). |
 | Validation error alert (`role="alert"`) | `InputScreen.tsx:165-169`, `MonthCalendarPicker.tsx:447-452` | **KEEP** | Must stay visible inline (`1–4 calendar days`, order validation). |
@@ -71,8 +71,8 @@
 | Element | `file:line` | Action | Reason |
 |---|---|---|---|
 | `ProgressBar` step 2 | `CompareScreen.tsx:89` | **KEEP** | Step indicator. |
-| Hero pill + `<h1>` + trip summary + `← Edit dates & limits` link | `CompareScreen.tsx:96-113` | **SIMPLIFY** | Keep compact title + 1-line date/edit link + stated `"Best fit"` ranking rule line (Decision 3). |
-| Grid header + `"✓ Deterministic Reality Check"` badge | `CompareScreen.tsx:120-129` | **MERGE / COLLAPSE** | Replace generic badge with the explicit 1-line ranking rule. |
+| Hero pill + `<h1>` + trip summary + `← Edit dates & limits` link | `CompareScreen.tsx:96-113` | **SIMPLIFY** | Keep compact title + 1-line date/edit link (`Best fit` rule text omitted until approved). |
+| Grid header + `"✓ Deterministic Reality Check"` badge | `CompareScreen.tsx:120-129` | **MERGE / COLLAPSE** | Replace generic badge with approved rule line once signed off. |
 | Destination photo, license, verdict chip, name, route km | `CompareScreen.tsx:166-219` | **KEEP (tighten)** | Core card visual & corridor ID. |
 | Existing tier badge (`Top Recommendation`, `Quick Escape`, etc.) | `CompareScreen.tsx:209-214` | **MERGE into `"Best fit"`** | Decision 3: only mark ONE `"Best fit"` card; keep Tight/Not Recommended non-colour cues distinct (shield/alert/striped rule). |
 | Multi-sentence `whyRecommended` paragraph | `CompareScreen.tsx:226-230` | **REPLACE / COLLAPSE** | Move prose into expandable `"Why this result?"`; show ONE `"Best for"` derived tagline on card front (`[PROPOSAL PLACEHOLDER]` / derived from `destinations.ts`). |
@@ -101,7 +101,7 @@
 | Tab 2 `Add Place` form (`:1136-1232`) | `ScheduleScreen.tsx:1136-1232` | **MOVE to Sheet/Modal** | Opened from `"Add stop"` / free-time gap or Map Pin flow, never a top Day tab. |
 | Drawer 1 (`Verified Highway Pitstops`) & Drawer 2 (`What if the drive takes longer?`) | `ScheduleScreen.tsx:1235-1424` | **COLLAPSE under `"More options"`** | Both collapsed inside one `"More options"` accordion below timeline; relabel `"Verified Highway Pitstops"` -> `"Corridor pitstops"` (`openingHours` / `OSM` evidence kept inside card detail). |
 | Footer `Review Trip & Cost Sharing →` #3 | `ScheduleScreen.tsx:1428-1436` | **REMOVE (consolidated into Bottom Sticky Bar)** | Only ONE `"Review & Share"` primary action per screen. |
-| 3 Modals (`Move Activity`, `VisitEditor / Use This Time`, `Local Transfer`) + `DestinationGuideModal` | `ScheduleScreen.tsx:1463-1881` | **KEEP + Add Pace-Preset Sheet (`3.4.1`)** | Preserve `Modal` a11y (`role="dialog"`, `dvh`, sticky footer); add Pace Presets + 15m stepper sheet when tapping stop duration. |
+| 3 Modals (`Move Activity`, `VisitEditor / Use This Time`, `Local Transfer`) + `DestinationGuideModal` | `ScheduleScreen.tsx:1463-1881` | **KEEP + Duration Sheet (Plain Chips + Live Buffer Meter)** | Preserve `Modal` a11y (`role="dialog"`, `dvh`, sticky footer); add duration sheet with plain chips (`30m`, `45m`, `1h`, `1.5h`), `15m` stepper, and live buffer meter (Variant C) when tapping stop duration. |
 
 ### 1.6 Screen 5 — Review (`src/screens/ReviewScreen.tsx`)
 
@@ -114,7 +114,7 @@
 | Critical Schedule Blockers box (`isNotRecommended`) | `ReviewScreen.tsx:335-364` | **KEEP (visible)** | Must stay prominent whenever infeasible or Bandipur warning active. |
 | Large photo hero + 4 summary stats (`Organizer`, `Party Size`, `Distance`, `Budget`) | `ReviewScreen.tsx:367-441` | **SLIM DOWN** | Slim compact photo banner + verdict chip (so Primary Share Bar sits immediately visible above fold at `375x667`). |
 | 3 Primary Facts (`Expected Home Arrival`, `Return Deadline Margin`, `Estimated Cost Per Traveler`) | `ReviewScreen.tsx:444-489` | **KEEP** | Single compact 3-column strip (`home-by`, `planned buffer`, `cost/person`). |
-| `Save & Share Trip` (5 buttons: `Share Trip`, `Save Trip`, `WhatsApp Invite`, `Copy Text Summary`, `WhatsApp Summary`) | `ReviewScreen.tsx:492-560` | **SIMPLIFY into Sticky Bar + Organizer Input + Overflow** | Move **`"WhatsApp invite"`** (primary) + **`"Copy link"`** (secondary) into a **sticky bottom bar** (visible without scrolling at `375x667`); ask `Organizer name (optional)` right above/at share time; collapse `Copy Text Summary` & `WhatsApp Summary` into `"More ways to share"`; **remove `"Save Trip (This Device)"`** (since all trip state lives deterministically in the URL, `"Copy link"` / bookmarking already preserves the full trip; local storage `My Trip` drawer is dropped/hidden during planning under Decision 5). |
+| `Save & Share Trip` (5 buttons: `Share Trip`, `Save Trip`, `WhatsApp Invite`, `Copy Text Summary`, `WhatsApp Summary`) | `ReviewScreen.tsx:492-560` | **SIMPLIFY into Sticky Bar + Kept Save Trip + Overflow** | Move **`"WhatsApp invite"`** (primary) + **`"Copy link"`** (secondary) into a **sticky bottom bar** (visible without scrolling at `375x667`); keep **`"Save Trip (This Device)"`** (`localStorage` + `My Trip`); ask `Organizer name (optional)` at share time; collapse `Copy Text Summary` & `WhatsApp Summary` into `"More ways to share"`. |
 | Guest RSVP form (`isGuestView`, `Your Name to RSVP`, WhatsApp RSVP handoff, protection disclosure) | `ReviewScreen.tsx:562-606` | **KEEP** | Honest WhatsApp handoff (`"WhatsApp opened. Send the message there..."`) + guest protection preserved. |
 | 4 Accordions (`Vehicle Fleet`, `Day-by-Day Itinerary`, `Route & Planned Places`, `Plain-Text Messaging Summary`) + `Planning Assumptions & Disclosures` | `ReviewScreen.tsx:620-903` | **KEEP (all collapsed by default)** | Clean progressive disclosure; remove `"Verified Schedule"` pill on Accordion 2 (`"Schedule summary"` instead). |
 
@@ -122,20 +122,22 @@
 
 ## 2. Step 1/2 Engine & Data Audits (No Guessing)
 
-### 2.1 `src/engine/recommendations.ts` Ordering Contradiction Check
-**Real sorting logic in `src/engine/recommendations.ts:142-295`:**
-1. Destinations are first assigned a **hardcoded `tier` per calendar-day bucket (`numDays`)**:
+### 2.1 `src/engine/recommendations.ts` Tier Logic & Proposed Rule Line
+**How `tier` is determined in `src/engine/recommendations.ts:126-295`:**
+1. **`tier` is primarily hand-set per calendar-day bucket (`numDays`)**, not computed from free-time math:
    - `numDays === 1`: Nandi Hills (`RECOMMENDED`), Mysuru (`TIGHT`), Coorg (`NOT_RECOMMENDED`), Ooty (`NOT_RECOMMENDED`).
    - `numDays === 2`: Mysuru (`RECOMMENDED`), Nandi Hills (`VIABLE`), Coorg (`VIABLE`), Ooty (`TIGHT`).
    - `numDays === 3`: Coorg (`RECOMMENDED`), Ooty (`RECOMMENDED`), Mysuru (`VIABLE`), Nandi Hills (`NOT_RECOMMENDED`).
    - `numDays >= 4`: Ooty (`RECOMMENDED`), Coorg (`RECOMMENDED`), Mysuru (`VIABLE`), Nandi Hills (`NOT_RECOMMENDED`).
-2. `evaluateFeasibility()` overrides `tier` only when `rating === 'Not Recommended'` (-> `NOT_RECOMMENDED`) or `rating === 'Tight' && tier === 'RECOMMENDED'` (-> `TIGHT`). A `VIABLE` destination that passes `Comfortable` remains `VIABLE` (weight `2`).
-3. `verifiedRecs.sort` (`:288-295`) compares `TIER_ORDER[a.tier] - TIER_ORDER[b.tier]` (`RECOMMENDED=1 < VIABLE=2 < TIGHT=3 < NOT_RECOMMENDED=4`), tie-breaking descending by `destinationSlackMinutes`.
+2. **Engine feasibility overrides (`:257-266`) can only downgrade a hand-set tier:**
+   - If `feasibility.rating === 'Not Recommended'`, `tier` becomes `'NOT_RECOMMENDED'`.
+   - Else if `feasibility.rating === 'Tight' && tier === 'RECOMMENDED'`, `tier` becomes `'TIGHT'`. (`VIABLE` options stay `VIABLE` even when `Comfortable`.)
+3. **Final order (`:288-295`):** Sorts by `TIER_ORDER` (`RECOMMENDED=1 < VIABLE=2 < TIGHT=3 < NOT_RECOMMENDED=4`), tie-broken descending by `feasibility.destinationSlackMinutes`.
 
-**Contradiction Verdict:** **YES — `recommendations.ts` contradicts the proposed rule** (`"most usable free time among Comfortable options; the rest sorted by drive time"`):
-- On a standard 2-day weekend (`Sat 08:00 -> Sun 20:30`), Nandi Hills, Mysuru, and Coorg all evaluate `Comfortable`, and **Nandi Hills** has the shortest drive (62 km) and **most usable destination free time** — yet `recommendations.ts` ranks **Mysuru #1** (`RECOMMENDED=1` beats `VIABLE=2`).
-- Remaining destinations sort by hardcoded `tier` then descending `destinationSlackMinutes`, **not** ascending `baselineOneWayDriveMinutes` (e.g., for 3 days, Ooty ~7.75h base drive outranks Mysuru ~3.25h base drive).
-- **Wireframe handling:** Wireframes mark one `"Best fit"` card and display the proposed rule (`[ENGINE RULE ALIGNMENT NEEDED: Compare UI currently relies on recommendations.ts TIER_ORDER; wireframes note the exact contradiction until PO approves updating recommendations.ts or updating the UI rule text]`).
+**No engine change & proposed rule line (awaiting PO approval):**
+> *"Best fit reflects ideal trip duration and feasibility fit (ranked by tier, then remaining destination free time)."*
+
+Until approved, Compare wireframes omit any `"Best fit rule"` line.
 
 ### 2.2 `src/data/destinations.ts` Duration & Opening-Hours Audit (`3.4.1`)
 
@@ -170,26 +172,26 @@ Do **not** delete without PO approval. Re-author as behavior tests during implem
 
 ## 3. Core Screens (1–5) & Map Addendum Screens (A–F) Specification
 
-All mockups live in `docs/wireframes/` (`tokens.css`, `index.html`, `home.html`, `plan.html`, `compare.html`, `schedule.html`, `review.html`, `map-planning.html`) and use **only** `@48` design tokens (`--color-surface-cream`, `--color-ink`, `--color-muted`, `--color-brand-strong`, `--color-verdict-*` for verdicts only, `--color-sage-strong`), `>= 12px` typography, `>= 44×44px` interactive tap targets (`375×667`, `390×844`, `1280×800`).
+All mockups live in `docs/wireframes/` (`tokens.css`, `index.html`, `home.html`, `plan.html`, `compare.html`, `schedule.html`, `review.html`, `map-planning.html`) and use **only** `@48` design tokens (`--color-surface-cream`, `--color-ink`, `--color-muted`, `--color-brand-strong`, `--color-verdict-*` for verdicts only, `--color-sage-strong`), `>= 12px` typography, `>= 44×44px` interactive tap targets (`375×667`, `390×844`, `1280×800`). Screenshots are archived outside the repo at `..\at48-shots-originals\wireframes\`.
 
 ### 3.1 Screens 1–5 Summary & Tap Behavior
 
 | Screen | States Covered (`docs/wireframes/`) | Key Tap Targets (`>= 44×44px`) & Tap Outcome |
 |---|---|---|
-| **1. Home** (`home.html`) | Default hero + 3 static steps + 4 browse cards | `@48` home (`/`), `Plan a weekend` (`/plan`), `See destinations` (`/#destinations` or `/compare`), `BottomNav` tabs (`Home`, `Plan`). Destination cards are browse-only (`pointer-events` info only). Uses approved `<h1>` `"Will you be back by Sunday?"` + placeholder subtitle. |
-| **2. Plan** (`plan.html`) | `default`, `adjust` (Adjust details open + Pick dates calendar preview), `error` (`role="alert"`) | `This weekend` / `Next weekend` / `Pick dates` (`44px`), Party stepper `−` / `+` (`44×44`), `Budget` chips (`44px`), `Adjust details` toggle (`44px`), `Compare escapes` primary CTA (`/compare`, `48px` tall, above fold at `375×667`). |
-| **3. Compare** (`compare.html`) | `comfortable` (all Comfortable + Best fit), `mixed` (Tight + Not Recommended + Ooty Bandipur), `expanded` (`Why this result?` open) | `← Edit` (`/plan`), `Why this result?` expand (`44px`), Delay `−15` / `+15` / presets (`44×44`), `Breakdown` & `Guide` modal triggers (`44px`), Single card CTA `"Select destination →"` (`/schedule/:id`). Ooty/Not Recommended carry striped left rule + icon + border token (not colour alone). |
-| **4. Schedule** (`schedule.html`) | `default`, `tight`, `blocker`, `multiday` (Day 2 `0 stops`), `ooty` (Bandipur curfew), `guest` (Option A), `long` (5+ stops + budget warning), `variants` (A Presets / B Stepper / C Presets+Meter), `modal-pace`, `modal-move`, `modal-transfer`, `map-expanded`, `map-clustered` | Compact header `Edit` (`44px`), `Expand map` (`44px`), Day tabs (`44px`), Stop card `Duration pill` -> Pace-Preset Sheet (`44px`), Stop `Edit` (`44px`), Stop `...` menu -> Move / Remove (`44×44`), Free-time spare prompt (`Use time` / `Stay 45m longer`), `"More options"` accordion (`44px`), Sticky bottom bar with **Live Buffer Meter** + `"Review & Share →"` (`>= 44px`, above fold at `375×667`). All modals have sticky footers reachable without scrolling at `375×667`. |
-| **5. Review** (`review.html`) | `default` (Organizer above fold), `open` (accordions expanded), `guest` (Option A RSVP + editable copy CTA) | `← Edit schedule` (`44px`), Organizer name `<input>` (`>= 44px`), 4 `<details>` summary headers (`>= 44px`), `More ways to share` (`44px`), Sticky bottom bar with **`"WhatsApp invite"`** (primary, `whatsapp` token) + **`"Copy link"`** (secondary, `>= 44px`, above fold at `375×667`). `"Save Trip (This Device)"` removed (redundant with deterministic share URL). |
+| **1. Home** (`home.html`) | Default hero + 3 static steps + 4 browse cards | `@48` home (`/`), `Plan a weekend` (`/plan`), `See destinations` (`/#destinations` or `/compare`), `BottomNav` tabs (`Home`, `Plan`, `My Trip`). Uses approved `<h1>` `"Will you be back by Sunday?"` + placeholder subtitle; header tagline `"Road trips, without the guesswork."` is verbatim from `src/App.tsx:67` (`hidden sm:inline`). |
+| **2. Plan** (`plan.html`) | `default`, `adjust` (`Adjust details` open + `Pick dates` `>=44px` calendar at `375`/`390`), `error` (`role="alert"`) | `This weekend` / `Next weekend` / `Pick dates` (`44px`), single-layer calendar day buttons (`>= 44×44` at `375`/`390`), Party stepper `−` / `+` (`44×44`), `Budget` chips (`44px`), `Adjust details` toggle (`44px`, shows `MG Road, Bengaluru` without `"demo"`), `Compare escapes` primary CTA (`/compare`, `48px` tall, above fold at `375×667`). |
+| **3. Compare** (`compare.html`) | `comfortable` (all Comfortable), `mixed` (Tight + Not Recommended + Ooty Bandipur), `expanded` (`Why this result?` open) | `← Edit` (`/plan`), `Why this result?` expand (`44px`), Delay `−15` / `+15` / presets (`44×44`), `Breakdown` & `Guide` modal triggers (`44px`), Single card CTA `"Build itinerary →"` (`/schedule/:id`). Rule line omitted pending PO approval from (1). |
+| **4. Schedule** (`schedule.html`) | `default`, `tight`, `blocker`, `multiday`, `ooty`, `guest`, `long`, `variants` (Variant C default), `modal-pace` (plain duration chips), `modal-move`, `modal-transfer`, `map-expanded`, `map-clustered` | Compact header `Edit` (`44px`), `Expand map` (`44px`), Day tabs (`44px`), Stop card duration pill -> Duration sheet with plain chips (`30m`, `45m`, `1h`, `1.5h`) + `15m` stepper + Live Buffer Meter (Variant C), `...` menu (`44×44`), Free-time spare prompt (`Use time`), `"More options"`, Sticky bottom bar with Live Buffer Meter + `"Review & Share →"`. |
+| **5. Review** (`review.html`) | `default` (Organizer + `Save Trip` above fold), `open` (accordions expanded), `guest` (Option A RSVP) | `← Edit Schedule` (`44px`), Organizer name `<input>`, **`Save Trip (This Device)`** (`44px`, preserved for `My Trip`), 4 `<details>` headers (`>= 44px`), Sticky bottom bar with **`"WhatsApp invite"`** + **`"Copy link"`**. |
 
 ### 3.2 Map-First Addendum Screens A–F (`docs/wireframes/map-planning.html`)
 
-- **Screen A — Map Planning Screen:** Full-height interactive corridor map (`routePolyline`, `origin` dot `#344F48`, `destination` ringed dot `#B04D27`, numbered Stop pins `1`/`2` matching list, neutral POI pins `#5E6F6A` / `#FFF7F0` — zero verdict green/amber/red on POIs), top interactive summary chips (`Route · Dates · Return by · People`, `44px` min height — tapping opens single-field quick popover/editor), collapsed top-right Search icon (`44×44`), bottom-right `+` / `−` Zoom, Locate-me (visual affordance disabled/flagged against live-GPS constraint — see §5), Layers toggle (`44×44`), `© OpenStreetMap` attribution. Bottom sheet has 3 snap heights: **Peek** (`summary + verdict + buffer`), **Half** (`day selector + stop list`), **Full** (`full itinerary + Move/Add`). Desktop `1280×800`: fixed `380px` left itinerary panel + fluid right map (no chat rail).
-- **Screen B — Pin Card:** Overlay card pinned cleanly above Peek/map footer: POI name, type (`Food` / `Fuel & EV` / `Restroom` / `Viewpoint`), `"+12 min detour"`, `"Hours not verified · Data updated: 2026-10-25"`, `"Add stop"` (`primary`, `44px`), `"Directions ↗"` (`secondary`, `44px`), `"Close"` (`44×44`).
-- **Screen C — Add-Stop Confirm Sheet:** Stay duration chips (`30m / 45m / 1h / 1.5h / Custom`, `44px`), **mandatory pre-confirm consequence line** computed by `evaluateVisitScheduling` / `evaluateFeasibility`: `"Adds 12 min detour + 45 min stop. Planned buffer 1h 40m → 43m (Tight)"` (verdict badge + colour). Also models **infeasible state** (`Return margin -15m`, non-blocking, suggesting `"Shorten stay to 30m"` / `"Move to Day 2"` / `"Drop optional stop"` — `[COPY PENDING APPROVAL]`) and **Added state** (`"Added ✓ ▾"` menu with `Add again` / `View in plan` / `Remove`).
-- **Screen D — Search State:** Collapsed search icon (`44×44`) -> full-width top search bar + close (`44×44`) -> grouped dropdown suggestions (`Typed query` first, then `Places on your route`, `Towns`, `Food & fuel` — `>=44px` rows). Also models **Outside Coverage** (`"That place is outside the area @48 covers today."` `[COPY PENDING APPROVAL]` + nearest covered town button like `Mysuru`), **Empty** (`No matching corridor stops — add a Custom Stop?`), **Loading** skeleton, and **Error** fallback.
-- **Screen E — Plan List with Map Linked:** Two-way highlight sync (tap row #2 -> highlights pin #2 and centres smoothly; tap pin #2 -> scrolls row #2 into view with subtle ring highlight). Shows **drive time** between legs (`~30m local transfer`) with optional `"Distances"` toggle (`km` shown alongside time), per-day `+ Add` (`44px`), Undo / Redo (`44×44`), and one `"Open in Maps ↗"` link per day (displaying trimmed-waypoint notice if `>9` waypoints).
-- **Screen F — Full-Screen Map:** Full-viewport map (`375×667`, `390×844`, `1280×800`) with top-left `>=44px` `"← Back to plan"` pill, search trigger, zoom/locate/layers/list toggle (`44×44`), category legend (`Start`, `Destination`, `Stop #`, `Pitstop/POI`), OSM attribution.
+- **Screen A — Map Planning Screen:** Full-height interactive corridor map (`routePolyline`, `origin` dot `#344F48`, `destination` ringed dot `#B04D27`, numbered Stop pins `1`/`2` matching list, neutral POI pins `#5E6F6A` / `#FFF7F0` — zero verdict green/amber/red on POIs), top interactive summary chips (`Route · Dates · Return by · People`, `44px` min height), collapsed top-right Search icon (`44×44`), bottom-right `Layers` + `+` / `−` Zoom (`Locate-me` removed), `© OpenStreetMap · Fuel/EV/restrooms: planned data (not Phase 6)`. Bottom sheet has 3 snap heights: **Peek** / **Half** / **Full**. Desktop `1280×800`: fixed `380px` left panel + fluid right map.
+- **Screen B — Pin Card:** Overlay card pinned cleanly above Peek/map footer: POI name, type (`Food` live; `Fuel & EV` / `Restroom` marked **planned data**), `"+10 min detour"`, `"Hours not verified · Snapshot 2026-10-25"`, `"+ Add stop"`, `"Directions ↗"`, `"Close"` (`44×44`).
+- **Screen C — Add-Stop Confirm Sheet:** Plain stay duration chips (`30m / 45m / 1h / 1.5h / Custom`, `44px`), mandatory pre-confirm engine impact line computed by `evaluateVisitScheduling` / `evaluateFeasibility`, non-blocking infeasible state, and `"Added ✓ ▾"` menu (`View in plan` / `Add again` / `Remove`).
+- **Screen D — Search State:** Collapsed icon (`44×44`) -> top search bar -> grouped suggestions (`FOOD (LIVE) · FUEL & EV (PLANNED DATA)`, `TOWNS`, `PLACES ON YOUR ROUTE`), plus Outside Coverage, Empty, Loading, and Error fallbacks.
+- **Screen E — Plan List with Map Linked:** Two-way row <-> pin highlight, buffered drive time between legs, `"Distances"` toggle, per-day `+ Add`, Undo / Redo, single `"Open in Maps ↗"` per day.
+- **Screen F — Full-Screen Map:** Full-viewport map (`375×667`, `390×844`, `1280×800`) with `"← Back to plan"`, search, `Layers` + `+` / `−` zoom (no `Locate-me`), legend marking fuel/EV/restrooms as **planned data**, and OSM attribution.
 
 ---
 
@@ -212,8 +214,8 @@ All mockups live in `docs/wireframes/` (`tokens.css`, `index.html`, `home.html`,
 Suggested implementation order (`Plan -> Review -> Compare -> Home -> Schedule -> Map-First`):
 
 1. **Commit 1 (`feat(plan): simplify Step 1 defaults & collapsible Adjust details`):** Remove `Group/Solo` toggle (`InputScreen`), move organizer name out, add `This weekend / Next weekend / Pick dates` primary selector + collapsed `"Adjust details"`, live IST envelope readout. Update `ui` tests from string-matching to behavior tests.
-2. **Commit 2 (`feat(review): slim header, sticky WhatsApp bar & organizer name at share`):** Add sticky primary share bar (`WhatsApp invite` + `Copy link`), move optional organizer name input to share section, fold redundant actions into `"More ways to share"`, remove `"Save Trip (This Device)"` (update `BottomNav` dependency accordingly).
-3. **Commit 3 (`feat(compare): single Best fit badge, stated rule & simplified cards`):** *(Depends on PO decision reconciling `recommendations.ts` sorting rule vs UI rule text.)* Simplify card front to headline + 3 metrics + single CTA; keep Bandipur/Tight non-colour cues and expand details.
+2. **Commit 2 (`feat(review): slim header, sticky WhatsApp bar, keep Save Trip & organizer name at share`):** Add sticky primary share bar (`WhatsApp invite` + `Copy link`), move optional organizer name input to share section, fold redundant summaries into `"More ways to share"`, **keep `"Save Trip (This Device)"` and `My Trip`** intact.
+3. **Commit 3 (`feat(compare): single Best fit badge, approved rule line & simplified cards`):** *(Depends on PO approval of rule line in §2.1.)* Simplify card front to headline + 3 metrics + single CTA; keep Bandipur/Tight non-colour cues and expand details.
 4. **Commit 4 (`feat(home): approved headline, 3 static steps & browse destination cards`):** Update `<h1>` to `"Will you be back by Sunday?"` + approved subtitle, replace `HowItWorksAnimation` with 3 static steps, trim to single `"Plan a weekend"` CTA + `"See destinations"` link, keep `BottomNav` only on Home.
 5. **Commits 5a–5e (`refactor(schedule): behavior-preserving component split` before UI redesign):**
    - `5a`: Extract `ScheduleHeader.tsx` & `ScheduleVerdictBar.tsx` (zero behavior change).
@@ -230,20 +232,25 @@ Suggested implementation order (`Plan -> Review -> Compare -> Home -> Schedule -
 ### Risks
 - **Engine vs UI Rule Mismatch:** Updating Compare copy to claim `"most free time among Comfortable options"` while leaving `src/engine/recommendations.ts` untouched creates a visible contradiction (`Nandi Hills` vs `Mysuru` on 2-day weekends).
 - **Guest Mode Option A:** Moving guests from read-only to ephemeral local copy must ensure `guest=1` never writes into the organizer's `savedTrips` `localStorage` keys (`savedTrips.ts`), even if `savedTrips` / `Save Trip` is removed.
-- **ScheduleScreen Size:** Building Map Addendum Screens A–F or Pace Presets directly inside `ScheduleScreen.tsx` violates the `AGENTS.md` rule against growing `ScheduleScreen.tsx`; extract components first.
-- **Map Constraint Conflict (`Locate-me`):** Addendum §3.3 & §5A borrow a `Locate-me` map control from Mindtrip, **but** `AGENTS.md` & Main Brief §3.6 forbid live GPS/location tracking (`OriginPicker` `"Use current location"` is slated for removal). Do not wire GPS without explicit PO reversal.
+- **ScheduleScreen Size:** Building Map Addendum Screens A–F or Duration Sheet directly inside `ScheduleScreen.tsx` violates the `AGENTS.md` rule against growing `ScheduleScreen.tsx`; extract components first.
+- **Addendum Scope Boundary:** `Locate-me` is removed across Screens A–F (`AGENTS.md` forbids live GPS). Fuel, EV, and restroom POIs are **planned data only** and will not be built in Phase 6.
 
 ### Items That Could Not Be Decided Without Data / PO Approval
-1. **Home supporting line copy** below `"Will you be back by Sunday?"` (placeholder shown).
-2. **`recommendations.ts` ordering vs Compare `"Best fit"` rule** (change engine ordering, or update Compare's stated rule to match engine's corridor-fit tiers?).
-3. **Compare `"best for"` 1-line card tags** (`destinations.ts` has `highlights` in `destinationGuides.ts` / `CANDIDATE_DESTINATIONS`, not a short structured `bestFor` field).
-4. **Pace-Preset durations (`Quick look / Take your time / Linger`) & missing `lastEntryTime` (`7` of `8` activities)** — requires either a fixed percentage/minute offset from `durationMinutes` or PO-approved sourced data.
-5. **Addendum §6 POI dataset (fuel, EV charging, public restrooms, viewpoints, last-updated snapshot dates)** — currently `src/data/pitstops.ts` contains only `food` entries (`7` restaurants across NH 275 & NH 44); **zero** `fuel`, `EV`, or standalone `restroom` nodes exist in `src/data/`.
-6. **Origin baseline wording** (`"Koramangala (demo origin)"` in `OriginPicker.tsx:122` vs `"MG Road, Bengaluru"` in `routePlaces.ts:29` & `ReviewScreen.tsx:890`).
-7. **Schedule/Compare `"What if"` / infeasible wording** (Screen C infeasible prompt + Screen D `"outside the area @48 covers today"` wording marked pending approval).
-8. **`Locate-me` map button** in Addendum vs `no live GPS` constraint in `AGENTS.md` / Main Brief §1.2 & §3.6.
-9. **Compare `"Explore This Trip"` -> should it open Schedule (existing) vs Map-First Planning Screen A?** And does `My Trip` modal leave completely when `BottomNav` drops on Steps 1–4 and `"Save Trip (This Device)"` is removed on Review?
+1. **Home supporting line copy** below `"Will you be back by Sunday?"` (placeholder shown; header tagline `"Road trips, without the guesswork."` verified existing in `src/App.tsx:67`).
+2. **Approve Compare `"Best fit"` explanatory rule line** matching `recommendations.ts` (§2.1) — engine left unchanged.
+3. **Compare `"best for"` 1-line card tags** (`destinations.ts` lacks a short structured `bestFor` field).
+4. **Duration sheet details & missing `lastEntryTime` (`7` of `8` activities)** — plain chips (`30m, 45m, 1h, 1.5h`) + Live Buffer Meter (`Variant C`) approved in review; missing `lastEntryTime` stays `"Last entry not sourced"` unless sourced data is approved.
+5. **Fuel, EV, and restroom POI data (`planned data`, post-Phase 6)** — `src/data/pitstops.ts` currently holds `7` `food` entries only.
+6. **Origin baseline wording** — verified all `DESTINATIONS` baseline drive times and `routePlaces.ts:29` use `MG Road, Bengaluru` (`Koramangala` existed only in `OriginPicker.tsx`); approve single label **`MG Road, Bengaluru`** (without `"demo"`).
+7. **Screen C infeasible wording & Screen D outside-coverage copy** (pending PO approval).
+8. **Compare `"Build itinerary"` routing target** (open existing Schedule vs Map-First Screen A) and **`Home` `BottomNav` drawer tabs** (`My Trip` kept; confirm dropping `Explore` & `Help`).
 
 ### Unverified in Design Stage
-- Real-device touch ergonomics (bottom-sheet drag handle, `320–375px` calendar pitch, iOS Safari `dvh` safe area, VoiceOver/TalkBack navigation).
+- Real-device touch ergonomics (bottom-sheet drag handle, `320px` calendar pitch, iOS Safari `dvh` safe area, VoiceOver/TalkBack navigation).
 - Live OSRM / production vector tile rendering latency inside Leaflet vs static SVG/CSS wireframe approximations.
+
+---
+
+## 7. Proposed Test Diffs (Pending Approval — Zero `src/` Changes Yet)
+
+*(Detailed per-file unified diffs are reported in the review response before any test or `src/` commit.)*

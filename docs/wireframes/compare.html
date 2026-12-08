@@ -47,14 +47,11 @@
     <div class="flex items-start justify-between flex-wrap gap-2 mb-3">
       <div>
         <h1 class="h2">Pick one corridor for Sat 5 Dec – Sun 6 Dec</h1>
-        <p class="text-xs text-muted mt-1">
-          <strong>Best fit rule:</strong> Most usable free time among Comfortable options; others sorted by drive time.
-        </p>
       </div>
     </div>
 
     <div class="wf-note mb-3">
-      <strong>Ranking Note:</strong> <code>src/engine/recommendations.ts</code> currently places Mysuru #1 for 2-day trips via hardcoded tiers ahead of Nandi Hills. Alignment between engine sorting and the stated Best fit rule requires PO sign-off before coding.
+      <strong>Ranking Note (Pending Approval):</strong> <code>src/engine/recommendations.ts</code> orders corridors by per-day fit tier, feasibility overrides, and destination slack (placing Mysuru #1 for 2-day weekends ahead of Nandi Hills). The explanatory line awaits PO sign-off before appearing here.
     </div>
 
     <!-- STATE A: ALL COMFORTABLE (e.g. Sat 08:00 -> Sun 20:30) -->

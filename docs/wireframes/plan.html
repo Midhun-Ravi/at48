@@ -73,24 +73,24 @@
         </div>
 
         <!-- Custom Calendar opens when Pick dates is active (e.g. ?state=adjust) -->
-        <div data-when="adjust" class="card card-peach card-tight mt-3">
-          <div class="flex items-center justify-between mb-2">
+        <div data-when="adjust" class="card card-peach card-tight mt-3" style="margin-left:-8px; margin-right:-8px; padding:10px 6px;">
+          <div class="flex items-center justify-between mb-2" style="padding:0 4px;">
             <button type="button" class="btn-icon" aria-label="Previous month">‹</button>
             <strong class="text-sm">December 2026</strong>
             <button type="button" class="btn-icon" aria-label="Next month">›</button>
           </div>
           <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; font-size:12px;">
             <span class="text-muted">M</span><span class="text-muted">T</span><span class="text-muted">W</span><span class="text-muted">T</span><span class="text-muted">F</span><span class="text-brand">S</span><span class="text-brand">S</span>
-            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:0;">7</button>
-            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:0;">8</button>
-            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:0;">9</button>
-            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:0;">10</button>
-            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:0;">11</button>
-            <button type="button" class="chip selected" style="padding:0; min-height:44px; min-width:0;">12</button>
-            <button type="button" class="chip selected" style="padding:0; min-height:44px; min-width:0; background:var(--color-ink); border-color:var(--color-ink);">13</button>
+            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:44px;">7</button>
+            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:44px;">8</button>
+            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:44px;">9</button>
+            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:44px;">10</button>
+            <button type="button" class="chip" style="padding:0; min-height:44px; min-width:44px;">11</button>
+            <button type="button" class="chip selected" style="padding:0; min-height:44px; min-width:44px;">12</button>
+            <button type="button" class="chip selected" style="padding:0; min-height:44px; min-width:44px; background:var(--color-ink); border-color:var(--color-ink);">13</button>
           </div>
-          <p class="text-xs text-muted mt-2">
-            Note: 7-col grid achieves 44×44px non-overlapping cells at &gt;=390px (40.5px wide at 360px, 33.1×36 at 320px).
+          <p class="text-xs text-muted mt-2" style="padding:0 4px;">
+            Single-layer padding keeps all 7 columns &gt;= 44px wide at 375px and 390px without overflow.
           </p>
         </div>
       </div>
@@ -128,7 +128,7 @@
       <!-- Adjust details disclosure -->
       <div class="mt-3" style="border-top:1px solid var(--color-border); padding-top:8px;">
         <button type="button" class="btn-link" style="width:100%; justify-content:space-between; color:var(--color-ink);" aria-expanded="false" id="adjust-btn">
-          <span>Adjust details (times, vehicle, Bengaluru baseline)</span>
+          <span>Adjust details (times, vehicle, MG Road reference start)</span>
           <span class="text-muted" id="adjust-chevron">▾</span>
         </button>
 
@@ -153,7 +153,7 @@
           </div>
           <div class="mt-3 text-xs text-soft">
             <strong>Vehicle:</strong> Inferred from party size (1 Standard Car, 1 twin room).<br/>
-            <strong>Start point:</strong> Bengaluru baseline corridor (+20% traffic contingency included; GPS removed per Decision 2).
+            <strong>Start point:</strong> MG Road, Bengaluru (+20% traffic contingency included; no GPS).
           </div>
         </div>
       </div>

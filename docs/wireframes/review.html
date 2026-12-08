@@ -61,15 +61,16 @@
       </div>
     </section>
 
-    <!-- Organizer Name asked ONLY at share time (Decision 1) -->
+    <!-- Organizer Name asked ONLY at share time (Decision 1) + Save Trip kept (Decision 6) -->
     <section data-when="default open" class="card card-tight mt-3">
       <label for="org-input" class="text-xs text-muted" style="font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">
         Your name for invitation (optional)
       </label>
       <input id="org-input" type="text" placeholder="e.g. Sujil (appears on WhatsApp link)" style="width:100%; margin-top:6px; min-height:44px; border-radius:10px; border:1px solid var(--color-border); background:var(--color-surface-peach); padding:8px 12px; font-size:14px;" />
-      <p class="text-xs text-muted mt-2">
-        All trip details live in the share URL — no server account or separate "Save Trip (This Device)" button required.
-      </p>
+      <div class="flex items-center justify-between flex-wrap gap-2 mt-3">
+        <button type="button" class="btn btn-secondary btn-sm">Save Trip (This Device)</button>
+        <span class="text-xs text-muted">Saved locally in browser · Access later under My Trip</span>
+      </div>
     </section>
 
     <!-- Guest View Option A Card (?state=guest) -->

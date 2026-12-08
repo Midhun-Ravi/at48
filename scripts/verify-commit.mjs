@@ -1,0 +1,455 @@
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+
+const require = createRequire(path.resolve(process.cwd(), 'package.json'));
+const { chromium } = require('playwright');
+const AxeBuilder = require('@axe-core/playwright').default;
+const sharp = require('sharp');
+
+const TAG = process.argv[2] || 'run';
+const BASELINE_TAG = process.argv[3] || '';
+const PORT = 4242;
+const BASE_URL = `http://127.0.0.1:${PORT}`;
+const SHOTS_ROOT = path.resolve(process.cwd(), '../at48-shots-originals');
+const SHARE_URLS_FILE = path.join(SHOTS_ROOT, 'share-urls.txt');
+const OUT_DIR = path.join(SHOTS_ROOT, TAG);
+
+function loadShareUrls() {
+  const txt = fs.readFileSync(SHARE_URLS_FILE, 'utf8');
+  const map = {};
+  for (const line of txt.split(/\r?\n/)) {
+    const m = line.match(/^(NORMAL|CUSTOM_STOP|GUEST)=(.+)$/);
+    if (m) map[m[1]] = m[2].trim();
+  }
+  if (!map.NORMAL || !map.CUSTOM_STOP || !map.GUEST) {
+    throw new Error(`Missing share URLs in ${SHARE_URLS_FILE}`);
+  }
+  return map;
+}
+
+function startPreview() {
+  const viteBin = path.resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
+  return spawn(
+    process.execPath,
+    [viteBin, 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'],
+    { cwd: process.cwd(), stdio: 'ignore' }
+  );
+}
+
+function waitForServer(url, retries = 40) {
+  return new Promise((resolve, reject) => {
+    let n = 0;
+    const poll = () => {
+      const req = http.get(url, res => {
+        res.resume();
+        if (res.statusCode && res.statusCode < 500) resolve();
+        else if (++n > retries) reject(new Error(`Server ${res.statusCode}`));
+        else setTimeout(poll, 200);
+      });
+      req.on('error', () => {
+        if (++n > retries) reject(new Error('Preview server timeout'));
+        else setTimeout(poll, 200);
+      });
+    };
+    poll();
+  });
+}
+
+async function launchBrowser() {
+  try {
+    return await chromium.launch({ channel: 'chrome', headless: true });
+  } catch {
+    return await chromium.launch({ headless: true });
+  }
+}
+
+async function diffPngExact(fileA, fileB) {
+  const imgA = await sharp(fileA).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const imgB = await sharp(fileB).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  if (imgA.info.width !== imgB.info.width || imgA.info.height !== imgB.info.height) {
+    return { diffPixels: -1, reason: `size mismatch ${imgA.info.width}x${imgA.info.height} vs ${imgB.info.width}x${imgB.info.height}` };
+  }
+  let diffPixels = 0;
+  for (let i = 0; i < imgA.data.length; i += 4) {
+    if (
+      imgA.data[i] !== imgB.data[i] ||
+      imgA.data[i + 1] !== imgB.data[i + 1] ||
+      imgA.data[i + 2] !== imgB.data[i + 2] ||
+      imgA.data[i + 3] !== imgB.data[i + 3]
+    ) {
+      diffPixels++;
+    }
+  }
+  return { diffPixels, totalPixels: imgA.info.width * imgA.info.height };
+}
+
+async function main() {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const shares = loadShareUrls();
+  const compareQuery = shares.NORMAL.split('?')[1];
+  const routes = [
+    { name: 'home', path: '/' },
+    { name: 'plan', path: '/plan' },
+    { name: 'compare', path: `/compare?${compareQuery}` },
+    { name: 'schedule', path: shares.NORMAL },
+    { name: 'review', path: `/review/mysuru?${compareQuery}` },
+  ];
+
+  const server = startPreview();
+  const browser = await launchBrowser();
+
+  try {
+    await waitForServer(`${BASE_URL}/`);
+
+    // 1. Replay the 3 saved share URLs with visible-state assertions (verdict, buffer, custom stop)
+    console.log(`\n[${TAG}] === 1. REPLAYING 3 SAVED SHARE URLS (VISIBLE STATE) ===`);
+    for (const [label, rel] of Object.entries(shares)) {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      await page.goto(`${BASE_URL}${rel}`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(250);
+      // Expand any collapsed <details> on Review so custom stop & day-by-day summary are visible in UI
+      await page.evaluate(() => {
+        document.querySelectorAll('details').forEach(d => { d.open = true; });
+      });
+      await page.waitForTimeout(100);
+      const res = await page.evaluate(() => {
+        const txt = document.body.innerText;
+        const raw = document.body.textContent || '';
+        const bufferMatch = txt.match(/(\+?\d+h(?:\s*\d+m)?\s*(?:margin|buffer)?|\+\d+m)/i);
+        return {
+          invalid: txt.includes('Trip Link Could Not Be Loaded') || txt.includes('Unknown destination'),
+          title: document.querySelector('h1, h2')?.textContent?.trim() || '',
+          hasComfortable: /comfortable/i.test(txt),
+          bufferSample: bufferMatch ? bufferMatch[0].trim() : null,
+          hasCustomStop: raw.includes('Heritage Silk House') || txt.includes('Heritage Silk House'),
+          hasReadOnlyBanner: /read-only|shared trip|edit my own copy/i.test(txt),
+          length: txt.length,
+        };
+      });
+      console.log(`  ${label}: invalid=${res.invalid} comfortable=${res.hasComfortable} buffer="${res.bufferSample}" customStop=${res.hasCustomStop} readOnly=${res.hasReadOnlyBanner}`);
+      if (res.invalid || !res.hasComfortable || !res.bufferSample) {
+        throw new Error(`Share URL replay visible-state mismatch for ${label}: ${JSON.stringify(res)}`);
+      }
+      if ((label === 'CUSTOM_STOP' || label === 'GUEST') && !res.hasCustomStop) {
+        throw new Error(`Custom stop missing in visible UI for ${label}`);
+      }
+      if (label === 'GUEST' && !res.hasReadOnlyBanner) {
+        throw new Error(`GUEST replay lost read-only banner: ${JSON.stringify(res)}`);
+      }
+      await ctx.close();
+    }
+
+    // 1b. P6-2 Calendar cell >=44x44 by elementFromPoint at 360/375/390 & 320px limit + /plan redirect & org= decoding
+    console.log(`\n[${TAG}] === 1b. CALENDAR >=44x44 (elementFromPoint) & P6-2 ROUTE/ORG CHECKS ===`);
+    for (const calW of [320, 360, 375, 390]) {
+      const ctx = await browser.newContext({ viewport: { width: calW, height: 667 }, isMobile: true, hasTouch: true });
+      const p = await ctx.newPage();
+      await p.goto(`${BASE_URL}/plan?v=1`, { waitUntil: 'networkidle' });
+      const redirectedPath = await p.evaluate(() => location.pathname + location.search);
+      if (calW === 375) {
+        console.log(`  /plan?v=1 redirected to: ${redirectedPath}`);
+        if (!redirectedPath.startsWith('/?')) throw new Error(`Expected /plan redirect to /, got ${redirectedPath}`);
+      }
+      await p.getByRole('button', { name: 'Pick dates' }).click();
+      await p.waitForSelector('[role="group"][aria-label="Month dates"]');
+      await p.waitForTimeout(100);
+      const calStats = await p.evaluate(() => {
+        const overflow = document.documentElement.scrollWidth > window.innerWidth;
+        const buttons = Array.from(document.querySelectorAll('[role="group"][aria-label="Month dates"] button'));
+        let minW = 999;
+        let minH = 999;
+        let smallCount = 0;
+        let efpFails = 0;
+        for (const b of buttons) {
+          const r = b.getBoundingClientRect();
+          if (r.width < minW) minW = r.width;
+          if (r.height < minH) minH = r.height;
+          if (r.width < 43.5 || r.height < 43.5) smallCount++;
+          b.scrollIntoView({ block: 'center', inline: 'nearest' });
+          const br = b.getBoundingClientRect();
+          const pts = [
+            [br.left + br.width / 2, br.top + br.height / 2],
+            [br.left + 4, br.top + 4],
+            [br.right - 4, br.bottom - 4],
+          ];
+          for (const [x, y] of pts) {
+            if (x >= 0 && x < window.innerWidth && y >= 0 && y < window.innerHeight) {
+              const hit = document.elementFromPoint(x, y);
+              if (hit && hit !== b && !b.contains(hit)) efpFails++;
+            }
+          }
+        }
+        return { overflow, count: buttons.length, minW: Number(minW.toFixed(1)), minH: Number(minH.toFixed(1)), smallCount, efpFails };
+      });
+      console.log(`  cal @ ${calW}px: count=${calStats.count} min=${calStats.minW}x${calStats.minH} small=${calStats.smallCount} efpFails=${calStats.efpFails} overflow=${calStats.overflow}`);
+      if (calStats.overflow) throw new Error(`Calendar overflowed at ${calW}px`);
+      if (calW >= 360 && (calStats.smallCount > 0 || calStats.efpFails > 0)) {
+        throw new Error(`Calendar 44x44 elementFromPoint failed at ${calW}px: ${JSON.stringify(calStats)}`);
+      }
+      if (calW === 375) {
+        await p.getByRole('button', { name: /Adjust details/i }).click();
+        await p.screenshot({ path: path.join(OUT_DIR, `plan-adjust-375.png`), fullPage: false });
+        // Collapse calendar drawer so Tab steps cleanly through When -> Who -> Return -> Adjust -> Input -> Primary CTA
+        await p.getByRole('button', { name: 'Pick dates' }).click();
+
+        // Capture real keyboard Tab-focus rings at 375px on a selected chip, an input, and primary CTA
+        await p.locator('header a').first().focus();
+        let gotChip = false;
+        let gotInput = false;
+        let gotPrimary = false;
+        for (let step = 0; step < 45 && !(gotChip && gotInput && gotPrimary); step++) {
+          await p.keyboard.press('Tab');
+          const info = await p.evaluate(() => {
+            const el = document.activeElement;
+            if (!el) return { tag: '', id: '', text: '' };
+            return { tag: el.tagName, id: el.id || '', text: (el.textContent || '').trim() };
+          });
+          if (!gotChip && info.tag === 'BUTTON' && info.text === 'This weekend') {
+            await p.locator('button', { hasText: 'This weekend' }).first().scrollIntoViewIfNeeded();
+            await p.waitForTimeout(80);
+            await p.screenshot({ path: path.join(OUT_DIR, 'focus-selected-chip-375.png'), fullPage: false });
+            gotChip = true;
+          } else if (!gotInput && info.tag === 'INPUT' && info.id === 'plan-budget-input') {
+            await p.locator('#plan-budget-input').evaluate(el => el.scrollIntoView({ block: 'center' }));
+            await p.waitForTimeout(80);
+            await p.screenshot({ path: path.join(OUT_DIR, 'focus-input-375.png'), fullPage: false });
+            gotInput = true;
+          } else if (!gotPrimary && info.tag === 'BUTTON' && info.text.includes('See results')) {
+            await p.locator('button', { hasText: 'See results' }).first().scrollIntoViewIfNeeded();
+            await p.waitForTimeout(80);
+            await p.screenshot({ path: path.join(OUT_DIR, 'focus-primary-btn-375.png'), fullPage: false });
+            gotPrimary = true;
+          }
+        }
+        if (!gotChip || !gotInput || !gotPrimary) {
+          throw new Error(`Tab focus check missed controls: chip=${gotChip} input=${gotInput} primary=${gotPrimary}`);
+        }
+      }
+      await ctx.close();
+    }
+
+    // 2. Capture screenshots + Logo crop + Axe + Contrast Large-Text Audit + Tap Targets + Sub-12px @ 375x667
+    console.log(`\n[${TAG}] === 2. AXE, LARGE-TEXT CONTRAST, TYPOGRAPHY & TAP TARGETS (375x667) ===`);
+    const logoFiles = {};
+    for (const r of routes) {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(250);
+
+      await page.screenshot({ path: path.join(OUT_DIR, `${r.name}-375.png`), fullPage: false });
+      if (r.name === 'home' || r.name === 'compare') {
+        const logoImg = page.locator('header img[alt="@48 Logo"]').first();
+        const logoPath = path.join(OUT_DIR, `logo-${r.name}-375.png`);
+        await logoImg.screenshot({ path: logoPath });
+        logoFiles[`logo-${r.name}-375.png`] = logoPath;
+      }
+
+      if (r.name === 'schedule') {
+        const freeSlot = page.locator('.border-dashed').first();
+        if (await freeSlot.count()) {
+          await freeSlot.scrollIntoViewIfNeeded();
+          await page.waitForTimeout(100);
+          await page.screenshot({ path: path.join(OUT_DIR, `schedule-freetime-375.png`), fullPage: false });
+        }
+        const showMapBtn = page.getByRole('button', { name: /Show Map/i });
+        if (await showMapBtn.count()) {
+          await showMapBtn.click();
+          await page.waitForSelector('.leaflet-container', { timeout: 5000 }).catch(() => {});
+          await page.waitForTimeout(1800);
+          const mapEl = page.locator('.leaflet-container').first();
+          if (await mapEl.count()) {
+            await mapEl.evaluate(el => el.scrollIntoView({ block: 'center' }));
+            await page.waitForTimeout(300);
+            await mapEl.screenshot({ path: path.join(OUT_DIR, `map-corridor-375.png`) });
+          }
+          const zoomIn = page.locator('.leaflet-control-zoom-in').first();
+          if (await zoomIn.count()) {
+            await zoomIn.click();
+            await page.waitForTimeout(1200);
+          }
+          if (await mapEl.count()) {
+            await mapEl.screenshot({ path: path.join(OUT_DIR, `map-zoom-375.png`) });
+          } else {
+            await page.screenshot({ path: path.join(OUT_DIR, `map-zoom-375.png`), fullPage: false });
+          }
+          const hideMapBtn = page.getByRole('button', { name: /Hide Map/i });
+          if (await hideMapBtn.count()) await hideMapBtn.click();
+        }
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(100);
+      }
+
+      const axeRes = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+
+      const domAudit = await page.evaluate(() => {
+        function parseRgb(str) {
+          const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+          if (!m) return null;
+          return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
+        }
+        function relLum({ r, g, b }) {
+          const c = [r, g, b].map(v => {
+            const s = v / 255;
+            return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        }
+        function getBg(el) {
+          let cur = el;
+          while (cur) {
+            const c = parseRgb(getComputedStyle(cur).backgroundColor);
+            if (c && c.a > 0.9) return c;
+            cur = cur.parentElement;
+          }
+          return { r: 255, g: 247, b: 240, a: 1 };
+        }
+        let sub12 = 0;
+        const largeTextOnly = [];
+        const sizes = {};
+        for (const el of document.querySelectorAll('*')) {
+          const hasTxt = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent?.trim());
+          if (!hasTxt || el.closest('svg') || el.closest('.leaflet-container')) continue;
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          if (cs.display === 'none' || cs.visibility === 'hidden' || rect.width === 0 || rect.height === 0) continue;
+          const fs = parseFloat(cs.fontSize);
+          const fw = parseInt(cs.fontWeight, 10) || 400;
+          sizes[Math.round(fs)] = (sizes[Math.round(fs)] || 0) + 1;
+          if (fs < 12) sub12++;
+
+          const fg = parseRgb(cs.color);
+          const bg = getBg(el);
+          if (fg && bg && fg.a > 0.9) {
+            const l1 = relLum(fg);
+            const l2 = relLum(bg);
+            const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            if (ratio >= 3.0 && ratio < 4.5) {
+              const isLarge = fs >= 24 || (fw >= 700 && fs >= 18.66);
+              largeTextOnly.push({
+                text: el.textContent.trim().slice(0, 32),
+                fs: Math.round(fs),
+                fw,
+                ratio: Number(ratio.toFixed(2)),
+                passesAsLargeText: isLarge,
+              });
+            }
+          }
+        }
+
+        let smallBox = 0;
+        let blockedCenter = 0;
+        for (const el of document.querySelectorAll('a[href], button, summary, input:not([type="hidden"]), select, [role="button"]')) {
+          if (el.closest('.leaflet-container')) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          if (rect.width < 43.5 || rect.height < 43.5) smallBox++;
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          if (cx >= 0 && cx < window.innerWidth && cy >= 0 && cy < window.innerHeight) {
+            const hit = document.elementFromPoint(cx, cy);
+            if (hit && hit !== el && !el.contains(hit) && !hit.contains(el)) {
+              blockedCenter++;
+            }
+          }
+        }
+        return {
+          scrollHeight: document.documentElement.scrollHeight,
+          sub12,
+          smallBox,
+          blockedCenter,
+          largeTextOnly,
+          sizes,
+        };
+      });
+
+      console.log(`  ${r.name}: axe=${axeRes.violations.length}, height=${domAudit.scrollHeight}px, sub12=${domAudit.sub12}, smallTargets=${domAudit.smallBox}, efpOccluded=${domAudit.blockedCenter}, largeTextOnly=${JSON.stringify(domAudit.largeTextOnly)}`);
+      await ctx.close();
+    }
+
+    // Also capture 390 and 1280 screenshots
+    for (const vp of [{ tag: '390', w: 390, h: 844, mob: true }, { tag: '1280', w: 1280, h: 800, mob: false }]) {
+      const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.mob, hasTouch: vp.mob });
+      const page = await ctx.newPage();
+      for (const r of routes) {
+        await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'networkidle' });
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(150);
+        await page.screenshot({ path: path.join(OUT_DIR, `${r.name}-${vp.tag}.png`), fullPage: false });
+      }
+      await ctx.close();
+    }
+
+    // 3. Overflow across 320, 360, 375, 390, 768, 1280
+    console.log(`\n[${TAG}] === 3. OVERFLOW AUDIT ===`);
+    for (const w of [320, 360, 375, 390, 768, 1280]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: w < 768 ? 667 : 800 }, isMobile: w < 768, hasTouch: w < 768 });
+      const page = await ctx.newPage();
+      const fails = [];
+      for (const r of routes) {
+        await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'networkidle' });
+        await page.waitForTimeout(120);
+        if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) fails.push(r.name);
+      }
+      console.log(`  width ${w}: ${fails.length === 0 ? '0 overflows' : 'OVERFLOW: ' + fails.join(',')}`);
+      await ctx.close();
+    }
+
+    // 4. Throttled Slow 3G CLS check at 375x667 & 1280x800
+    console.log(`\n[${TAG}] === 4. THROTTLED SLOW 3G CLS AUDIT ===`);
+    for (const vp of [{ w: 375, h: 667, mob: true }, { w: 1280, h: 800, mob: false }]) {
+      const clsByRoute = [];
+      for (const r of routes) {
+        const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.mob, hasTouch: vp.mob });
+        const page = await ctx.newPage();
+        await page.addInitScript(() => {
+          window.__cls = 0;
+          new PerformanceObserver(list => {
+            for (const e of list.getEntries()) {
+              if (!e.hadRecentInput) window.__cls += e.value;
+            }
+          }).observe({ type: 'layout-shift', buffered: true });
+        });
+        const cdp = await ctx.newCDPSession(page);
+        await cdp.send('Network.enable');
+        await cdp.send('Network.emulateNetworkConditions', {
+          offline: false,
+          latency: 400,
+          downloadThroughput: (400 * 1024) / 8,
+          uploadThroughput: (400 * 1024) / 8,
+        });
+        await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'load', timeout: 90000 });
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(400);
+        const cls = await page.evaluate(() => Number(window.__cls.toFixed(4)));
+        clsByRoute.push(`${r.name}=${cls}`);
+        await ctx.close();
+      }
+      console.log(`  ${vp.w}x${vp.h}: ${clsByRoute.join(', ')}`);
+    }
+
+    // 5. Logo diff if baseline tag supplied
+    if (BASELINE_TAG) {
+      console.log(`\n[${TAG}] === 5. LOGO PIXEL DIFF vs ${BASELINE_TAG} ===`);
+      for (const [fname, afterPath] of Object.entries(logoFiles)) {
+        const beforePath = path.join(SHOTS_ROOT, BASELINE_TAG, fname);
+        if (fs.existsSync(beforePath)) {
+          const d = await diffPngExact(beforePath, afterPath);
+          console.log(`  ${fname}: diffPixels=${d.diffPixels} / ${d.totalPixels || 0}`);
+        }
+      }
+    }
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+}
+
+main().catch(err => { console.error(err); process.exit(1); });

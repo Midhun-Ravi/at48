@@ -320,6 +320,61 @@ async function main() {
       await ctx.close();
     }
 
+    // 1d. P6-4 Share Screen (/review/:id) interactive behaviour: sticky bar above BottomNav, Save Trip, Guest RSVP
+    console.log(`\n[${TAG}] === 1d. P6-4 SHARE INTERACTIVE BEHAVIOUR ===`);
+    {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+      const p = await ctx.newPage();
+      await p.goto(`${BASE_URL}/review/mysuru?${compareQuery}`, { waitUntil: 'networkidle' });
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(150);
+
+      // Verify sticky Share bar never overlaps BottomNav at top, mid, or bottom scroll
+      const stickyClearance = [];
+      for (const y of [0, 350, 9999]) {
+        await p.evaluate(pos => window.scrollTo(0, pos), y);
+        await p.waitForTimeout(80);
+        const overlapCheck = await p.evaluate(() => {
+          const bar = document.querySelector('[data-sticky-share-bar]');
+          const nav = document.querySelector('nav[aria-label="Mobile Navigation"]');
+          if (!bar || !nav) return { ok: false, reason: 'missing bar or nav' };
+          const barRect = bar.getBoundingClientRect();
+          const navTops = [nav.getBoundingClientRect().top, ...Array.from(nav.querySelectorAll('a, button, div')).map(el => el.getBoundingClientRect().top)];
+          const navVisualTop = Math.min(...navTops);
+          return {
+            ok: barRect.bottom <= navVisualTop + 0.5,
+            barBottom: Number(barRect.bottom.toFixed(1)),
+            navVisualTop: Number(navVisualTop.toFixed(1)),
+          };
+        });
+        stickyClearance.push({ y, ...overlapCheck });
+        if (!overlapCheck.ok) {
+          throw new Error(`Sticky Share bar overlapped BottomNav at scrollY=${y}: ${JSON.stringify(overlapCheck)}`);
+        }
+      }
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.getByRole('button', { name: 'Save to this device' }).click();
+      await p.waitForTimeout(80);
+      const savedTxt = await p.evaluate(() => document.body.innerText);
+      if (!savedTxt.includes('Saved on this device')) {
+        throw new Error('Save to this device button did not update to Saved on this device');
+      }
+
+      // Check ?guest=1 view + axe + validation
+      await p.goto(`${BASE_URL}${shares.GUEST.replace('/schedule/', '/review/')}`, { waitUntil: 'networkidle' });
+      await p.waitForTimeout(150);
+      const guestAxe = await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      if (guestAxe.violations.length > 0) {
+        throw new Error(`Share guest=1 axe violations: ${JSON.stringify(guestAxe.violations.map(v => v.id))}`);
+      }
+      await p.getByRole('button', { name: 'Send RSVP via WhatsApp' }).click();
+      const guestWarnVisible = await p.locator('text=Please enter your name').isVisible();
+      if (!guestWarnVisible) throw new Error('Guest RSVP empty-name validation message did not appear');
+      console.log(`  stickyBarClearance=${JSON.stringify(stickyClearance)}, saveState=Saved on this device, guestAxe=${guestAxe.violations.length}, guestValidation=${guestWarnVisible}`);
+      await p.screenshot({ path: path.join(OUT_DIR, 'review-guest-375.png'), fullPage: false });
+      await ctx.close();
+    }
+
     // 2. Capture screenshots + Logo crop + Axe + Contrast Large-Text Audit + Tap Targets + Sub-12px @ 375x667
     console.log(`\n[${TAG}] === 2. AXE, LARGE-TEXT CONTRAST, TYPOGRAPHY & TAP TARGETS (375x667) ===`);
     const logoFiles = {};

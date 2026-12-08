@@ -183,22 +183,21 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
   it('8. verifies ReviewScreen transparent vehicle fleet breakdown and WhatsApp RSVP generator', () => {
     const reviewSrc = readSrc('screens/ReviewScreen.tsx');
 
-    // Warm palette and components
-    expect(reviewSrc).toContain('ScenicBackground');
-    expect(reviewSrc).toContain('TactileButton');
+    // Compact layout without ScenicBackground
+    expect(reviewSrc).not.toContain('ScenicBackground');
+    expect(reviewSrc).toContain('Button');
 
     // Vehicle fleet modeling
-    expect(reviewSrc).toContain('Vehicle Fleet & Cost Sharing');
+    expect(reviewSrc).toContain('Vehicles and cost sharing');
     expect(reviewSrc).toContain('1 Standard Car');
     expect(reviewSrc).toContain('1 Large SUV');
     expect(reviewSrc).toContain('Multi-Car Convoy or Tempo Traveller');
 
     // Preserved WhatsApp RSVP & Sharing
-    expect(reviewSrc).toContain('Trip Invitation & RSVP');
-    expect(reviewSrc).toContain('Your Name to RSVP');
-    expect(reviewSrc).toContain('Join Trip & Send RSVP via WhatsApp');
+    expect(reviewSrc).toContain('Your name to RSVP');
+    expect(reviewSrc).toContain('Send RSVP via WhatsApp');
     expect(reviewSrc).toContain('handleGuestRSVP');
-    expect(reviewSrc).toContain('Share Trip (Copy Link)');
+    expect(reviewSrc).toContain('Copy link');
   });
 
   it('9. verifies deterministic move, visit scheduling, and transfer recalculations', () => {

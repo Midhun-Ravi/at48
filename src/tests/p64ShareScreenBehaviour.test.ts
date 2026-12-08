@@ -1,0 +1,134 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { describe, expect, it } from 'vitest';
+
+import ReviewScreen from '../screens/ReviewScreen';
+import { evaluateFeasibility } from '../engine/scheduler';
+import { getDestination } from '../data/destinations';
+import { buildShareableParams } from '../utils/tripShare';
+import type { UserConstraints } from '../types';
+
+const BASE_CONSTRAINTS: UserConstraints = {
+  departureDateTime: '2026-12-12T08:00',
+  returnDeadlineDateTime: '2026-12-13T20:30',
+  pace: 'balanced',
+  perPersonBudgetINR: 6000,
+  partySize: 2,
+  drivingAdjustmentMinutes: 0,
+  simulateDelayMinutes: 0,
+  disabledActivityIds: [],
+  selectedPitstopIds: [],
+  organizerName: '',
+  planningMode: 'group',
+  destinationAdjustments: {},
+};
+
+function renderReview(initialEntry: string, inputs: UserConstraints = BASE_CONSTRAINTS) {
+  return renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      { initialEntries: [initialEntry] },
+      createElement(
+        Routes,
+        null,
+        createElement(Route, {
+          path: '/review/:id',
+          element: createElement(ReviewScreen, {
+            inputs,
+            setInputs: () => {},
+          }),
+        })
+      )
+    )
+  );
+}
+
+describe('P6-4 Share Screen (/review/:id) Behaviour', () => {
+  it('renders organizer Share view with approved copy, 12h times, 3 facts, engine transfer note, and sticky actions', () => {
+    const html = renderReview(
+      '/review/mysuru?v=1&dep=2026-12-12T08%3A00&ret=2026-12-13T20%3A30&party=2&budget=6000&pace=balanced'
+    );
+    const plain = html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const uiPlain = html
+      .replace(/<pre[\s\S]*?<\/pre>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ');
+
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    expect(plain).toContain('← Back to trip');
+    expect(plain).not.toContain('Step 4 of 4');
+    expect(html).not.toContain('viewBox="0 0 1200 240"');
+
+    // Three Primary Facts
+    expect(plain).toContain('Home by');
+    expect(plain).toContain('Spare time');
+    expect(plain).toContain('Per person');
+    expect(uiPlain).toContain('6:30 pm');
+    expect(uiPlain).toContain('8:00 am');
+    expect(uiPlain).not.toMatch(/\b\d{1,2}:\d{2}\s*(?:AM|PM)\b/);
+    expect(uiPlain).not.toMatch(/\b(?:1[3-9]|2[0-3]):\d{2}\b/);
+
+    // Planned stops & engine-computed local drive transfer cue
+    expect(plain).toContain('Planned stops');
+    expect(plain).toContain('Mysore Palace');
+    expect(plain).toContain('Devaraja Market Walk');
+    expect(plain).toContain('Local drive · about 30 min');
+
+    // Organizer controls & sticky actions
+    expect(plain).toContain('Your name (shown on the invite)');
+    expect(plain).toContain('Save to this device');
+    expect(plain).toContain('Copy link');
+    expect(plain).toContain('WhatsApp invite');
+
+    // Sentence-case accordions collapsed by default
+    expect(plain).toContain('Vehicles and cost sharing');
+    expect(plain).toContain('Day-by-day itinerary');
+    expect(plain).toContain('Route and planned places');
+    expect(plain).toContain('Plain-text summary');
+    expect(html).not.toMatch(/<details\b[^>]*\bopen\b/);
+  });
+
+  it('derives Local drive duration dynamically from engine timeline transfer and omits it when absent', () => {
+    const dest = getDestination('mysuru')!;
+    const transferEntry = evaluateFeasibility(dest, BASE_CONSTRAINTS).timeline.filter(
+      t => t.category === 'TRANSFER'
+    );
+    expect(transferEntry.length).toBeGreaterThan(0);
+
+    // Custom transfer allowance (45 min) -> must render "Local drive · about 45 min", never hardcoded 30
+    const customParams = buildShareableParams('mysuru', {
+      ...BASE_CONSTRAINTS,
+      transferAdjustments: { 'mysuru-market': 45 },
+    }).toString();
+    const customHtml = renderReview(`/review/mysuru?${customParams}`);
+    const customPlain = customHtml.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(customPlain).toContain('Local drive · about 45 min');
+    expect(customPlain).not.toContain('Local drive · about 30 min');
+
+    // Disable optional stop (Devaraja Market Walk) -> only 1 stop, no inter-stop transfer -> omit note
+    const singleStopParams = buildShareableParams('mysuru', {
+      ...BASE_CONSTRAINTS,
+      disabledActivityIds: ['mysuru-market'],
+    }).toString();
+    const singleStopHtml = renderReview(`/review/mysuru?${singleStopParams}`);
+    const singlePlain = singleStopHtml.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(singlePlain).not.toContain('Local drive · about');
+  });
+
+  it('renders guest=1 read-only view with Make my own copy, RSVP input, disclaimer, and Send RSVP via WhatsApp', () => {
+    const html = renderReview(
+      '/review/mysuru?v=1&guest=1&org=Ananya&dep=2026-12-12T08%3A00&ret=2026-12-13T20%3A30&party=2&budget=6000&pace=balanced'
+    );
+    const plain = html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+    expect(plain).toContain('Ananya');
+    expect(plain).toContain('Make my own copy');
+    expect(plain).toContain('Your name to RSVP');
+    expect(plain).toContain('Send RSVP via WhatsApp');
+    expect(plain).toContain('Copy link');
+    expect(plain).toContain('Opening WhatsApp does not confirm delivery automatically');
+    expect(plain).not.toContain('RSVP sent');
+    expect(plain).not.toContain('Save to this device');
+  });
+});

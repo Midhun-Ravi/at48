@@ -32,10 +32,9 @@ describe('Final Two Corrections: Pace Removal & Page 4 Single Destination RSVP',
   it('3. verifies ReviewScreen (Page 4) is the single destination containing Guest RSVP', () => {
     const reviewSrc = fs.readFileSync(path.resolve(__dirname, '../screens/ReviewScreen.tsx'), 'utf8');
 
-    // Page 4 must contain the Trip Invitation & Guest RSVP functionality
-    expect(reviewSrc).toContain('Trip Invitation & RSVP');
-    expect(reviewSrc).toContain('Your Name to RSVP');
-    expect(reviewSrc).toContain('Join Trip & Send RSVP via WhatsApp');
+    // Page 4 must contain Guest RSVP functionality
+    expect(reviewSrc).toContain('Your name to RSVP');
+    expect(reviewSrc).toContain('Send RSVP via WhatsApp');
     expect(reviewSrc).toContain('handleGuestRSVP');
     expect(reviewSrc).toContain('buildWhatsAppRSVPMessage');
   });

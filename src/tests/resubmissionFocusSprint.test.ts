@@ -367,9 +367,9 @@ describe('Resubmission Product Focus Sprint (Gates 1-8)', () => {
     expect(scheduleSrc).not.toContain('Weather Forecast: Outside 5-day predictive horizon');
 
     // GATE 6: ReviewScreen prioritizes Share Trip and answers all core questions
-    expect(reviewSrc).toContain('Share Trip (Copy Link)');
-    expect(reviewSrc).toContain('Save Trip (This Device)');
-    expect(reviewSrc).toContain('Trip Invitation & RSVP');
+    expect(reviewSrc).toContain('Copy link');
+    expect(reviewSrc).toContain('Save to this device');
+    expect(reviewSrc).toContain('Your name to RSVP');
   });
 
   // 12. Clearance Scenario 1: All four schedulable destinations remain available across 1, 2, 3, and 4 day durations

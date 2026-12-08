@@ -62,7 +62,7 @@ interface PlannedStopRow {
 }
 
 /** Formats start–end into compact 12-hour range ("2:45–5:15 pm" or "11:30 am–1:00 pm"). */
-function formatTimeRange12h(startIso: string, endIso: string): string {
+export function formatTimeRange12h(startIso: string, endIso: string): string {
   const start = formatTime12h(startIso);
   const end = formatTime12h(endIso);
   const [sTime, sMer] = start.split(' ');

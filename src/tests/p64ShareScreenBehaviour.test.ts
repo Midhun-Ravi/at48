@@ -3,10 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
-import ReviewScreen from '../screens/ReviewScreen';
+import ReviewScreen, { formatTimeRange12h } from '../screens/ReviewScreen';
 import { evaluateFeasibility } from '../engine/scheduler';
 import { getDestination } from '../data/destinations';
-import { buildShareableParams } from '../utils/tripShare';
+import { buildTripSummaryText } from '../utils/formatters';
+import { buildShareableParams, buildWhatsAppRSVPMessage } from '../utils/tripShare';
 import type { UserConstraints } from '../types';
 
 const BASE_CONSTRAINTS: UserConstraints = {
@@ -50,8 +51,11 @@ describe('P6-4 Share Screen (/review/:id) Behaviour', () => {
       '/review/mysuru?v=1&dep=2026-12-12T08%3A00&ret=2026-12-13T20%3A30&party=2&budget=6000&pace=balanced'
     );
     const plain = html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const preMatch = html.match(/<pre\b[^>]*>([\s\S]*?)<\/pre>/i);
+    expect(preMatch?.[1]).toBeTruthy();
+    const preText = preMatch![1];
     const uiPlain = html
-      .replace(/<pre[\s\S]*?<\/pre>/gi, ' ')
+      .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, ' ')
       .replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ');
 
@@ -60,14 +64,21 @@ describe('P6-4 Share Screen (/review/:id) Behaviour', () => {
     expect(plain).not.toContain('Step 4 of 4');
     expect(html).not.toContain('viewBox="0 0 1200 240"');
 
-    // Three Primary Facts
+    // Three Primary Facts (UI uses lowercase unpadded 12-hour format)
     expect(plain).toContain('Home by');
     expect(plain).toContain('Spare time');
     expect(plain).toContain('Per person');
     expect(uiPlain).toContain('6:30 pm');
     expect(uiPlain).toContain('8:00 am');
+    expect(uiPlain).toContain('2:45–5:15 pm');
     expect(uiPlain).not.toMatch(/\b\d{1,2}:\d{2}\s*(?:AM|PM)\b/);
     expect(uiPlain).not.toMatch(/\b(?:1[3-9]|2[0-3]):\d{2}\b/);
+
+    // Plain-text summary <pre> explicitly uses uppercase zero-padded 12-hour format (shared WhatsApp formatter)
+    expect(preText).toContain('08:00 AM');
+    expect(preText).toContain('08:30 PM');
+    expect(preText).toContain('06:30 PM');
+    expect(preText).toContain('02:45 PM - 05:15 PM');
 
     // Planned stops & engine-computed local drive transfer cue
     expect(plain).toContain('Planned stops');
@@ -86,7 +97,44 @@ describe('P6-4 Share Screen (/review/:id) Behaviour', () => {
     expect(plain).toContain('Day-by-day itinerary');
     expect(plain).toContain('Route and planned places');
     expect(plain).toContain('Plain-text summary');
-    expect(html).not.toMatch(/<details\b[^>]*\bopen\b/);
+    expect(html).not.toMatch(/<details\b[^>]*\bopen(?:\s*=|\s|>)/);
+  });
+
+  it('keeps both meridiems on noon-crossing ranges (11:30 am–1:00 pm) and deduplicates matching meridiems', () => {
+    expect(formatTimeRange12h('2026-12-12T11:30', '2026-12-12T13:00')).toBe('11:30 am–1:00 pm');
+    expect(formatTimeRange12h('2026-12-12T08:00', '2026-12-12T11:54')).toBe('8:00–11:54 am');
+    expect(formatTimeRange12h('2026-12-12T14:45', '2026-12-12T17:15')).toBe('2:45–5:15 pm');
+
+    // Midnight boundary edge: 12:15 am–12:45 pm crosses meridiem too
+    expect(formatTimeRange12h('2026-12-12T00:15', '2026-12-12T12:45')).toBe('12:15 am–12:45 pm');
+  });
+
+  it('pins time formats for Plain-text summary (uppercase zero-padded 12h) and WhatsApp RSVP (date range only)', () => {
+    const dest = getDestination('mysuru')!;
+    const result = evaluateFeasibility(dest, BASE_CONSTRAINTS);
+    const summary = buildTripSummaryText({
+      destination: dest,
+      inputs: { ...BASE_CONSTRAINTS, organizerName: 'Ananya' },
+      result,
+      originUrl: 'https://at48.vercel.app',
+    });
+
+    expect(summary).toContain('Departure: Sat, 12 Dec, 08:00 AM');
+    expect(summary).toContain('Return Deadline: Sun, 13 Dec, 08:30 PM');
+    expect(summary).toContain('Expected Home: Sun, 13 Dec, 06:30 PM');
+    expect(summary).toContain('02:45 PM - 05:15 PM: Mysore Palace');
+
+    const rsvp = buildWhatsAppRSVPMessage({
+      organizerName: 'Ananya',
+      guestName: 'Rohan',
+      destinationName: dest.name,
+      departureDateTime: BASE_CONSTRAINTS.departureDateTime,
+      returnDeadlineDateTime: BASE_CONSTRAINTS.returnDeadlineDateTime,
+      tripUrl: 'https://at48.vercel.app/review/mysuru',
+    });
+
+    expect(rsvp).toContain('(Sat, 12 Dec - Sun, 13 Dec)');
+    expect(rsvp).not.toMatch(/\b\d{1,2}:\d{2}\b/);
   });
 
   it('derives Local drive duration dynamically from engine timeline transfer and omits it when absent', () => {

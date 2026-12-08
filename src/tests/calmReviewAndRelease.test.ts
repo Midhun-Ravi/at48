@@ -18,7 +18,7 @@ describe('Page 4 Calm Review & Release Readiness', () => {
   it('1. verifies Page 4 Calm Review hero, 3 primary facts bar, and action hierarchy', () => {
     // Compact hero without ScenicBackground + authentic photo + 3 Facts Bar
     expect(reviewSrc).not.toContain('ScenicBackground');
-    expect(reviewSrc).toContain('Button');
+    expect(reviewSrc).toMatch(/^import\s+Button\s+from\s+['"]\.\.\/components\/ui\/Button['"];?/m);
     expect(reviewSrc).toContain('dest.oneWayDistanceKm');
     expect(reviewSrc).toContain('effectiveInputs.perPersonBudgetINR');
 

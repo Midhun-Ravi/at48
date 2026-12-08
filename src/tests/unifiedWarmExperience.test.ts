@@ -185,7 +185,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
 
     // Compact layout without ScenicBackground
     expect(reviewSrc).not.toContain('ScenicBackground');
-    expect(reviewSrc).toContain('Button');
+    expect(reviewSrc).toMatch(/^import\s+Button\s+from\s+['"]\.\.\/components\/ui\/Button['"];?/m);
 
     // Vehicle fleet modeling
     expect(reviewSrc).toContain('Vehicles and cost sharing');

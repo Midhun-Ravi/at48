@@ -353,12 +353,25 @@ async function main() {
         }
       }
       await p.evaluate(() => window.scrollTo(0, 0));
+      await p.locator('#organizer-name-input').fill('Ananya');
       await p.getByRole('button', { name: 'Save to this device' }).click();
       await p.waitForTimeout(80);
       const savedTxt = await p.evaluate(() => document.body.innerText);
       if (!savedTxt.includes('Saved on this device')) {
         throw new Error('Save to this device button did not update to Saved on this device');
       }
+
+      // Save-to-device round-trip: reload page, open My Trip, verify saved trip persists in list
+      await p.reload({ waitUntil: 'networkidle' });
+      await p.waitForTimeout(120);
+      await p.getByRole('button', { name: 'My Trip' }).click();
+      await p.waitForSelector('[role="dialog"]');
+      const myTripDialogText = await p.locator('[role="dialog"]').innerText();
+      if (!myTripDialogText.includes('Mysuru') || !myTripDialogText.includes('By Ananya') || !myTripDialogText.includes('2026-12-12 → 2026-12-13')) {
+        throw new Error(`Saved trip missing after reload in My Trip modal: ${myTripDialogText}`);
+      }
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(80);
 
       // Check ?guest=1 view + axe + validation
       await p.goto(`${BASE_URL}${shares.GUEST.replace('/schedule/', '/review/')}`, { waitUntil: 'networkidle' });
@@ -370,7 +383,7 @@ async function main() {
       await p.getByRole('button', { name: 'Send RSVP via WhatsApp' }).click();
       const guestWarnVisible = await p.locator('text=Please enter your name').isVisible();
       if (!guestWarnVisible) throw new Error('Guest RSVP empty-name validation message did not appear');
-      console.log(`  stickyBarClearance=${JSON.stringify(stickyClearance)}, saveState=Saved on this device, guestAxe=${guestAxe.violations.length}, guestValidation=${guestWarnVisible}`);
+      console.log(`  stickyBarClearance=${JSON.stringify(stickyClearance)}, saveState=Saved on this device, saveReloadRoundTrip=ok, guestAxe=${guestAxe.violations.length}, guestValidation=${guestWarnVisible}`);
       await p.screenshot({ path: path.join(OUT_DIR, 'review-guest-375.png'), fullPage: false });
       await ctx.close();
     }

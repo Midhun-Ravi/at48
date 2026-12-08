@@ -147,6 +147,14 @@
   bottom: var(--bottom-nav-offset);
 }
 
+/* Share action bar: sticky above BottomNav on >=620px mobile viewports; static in flow on desktop & short viewports */
+@utility share-sticky-mobile {
+  @media (max-width: 767px) and (min-height: 620px) {
+    position: sticky;
+    bottom: var(--bottom-nav-offset);
+  }
+}
+
 @layer base {
   html, body {
     margin: 0;

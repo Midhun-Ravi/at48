@@ -31,7 +31,7 @@ describe('Page 4 Calm Review & Release Readiness', () => {
     expect(reviewSrc).toContain('Copy link');
     expect(reviewSrc).toContain('Save to this device');
     expect(reviewSrc).toContain('WhatsApp invite');
-    expect(reviewSrc).toContain('Copy Full Text');
+    expect(reviewSrc).toContain('Copy full text');
   });
 
   it('2. verifies progressive disclosure accordions for fleet, timeline, places, and plain-text summary start collapsed', () => {
@@ -48,20 +48,20 @@ describe('Page 4 Calm Review & Release Readiness', () => {
     expect(reviewSrc).toContain('1 Standard Car');
     expect(reviewSrc).toContain('1 Large SUV');
     expect(reviewSrc).toContain('Multi-Car Convoy or Tempo Traveller');
-    expect(reviewSrc).toContain('Round-Trip Fuel:');
-    expect(reviewSrc).toContain('Highway Tolls:');
+    expect(reviewSrc).toContain('Round-trip fuel');
+    expect(reviewSrc).toContain('Highway tolls');
   });
 
   it('3. verifies honest planning assumption disclosures and transparent wording', () => {
     // Planning assumptions & disclosures
     expect(reviewSrc).toContain('Planning assumptions and disclosures');
-    expect(reviewSrc).toContain('20% Driving Contingency');
+    expect(reviewSrc).toContain('20% traffic cushion:');
     expect(reviewSrc).toContain('deterministic planning assumption, not live GPS traffic');
-    expect(reviewSrc).toContain('Transparent Estimated Costs');
-    expect(reviewSrc).toContain('Account-Free Device Storage');
-    expect(reviewSrc).toContain('localStorage');
-    expect(reviewSrc).toContain('Reference Corridor');
-    expect(reviewSrc).toContain('Shareable Link Fidelity');
+    expect(reviewSrc).toContain('Cost estimate:');
+    expect(reviewSrc).toContain('Saved on this device only:');
+    expect(reviewSrc).toContain('clearing browser data removes it');
+    expect(reviewSrc).toContain('Starting point:');
+    expect(reviewSrc).toContain('What the link includes:');
   });
 
   it('4. enforces honest WhatsApp RSVP handoff language and guest protection', () => {
@@ -79,9 +79,9 @@ describe('Page 4 Calm Review & Release Readiness', () => {
   it('5. enforces honest warning styling for Not Recommended / Blocker results', () => {
     // Must NOT show cheerful header when blocked or negative return margin
     expect(reviewSrc).toContain('isNotRecommended');
-    expect(reviewSrc).toContain('Schedule requires adjustments');
-    expect(reviewSrc).toContain('Critical Schedule Blockers');
-    expect(reviewSrc).toContain('Missed Return Deadline');
+    expect(reviewSrc).toContain('This trip needs adjusting');
+    expect(reviewSrc).toContain('Problems to fix');
+    expect(reviewSrc).toContain('Past your return time:');
 
     // Feasibility calculation verifies Not Recommended triggers proper flag
     const ooty = getDestination('ooty')!;

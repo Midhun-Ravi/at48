@@ -3,9 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
-import ReviewScreen, { formatTimeRange12h } from '../screens/ReviewScreen';
+import ReviewScreen, { formatTimeRange12h, plural } from '../screens/ReviewScreen';
 import { evaluateFeasibility } from '../engine/scheduler';
 import { getDestination } from '../data/destinations';
+import { getCompatiblePitstops } from '../data/pitstops';
 import { buildTripSummaryText } from '../utils/formatters';
 import { buildShareableParams, buildWhatsAppRSVPMessage } from '../utils/tripShare';
 import type { UserConstraints } from '../types';
@@ -97,7 +98,57 @@ describe('P6-4 Share Screen (/review/:id) Behaviour', () => {
     expect(plain).toContain('Day-by-day itinerary');
     expect(plain).toContain('Route and planned places');
     expect(plain).toContain('Plain-text summary');
+    expect(plain).toContain('Copy full text');
+    expect(plain).toContain('Open in Maps ↗');
+    expect(plain).toContain('Saved on this device only:');
     expect(html).not.toMatch(/<details\b[^>]*\bopen(?:\s*=|\s|>)/);
+  });
+
+  it('pluralises Share screen counts cleanly for 1 vs many ("1 room", "1 segment", "1 traveler", "1 day")', () => {
+    expect(plural(1, 'room')).toBe('1 room');
+    expect(plural(2, 'room')).toBe('2 rooms');
+    expect(plural(1, 'segment')).toBe('1 segment');
+    expect(plural(5, 'segment')).toBe('5 segments');
+    expect(plural(1, 'traveler')).toBe('1 traveler');
+    expect(plural(2, 'traveler')).toBe('2 travelers');
+    expect(plural(1, 'day')).toBe('1 day');
+    expect(plural(2, 'day')).toBe('2 days');
+
+    // Solo same-day trip with 1 compatible pitstop -> renders 1 traveler, 1 room, 1 day, 1 highway pitstop
+    const nandiStop = getCompatiblePitstops('nandi-hills')[0];
+    expect(nandiStop).toBeDefined();
+    const soloParams = buildShareableParams('nandi-hills', {
+      ...BASE_CONSTRAINTS,
+      departureDateTime: '2026-12-12T06:00',
+      returnDeadlineDateTime: '2026-12-12T15:00',
+      partySize: 1,
+      planningMode: 'solo',
+      selectedPitstopIds: [nandiStop.id],
+    }).toString();
+    const html = renderReview(`/review/nandi-hills?${soloParams}`);
+    const plain = html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+    expect(plain).toContain('1 traveler');
+    expect(plain).toContain('1 room');
+    expect(plain).toContain('1 day');
+    expect(plain).toContain('1 highway pitstop');
+    expect(plain).toContain('Est. stop time:');
+    expect(plain).not.toMatch(/\b1\s+(?:rooms|segments|travelers|days|vehicles|highway pitstops)\b/);
+  });
+
+  it('renders Problems to fix box directing return-time edits to Plan (not Trip)', () => {
+    const blockedParams = buildShareableParams('ooty', {
+      ...BASE_CONSTRAINTS,
+      departureDateTime: '2026-12-12T18:00',
+      returnDeadlineDateTime: '2026-12-13T12:00',
+    }).toString();
+    const html = renderReview(`/review/ooty?${blockedParams}`);
+    const plain = html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+    expect(plain).toContain('This trip needs adjusting');
+    expect(plain).toContain('Problems to fix');
+    expect(plain).toContain('Past your return time:');
+    expect(plain).toContain('trim or move stops, or adjust your return time on Plan');
   });
 
   it('keeps both meridiems on noon-crossing ranges (11:30 am–1:00 pm) and deduplicates matching meridiems', () => {

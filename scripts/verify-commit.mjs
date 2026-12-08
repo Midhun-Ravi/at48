@@ -386,6 +386,49 @@ async function main() {
       console.log(`  stickyBarClearance=${JSON.stringify(stickyClearance)}, saveState=Saved on this device, saveReloadRoundTrip=ok, guestAxe=${guestAxe.violations.length}, guestValidation=${guestWarnVisible}`);
       await p.screenshot({ path: path.join(OUT_DIR, 'review-guest-375.png'), fullPage: false });
       await ctx.close();
+
+      // Multi-viewport elementFromPoint check on Share at scroll=0 (320x568, 375x667, 390x844, 1280x800)
+      const efpReport = [];
+      for (const vp of [
+        { w: 320, h: 568, mob: true },
+        { w: 375, h: 667, mob: true },
+        { w: 390, h: 844, mob: true },
+        { w: 1280, h: 800, mob: false },
+      ]) {
+        const vpCtx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.mob, hasTouch: vp.mob });
+        const vpPage = await vpCtx.newPage();
+        await vpPage.goto(`${BASE_URL}/review/mysuru?${compareQuery}`, { waitUntil: 'networkidle' });
+        await vpPage.evaluate(() => document.fonts.ready);
+        await vpPage.waitForTimeout(150);
+        const occluded = await vpPage.evaluate(() => {
+          const hits = [];
+          for (const el of document.querySelectorAll('a[href], button, summary, input:not([type="hidden"]), select, [role="button"]')) {
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) continue;
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            if (cx >= 0 && cx < window.innerWidth && cy >= 0 && cy < window.innerHeight) {
+              const hit = document.elementFromPoint(cx, cy);
+              if (hit && hit !== el && !el.contains(hit) && !hit.contains(el)) {
+                hits.push({
+                  tag: el.tagName,
+                  id: el.id || null,
+                  text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 32),
+                  rectTop: Math.round(rect.top),
+                  rectBottom: Math.round(rect.bottom),
+                  hitTag: hit.tagName,
+                });
+              }
+            }
+          }
+          return hits;
+        });
+        efpReport.push({ vp: `${vp.w}x${vp.h}`, occludedCount: occluded.length, occluded });
+        await vpCtx.close();
+      }
+      console.log(`  shareEfpByViewport=${JSON.stringify(efpReport)}`);
     }
 
     // 2. Capture screenshots + Logo crop + Axe + Contrast Large-Text Audit + Tap Targets + Sub-12px @ 375x667

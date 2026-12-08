@@ -61,6 +61,11 @@ interface PlannedStopRow {
   transferBeforeMinutes: number | null;
 }
 
+/** Formats a count with singular/plural noun ("1 room", "2 rooms"). */
+export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
 /** Formats start–end into compact 12-hour range ("2:45–5:15 pm" or "11:30 am–1:00 pm"). */
 export function formatTimeRange12h(startIso: string, endIso: string): string {
   const start = formatTime12h(startIso);
@@ -117,10 +122,10 @@ export default function ReviewScreen({ inputs }: Props) {
         <div className="flex justify-center">
           <TriangleAlert className="h-8 w-8 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <h1 className="type-title-lg font-semibold text-verdict-blocker">Trip Link Could Not Be Loaded</h1>
+        <h1 className="type-title-lg font-semibold text-verdict-blocker">This trip link couldn&apos;t be loaded</h1>
         <p className="type-body text-verdict-blocker">{parsedTrip.error}</p>
         <p className="type-label text-verdict-blocker">
-          The link may be corrupted, truncated, or contains out-of-range travel dates.
+          The link may be damaged or cut off, or its dates may be outside what @48 can plan.
         </p>
         <div className="pt-2">
           <Link
@@ -337,14 +342,15 @@ function ReviewWorkspace({
   };
 
   return (
-    <section className="relative mx-auto max-w-3xl space-y-5 w-full min-w-0">
+    <section className="relative mx-auto max-w-5xl space-y-4 sm:space-y-5 min-[388px]:space-y-0 min-[388px]:grid min-[388px]:grid-cols-12 min-[388px]:gap-5 md:gap-6 md:items-start w-full min-w-0">
+      <div className="min-[388px]:col-span-12 min-[388px]:row-start-1 space-y-4">
       {/* Compact Header: one h1 + one clear back link */}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <h1 className="type-title-lg font-semibold text-ink tracking-tight">
           {isNotRecommended
-            ? 'Schedule requires adjustments'
+            ? 'This trip needs adjusting'
             : isTight
-            ? 'Trip confirmed with narrow buffers'
+            ? 'This works, with little spare time'
             : 'Ready to hit the road?'}
         </h1>
         <Link
@@ -361,13 +367,13 @@ function ReviewWorkspace({
           <div className="flex items-center gap-2">
             <TriangleAlert className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <h2 className="type-body font-semibold text-verdict-blocker uppercase tracking-wide">
-              Critical Schedule Blockers
+              Problems to fix
             </h2>
           </div>
           <ul className="space-y-1.5 type-label leading-relaxed text-verdict-blocker list-disc list-inside">
             {r.returnDeadlineMarginMinutes < 0 && (
               <li>
-                <strong className="font-semibold">Missed Return Deadline:</strong> Projected home arrival is{' '}
+                <strong className="font-semibold">Past your return time:</strong> Projected home arrival is{' '}
                 {formatReadableDateTime12h(r.homeArrivalTime)}, which is{' '}
                 <strong className="font-semibold type-num">
                   {formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}
@@ -388,14 +394,15 @@ function ReviewWorkspace({
           </ul>
           <p className="type-label leading-relaxed text-verdict-blocker pt-1 border-t border-verdict-blocker-border">
             <Lightbulb className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            Use <strong className="font-semibold">← Back to trip</strong> above to adjust timing or extend return.
+            Use <strong className="font-semibold">← Back to trip</strong> above to trim or move stops, or adjust your return time on Plan.
           </p>
         </div>
       )}
+      </div>
 
       {/* Compact Destination Hero + 3 Primary Facts */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-        <div className="relative h-40 sm:h-48 w-full bg-surface-peach overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm min-[388px]:col-span-12 min-[388px]:row-start-2 md:col-span-7 md:col-start-1 md:row-start-2">
+        <div className="relative h-40 min-[388px]:h-44 md:h-72 w-full bg-surface-peach overflow-hidden">
           {heroImage && (
             <img
               src={heroImage.src}
@@ -433,8 +440,10 @@ function ReviewWorkspace({
             <p className="type-label text-white/90 mt-0.5">
               {formatReadableDate(effectiveInputs.departureDateTime)} –{' '}
               {formatReadableDate(effectiveInputs.returnDeadlineDateTime)} ·{' '}
-              <span className="type-num">{effectiveInputs.partySize}</span>{' '}
-              {effectiveInputs.partySize === 1 ? 'traveler' : 'travelers'} ({isGroup ? 'Group' : 'Solo'}) ·{' '}
+              <span className="type-num">
+                {plural(effectiveInputs.partySize, 'traveler')}
+              </span>{' '}
+              ({isGroup ? 'Group' : 'Solo'}) ·{' '}
               <span className="type-num">{dest.oneWayDistanceKm} km</span>
             </p>
           </div>
@@ -478,8 +487,8 @@ function ReviewWorkspace({
         </div>
       </div>
 
-      {/* Planned Stops Card */}
-      <div className="rounded-2xl border border-border bg-white p-4 space-y-2.5 shadow-2xs">
+      {/* Planned Stops Card (DOM order first for <388px stack; row-start-4 at 390px and row-start-3 left col on md+) */}
+      <div className="rounded-2xl border border-border bg-white p-4 space-y-2.5 shadow-2xs min-[388px]:col-span-12 min-[388px]:row-start-4 md:col-span-7 md:col-start-1 md:row-start-3">
         <h2 className="type-title font-semibold text-ink">Planned stops</h2>
         {plannedStopRows.length === 0 ? (
           <p className="type-secondary text-muted">
@@ -519,23 +528,23 @@ function ReviewWorkspace({
 
       {/* Organizer Setup & Save OR Guest Read-Only RSVP */}
       {!isGuestView ? (
-        <div className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs">
-          <div className="space-y-1.5">
-            <label htmlFor="organizer-name-input" className="block type-label font-semibold text-muted">
-              Your name (shown on the invite)
-            </label>
-            <input
-              id="organizer-name-input"
-              type="text"
-              maxLength={40}
-              placeholder="e.g. Ananya (appears on WhatsApp link)"
-              value={draftOrganizerName}
-              onChange={e => setDraftOrganizerName(cleanInputDisplayName(e.target.value))}
-              className="w-full min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body text-ink placeholder:text-muted focus:border-brand-strong"
-            />
-          </div>
+        <div className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs min-[388px]:col-span-12 min-[388px]:row-start-3 md:col-span-5 md:col-start-8 md:row-start-2">
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="organizer-name-input" className="block type-label font-semibold text-muted">
+                Your name (shown on the invite)
+              </label>
+              <input
+                id="organizer-name-input"
+                type="text"
+                maxLength={40}
+                placeholder="e.g. Ananya (appears on WhatsApp link)"
+                value={draftOrganizerName}
+                onChange={e => setDraftOrganizerName(cleanInputDisplayName(e.target.value))}
+                className="w-full min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body text-ink placeholder:text-muted focus:border-brand-strong"
+              />
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3">
             <Button
               variant="secondary"
               size="sm"
@@ -551,13 +560,13 @@ function ReviewWorkspace({
             >
               {savedSuccess ? 'Saved on this device' : 'Save to this device'}
             </Button>
-            {savedSuccess && (
-              <span className="type-label text-muted">Available under My Trip on this browser.</span>
-            )}
           </div>
+          {savedSuccess && (
+            <p className="type-label text-muted">Available under My Trip on this browser.</p>
+          )}
         </div>
       ) : (
-        <div id="guest-rsvp" className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs">
+        <div id="guest-rsvp" className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs min-[388px]:col-span-12 min-[388px]:row-start-3 md:col-span-5 md:col-start-8 md:row-start-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="type-body font-semibold text-ink">
               Read-only invitation from {organizerDisplayName || 'the organizer'}
@@ -602,12 +611,13 @@ function ReviewWorkspace({
       )}
 
       {toastMessage && (
-        <p role="status" className="text-center type-body font-semibold text-brand-strong py-1">
+        <p role="status" className="text-center type-body font-semibold text-brand-strong py-1 min-[388px]:col-span-12 md:col-span-5 md:col-start-8 md:row-start-4">
           ✓ {toastMessage}
         </p>
       )}
 
-      {/* Sentence-case collapsed accordions */}
+      {/* Sentence-case collapsed accordions + disclosures */}
+      <div className="space-y-4 sm:space-y-5 min-[388px]:col-span-12 min-[388px]:row-start-5 md:col-span-7 md:col-start-1 md:row-start-4">
       <details className="group rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-2xs">
         <summary className="flex items-center justify-between cursor-pointer select-none min-h-[44px]">
           <div className="flex items-center gap-2">
@@ -615,7 +625,7 @@ function ReviewWorkspace({
             <div>
               <h2 className="type-body font-semibold text-ink">Vehicles and cost sharing</h2>
               <p className="type-label text-muted">
-                <span className="type-num">{partySize}</span> {partySize === 1 ? 'traveler' : 'travelers'} ({fleet.badge}) ·{' '}
+                <span className="type-num">{plural(partySize, 'traveler')}</span> ({fleet.badge}) ·{' '}
                 <span className="type-num">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</span>/person
               </p>
             </div>
@@ -628,26 +638,26 @@ function ReviewWorkspace({
             <p className="text-muted leading-relaxed">{fleet.note}</p>
             <div className="pt-2 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div>
-                <span className="text-muted block">Round-Trip Fuel:</span>
+                <span className="text-muted block">Round-trip fuel</span>
                 <span className="type-num text-ink">₹{(dest.approximateRoundTripFuelINR * fleet.vehicles).toLocaleString('en-IN')}</span>
               </div>
               <div>
-                <span className="text-muted block">Highway Tolls:</span>
+                <span className="text-muted block">Highway tolls</span>
                 <span className="type-num text-ink">₹{(dest.approximateRoundTripTollsINR * fleet.vehicles).toLocaleString('en-IN')}</span>
               </div>
               <div>
-                <span className="text-muted block">Stays ({Math.ceil(partySize / 2)} rooms):</span>
+                <span className="text-muted block">Stays ({plural(Math.ceil(partySize / 2), 'room')})</span>
                 <span className="type-num text-ink">₹{(dest.approximateOneNightStayINR * Math.ceil(partySize / 2)).toLocaleString('en-IN')}</span>
               </div>
               <div>
-                <span className="text-muted block">Per person:</span>
+                <span className="text-muted block">Per person</span>
                 <span className="type-num text-ink">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
           <p className="text-muted leading-relaxed">
             <Lightbulb className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
-            Fuel and toll expenses are divided equally among all {partySize} travelers. Accommodation assumes twin sharing rooms. Personal dining and souvenir purchases are excluded.
+            Fuel and toll expenses are divided equally {partySize === 1 ? `for ${plural(1, 'traveler')}` : `among all ${plural(partySize, 'traveler')}`}. Accommodation assumes twin sharing rooms. Personal dining and souvenir purchases are excluded.
           </p>
         </div>
       </details>
@@ -659,7 +669,7 @@ function ReviewWorkspace({
             <div>
               <h2 className="type-body font-semibold text-ink">Day-by-day itinerary</h2>
               <p className="type-label text-muted">
-                Hour-by-hour breakdown across {availableDays.length} {availableDays.length === 1 ? 'day' : 'days'}
+                Hour-by-hour breakdown across {plural(availableDays.length, 'day')}
               </p>
             </div>
           </div>
@@ -675,7 +685,7 @@ function ReviewWorkspace({
                   <h3 className="type-secondary font-semibold text-ink">
                     Day {day} {dayDate && <span className="type-label font-normal text-muted">· {formatReadableDate(dayDate)}</span>}
                   </h3>
-                  <span className="type-label text-muted">{items.length} segments</span>
+                  <span className="type-label text-muted">{plural(items.length, 'segment')}</span>
                 </div>
                 <div className="space-y-1.5">
                   {items.map(item => {
@@ -706,7 +716,7 @@ function ReviewWorkspace({
             <div>
               <h2 className="type-body font-semibold text-ink">Route and planned places</h2>
               <p className="type-label text-muted">
-                {dest.activities.length} attractions, {selectedStops.length} highway pitstops, and custom stops
+                {plural(dest.activities.length, 'attraction')}, {plural(selectedStops.length, 'highway pitstop')}, and custom stops
               </p>
             </div>
           </div>
@@ -720,7 +730,7 @@ function ReviewWorkspace({
               rel="noopener noreferrer"
               className="inline-flex items-center min-h-[44px] min-w-[44px] px-1 type-label font-semibold text-brand-strong underline"
             >
-              Open in Google Maps ↗
+              Open in Maps ↗
             </a>
           </div>
           {selectedStops.length > 0 && (
@@ -733,7 +743,7 @@ function ReviewWorkspace({
                   <div className="text-muted flex-1">
                     <strong className="block type-secondary font-semibold text-ink">{stop.name}</strong>
                     <p>
-                      Est. Dwell: <span className="type-num">{stop.dwellMinutes}m</span> · Detour:{' '}
+                      Est. stop time: <span className="type-num">{stop.dwellMinutes}m</span> · Detour:{' '}
                       <span className="type-num">{stop.detourMinutes}m</span> (+{stop.dwellMinutes + stop.detourMinutes}m total)
                     </p>
                   </div>
@@ -811,7 +821,7 @@ function ReviewWorkspace({
               onClick={handleCopySummary}
               leftIcon={<ClipboardCopy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             >
-              Copy Full Text
+              Copy full text
             </Button>
           </div>
           <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border bg-surface-peach p-3.5 type-label text-ink font-mono leading-relaxed">
@@ -829,40 +839,41 @@ function ReviewWorkspace({
           <li className="flex items-start gap-2">
             <Car className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-ink">20% Driving Contingency:</strong> Highway travel times include a mandatory 20% traffic buffer above Google Maps / OSM baseline times. This is a deterministic planning assumption, not live GPS traffic.
+              <strong className="font-semibold text-ink">20% traffic cushion:</strong> Highway travel times include a mandatory 20% traffic buffer above Google Maps / OSM baseline times. This is a deterministic planning assumption, not live GPS traffic.
             </span>
           </li>
           <li className="flex items-start gap-2">
             <IndianRupee className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-ink">Transparent Estimated Costs:</strong> Cost per person assumes {partySize} {partySize === 1 ? 'traveler' : 'travelers'} sharing {fleet.vehicles} vehicle{fleet.vehicles > 1 ? 's' : ''} and {Math.ceil(partySize / 2)} twin-sharing hotel room{Math.ceil(partySize / 2) > 1 ? 's' : ''}. Personal meals, activities, and discretionary shopping are excluded.
+              <strong className="font-semibold text-ink">Cost estimate:</strong> Cost per person assumes {plural(partySize, 'traveler')} sharing {plural(fleet.vehicles, 'vehicle')} and {plural(Math.ceil(partySize / 2), 'twin-sharing hotel room')}. Personal meals, activities, and discretionary shopping are excluded.
             </span>
           </li>
           <li className="flex items-start gap-2">
             <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-ink">Account-Free Device Storage:</strong> Saving stores your itinerary locally to this browser&apos;s <code>localStorage</code>. No account creation or cloud sync is involved. Clearing browser data removes saved trips.
+              <strong className="font-semibold text-ink">Saved on this device only:</strong> Saving keeps your trip in this browser. There&apos;s no account or cloud copy, and clearing browser data removes it.
             </span>
           </li>
           <li className="flex items-start gap-2">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-ink">Reference Corridor:</strong> Calculations use MG Road, Bengaluru as the common origin and final arrival point.
+              <strong className="font-semibold text-ink">Starting point:</strong> Calculations use MG Road, Bengaluru as the common origin and final arrival point.
             </span>
           </li>
           <li className="flex items-start gap-2">
             <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-ink">Shareable Link Fidelity:</strong> Shared trip links serialize dates, group size, budget, highway pitstops, custom stops, and timing edits. Guest links stay read-only without altering your saved trip.
+              <strong className="font-semibold text-ink">What the link includes:</strong> Shared trip links serialize dates, group size, budget, highway pitstops, custom stops, and timing edits. Guest links stay read-only without altering your saved trip.
             </span>
           </li>
         </ul>
       </div>
 
-      {/* Single Sticky Action Bar stacked cleanly above BottomNav until P6-7 removes BottomNav */}
+      {/* Sticky Action Bar on mobile (above BottomNav for >=620px height); static in right column at md+ */}
+      </div>
       <div
         data-sticky-share-bar
-        className="sticky sticky-above-bottom-nav z-30 rounded-2xl border border-border-strong bg-surface-card p-2.5 sm:p-3 shadow-lg flex items-center gap-2"
+        className="share-sticky-mobile z-30 rounded-2xl border border-border-strong bg-surface-card p-2.5 sm:p-3 shadow-lg md:shadow-xs min-[388px]:col-span-12 min-[388px]:row-start-6 md:col-span-5 md:col-start-8 md:row-start-3 flex items-center gap-2"
       >
         <Button
           variant="secondary"

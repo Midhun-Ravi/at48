@@ -72,7 +72,7 @@ describe('Phase 3 Accessibility & Touch-Target Guards (3d & 3e)', () => {
       },
       {
         file: 'src/screens/ReviewScreen.tsx',
-        snippet: 'Open in Google Maps',
+        snippet: 'Open in Maps',
         classCheck: /href=\{googleMapsDirectionsUrl\}[\s\S]*?className="[^"]*\bmin-h-\[44px\][^"]*"/,
       },
     ];

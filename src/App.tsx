@@ -60,10 +60,10 @@ export default function App() {
               className="h-9 w-9 rounded-xl object-cover border border-border shadow-xs group-hover:scale-105 transition-transform"
             />
             <div className="flex flex-col">
-              <span className="text-xl font-black tracking-tight leading-none text-ink">
+              <span className="type-title-lg tracking-tight leading-none text-ink">
                 @48
               </span>
-              <span className="text-xs text-muted font-medium hidden sm:inline mt-0.5">
+              <span className="type-label text-muted font-medium hidden sm:inline mt-0.5">
                 Road trips, without the guesswork.
               </span>
             </div>
@@ -72,13 +72,13 @@ export default function App() {
           <div className="flex items-center gap-2.5 sm:gap-4">
             <Link
               to="/compare"
-              className="text-xs font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline"
+              className="type-label font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline"
             >
               Destinations
             </Link>
             <a
               href="/#how-it-works"
-              className="text-xs font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline"
+              className="type-label font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline"
             >
               How It Works
             </a>
@@ -87,7 +87,7 @@ export default function App() {
               size="sm"
               touchTarget="compact-44"
               to="/plan"
-              className="!px-3 !py-1.5 text-xs"
+              className="!px-3 !py-1.5"
             >
               Plan a Trip
             </TactileButton>
@@ -108,8 +108,8 @@ export default function App() {
             path="*"
             element={
               <div className="rounded-2xl border border-border bg-white p-8 text-center space-y-3 shadow-sm">
-                <p className="text-base font-bold text-ink">Page not found.</p>
-                <Link to="/plan" className="inline-block text-sm font-semibold text-brand-strong hover:underline">
+                <p className="type-title text-ink">Page not found.</p>
+                <Link to="/plan" className="inline-block type-body font-semibold text-brand-strong hover:underline">
                   Return to planning
                 </Link>
               </div>

@@ -57,9 +57,9 @@ const VARIANT_STYLES: Record<ButtonVariant, {
 };
 
 const SIZE_STYLES: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs font-bold rounded-lg gap-1.5',
-  md: 'px-4 py-2 text-sm font-bold rounded-xl gap-2',
-  lg: 'px-6 py-3 text-base font-extrabold rounded-xl gap-2.5',
+  sm: 'px-3 py-1.5 type-label font-semibold rounded-lg gap-1.5',
+  md: 'px-4 py-2 type-body font-semibold rounded-xl gap-2',
+  lg: 'px-6 py-3 type-title font-semibold rounded-xl gap-2.5',
 };
 
 const TOUCH_TARGET_STYLES: Record<ButtonTouchTarget, string> = {

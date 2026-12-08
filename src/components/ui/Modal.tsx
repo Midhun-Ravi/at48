@@ -322,11 +322,11 @@ export default function Modal({
           <div className="shrink-0 flex items-start justify-between gap-3 border-b border-border px-5 pt-4 pb-3 sm:px-6 sm:pt-5">
             <div className="min-w-0">
               {eyebrow && (
-                <div className="text-xs font-bold text-brand-strong uppercase tracking-wider">
+                <div className="type-label font-semibold text-brand-strong uppercase tracking-wider">
                   {eyebrow}
                 </div>
               )}
-              <h2 id={titleId} className="text-lg sm:text-xl font-black text-ink">
+              <h2 id={titleId} className="type-title text-ink">
                 {title}
               </h2>
             </div>
@@ -336,7 +336,7 @@ export default function Modal({
               onClick={() => onCloseRef.current()}
               className="group shrink-0 inline-flex min-h-[44px] min-w-[44px] -my-1.5 -mr-1.5 items-center justify-center cursor-pointer"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-peach text-ink group-hover:bg-surface-peach-strong font-black text-sm transition-colors motion-reduce:transition-none">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-peach text-ink group-hover:bg-surface-peach-strong font-semibold type-body transition-colors motion-reduce:transition-none">
                 <X className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
               </span>
             </button>

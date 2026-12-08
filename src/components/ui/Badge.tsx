@@ -20,8 +20,8 @@ const TONE_STYLES: Record<BadgeTone, string> = {
 };
 
 const SIZE_STYLES: Record<BadgeSize, string> = {
-  sm: 'px-2 py-0.5 text-xs font-bold rounded-md gap-1',
-  md: 'px-3 py-1 text-xs font-bold rounded-full gap-1.5',
+  sm: 'px-2 py-0.5 type-label font-semibold rounded-md gap-1',
+  md: 'px-3 py-1 type-label font-semibold rounded-full gap-1.5',
 };
 
 /** Compact semantic status or metadata pill using WCAG-verified palette and verdict tokens. */

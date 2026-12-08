@@ -7,7 +7,6 @@ import { evaluateFeasibility, getCalendarDaysCount, parseIST } from '../engine/s
 import { getDestination } from '../data/destinations';
 import { buildShareableParams } from '../utils/tripShare';
 import { upcomingWeekend } from '../App';
-import ProgressBar from '../components/ProgressBar';
 import MonthCalendarPicker from '../components/MonthCalendarPicker';
 import TactileButton from '../components/ui/TactileButton';
 
@@ -178,10 +177,8 @@ export default function InputScreen({ inputs, setInputs }: Props) {
   const roomWord = roomCount === 1 ? 'room' : 'rooms';
 
   return (
-    <section className="relative mx-auto -mt-3 sm:mt-0 max-w-xl space-y-2.5 sm:space-y-4 w-full min-w-0">
-      <ProgressBar currentStep={1} />
-
-      <div className="!-mt-3 sm:!mt-0 rounded-2xl border border-border bg-white p-3.5 sm:p-6 shadow-xs space-y-2.5 sm:space-y-4">
+    <section className="relative mx-auto max-w-xl space-y-3 sm:space-y-4 w-full min-w-0">
+      <div className="rounded-2xl border border-border bg-white p-3.5 sm:p-6 shadow-xs space-y-2.5 sm:space-y-4">
         <div className="space-y-1">
           <h1 className="type-title-lg text-ink">Will you be back by Sunday?</h1>
           <p className="type-body text-ink-soft leading-snug">

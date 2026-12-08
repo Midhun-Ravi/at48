@@ -64,10 +64,7 @@ export default function App() {
               className="h-9 w-9 rounded-xl object-cover border border-border shadow-xs group-hover:scale-105 transition-transform"
             />
             <div className="flex flex-col">
-              <span className="type-title-lg tracking-tight leading-none text-ink">
-                @48
-              </span>
-              <span className="type-label text-muted font-medium hidden sm:inline mt-0.5">
+              <span className="type-label text-muted font-medium hidden sm:inline">
                 Road trips, without the guesswork.
               </span>
             </div>

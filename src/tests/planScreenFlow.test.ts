@@ -54,9 +54,15 @@ describe('P6-2 Merged Plan Flow & Clock Behaviour', () => {
     expect(plainText).toContain('Return home by (IST)');
     expect(plainText).toContain('Adjust details (leave 8:00 am · budget ₹6,000/person)');
 
+    expect(plainText).not.toContain('Step 1 of 4');
     expect(plainText).not.toContain('Four verified corridors');
     expect(plainText).not.toContain('Use current location');
     expect(plainText).not.toContain('Plan Weekend Road Trip');
+
+    // Keep single <h1> on Plan, keep logo img + accessible link name, remove @48 text next to logo
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    expect(html).toContain('alt="@48 Logo"');
+    expect(html).not.toMatch(/<span[^>]*>\s*@48\s*<\/span>/);
   });
 
   it('keeps /plan route redirecting cleanly and preserves ?org= and ?mode= decoding in share URLs', () => {

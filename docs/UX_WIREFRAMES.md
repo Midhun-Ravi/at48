@@ -206,13 +206,15 @@ Because **Home and Plan are now one merged screen (`/`)**, **Explore** moved to 
 ### Proposed New Copy (`[PROPOSAL]`, Awaiting Approval)
 1. **Navigation D:** `My Trip (2)` top-right header chip label, drawer explainer, and destructive delete confirm (`"Delete this saved trip?"`).
 2. **Over-limit shorter-stay hint (Trip B):** `"A 30m stay fits."` (`[PROPOSAL]`, engine-computed fallback on `?state=confirm-over`).
-3. **Planner v2 Concept labels (non-Phase 6):** `"What if I leave later?"`, `"Saturday free time"`, `"Sun return buffer"`, `"Hotel check-in time"`, `"Drive recalculated from <Previous Stop>"`, `"Illustrative Planner v2 recalculation (not Phase 6 engine)"`.
-4. **Plan `Adjust details` summary label:** `"Adjust details (leave 8:00 am · budget ₹6,000)"`.
+3. **Over-limit return-extension path (`[PROPOSAL]`, NOT Phase 6):** A third recovery path on the over-limit add-stop sheet: **`"Extend return to [engine-computed time] & add"`**, paired with the `before → after` buffer line, **`"Home by 8:45 pm (extended from 8:30 pm)"`** reflected on both **Trip** and **Share**, an **`Undo`** action, and **`"Add anyway"`** styled as the quiet option.
+4. **Planner v2 Concept labels (non-Phase 6):** `"What if I leave later?"`, `"Saturday free time"`, `"Sun return buffer"`, `"Hotel check-in time"`, `"Drive recalculated from <Previous Stop>"`, `"Illustrative Planner v2 recalculation (not Phase 6 engine)"`.
+5. **Plan `Adjust details` summary label:** `"Adjust details (leave 8:00 am · budget ₹6,000)"`.
 
 ### Blocked on Missing Data / Deferred to Planner v2
 - **Fuel (0), Restrooms (0), Extra Viewpoints (0):** Only `7` highway **Food** entries exist in `src/data/pitstops.ts` (`4` on NH 275, `3` on NH 44); remaining categories stay `"planned data"`.
 - **Precomputed offline corridor detours + snapshot date:** Needed before non-pitstop places join `Search` & `Pin Card`.
-- **Pairwise stop-to-stop road drives & editable stays:** Deferred to the standalone **Planner v2** engine module (verified Phase 6 `scheduler.ts` keeps `11:54–14:45` as an occupied non-editable Wait/Check-in/Transfer window).
+- **Pairwise stop-to-stop road drives & editable check-in/stays:** The quiet one-line **`Check-in window`** row (`11:54 am–2:45 pm`) stays as-is for Phase 6 (`scheduler.ts`); removing/replacing it with editable hotel check-in is deferred to standalone **Planner v2** after Phase 6.
+- **Planner v2 `8:00 am` Acceptance Test:** Planner v2's default output at an `8:00 am` start **must reproduce the Phase 6 default numbers identically** (e.g., Day 1 evening free slot `2h 15m`, not `3h 20m`); exact Phase 6 default parity is the Planner v2 acceptance test.
 - **`lastEntryTime` (`7` of `8` attractions missing) & `MG Road, Bengaluru` origin wording:** Pending final confirmation before `src/` implementation.
 
 ---

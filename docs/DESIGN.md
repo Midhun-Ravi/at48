@@ -103,4 +103,4 @@ To avoid colliding with Tailwind v4 built-in theme keys (`--radius-sm/md/lg/xl`,
   Everything else (metrics like drive time, sightseeing leisure, vehicle count pills, `DEMO ORIGIN`, pitstop count badge, guide category pills) uses neutral ink/surface tokens.
 - **Don't** put green/amber/red verdict colours on neutral metrics (drive time, sightseeing hours, vehicle cost).
 - **Don't** use `#A3B5A4` (`sage`) or `#C65B32` (`brand`) for small body copy or light-text buttons, and keep `--color-surface-peach-strong` (`#F8E1D2`) for non-text decoration only.
-- **Don't** link `/prototype/v2` or import legacy Coastal Explorer components into consumer routes.
+- **Don't** import legacy Coastal Explorer components into consumer routes.

@@ -10,14 +10,12 @@ const SRC_ROOT = path.resolve(__dirname, '..');
  * - `src/styles/mapColors.ts`: Leaflet vector layer options (verified against `@theme` in `mapColorsSync.test.ts`)
  * - `public/images/at48-logo.png`: Original brand logo asset (not source code)
  * - `src/components/DayChipPicker.tsx`: Legacy unused component excluded from Phase 1 scope
- * - `src/prototype/**`: Non-consumer `/prototype/v2` route excluded from Phase 1 scope
  * - `index.html <meta name="theme-color">`: HTML meta content cannot resolve CSS var(); guarded to equal `--color-surface-cream` below
  */
 export const PERMANENT_HEX_ALLOWLIST = [
   'src/styles/mapColors.ts',
   'public/images/at48-logo.png',
   'src/components/DayChipPicker.tsx',
-  'src/prototype/**',
 ] as const;
 
 /**

@@ -140,12 +140,18 @@
           <a href="?screen=d" class="btn-icon" aria-label="Search corridor places" style="border-radius:9999px;">⌕</a>
         </div>
 
-        <!-- SCREEN F TOP BAR: Full-screen Back + Legend -->
-        <div class="top-chips-overlay" data-screen-flex="f" style="display:none;">
-          <a href="?screen=a-peek" class="chip-top" style="font-weight:800;">← Back to plan</a>
-          <div class="flex gap-2">
-            <span class="chip-top" style="background:var(--color-surface-peach);">● Start · ①② Stops · F Food · E Fuel/EV/WC (planned data)</span>
-            <a href="?screen=d" class="btn-icon" aria-label="Search" style="border-radius:9999px;">⌕</a>
+        <!-- SCREEN F TOP BAR: Back to plan + Legend + Category Toggles -->
+        <div class="top-chips-overlay" data-screen-flex="f" style="display:none; flex-direction:column; align-items:stretch; gap:6px;">
+          <div class="flex items-center justify-between gap-2">
+            <a href="?screen=a-peek" class="chip-top" style="font-weight:800;">← Back to plan</a>
+            <div class="flex items-center gap-2">
+              <button type="button" class="chip-top" style="background:var(--color-surface-peach); border-color:var(--color-ink);">Food ✓</button>
+              <button type="button" class="chip-top" style="color:var(--color-muted);">Fuel/EV/WC (planned)</button>
+              <a href="?screen=d" class="btn-icon" aria-label="Search" style="border-radius:9999px;">⌕</a>
+            </div>
+          </div>
+          <div class="chip-top" style="border-radius:12px; width:fit-content; font-weight:600; background:rgba(255,247,240,0.96);">
+            Legend: ● Start · ①② Stops · ◇ Food · △ Fuel/EV (planned)
           </div>
         </div>
 
@@ -161,9 +167,9 @@
             <!-- Grouped Suggestions (?screen=d) -->
             <div id="search-results-normal" class="mt-2" style="display:flex; flex-direction:column; gap:6px;">
               <div class="text-xs text-brand" style="font-weight:800;">Search: "Maddur"</div>
-              <div class="text-xs text-muted" style="font-weight:700; margin-top:4px;">FOOD (LIVE) · FUEL &amp; EV (PLANNED DATA)</div>
+              <div class="text-xs text-muted" style="font-weight:700; margin-top:4px;">FOOD &amp; FUEL (FUEL/EV PLANNED DATA)</div>
               <a href="?screen=b" class="card card-peach card-tight flex items-center justify-between" style="min-height:44px;">
-                <div><strong>Maddur Tiffanys</strong><div class="text-xs text-muted">Food · +10m detour · NH 275</div></div>
+                <div><strong>Sample: Maddur Tiffanys</strong><div class="text-xs text-muted">Food · +10m detour · NH 275</div></div>
                 <span class="text-brand text-xs" style="font-weight:800;">View →</span>
               </a>
               <div class="text-xs text-muted" style="font-weight:700; margin-top:4px;">TOWNS</div>
@@ -198,20 +204,17 @@
           <!-- Start -->
           <circle cx="320" cy="90" r="9" fill="#344F48" />
           <text x="275" y="75" font-size="12" font-weight="800" fill="#344F48">Bengaluru</text>
-          <!-- Neutral POI Pins (Food / Fuel & EV / Restroom / Viewpoint) -->
+          <!-- Quiet, smaller non-stop POI markers (square Food, diamond Planned Fuel/EV) so stops remain hero -->
           <g transform="translate(260,150)">
-            <circle cx="0" cy="0" r="12" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="2"/>
-            <text x="0" y="4" font-size="11" font-weight="800" text-anchor="middle" fill="#344F48">F</text>
+            <rect x="-7" y="-7" width="14" height="14" rx="3" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="1.5"/>
           </g>
           <g transform="translate(215,195)">
-            <circle cx="0" cy="0" r="13" fill="#5F7B6B" stroke="#FFFFFF" stroke-width="2.5"/>
-            <text x="0" y="4" font-size="11" font-weight="800" text-anchor="middle" fill="#FFFFFF">V</text>
+            <rect x="-7" y="-7" width="14" height="14" rx="3" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="1.5"/>
           </g>
           <g transform="translate(175,245)">
-            <circle cx="0" cy="0" r="12" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="2"/>
-            <text x="0" y="4" font-size="11" font-weight="800" text-anchor="middle" fill="#344F48">E</text>
+            <polygon points="0,-8 8,0 0,8 -8,0" fill="#FFFFFF" stroke="#5E6F6A" stroke-width="1.5" stroke-dasharray="2,2"/>
           </g>
-          <!-- Stop Pins #1 and #2 -->
+          <!-- Large Terracotta Numbered Stop Pins #1 and #2 -->
           <g transform="translate(115,305)">
             <circle cx="0" cy="0" r="15" fill="#B04D27" stroke="#FFFFFF" stroke-width="3"/>
             <text x="0" y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#FFFFFF">1</text>
@@ -222,21 +225,26 @@
           </g>
         </svg>
 
+        <!-- Compact Legend on Map Stage -->
+        <div class="map-attrib" style="left: 10px; right: auto; bottom: 146px; max-width: calc(100% - 76px); font-size: 12px;" id="map-legend-el">
+          ● Start · ①② Stops · ■ Food (sample) · ◇ Fuel/EV (planned)
+        </div>
+
         <!-- Bottom-right Controls (>= 44px; Locate-me removed per Decision 2) -->
         <div class="map-controls-br" id="map-br-controls">
           <button type="button" class="btn-icon" aria-label="Map layers (food live; fuel, EV, restrooms planned data)">≡</button>
           <button type="button" class="btn-icon" aria-label="Zoom in">+</button>
           <button type="button" class="btn-icon" aria-label="Zoom out">−</button>
         </div>
-        <div class="map-attrib" style="left: 10px; right: auto; max-width: calc(100% - 76px); bottom: 118px;" id="map-attrib-el">© OpenStreetMap · Fuel/EV/restrooms: planned data (not Phase 6)</div>
+        <div class="map-attrib" style="left: 10px; right: auto; max-width: calc(100% - 76px); bottom: 118px;" id="map-attrib-el">© OpenStreetMap · Sample snapshot 2026-10-25 · Fuel/EV/WC planned</div>
 
         <!-- SCREEN B: TAPPED PIN CARD -->
         <div data-screen="b" class="card card-tight pin-card-float">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="pill">Food · NH 275</span>
-              <h2 class="h3 mt-1">Maddur Tiffanys</h2>
-              <div class="text-xs text-muted mt-1">+10 min detour · Hours not verified · Snapshot 2026-10-25</div>
+              <span class="pill">Sample Food · NH 275</span>
+              <h2 class="h3 mt-1">Sample: Maddur Tiffanys</h2>
+              <div class="text-xs text-muted mt-1">+10 min detour · Hours not verified · Sample snapshot 2026-10-25</div>
             </div>
             <a href="?screen=a-peek" class="btn-icon" aria-label="Close pin card">✕</a>
           </div>
@@ -246,13 +254,13 @@
           </div>
         </div>
 
-        <!-- SCREEN C: ADD-STOP CONFIRM SHEET (Feasible + Infeasible states) -->
+        <!-- SCREEN C: ADD-STOP CONFIRM SHEET (Consistent arithmetic: before = 2h 00m plan buffer) -->
         <div data-screen-flex="c c-infeasible" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ac-title">
           <div class="modal-panel">
             <div class="modal-head">
               <div>
-                <div class="text-xs text-brand" style="font-weight:800;">ADD CORRIDOR STOP</div>
-                <h2 class="h3" id="ac-title">Maddur Tiffanys</h2>
+                <div class="text-xs text-brand" style="font-weight:800;">ADD CORRIDOR STOP (SAMPLE)</div>
+                <h2 class="h3" id="ac-title">Sample: Maddur Tiffanys</h2>
               </div>
               <a href="?screen=b" class="btn-icon" aria-label="Close add stop confirm">✕</a>
             </div>
@@ -266,13 +274,13 @@
                 <button type="button" class="chip">Custom</button>
               </div>
 
-              <!-- Pre-confirm Engine Impact (Required by Addendum §2) -->
+              <!-- Pre-confirm Engine Impact: before = 2h 00m (120m); after = 120m - 10m detour - 45m stay = 65m (1h 05m) -->
               <div id="c-impact-tight" class="card card-tight badge-tight mt-3 text-xs">
-                <strong>Adds 10 min detour + 45 min stop.</strong> Planned return buffer <strong>1h 40m → 45m (Tight)</strong>.
+                <strong>Adds 10 min detour + 45 min stop.</strong> Planned buffer <strong>2h 00m → 1h 05m (Tight)</strong>.
               </div>
               <div id="c-impact-bad" style="display:none;" class="card card-tight badge-blocker mt-3 text-xs">
-                <strong>[COPY PENDING] Makes return late (−15m margin).</strong><br/>
-                Options: Try 30m stay, move to Day 2 morning, or drop Devaraja Market.
+                <strong>[COPY PENDING] Exceeds limit (40m buffer − 10m detour − 45m stop = −15m margin).</strong><br/>
+                Options: Try 20m stay, move to Day 2 morning, or drop Devaraja Market.
               </div>
             </div>
             <div class="modal-foot">
@@ -295,7 +303,7 @@
                 <span class="pill badge-comfortable">✓ Comfortable</span>
                 <strong class="text-xs">Buffer 2h 00m</strong>
               </div>
-              <div class="text-xs text-muted mt-1">Mysuru · 2 stops · Back Sun 18:30</div>
+              <div class="text-xs text-muted mt-1">Mysuru (Sample 5–6 Dec) · 2 stops · Back Sun 18:30</div>
             </div>
             <a href="review.html" class="btn btn-primary btn-sm">Share →</a>
           </div>
@@ -319,7 +327,7 @@
               Menu: <strong>View in plan</strong> · <strong>Add again</strong> · <span style="color:var(--color-verdict-blocker); font-weight:700;">Remove</span>
             </div>
 
-            <div class="text-xs text-muted">Drive ~3h 54m (145 km · +20% buffered)</div>
+            <div class="text-xs text-muted">Drive 3h 54m (3h 15m base + 20% buffer · 145 km)</div>
 
             <div class="card card-tight" style="border-left:4px solid var(--color-brand-strong);">
               <div class="flex items-center justify-between">
@@ -361,22 +369,26 @@
     const body = document.getElementById('sheet-list-body');
     const br = document.getElementById('map-br-controls');
     const attr = document.getElementById('map-attrib-el');
+    const leg = document.getElementById('map-legend-el');
 
     if (sc === 'a-half' || sc === 'e') {
       sheet.style.height = '54%';
       body.style.display = 'flex';
       br.style.bottom = '57%';
       attr.style.bottom = '55%';
+      leg.style.bottom = '62%';
     } else if (sc === 'a-full') {
       sheet.style.height = '92%';
       body.style.display = 'flex';
       br.style.display = 'none';
       attr.style.display = 'none';
+      leg.style.display = 'none';
     } else if (sc === 'f') {
       document.getElementById('default-top-chrome').style.display = 'none';
       sheet.style.display = 'none';
       br.style.bottom = '28px';
       attr.style.bottom = '10px';
+      leg.style.display = 'none';
     } else if (sc === 'd' || sc === 'd-outside') {
       document.getElementById('default-top-chrome').style.display = 'none';
       if (sc === 'd-outside') {

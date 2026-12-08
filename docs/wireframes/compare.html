@@ -46,26 +46,22 @@
 
     <div class="flex items-start justify-between flex-wrap gap-2 mb-3">
       <div>
-        <h1 class="h2">Pick one corridor for Sat 5 Dec – Sun 6 Dec</h1>
+        <h1 class="h2">Pick one corridor for Sat 5 Dec – Sun 6 Dec (Sample)</h1>
+        <p class="text-xs text-muted mt-1">Corridor times include +20% traffic contingency above baseline drive.</p>
       </div>
     </div>
 
-    <div class="wf-note mb-3">
-      <strong>Ranking Note (Pending Approval):</strong> <code>src/engine/recommendations.ts</code> orders corridors by per-day fit tier, feasibility overrides, and destination slack (placing Mysuru #1 for 2-day weekends ahead of Nandi Hills). The explanatory line awaits PO sign-off before appearing here.
-    </div>
-
-    <!-- STATE A: ALL COMFORTABLE (e.g. Sat 08:00 -> Sun 20:30) -->
+    <!-- STATE A: ALL COMFORTABLE (Sat 08:00 -> Sun 20:30, real engine numbers) -->
     <div data-when="comfortable" class="grid-2">
-      <!-- Card 1: Best Fit -->
-      <article class="card" style="padding:0; overflow:hidden; border-color:var(--color-brand); border-width:2px;">
+      <!-- Card 1: Mysuru (equal card treatment; Best fit removed until rule approved) -->
+      <article class="card" style="padding:0; overflow:hidden;">
         <div style="position:relative; height:150px;">
           <img src="../../public/images/destinations/mysuru.jpg" alt="Mysuru" style="width:100%; height:100%; object-fit:cover; display:block;" />
           <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.82), transparent 65%);"></div>
-          <span class="pill pill-brand" style="position:absolute; top:10px; left:10px; background:#FFFFFF;">★ Best fit</span>
           <span class="pill badge-comfortable" style="position:absolute; top:10px; right:10px;">✓ Comfortable</span>
           <div style="position:absolute; bottom:10px; left:12px; color:#FFFFFF;">
             <div style="font-size:18px; font-weight:900;">Mysuru</div>
-            <div style="font-size:12px; opacity:0.9;">145 km · NH 275 Expressway</div>
+            <div style="font-size:12px; opacity:0.9;">145 km · NH 275 Expressway (3h 15m base)</div>
           </div>
         </div>
         <div style="padding:14px;">
@@ -85,7 +81,7 @@
         </div>
       </article>
 
-      <!-- Card 2: Comfortable -->
+      <!-- Card 2: Nandi Hills (real engine numbers for Sat 08:00 -> Sun 20:30) -->
       <article class="card" style="padding:0; overflow:hidden;">
         <div style="position:relative; height:150px;">
           <img src="../../public/images/destinations/nandi-hills.jpg" alt="Nandi Hills" style="width:100%; height:100%; object-fit:cover; display:block;" />
@@ -93,17 +89,17 @@
           <span class="pill badge-comfortable" style="position:absolute; top:10px; right:10px;">✓ Comfortable</span>
           <div style="position:absolute; bottom:10px; left:12px; color:#FFFFFF;">
             <div style="font-size:18px; font-weight:900;">Nandi Hills</div>
-            <div style="font-size:12px; opacity:0.9;">62 km · NH 44 Bellary Rd</div>
+            <div style="font-size:12px; opacity:0.9;">62 km · NH 44 Bellary Rd (1h 45m base)</div>
           </div>
         </div>
         <div style="padding:14px;">
-          <div class="text-sm" style="font-weight:800;">Back by 6:30 pm Sunday, 2h buffer</div>
+          <div class="text-sm" style="font-weight:800;">Back by 5:06 pm Sunday, 3h 24m buffer</div>
           <div class="text-xs text-muted mt-1">[PROPOSAL: Shortest drive · Sunrise peak &amp; foothills temple]</div>
 
           <div class="grid-3 mt-3 card card-peach card-tight" style="text-align:center;">
             <div><div class="text-xs text-muted">Drive (1-way)</div><strong>2h 06m</strong></div>
-            <div><div class="text-xs text-muted">Free time</div><strong>9h 40m</strong></div>
-            <div><div class="text-xs text-muted">Planned buffer</div><strong>+2h 00m</strong></div>
+            <div><div class="text-xs text-muted">Free time</div><strong>9h 30m</strong></div>
+            <div><div class="text-xs text-muted">Planned buffer</div><strong>+3h 24m</strong></div>
           </div>
 
           <div class="flex items-center justify-between gap-2 mt-3">
@@ -128,12 +124,12 @@
           </div>
         </div>
         <div style="padding:14px;">
-          <div class="text-sm" style="font-weight:800;">Back by 7:55 pm, only 35m buffer</div>
-          <div class="text-xs text-muted mt-1">Narrow margin under 2h target cushion; delay pushes past return limit.</div>
+          <div class="text-sm" style="font-weight:800;">Sample tight case: Back by 7:33 pm, only 57m buffer</div>
+          <div class="text-xs text-muted mt-1">Sample corridor under 2h target cushion; delay pushes past return limit.</div>
           <div class="grid-3 mt-3 card card-peach card-tight" style="text-align:center;">
             <div><div class="text-xs text-muted">Drive (1-way)</div><strong>6h 54m</strong></div>
-            <div><div class="text-xs text-muted">Free time</div><strong>3h 10m</strong></div>
-            <div><div class="text-xs text-muted">Planned buffer</div><strong>+35m</strong></div>
+            <div><div class="text-xs text-muted">Free time</div><strong>4h 27m</strong></div>
+            <div><div class="text-xs text-muted">Planned buffer</div><strong>+57m</strong></div>
           </div>
           <div class="flex items-center justify-between gap-2 mt-3">
             <a href="?state=expanded" class="btn-link">Why this result? ▾</a>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>@48 Round 4 — 1. Plan (Merged Home + Plan)</title>
+  <title>@48 Round 5 — 1. Plan (Merged Home + Plan)</title>
   <link rel="stylesheet" href="tokens.css" />
 </head>
 <body>
@@ -121,9 +121,9 @@
         <div data-when="adjust" class="card card-peach card-tight mt-2">
           <div class="text-xs text-muted" style="text-transform:uppercase;">Departure time (IST)</div>
           <div class="flex gap-2 mt-1 flex-wrap">
-            <button type="button" class="chip nowrap num">06:00</button>
-            <button type="button" class="chip nowrap num">07:00</button>
-            <button type="button" class="chip selected nowrap num">08:00</button>
+            <button type="button" class="chip nowrap num">6:00 am</button>
+            <button type="button" class="chip nowrap num">7:00 am</button>
+            <button type="button" class="chip selected nowrap num">8:00 am</button>
           </div>
           <div class="text-xs text-muted mt-3" style="text-transform:uppercase;">Budget per person (optional)</div>
           <div class="flex gap-2 mt-1 flex-wrap">
@@ -167,14 +167,23 @@
           <strong>[PROPOSAL] Retire floating bottom nav:</strong> Now that Home + Plan are one screen and Explore sits on Results, keeping a floating bottom nav overlaps controls at 375×667. Putting <strong>My Trip</strong> in the header frees 68px vertically while keeping Save Trip &amp; My Trip intact.
         </div>
 
-        <div class="card card-peach card-tight flex items-center justify-between gap-2">
-          <div>
-            <strong>Mysuru Weekend (Sample)</strong>
-            <div class="text-xs text-muted"><span class="nowrap">Sat 5–Sun 6 Dec</span> · <span class="nowrap num">+2h 00m</span> buffer</div>
+        <div class="card card-peach card-tight">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <strong>Mysuru Weekend (Sample)</strong>
+              <div class="text-xs text-muted"><span class="nowrap">Sat 5–Sun 6 Dec</span> · <span class="nowrap num">+2h 00m</span> buffer</div>
+            </div>
+            <div class="flex items-center gap-1">
+              <a href="share.html" class="btn btn-secondary btn-sm">Open</a>
+              <button type="button" class="btn-icon" aria-label="Delete Mysuru Weekend" style="color:var(--color-verdict-blocker); border-color:var(--color-verdict-blocker-border); background:var(--color-verdict-blocker-bg);">🗑</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1">
-            <a href="share.html" class="btn btn-secondary btn-sm">Open</a>
-            <button type="button" class="btn-icon" aria-label="Delete saved trip">🗑</button>
+          <div class="mt-2 flex items-center justify-between gap-2 flex-wrap" style="border-top:1px solid var(--color-verdict-blocker-border); padding-top:8px;">
+            <span class="text-xs" style="color:var(--color-verdict-blocker);"><strong>Delete this saved trip?</strong></span>
+            <div class="flex gap-1">
+              <button type="button" class="btn btn-secondary btn-sm">Cancel</button>
+              <button type="button" class="btn btn-sm" style="background:var(--color-verdict-blocker); color:#FFFFFF; border-color:var(--color-verdict-blocker);">Delete</button>
+            </div>
           </div>
         </div>
 
@@ -185,7 +194,7 @@
           </div>
           <div class="flex items-center gap-1">
             <a href="trip.html" class="btn btn-secondary btn-sm">Open</a>
-            <button type="button" class="btn-icon" aria-label="Delete saved trip">🗑</button>
+            <button type="button" class="btn-icon" aria-label="Delete Nandi Hills Escape" style="color:var(--color-verdict-blocker); border-color:var(--color-verdict-blocker-border); background:var(--color-verdict-blocker-bg);">🗑</button>
           </div>
         </div>
       </div>

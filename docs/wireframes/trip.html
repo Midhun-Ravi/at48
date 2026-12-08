@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>@48 Round 4 — 3. Trip (Merged Schedule + Map)</title>
+  <title>@48 Round 5 — 3. Trip (Merged Schedule + Map)</title>
   <link rel="stylesheet" href="tokens.css" />
   <style>
     .trip-shell { position: relative; height: calc(100dvh - 54px); min-height: 560px; width: 100%; overflow: hidden; }
@@ -20,8 +20,8 @@
       .desktop-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
       .mobile-sheet { display: none !important; }
       #map-zoom-el { bottom: 20px !important; }
-      #map-attrib-el { bottom: 16px !important; }
-      .pin-card-float { bottom: 60px !important; }
+      #map-meta-stack { bottom: 16px !important; }
+      .pin-card-float { bottom: 82px !important; }
     }
     .map-stage {
       flex: 1; position: relative;
@@ -49,7 +49,7 @@
       border-radius: 18px 18px 0 0;
       box-shadow: 0 -6px 24px rgba(52,79,72,0.16);
       display: flex; flex-direction: column;
-      height: 337px; /* Default: ~55% of 613px stage -> ~45% (276px) map visible */
+      height: 350px; /* Default: opens scrolled to top with Day tabs + full Stop 1 visible (~43% map) */
     }
     .drag-handle-zone {
       height: 44px; min-height: 44px; flex-shrink: 0;
@@ -59,14 +59,14 @@
     }
     .drag-pill { width: 38px; height: 4px; border-radius: 9999px; background: var(--color-border-strong); }
     .sheet-verdict {
-      padding: 6px 12px; border-bottom: 1px solid var(--color-border);
+      padding: 4px 12px; border-bottom: 1px solid var(--color-border);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       flex-shrink: 0;
     }
     .sheet-body {
       flex: 1; min-height: 0; overflow-y: auto;
       overscroll-behavior-y: contain; touch-action: pan-y;
-      padding: 8px 12px; display: flex; flex-direction: column; gap: 8px;
+      padding: 6px 12px; display: flex; flex-direction: column; gap: 5px;
     }
     .sheet-foot {
       flex-shrink: 0; border-top: 1px solid var(--color-border);
@@ -94,9 +94,12 @@
     .meter-track { height: 7px; border-radius: 9999px; background: var(--color-surface-peach-strong); overflow: hidden; }
     .meter-fill-ok { height: 100%; background: var(--color-verdict-comfortable); border-radius: 9999px; }
     .meter-fill-tight { height: 100%; background: var(--color-verdict-tight); border-radius: 9999px; }
-    .map-attrib {
+    .map-meta-stack {
       position: absolute; left: 10px; max-width: calc(100% - 68px); z-index: 20;
-      background: rgba(255,255,255,0.92); border: 1px solid var(--color-border);
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    }
+    .map-legend, .map-credit {
+      background: rgba(255,255,255,0.94); border: 1px solid var(--color-border);
       padding: 3px 8px; border-radius: 8px; font-size: 12px; color: var(--color-ink);
     }
   </style>
@@ -119,6 +122,7 @@
     <a href="?state=confirm-over" id="sw-confirm-over">B: Over-Limit</a>
     <a href="?state=search" id="sw-search">B: Search</a>
     <a href="?state=search-outside" id="sw-search-outside">B: Outside Area</a>
+    <a href="?state=search-other-route" id="sw-search-other-route">B: Other Route</a>
     <a href="?state=filter" id="sw-filter">B: Filter Counts</a>
   </div>
 
@@ -163,11 +167,11 @@
           </div>
 
           <div class="rail-row">
-            <span><strong class="nowrap num">08:00–11:54</strong> · Drive to Mysuru (<span class="nowrap num">145 km</span> est. · <span class="nowrap">+20%</span>)</span>
+            <span><strong class="nowrap num">8:00–11:54 am</strong> · Drive to Mysuru (<span class="nowrap num">145 km</span> est. · <span class="nowrap">+20%</span>)</span>
             <span class="text-xs nowrap num">3h 54m</span>
           </div>
           <div class="rail-row">
-            <span><strong class="nowrap num">11:54–14:45</strong> · Check-in window</span>
+            <span><strong class="nowrap num">11:54 am–2:45 pm</strong> · Check-in window</span>
             <span class="text-xs nowrap num">2h 51m</span>
           </div>
 
@@ -175,14 +179,14 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <strong><span class="num">1</span>. Mysore Palace</strong>
-                <div class="text-xs text-muted mt-1"><span class="nowrap num">14:45–17:15 IST</span> · Last entry <span class="nowrap num">17:00</span> · <span class="nowrap num">₹120</span></div>
+                <div class="text-xs text-muted mt-1"><span class="nowrap num">2:45–5:15 pm IST</span> · Last entry <span class="nowrap num">5:00 pm</span> · <span class="nowrap num">₹120</span></div>
               </div>
               <a href="?state=duration" class="chip nowrap num">2h 30m ▾</a>
             </div>
           </article>
 
           <div class="rail-row">
-            <span><strong class="nowrap num">17:15–17:45</strong> · Local drive · about <span class="nowrap num">30 min</span></span>
+            <span><strong class="nowrap num">5:15–5:45 pm</strong> · Local drive · about <span class="nowrap num">30 min</span></span>
             <a href="?state=duration" class="btn-link nowrap">Adjust</a>
           </div>
 
@@ -190,7 +194,7 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <strong><span class="num">2</span>. Devaraja Market Walk</strong>
-                <div class="text-xs text-muted mt-1"><span class="nowrap num">17:45–18:45 IST</span> · Hours not verified</div>
+                <div class="text-xs text-muted mt-1"><span class="nowrap num">5:45–6:45 pm IST</span> · Hours not verified</div>
               </div>
               <a href="?state=duration" class="chip nowrap num">1h ▾</a>
             </div>
@@ -198,8 +202,8 @@
 
           <div class="card card-dashed card-tight">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="text-xs"><strong><span class="nowrap num">18:45–21:00</span> · <span class="nowrap num">2h 15m</span> free</strong></div>
-              <a href="?state=search" class="btn btn-sage btn-sm">+ Add place</a>
+              <div class="text-xs"><strong><span class="nowrap num">6:45–9:00 pm</span> · <span class="nowrap num">2h 15m</span> free</strong></div>
+              <a href="?state=search" class="btn btn-sage btn-sm">Add stop</a>
             </div>
           </div>
 
@@ -227,14 +231,14 @@
           <a href="?state=filter" class="chip-top nowrap" aria-label="Filter map categories">≡ Filter (<span class="num">2</span>)</a>
           <div class="chips-scroll">
             <button type="button" class="chip-top">Sat 5–6 Dec ▾</button>
-            <button type="button" class="chip-top num">Home 20:30 ▾</button>
+            <button type="button" class="chip-top num">Home 8:30 pm ▾</button>
             <button type="button" class="chip-top num">2 ppl ▾</button>
           </div>
           <a href="?state=search" class="btn-icon nowrap" aria-label="Search corridor places" style="border-radius:9999px;">⌕</a>
         </div>
 
-        <!-- SCREEN SEARCH (?state=search / ?state=search-outside) -->
-        <div data-when="search search-outside" style="position:absolute; top:8px; left:10px; right:10px; z-index:35; max-width:440px;">
+        <!-- SCREEN SEARCH (?state=search / ?state=search-outside / ?state=search-other-route) -->
+        <div data-when="search search-outside search-other-route" style="position:absolute; top:8px; left:10px; right:10px; z-index:35; max-width:440px;">
           <div class="card card-tight" style="padding:8px 10px;">
             <div class="flex items-center gap-2">
               <a href="?state=default" class="btn-icon" aria-label="Close search">←</a>
@@ -244,7 +248,7 @@
 
             <div id="search-results-normal" class="mt-2" style="display:flex; flex-direction:column; gap:6px;">
               <div class="text-xs text-brand">Search: "Maddur"</div>
-              <div class="text-xs text-muted">FOOD (SAMPLE) · FUEL / RESTROOMS (PLANNED DATA)</div>
+              <div class="text-xs text-muted">FOOD</div>
               <a href="?state=pin" class="card card-peach card-tight flex items-center justify-between" style="min-height:44px;">
                 <div><strong>Sample: Maddur Tiffanys</strong><div class="text-xs text-muted">Food · <span class="nowrap">+10m</span> detour · NH 275</div></div>
                 <span class="text-brand text-xs">View →</span>
@@ -254,7 +258,7 @@
                 <span>Maddur Town (NH 275)</span>
                 <span class="text-xs text-muted">Corridor</span>
               </a>
-              <div class="text-xs text-muted mt-1">PLACES ON YOUR ROUTE</div>
+              <div class="text-xs text-muted mt-1">IN YOUR PLAN</div>
               <a href="?state=selected" class="card card-tight flex items-center justify-between" style="min-height:44px;">
                 <span>Mysore Palace · Landmark</span>
                 <span class="text-xs text-muted">Stop #<span class="num">1</span></span>
@@ -268,32 +272,40 @@
               <div class="text-xs text-muted mt-2">Nearest covered town on NH 275:</div>
               <a href="?state=pin" class="btn btn-secondary btn-sm w-full mt-1">Center on Mysuru instead →</a>
             </div>
+
+            <div id="search-results-other-route" style="display:none;" class="mt-2">
+              <div class="card card-tight badge-tight text-xs">
+                That's on the Coorg route.
+              </div>
+              <a href="trip.html?state=default" class="btn btn-primary btn-sm w-full mt-2">Plan a Coorg trip instead →</a>
+            </div>
           </div>
         </div>
 
         <!-- SVG Corridor Map -->
         <svg viewBox="0 0 400 500" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Corridor map">
-          <path d="M 320 120 Q 220 205 115 275" fill="none" stroke="#C65B32" stroke-width="4.5" stroke-linecap="round"/>
-          <circle cx="320" cy="120" r="8" fill="#344F48" />
-          <text x="275" y="104" font-size="12" font-weight="600" fill="#344F48">Bengaluru</text>
+          <path d="M 320 110 Q 220 190 115 265" fill="none" stroke="#C65B32" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="320" cy="110" r="8" fill="#344F48" />
+          <text x="275" y="96" font-size="12" font-weight="600" fill="#344F48">Bengaluru</text>
 
           <!-- Smaller quiet POI markers: square Food (sample), dashed diamond Fuel (planned) -->
-          <g transform="translate(260,165)">
+          <g transform="translate(260,152)" id="food-pin-svg">
+            <circle id="food-pin-ring" cx="0" cy="0" r="15" fill="none" stroke="#B04D27" stroke-width="3" style="display:none;"/>
+            <rect id="food-pin-box" x="-7" y="-7" width="14" height="14" rx="3" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="1.5"/>
+          </g>
+          <g transform="translate(215,186)">
             <rect x="-7" y="-7" width="14" height="14" rx="3" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="1.5"/>
           </g>
-          <g transform="translate(215,198)">
-            <rect x="-7" y="-7" width="14" height="14" rx="3" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="1.5"/>
-          </g>
-          <g transform="translate(175,232)">
+          <g transform="translate(175,218)">
             <polygon points="0,-8 8,0 0,8 -8,0" fill="#FFFFFF" stroke="#5E6F6A" stroke-width="1.5" stroke-dasharray="2,2"/>
           </g>
 
           <!-- Numbered Stop Pins 1 & 2 -->
-          <g transform="translate(120,275)">
+          <g transform="translate(120,265)">
             <circle cx="0" cy="0" r="14" fill="#B04D27" stroke="#FFFFFF" stroke-width="3"/>
             <text x="0" y="4" font-size="12" font-weight="700" text-anchor="middle" fill="#FFFFFF">1</text>
           </g>
-          <g transform="translate(82,248)" id="pin2-svg">
+          <g transform="translate(82,238)" id="pin2-svg">
             <circle id="pin2-ring" cx="0" cy="0" r="18" fill="none" stroke="#344F48" stroke-width="3" style="display:none;"/>
             <circle cx="0" cy="0" r="14" fill="#B04D27" stroke="#FFFFFF" stroke-width="3"/>
             <text x="0" y="4" font-size="12" font-weight="700" text-anchor="middle" fill="#FFFFFF">2</text>
@@ -306,23 +318,24 @@
           <button type="button" class="btn-icon" aria-label="Zoom out">−</button>
         </div>
 
-        <!-- ONE Single Legend + Attribution Bar -->
-        <div class="map-attrib" id="map-attrib-el" style="bottom: 346px;">
-          ● Start · ①② Stops · ■ Food · ◇ Planned · © OSM (<span class="nowrap">2026-10-25</span>)
+        <!-- Separated Legend and OSM Credit + Snapshot Date -->
+        <div class="map-meta-stack" id="map-meta-stack" style="bottom: 344px;">
+          <div class="map-legend">● Start · ①② Stops · ■ Food · ◇ Planned</div>
+          <div class="map-credit">© OpenStreetMap · Snapshot <span class="nowrap">2026-10-25</span></div>
         </div>
 
-        <!-- B: TAPPED PIN CARD (?state=pin) -->
-        <div data-when="pin" class="card card-tight pin-card-float" style="bottom: 394px;">
+        <!-- B: TAPPED PIN CARD (?state=pin — floats below highlighted pin when sheet is at peek) -->
+        <div data-when="pin" class="card card-tight pin-card-float" style="bottom: 214px;">
           <div class="flex items-start justify-between gap-2">
             <div>
               <span class="pill">Sample Food · NH 275</span>
               <h2 class="h3 mt-1">Sample: Maddur Tiffanys</h2>
-              <div class="text-xs text-muted mt-1"><span class="nowrap">+10 min</span> detour · Hours not verified · Sample snapshot <span class="nowrap">2026-10-25</span></div>
+              <div class="text-xs text-muted mt-1"><span class="nowrap">+10 min</span> detour · Hours not verified · Snapshot <span class="nowrap">2026-10-25</span></div>
             </div>
             <a href="?state=default" class="btn-icon" aria-label="Close pin card">✕</a>
           </div>
           <div class="flex gap-2 mt-2">
-            <a href="?state=confirm" class="btn btn-primary btn-sm" style="flex:1;">+ Add stop</a>
+            <a href="?state=confirm" class="btn btn-primary btn-sm" style="flex:1;">Add stop</a>
           </div>
         </div>
 
@@ -335,7 +348,7 @@
           <div class="sheet-verdict">
             <div class="flex items-center gap-2">
               <span class="pill badge-comfortable nowrap">✓ Comfortable</span>
-              <span class="text-xs">Back <span class="nowrap num">18:30</span> · <span class="nowrap num">2h 00m</span> buffer</span>
+              <span class="text-xs nowrap">Back <span class="num">6:30 pm</span></span>
             </div>
             <a href="#" class="btn-link nowrap" style="padding:0 4px;">Open in Maps ↗</a>
           </div>
@@ -353,13 +366,13 @@
             </div>
 
             <div class="rail-row">
-              <span><strong class="nowrap num">08:00–11:54</strong> · Drive to Mysuru (<span class="nowrap num">145 km</span> est. · <span class="nowrap">+20%</span>)</span>
+              <span><strong class="nowrap num">8:00–11:54 am</strong> · Drive to Mysuru (<span class="nowrap num">145 km</span>)</span>
               <span class="text-xs nowrap num">3h 54m</span>
             </div>
 
-            <!-- Check-in Window: Quiet & non-editable as engine blocks custom stops in 11:54-14:45 -->
+            <!-- Check-in Window: Quiet & non-editable as engine blocks custom stops in 11:54 am–2:45 pm -->
             <div class="rail-row">
-              <span><strong class="nowrap num">11:54–14:45</strong> · Check-in window</span>
+              <span><strong class="nowrap num">11:54 am–2:45 pm</strong> · Check-in window</span>
               <span class="text-xs nowrap num">2h 51m</span>
             </div>
 
@@ -367,7 +380,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <strong><span class="num">1</span>. Mysore Palace</strong>
-                  <div class="text-xs text-muted mt-1"><span class="nowrap num">14:45–17:15 IST</span> · Last entry <span class="nowrap num">17:00</span> · <span class="nowrap num">₹120</span></div>
+                  <div class="text-xs text-muted mt-1"><span class="nowrap num">2:45–5:15 pm IST</span> · Last entry <span class="nowrap num">5:00 pm</span> · <span class="nowrap num">₹120</span></div>
                 </div>
                 <div class="flex items-center gap-1">
                   <a href="?state=duration" class="chip nowrap num" style="padding:4px 10px;">2h 30m ▾</a>
@@ -377,7 +390,7 @@
             </article>
 
             <div class="rail-row">
-              <span><strong class="nowrap num">17:15–17:45</strong> · Local drive · about <span class="nowrap num">30 min</span></span>
+              <span><strong class="nowrap num">5:15–5:45 pm</strong> · Local drive · about <span class="nowrap num">30 min</span></span>
               <a href="?state=duration" class="btn-link nowrap">Adjust</a>
             </div>
 
@@ -385,7 +398,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <strong><span class="num">2</span>. Devaraja Market Walk</strong>
-                  <div class="text-xs text-muted mt-1"><span class="nowrap num">17:45–18:45 IST</span> · Hours not verified</div>
+                  <div class="text-xs text-muted mt-1"><span class="nowrap num">5:45–6:45 pm IST</span> · Hours not verified</div>
                 </div>
                 <div class="flex items-center gap-1">
                   <a href="?state=duration" class="chip nowrap num" style="padding:4px 10px;">1h ▾</a>
@@ -394,14 +407,14 @@
               </div>
             </article>
 
-            <!-- Actual Evening FREE slot with + Add place -->
+            <!-- Actual Evening FREE slot with Add stop -->
             <div class="card card-dashed card-tight">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="text-xs">
-                  <strong><span class="nowrap num">18:45–21:00</span> · <span class="nowrap num">2h 15m</span> free</strong>
+                  <strong><span class="nowrap num">6:45–9:00 pm</span> · <span class="nowrap num">2h 15m</span> free</strong>
                   <div class="sec-copy">Open window on Day 1</div>
                 </div>
-                <a href="?state=search" class="btn btn-sage btn-sm">+ Add place</a>
+                <a href="?state=search" class="btn btn-sage btn-sm">Add stop</a>
               </div>
             </div>
           </div>
@@ -430,12 +443,13 @@
         <a href="?state=default" class="btn-icon" aria-label="Close duration sheet">✕</a>
       </div>
       <div class="modal-body">
-        <div class="text-xs text-muted">Open <span class="nowrap num">10:00–17:30</span> · Last entry <span class="nowrap num">17:00</span></div>
+        <div class="text-xs text-muted">Open <span class="nowrap num">10:00 am–5:30 pm</span> · Last entry <span class="nowrap num">5:00 pm</span> · Default stay <span class="nowrap num">2h 30m</span></div>
         <div class="flex gap-2 flex-wrap mt-2">
-          <button type="button" class="chip num">30m</button>
-          <button type="button" class="chip num">45m</button>
           <button type="button" class="chip num">1h</button>
-          <button type="button" class="chip selected num">1.5h</button>
+          <button type="button" class="chip selected num">1h 30m</button>
+          <button type="button" class="chip num">2h</button>
+          <button type="button" class="chip num">2h 30m</button>
+          <button type="button" class="chip num">3h</button>
         </div>
         <div class="flex items-center justify-between mt-3">
           <span class="text-sm">Custom (<span class="nowrap num">15m</span> steps)</span>
@@ -446,8 +460,9 @@
           </div>
         </div>
         <div class="mt-3">
-          <div class="flex justify-between text-xs"><span>Planned buffer</span><span class="num">2h 00m → 2h 00m</span></div>
-          <div class="meter-track mt-1"><div class="meter-fill-ok" style="width:100%;"></div></div>
+          <div class="flex justify-between text-xs"><span>Day 1 free time</span><span class="num">2h 15m → 3h 15m (+1h)</span></div>
+          <div class="meter-track mt-1"><div class="meter-fill-ok" style="width:82%;"></div></div>
+          <div class="sec-copy mt-1">Sunday return buffer stays <span class="nowrap num">2h 00m</span>.</div>
         </div>
       </div>
       <div class="modal-foot">
@@ -482,6 +497,7 @@
         </div>
         <div id="ac-impact-over" style="display:none;" class="card card-tight badge-blocker mt-3 text-xs">
           This would put you <span class="num">15 min</span> past your return time. Try a shorter stay or remove another stop.
+          <div class="mt-1"><strong>[PROPOSAL]</strong> A <span class="nowrap num">30m</span> stay fits.</div>
         </div>
       </div>
       <div class="modal-foot">
@@ -502,6 +518,7 @@
         <a href="?state=default" class="btn-icon" aria-label="Close category filter">✕</a>
       </div>
       <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="sec-copy">Toggles update the map live.</div>
         <label class="card card-peach card-tight flex items-center justify-between" style="min-height:44px;">
           <span><strong>Food (Sample)</strong> · <span class="num">4</span> on NH 275</span>
           <input type="checkbox" checked aria-label="Show Food pins" />
@@ -514,17 +531,13 @@
           <span>Restrooms · <span class="num">0</span> <span class="pill" style="margin-left:4px;">Planned data</span></span>
           <input type="checkbox" disabled aria-label="Restroom pins planned data" />
         </label>
-        <label class="card card-tight flex items-center justify-between" style="min-height:44px; opacity:0.8;">
-          <span>Viewpoints · <span class="num">2</span> in plan <span class="pill" style="margin-left:4px;">Planned data</span></span>
-          <input type="checkbox" checked aria-label="Show Plan Viewpoints" />
-        </label>
         <label class="card card-tight flex items-center justify-between" style="min-height:44px;">
           <span><strong>Added to trip only</strong> · <span class="num">2</span> stops</span>
           <input type="checkbox" aria-label="Show added stops only" />
         </label>
       </div>
       <div class="modal-foot">
-        <a href="?state=default" class="btn btn-primary btn-sm">Apply filters</a>
+        <a href="?state=default" class="btn btn-primary btn-sm">Done</a>
       </div>
     </div>
   </div>
@@ -546,39 +559,53 @@
     const sheet = document.getElementById('mobile-sheet');
     const body = document.getElementById('sheet-body');
     const zoom = document.getElementById('map-zoom-el');
-    const attr = document.getElementById('map-attrib-el');
+    const meta = document.getElementById('map-meta-stack');
+
+    body.scrollTop = 0;
 
     if (st === 'peek') {
-      sheet.style.height = '128px'; // Handle 44 + Verdict 32 + Foot 52 -> 79% map visible
+      sheet.style.height = '148px'; // Handle 44 + Verdict 43 + Foot 61 -> full sticky footer unclipped (~76% map)
       body.style.display = 'none';
-      zoom.style.bottom = '142px';
-      attr.style.bottom = '136px';
+      zoom.style.bottom = '162px';
+      meta.style.bottom = '156px';
     } else if (st === 'full') {
       sheet.style.height = '565px'; // ~92% sheet
       zoom.style.display = 'none';
-      attr.style.display = 'none';
+      meta.style.display = 'none';
       body.scrollTop = 260;
     } else if (st === 'selected') {
       document.getElementById('mob-stop2').classList.add('is-selected');
       document.getElementById('desk-stop2').classList.add('is-selected');
       document.getElementById('pin2-ring').style.display = 'block';
       body.scrollTop = 180;
-    } else if (st === 'search' || st === 'search-outside') {
+    } else if (st === 'search' || st === 'search-outside' || st === 'search-other-route') {
       document.getElementById('trip-top-bar').style.display = 'none';
-      sheet.style.height = '128px';
+      sheet.style.height = '148px';
       body.style.display = 'none';
-      zoom.style.bottom = '142px';
-      attr.style.bottom = '136px';
+      zoom.style.bottom = '162px';
+      meta.style.bottom = '156px';
       if (st === 'search-outside') {
-        document.getElementById('search-input').value = 'Coorg Golf Links';
+        document.getElementById('search-input').value = 'Goa';
         document.getElementById('search-results-normal').style.display = 'none';
         document.getElementById('search-results-outside').style.display = 'block';
+      } else if (st === 'search-other-route') {
+        document.getElementById('search-input').value = 'Coorg Golf Links';
+        document.getElementById('search-results-normal').style.display = 'none';
+        document.getElementById('search-results-other-route').style.display = 'block';
       }
     } else if (st === 'confirm-over') {
       document.getElementById('ac-impact-ok').style.display = 'none';
       document.getElementById('ac-impact-over').style.display = 'block';
-    } else if (st === 'pin' && window.innerWidth < 1024) {
-      zoom.style.display = 'none';
+    } else if (st === 'pin') {
+      document.getElementById('food-pin-ring').style.display = 'block';
+      document.getElementById('food-pin-box').setAttribute('fill', '#B04D27');
+      document.getElementById('food-pin-box').setAttribute('stroke', '#FFFFFF');
+      if (window.innerWidth < 1024) {
+        sheet.style.height = '148px';
+        body.style.display = 'none';
+        zoom.style.display = 'none';
+        meta.style.bottom = '156px';
+      }
     }
   </script>
 </body>

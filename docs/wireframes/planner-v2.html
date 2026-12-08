@@ -33,7 +33,7 @@
     <a href="trip.html">Phase 6 Trip</a>
     <span class="wf-active">Planner v2 (Concept)</span>
     <span>| Scenario:</span>
-    <a href="?state=default" id="sw-default">08:00 Start (Comfortable)</a>
+    <a href="?state=default" id="sw-default">8:00 am Start (Comfortable)</a>
     <a href="?state=later" id="sw-later">Leave +2h Later (Tight)</a>
   </div>
 
@@ -60,14 +60,24 @@
           <div class="text-xs text-brand">WHAT IF I LEAVE LATER? [PROPOSAL]</div>
           <div class="text-sm mt-1">Start from MG Road, Bengaluru:</div>
         </div>
-        <span class="pill badge-comfortable" id="v2-verdict">✓ Back <span class="nowrap num">18:30</span> · <span class="nowrap num">+2h 00m</span></span>
+        <span class="pill badge-comfortable" id="v2-verdict">✓ Comfortable</span>
+      </div>
+      <div class="grid-2 mt-2">
+        <div class="card card-tight" style="background:#FFFFFF;">
+          <div class="text-xs text-muted">Saturday free time</div>
+          <strong class="num" id="v2-sat-free">3h 20m</strong>
+        </div>
+        <div class="card card-tight" style="background:#FFFFFF;">
+          <div class="text-xs text-muted">Sun return buffer</div>
+          <strong class="num" id="v2-ret-buf">+2h 00m (Back 6:30 pm)</strong>
+        </div>
       </div>
       <div class="flex gap-2 mt-2 flex-wrap">
-        <a href="?state=default" class="chip selected nowrap num" id="dep-08">08:00</a>
-        <a href="?state=later" class="chip nowrap num" id="dep-09">09:00 (+1h)</a>
-        <a href="?state=later" class="chip nowrap num" id="dep-10">10:00 (+2h)</a>
+        <a href="?state=default" class="chip selected nowrap num" id="dep-08">8:00 am</a>
+        <a href="?state=later" class="chip nowrap num" id="dep-09">9:00 am (+1h)</a>
+        <a href="?state=later" class="chip nowrap num" id="dep-10">10:00 am (+2h)</a>
       </div>
-      <div class="sec-copy mt-1" id="v2-note">Illustrative v2 recalculation: matches Phase 6 default output at 08:00.</div>
+      <div class="sec-copy mt-1" id="v2-note">Illustrative Planner v2 recalculation (not Phase 6 engine): leaving at 8:00 am.</div>
     </section>
 
     <!-- Editable Hotel Check-In Time -->
@@ -77,16 +87,16 @@
         <div class="sec-copy">Editable anchor in Planner v2</div>
       </div>
       <select class="chip nowrap num" aria-label="Hotel check-in time">
-        <option value="12:00">12:00</option>
-        <option value="13:00" selected>13:00 (Default)</option>
-        <option value="14:00">14:00</option>
+        <option value="12:00">12:00 pm</option>
+        <option value="13:00" selected>1:00 pm (Default)</option>
+        <option value="14:00">2:00 pm</option>
       </select>
     </section>
 
     <!-- User-Set Stay + Drive Recalculated From Previous Stop -->
     <section class="mt-2" style="display:flex; flex-direction:column; gap:8px;">
       <div class="rail-row">
-        <span><strong class="nowrap num" id="v2-drive1">08:00–11:54</strong> · Drive to Mysuru (<span class="nowrap num">145 km</span> est.)</span>
+        <span><strong class="nowrap num" id="v2-drive1">8:00–11:54 am</strong> · Drive to Mysuru (<span class="nowrap num">145 km</span> est.)</span>
         <span class="nowrap num">3h 54m</span>
       </div>
 
@@ -94,7 +104,7 @@
         <div class="flex items-start justify-between gap-2">
           <div>
             <strong><span class="num">1</span>. Mysore Palace</strong>
-            <div class="sec-copy mt-1">User-set stay duration · arrives <span class="nowrap num" id="v2-s1">14:45</span></div>
+            <div class="sec-copy mt-1">User-set stay duration · arrives <span class="nowrap num" id="v2-s1">2:45 pm</span></div>
           </div>
           <select class="chip nowrap num" aria-label="Stay duration at Mysore Palace">
             <option>1h</option>
@@ -135,10 +145,12 @@
       document.getElementById('dep-08').classList.remove('selected');
       document.getElementById('dep-10').classList.add('selected');
       document.getElementById('v2-verdict').className = 'pill badge-tight';
-      document.getElementById('v2-verdict').innerHTML = '▲ Tight · Back <span class="nowrap num">19:50</span> · <span class="nowrap num">+40m</span>';
-      document.getElementById('v2-note').textContent = 'Illustrative v2 recalculation: leaving 2h later reduces buffer to 40m.';
-      document.getElementById('v2-drive1').textContent = '10:00–13:54';
-      document.getElementById('v2-s1').textContent = '14:25';
+      document.getElementById('v2-verdict').textContent = '▲ Tight Schedule';
+      document.getElementById('v2-sat-free').textContent = '2h 00m';
+      document.getElementById('v2-ret-buf').textContent = '+40m (Back 7:50 pm)';
+      document.getElementById('v2-note').textContent = 'Illustrative Planner v2 recalculation (not Phase 6 engine): leaving 2h later reduces Saturday free time and Sunday return buffer.';
+      document.getElementById('v2-drive1').textContent = '10:00 am–1:54 pm';
+      document.getElementById('v2-s1').textContent = '2:25 pm';
     }
   </script>
 </body>

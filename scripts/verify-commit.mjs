@@ -459,6 +459,48 @@ async function main() {
       });
 
       console.log(`  ${r.name}: axe=${axeRes.violations.length}, height=${domAudit.scrollHeight}px, sub12=${domAudit.sub12}, smallTargets=${domAudit.smallBox}, efpOccluded=${domAudit.blockedCenter}, largeTextOnly=${JSON.stringify(domAudit.largeTextOnly)}`);
+
+      // BottomNav clearance check at 375x667 when scrolled to the bottom of the screen
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(80);
+      const navClearance = await page.evaluate(() => {
+        const nav = document.querySelector('nav[aria-label="Mobile Navigation"]');
+        const main = document.querySelector('main');
+        if (!nav || !main) return { ok: false, reason: 'missing nav or main' };
+        const navRect = nav.getBoundingClientRect();
+        // Account for the protruding + button inside nav
+        const visualTops = [navRect.top, ...Array.from(nav.querySelectorAll('a, button, div')).map(el => el.getBoundingClientRect().top)];
+        const navVisualTop = Math.min(...visualTops);
+        const rootSection = main.firstElementChild;
+        const container = rootSection || main;
+        const visibleChildren = Array.from(container.children).filter(el => {
+          const cs = getComputedStyle(el);
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 0;
+        });
+        const lastEl = visibleChildren.length > 0 ? visibleChildren[visibleChildren.length - 1] : container;
+        // On Results grid/Plan card, inspect deepest visible bottom inside last block
+        const lastCards = lastEl.matches('section, div')
+          ? Array.from(lastEl.querySelectorAll('article, details, form, div')).filter(el => getComputedStyle(el).position !== 'sticky')
+          : [];
+        const deepestBottom = Math.max(
+          lastEl.getBoundingClientRect().bottom,
+          ...lastCards.map(el => el.getBoundingClientRect().bottom)
+        );
+        const stickyBar = document.querySelector('[data-sticky-share-bar]');
+        const stickyBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : null;
+        return {
+          ok: deepestBottom <= navVisualTop + 0.5 && (stickyBottom === null || stickyBottom <= navVisualTop + 0.5),
+          deepestBottom: Number(deepestBottom.toFixed(1)),
+          navVisualTop: Number(navVisualTop.toFixed(1)),
+          navBarTop: Number(navRect.top.toFixed(1)),
+          gapPx: Number((navVisualTop - deepestBottom).toFixed(1)),
+          stickyBottom: stickyBottom === null ? null : Number(stickyBottom.toFixed(1)),
+        };
+      });
+      console.log(`  ${r.name} bottom-clearance @ 375: ${JSON.stringify(navClearance)}`);
+      if (!navClearance.ok) {
+        throw new Error(`BottomNav overlaps bottom content on ${r.name}: ${JSON.stringify(navClearance)}`);
+      }
       await ctx.close();
     }
 

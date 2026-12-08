@@ -81,8 +81,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Area (pb-28 reserves space for floating bottom navigation) */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 py-6 sm:py-8 pb-28 overflow-x-clip">
+      {/* Main Content Area (shared clearance avoids floating BottomNav overlap) */}
+      <main className="mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 py-6 sm:py-8 pb-bottom-nav overflow-x-clip">
         <ErrorBoundary resetKey={location.pathname + location.search}>
         <Routes>
           <Route path="/" element={<InputScreen inputs={inputs} setInputs={setInputs} />} />

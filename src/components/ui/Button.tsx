@@ -73,7 +73,7 @@ const TOUCH_TARGET_STYLES: Record<ButtonTouchTarget, string> = {
 export default function Button({
   variant = 'primary',
   size = 'md',
-  touchTarget = 'preserve',
+  touchTarget = 'min-44',
   to,
   href,
   fullWidth = false,

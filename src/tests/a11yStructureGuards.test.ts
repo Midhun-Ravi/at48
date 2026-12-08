@@ -67,8 +67,8 @@ describe('Phase 3 Accessibility & Touch-Target Guards (3d & 3e)', () => {
       },
       {
         file: 'src/screens/ReviewScreen.tsx',
-        snippet: 'onClick={handleCopySummary}',
-        classCheck: /onClick=\{handleCopySummary\}\s+className="[^"]*\bmin-h-\[44px\][^"]*"/,
+        snippet: 'Copy Text Summary min-44',
+        classCheck: /touchTarget="min-44"[\s\S]{0,120}onClick=\{handleCopySummary\}/,
       },
       {
         file: 'src/screens/ReviewScreen.tsx',

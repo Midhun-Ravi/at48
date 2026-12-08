@@ -44,6 +44,7 @@ import {
   sanitizeDisplayName,
 } from '../utils/tripShare';
 import TactileButton from '../components/ui/TactileButton';
+import Button from '../components/ui/Button';
 import ScenicBackground from '../components/scenic/ScenicBackground';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
@@ -525,27 +526,36 @@ export default function ReviewScreen({ inputs }: Props) {
 
         {/* Supporting Quick Options */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-          <button
-            type="button"
+          <Button
+            variant="whatsapp"
+            size="sm"
+            touchTarget="min-44"
             onClick={handleShareInviteWhatsApp}
-            className="flex items-center justify-center gap-2 rounded-xl bg-whatsapp px-3.5 py-2.5 text-xs font-bold text-whatsapp-ink shadow-xs hover:bg-whatsapp-hover active:scale-[0.99] transition-all cursor-pointer"
+            leftIcon={<MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+            className="w-full justify-center"
           >
-            <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> WhatsApp Invite
-          </button>
-          <button
-            type="button"
+            WhatsApp Invite
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            touchTarget="min-44"
             onClick={handleCopySummary}
-            className="flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-bold text-ink hover:bg-surface-peach shadow-xs active:scale-[0.99] transition-all cursor-pointer"
+            leftIcon={<ClipboardCopy className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+            className="w-full justify-center"
           >
-            <ClipboardCopy className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Copy Text Summary
-          </button>
-          <button
-            type="button"
+            Copy Text Summary
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            touchTarget="min-44"
             onClick={handleShareSummaryWhatsApp}
-            className="flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-bold text-ink hover:bg-surface-peach shadow-xs active:scale-[0.99] transition-all cursor-pointer"
+            leftIcon={<MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+            className="w-full justify-center"
           >
-            <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> WhatsApp Summary
-          </button>
+            WhatsApp Summary
+          </Button>
         </div>
 
         {/* Guest RSVP Card (Active only on shared guest view) */}
@@ -571,13 +581,16 @@ export default function ReviewScreen({ inputs }: Props) {
                   }}
                   className="flex-1 rounded-xl border border-border p-2.5 text-xs text-ink placeholder:text-muted focus:border-brand-strong"
                 />
-                <button
-                  type="button"
+                <Button
+                  variant="whatsapp"
+                  size="sm"
+                  touchTarget="min-44"
                   onClick={handleGuestRSVP}
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 py-2.5 text-xs font-bold text-whatsapp-ink shadow-xs hover:bg-whatsapp-hover active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
+                  leftIcon={<MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+                  className="whitespace-nowrap"
                 >
-                  <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Join Trip & Send RSVP via WhatsApp
-                </button>
+                  Join Trip & Send RSVP via WhatsApp
+                </Button>
               </div>
             </div>
             {guestError && <p className="text-xs font-semibold text-verdict-blocker">{guestError}</p>}

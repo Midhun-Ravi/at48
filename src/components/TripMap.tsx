@@ -9,6 +9,7 @@ import type { Destination, FeasibilityResult, UserConstraints } from '../types';
 import { getPlacesForDestination, type RoutePlace } from '../data/routePlaces';
 import { formatDuration, formatTimelineTime } from '../utils/formatters';
 import { MAP_COLORS, type MapPinStyle } from '../styles/mapColors';
+import Card from './ui/Card';
 
 interface TripMapProps {
   destination: Destination;
@@ -174,7 +175,7 @@ export default function TripMap({
   }, [destination.name, selectedPitstops, places]);
 
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-sm text-ink">
+    <Card surface="white" padding="md" className="space-y-3 text-ink">
       {/* Header and Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -197,16 +198,18 @@ export default function TripMap({
         <div className="flex items-center gap-2 text-xs">
           <div className="inline-flex rounded-lg border border-border bg-surface-peach p-0.5">
             <button
+              type="button"
               onClick={() => setViewMode('map')}
-              className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
+              className={`relative rounded-md px-3 py-1 font-semibold transition-all cursor-pointer after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:-translate-y-1/2 after:min-h-[44px] ${
                 viewMode === 'map' ? 'bg-brand-strong text-white shadow-xs' : 'text-muted hover:text-ink'
               }`}
             >
               Map View
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('list')}
-              className={`rounded-md px-3 py-1 font-semibold transition-all cursor-pointer ${
+              className={`relative rounded-md px-3 py-1 font-semibold transition-all cursor-pointer after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:-translate-y-1/2 after:min-h-[44px] ${
                 viewMode === 'list' ? 'bg-brand-strong text-white shadow-xs' : 'text-muted hover:text-ink'
               }`}
             >
@@ -445,8 +448,9 @@ export default function TripMap({
 
                   {isPitstop && place.pitstopId && onTogglePitstop && (
                     <button
+                      type="button"
                       onClick={() => onTogglePitstop(place.pitstopId!)}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                      className={`relative rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:min-h-[44px] after:min-w-[44px] after:w-full after:h-full ${
                         isSelected
                           ? 'bg-sage-strong text-white hover:bg-sage-hover'
                           : 'bg-white border border-border text-ink hover:bg-surface-cream'
@@ -472,11 +476,11 @@ export default function TripMap({
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-bold text-brand-strong hover:underline flex items-start gap-1"
+          className="relative font-bold text-brand-strong hover:underline flex items-start gap-1 after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:-translate-y-1/2 after:min-h-[44px]"
         >
           <Map className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Open Google Maps Directions ({waypoints.length} stops) ↗
         </a>
       </div>
-    </div>
+    </Card>
   );
 }

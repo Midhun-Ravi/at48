@@ -35,7 +35,7 @@ export default function Badge({
   return (
     <span
       className={[
-        'inline-flex items-center uppercase tracking-wider leading-tight',
+        'inline-flex items-center uppercase tracking-wider',
         TONE_STYLES[tone],
         SIZE_STYLES[size],
         className,

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Compass, Info, LocateFixed, MapPin } from 'lucide-react';
 import Modal from './ui/Modal';
+import Button from './ui/Button';
 
 interface OriginPickerProps {
   selectedOrigin?: string;
@@ -107,7 +108,7 @@ export default function OriginPicker({
                 setGpsStatus(null);
                 handleSelect('koramangala');
               }}
-              className="text-xs font-bold text-brand-strong hover:underline self-start sm:self-auto cursor-pointer"
+              className="inline-flex min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 items-center text-xs font-bold text-brand-strong hover:underline self-start sm:self-auto cursor-pointer"
             >
               Reset to Demo Origin
             </button>
@@ -150,16 +151,17 @@ export default function OriginPicker({
         maxWidth="md"
         panelClassName="text-ink"
         footer={
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="md"
+            fullWidth
             onClick={() => {
               handleSelect('koramangala');
               setShowOutOfAreaModal(false);
             }}
-            className="w-full rounded-xl bg-brand-strong py-2.5 px-4 text-xs font-bold text-white hover:bg-brand-strong-hover transition-colors cursor-pointer shadow-xs"
           >
             Try Koramangala Demo Location →
-          </button>
+          </Button>
         }
       >
         <div className="space-y-3">

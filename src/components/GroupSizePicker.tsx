@@ -99,7 +99,7 @@ export default function GroupSizePicker({
             onClick={() => onChange(Math.max(1, partySize - 1))}
             disabled={partySize <= 1}
             aria-label="Decrease group size"
-            className="!px-3 !py-1 text-base font-black"
+            className="min-w-[44px] !px-3 !py-1 text-base font-black"
           >
             −
           </TactileButton>
@@ -119,7 +119,7 @@ export default function GroupSizePicker({
             size="sm"
             onClick={() => onChange(partySize + 1)}
             aria-label="Increase group size"
-            className="!px-3 !py-1 text-base font-black"
+            className="min-w-[44px] !px-3 !py-1 text-base font-black"
           >
             +
           </TactileButton>
@@ -133,7 +133,7 @@ export default function GroupSizePicker({
             key={preset}
             type="button"
             onClick={() => onChange(preset)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
+            className={`min-h-[44px] min-w-[44px] rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
               partySize === preset
                 ? 'bg-brand-strong text-white shadow-xs'
                 : 'bg-white border border-border text-muted hover:bg-surface-peach-strong/60'

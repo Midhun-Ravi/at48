@@ -210,7 +210,7 @@ export default function MonthCalendarPicker({
             onClick={handlePrevMonth}
             aria-label="Previous month"
             title="Previous month"
-            className="!px-2.5 !py-1 text-xs"
+            className="min-w-[44px] !px-2.5 !py-1 text-xs"
           >
             <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           </TactileButton>
@@ -225,7 +225,7 @@ export default function MonthCalendarPicker({
             onClick={handleNextMonth}
             aria-label="Next month"
             title="Next month"
-            className="!px-2.5 !py-1 text-xs"
+            className="min-w-[44px] !px-2.5 !py-1 text-xs"
           >
             <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           </TactileButton>
@@ -236,14 +236,14 @@ export default function MonthCalendarPicker({
           <button
             type="button"
             onClick={() => handleQuickWeekendPreset(0)}
-            className="flex-1 sm:flex-none text-center rounded-lg border border-border bg-surface-peach px-2.5 py-1 text-xs font-bold text-brand-strong hover:bg-surface-peach-strong transition-colors cursor-pointer"
+            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border bg-surface-peach px-3 py-2 text-xs font-bold text-brand-strong hover:bg-surface-peach-strong transition-colors cursor-pointer"
           >
             This Weekend
           </button>
           <button
             type="button"
             onClick={() => handleQuickWeekendPreset(1)}
-            className="flex-1 sm:flex-none text-center rounded-lg border border-border bg-surface-peach px-2.5 py-1 text-xs font-bold text-ink hover:bg-surface-peach-strong transition-colors cursor-pointer"
+            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border bg-surface-peach px-3 py-2 text-xs font-bold text-ink hover:bg-surface-peach-strong transition-colors cursor-pointer"
           >
             Next Weekend
           </button>
@@ -288,7 +288,7 @@ export default function MonthCalendarPicker({
               key={cell.dateStr}
               type="button"
               onClick={() => handleDateClick(cell.dateStr)}
-              className={`relative aspect-square min-w-0 max-w-full flex flex-col items-center justify-center rounded-lg sm:rounded-xl p-0.5 sm:p-1 text-xs font-bold transition-all cursor-pointer ${
+              className={`relative aspect-square min-h-[36px] min-[360px]:min-h-[44px] min-w-0 max-w-full flex flex-col items-center justify-center rounded-lg sm:rounded-xl p-0.5 sm:p-1 text-xs font-bold transition-all cursor-pointer after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:h-full min-[360px]:after:min-w-[44px] min-[360px]:after:w-full ${
                 cell.isDeparture && cell.isReturn
                   ? 'bg-brand-strong text-white shadow-sm ring-1 sm:ring-2 ring-brand-depth'
                   : cell.isDeparture

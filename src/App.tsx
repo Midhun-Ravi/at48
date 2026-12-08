@@ -51,7 +51,10 @@ export default function App() {
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur-md shadow-xs">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-3 sm:px-4 py-3 sm:py-3.5">
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
+          <Link
+            to="/"
+            className="relative flex items-center gap-2.5 sm:gap-3 group after:content-[''] after:absolute after:-inset-y-1.5 after:inset-x-0 after:min-h-[44px]"
+          >
             <img
               src="/images/at48-logo.png"
               alt="@48 Logo"
@@ -83,6 +86,7 @@ export default function App() {
             <TactileButton
               variant="primary"
               size="sm"
+              touchTarget="compact-44"
               to="/plan"
               className="!px-3 !py-1.5 text-xs"
             >

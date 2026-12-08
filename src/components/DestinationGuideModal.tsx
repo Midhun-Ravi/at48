@@ -2,6 +2,7 @@ import { CircleCheck, Info, Map, Mountain, OctagonAlert, Target, Trees, Triangle
 import type { DestinationGuide } from '../data/destinationGuides';
 import { getDestinationImage } from '../data/images';
 import Modal from './ui/Modal';
+import Button from './ui/Button';
 
 interface DestinationGuideModalProps {
   guide: DestinationGuide | null;
@@ -60,24 +61,24 @@ export default function DestinationGuideModal({
 
   const footerActions = (
     <div className="flex items-center justify-end gap-3">
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="md"
         onClick={onClose}
-        className="rounded-xl border border-border bg-white px-5 py-2.5 text-xs font-bold text-muted hover:bg-surface-peach transition-colors cursor-pointer"
       >
         Close
-      </button>
+      </Button>
       {guide.isSchedulable && onSelectDestination && (
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="md"
           onClick={() => {
             onClose();
             onSelectDestination(guide.destinationId);
           }}
-          className="rounded-xl bg-brand-strong px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-strong-hover transition-colors cursor-pointer shadow-xs"
         >
           Customize Schedule →
-        </button>
+        </Button>
       )}
     </div>
   );

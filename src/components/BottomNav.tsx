@@ -30,14 +30,14 @@ export default function BottomNav() {
       {/* Floating Bottom Navigation Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md rounded-2xl border border-border bg-white/95 backdrop-blur-md px-3 py-2 shadow-xl mb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md rounded-2xl border border-border bg-white/95 backdrop-blur-md px-1.5 sm:px-3 py-2 shadow-xl mb-[env(safe-area-inset-bottom)]"
       >
         <div className="flex items-center justify-around">
           {/* Home */}
           <Link
             to="/"
             onClick={closeModal}
-            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors ${
+            className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 px-1.5 sm:px-2 rounded-xl text-xs font-medium transition-colors ${
               location.pathname === '/' && !activeModal
                 ? 'text-brand-strong font-bold'
                 : 'text-muted hover:text-ink'
@@ -51,7 +51,7 @@ export default function BottomNav() {
           <button
             type="button"
             onClick={() => setActiveModal(activeModal === 'explore' ? null : 'explore')}
-            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 px-1.5 sm:px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'explore'
                 ? 'text-brand-strong font-bold'
                 : 'text-muted hover:text-ink'
@@ -65,7 +65,7 @@ export default function BottomNav() {
           <Link
             to="/plan"
             onClick={closeModal}
-            className="flex flex-col items-center -mt-5 group"
+            className="flex flex-col items-center -mt-5 px-2 group"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-strong text-white shadow-lg shadow-brand/30 border-2 border-white group-hover:bg-brand-strong-hover group-active:scale-95 transition-all">
               <span className="text-xl font-black leading-none">+</span>
@@ -77,7 +77,7 @@ export default function BottomNav() {
           <button
             type="button"
             onClick={() => setActiveModal(activeModal === 'mytrip' ? null : 'mytrip')}
-            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 px-1.5 sm:px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'mytrip'
                 ? 'text-brand-strong font-bold'
                 : 'text-muted hover:text-ink'
@@ -91,7 +91,7 @@ export default function BottomNav() {
           <button
             type="button"
             onClick={() => setActiveModal(activeModal === 'help' ? null : 'help')}
-            className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 px-1.5 sm:px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
               activeModal === 'help'
                 ? 'text-brand-strong font-bold'
                 : 'text-muted hover:text-ink'
@@ -147,7 +147,7 @@ export default function BottomNav() {
                         <Link
                           to={`/schedule/${d.id}`}
                           onClick={closeModal}
-                          className="mt-2.5 inline-block text-center rounded-lg bg-brand-strong text-white hover:bg-brand-strong-hover py-1 text-xs font-bold transition-colors"
+                          className="mt-2.5 min-h-[44px] inline-flex items-center justify-center rounded-lg bg-brand-strong text-white hover:bg-brand-strong-hover py-2 px-3 text-xs font-bold transition-colors"
                         >
                           Plan Trip →
                         </Link>
@@ -207,7 +207,7 @@ export default function BottomNav() {
                   <Link
                     to="/plan"
                     onClick={closeModal}
-                    className="inline-block rounded-xl bg-brand-strong text-white px-4 py-2 text-xs font-bold hover:bg-brand-strong-hover transition-colors"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-strong text-white px-4 py-2 text-xs font-bold hover:bg-brand-strong-hover transition-colors"
                   >
                     Plan a New Trip →
                   </Link>
@@ -241,14 +241,14 @@ export default function BottomNav() {
                       <Link
                         to={trip.shareUrl ? trip.shareUrl.replace(/^[a-z]+:\/\/[^/]+/i, '') : `/schedule/${trip.destinationId}`}
                         onClick={closeModal}
-                        className="rounded-lg bg-brand-strong text-white px-3 py-1.5 font-bold hover:bg-brand-strong-hover transition-colors text-center"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-strong text-white px-3 py-1.5 font-bold hover:bg-brand-strong-hover transition-colors text-center"
                       >
                         Open Itinerary
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleDelete(trip.id)}
-                        className="inline-flex items-center justify-center rounded-lg border border-border bg-white px-2.5 py-1.5 text-verdict-blocker hover:bg-verdict-blocker-bg font-bold transition-colors cursor-pointer"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-white px-2.5 py-1.5 text-verdict-blocker hover:bg-verdict-blocker-bg font-bold transition-colors cursor-pointer"
                         aria-label="Delete saved trip"
                         title="Delete saved trip"
                       >

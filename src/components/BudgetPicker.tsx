@@ -90,7 +90,7 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
             key={preset.val}
             type="button"
             onClick={() => onChange(preset.val)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
+            className={`min-h-[44px] min-w-[44px] rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
               budgetINR === preset.val
                 ? 'bg-brand-strong text-white shadow-xs'
                 : 'bg-white border border-border text-muted hover:bg-surface-peach-strong/60'

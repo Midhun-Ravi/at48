@@ -29,7 +29,7 @@ export default function TrustNote() {
           type="button"
           onClick={() => setExpanded(prev => !prev)}
           aria-expanded={expanded}
-          className="inline-flex items-center gap-1 flex-shrink-0 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-bold text-brand-strong hover:bg-surface-cream transition-colors cursor-pointer"
+          className="relative inline-flex items-center gap-1 flex-shrink-0 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-bold text-brand-strong hover:bg-surface-cream transition-colors cursor-pointer after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:min-h-[44px] after:min-w-[44px] after:w-full after:h-full"
         >
           <span>{expanded ? 'Hide Details' : 'Learn More'}</span>
           <ChevronDown

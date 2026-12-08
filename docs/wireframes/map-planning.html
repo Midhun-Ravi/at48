@@ -29,6 +29,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       pointer-events: auto;
     }
+    #screen-f-bar:not(.show) { display: none; }
     .chips-scroll { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
     .chip-top {
       min-height: 44px; padding: 6px 11px; border-radius: 9999px;
@@ -105,16 +106,16 @@
           <button type="button" class="btn btn-secondary btn-sm">+ Add</button>
         </div>
 
-        <div class="text-xs text-muted">Drive 3h 54m (incl. +20% · 145 km)</div>
+        <div class="text-xs text-muted">Drive <span class="nowrap">3h 54m</span> est. (<span class="nowrap">3h 15m</span> base + <span class="nowrap">20%</span> · <span class="nowrap">145 km</span> est.)</div>
 
         <div class="card card-tight" style="border-left:4px solid var(--color-brand-strong);">
           <div class="flex items-center justify-between">
-            <div><strong>1. Mysore Palace</strong><div class="text-xs text-muted">14:45–17:15 · 2h 30m</div></div>
+            <div><strong>1. Mysore Palace</strong><div class="text-xs text-muted"><span class="nowrap">14:45–17:15</span> · <span class="nowrap">2h 30m</span></div></div>
             <span class="pill pill-brand">Pin #1</span>
           </div>
         </div>
 
-        <div class="text-xs text-muted" style="padding-left:10px;">↓ ~12m drive · 2.1 km</div>
+        <div class="text-xs text-muted" style="padding-left:10px;">↓ <span class="nowrap">30m</span> est. transfer (distance requires routing)</div>
 
         <div class="card card-tight" style="border-left:4px solid var(--color-brand-strong); background:var(--color-surface-peach);">
           <div class="flex items-center justify-between">
@@ -128,31 +129,26 @@
 
       <!-- FLUID MAP STAGE -->
       <section class="map-stage" aria-label="Interactive Corridor Map">
-        <!-- Top Chips & Search Icon (unless Screen D Search Box or Screen F Full-Screen) -->
-        <div class="top-chips-overlay" id="default-top-chrome">
-          <div class="chips-scroll">
-            <a href="schedule.html" class="btn-icon" aria-label="Back to plan" style="border-radius:9999px;">←</a>
+        <!-- Top Chips & Search Icon (Screen A: Back button fixed before scrollable chips so no overlap at 375px) -->
+        <div class="top-chips-overlay" id="default-top-chrome" style="gap:6px;">
+          <a href="schedule.html" class="btn-icon nowrap" aria-label="Back to plan" style="border-radius:9999px;">←</a>
+          <div class="chips-scroll" style="flex:1; min-width:0;">
             <button type="button" class="chip-top">Mysuru ▾</button>
             <button type="button" class="chip-top">5–6 Dec ▾</button>
             <button type="button" class="chip-top">Sun 20:30 ▾</button>
             <button type="button" class="chip-top">2 people ▾</button>
           </div>
-          <a href="?screen=d" class="btn-icon" aria-label="Search corridor places" style="border-radius:9999px;">⌕</a>
+          <a href="?screen=d" class="btn-icon nowrap" aria-label="Search corridor places" style="border-radius:9999px;">⌕</a>
         </div>
 
-        <!-- SCREEN F TOP BAR: Back to plan + Legend + Category Toggles -->
-        <div class="top-chips-overlay" data-screen-flex="f" style="flex-direction:column; align-items:stretch; gap:6px;">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <a href="?screen=a-peek" class="chip-top" style="font-weight:800;">← Back to plan</a>
-            <div class="flex items-center gap-2">
-              <button type="button" class="chip-top" style="background:var(--color-surface-peach); border-color:var(--color-ink);">Food ✓</button>
-              <button type="button" class="chip-top" style="color:var(--color-muted);">Fuel/EV/WC (planned)</button>
-              <a href="?screen=d" class="btn-icon" aria-label="Search" style="border-radius:9999px;">⌕</a>
-            </div>
+        <!-- SCREEN F TOP BAR: Single compact row (no 3-row stack; Back to plan fixed left before chips; single bottom legend) -->
+        <div class="top-chips-overlay" id="screen-f-bar" data-screen-flex="f" style="gap:6px;">
+          <a href="?screen=a-peek" class="chip-top nowrap" style="font-weight:600; padding:6px 10px;">← Plan</a>
+          <div class="chips-scroll" style="flex:1; min-width:0;">
+            <button type="button" class="chip-top" style="background:var(--color-surface-peach); border-color:var(--color-ink);">Food ✓</button>
+            <button type="button" class="chip-top" style="color:var(--color-muted);" aria-label="Fuel, EV & Restroom pins (planned data)">Fuel/EV (planned)</button>
           </div>
-          <div class="chip-top" style="border-radius:12px; width:fit-content; font-weight:600; background:rgba(255,247,240,0.96);">
-            Legend: ● Start · ①② Stops · ◇ Food · △ Fuel/EV (planned)
-          </div>
+          <a href="?screen=d" class="btn-icon nowrap" aria-label="Search" style="border-radius:9999px;">⌕</a>
         </div>
 
         <!-- SCREEN D: EXPANDED SEARCH STATE -->
@@ -200,35 +196,30 @@
 
         <!-- Simulated Corridor Map SVG with Start, End, Stops 1-2, and neutral POIs -->
         <svg viewBox="0 0 400 500" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Corridor map">
-          <path d="M 320 90 Q 220 200 110 310" fill="none" stroke="#C65B32" stroke-width="5" stroke-linecap="round"/>
-          <!-- Start -->
-          <circle cx="320" cy="90" r="9" fill="#344F48" />
-          <text x="275" y="75" font-size="12" font-weight="800" fill="#344F48">Bengaluru</text>
+          <path d="M 320 128 Q 220 220 110 315" fill="none" stroke="#C65B32" stroke-width="5" stroke-linecap="round"/>
+          <!-- Start placed below top bar so chrome never touches Bengaluru label -->
+          <circle cx="320" cy="128" r="9" fill="#344F48" />
+          <text x="275" y="112" font-size="12" font-weight="700" fill="#344F48">Bengaluru</text>
           <!-- Quiet, smaller non-stop POI markers (square Food, diamond Planned Fuel/EV) so stops remain hero -->
-          <g transform="translate(260,150)">
+          <g transform="translate(260,175)">
             <rect x="-7" y="-7" width="14" height="14" rx="3" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="1.5"/>
           </g>
-          <g transform="translate(215,195)">
+          <g transform="translate(215,215)">
             <rect x="-7" y="-7" width="14" height="14" rx="3" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="1.5"/>
           </g>
-          <g transform="translate(175,245)">
+          <g transform="translate(175,260)">
             <polygon points="0,-8 8,0 0,8 -8,0" fill="#FFFFFF" stroke="#5E6F6A" stroke-width="1.5" stroke-dasharray="2,2"/>
           </g>
           <!-- Large Terracotta Numbered Stop Pins #1 and #2 -->
-          <g transform="translate(115,305)">
+          <g transform="translate(115,315)">
             <circle cx="0" cy="0" r="15" fill="#B04D27" stroke="#FFFFFF" stroke-width="3"/>
             <text x="0" y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#FFFFFF">1</text>
           </g>
-          <g transform="translate(80,275)">
+          <g transform="translate(80,285)">
             <circle cx="0" cy="0" r="15" fill="#B04D27" stroke="#FFFFFF" stroke-width="3"/>
             <text x="0" y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#FFFFFF">2</text>
           </g>
         </svg>
-
-        <!-- Compact Legend on Map Stage -->
-        <div class="map-attrib" style="left: 10px; right: auto; bottom: 146px; max-width: calc(100% - 76px); font-size: 12px;" id="map-legend-el">
-          ● Start · ①② Stops · ■ Food (sample) · ◇ Fuel/EV (planned)
-        </div>
 
         <!-- Bottom-right Controls (>= 44px; Locate-me removed per Decision 2) -->
         <div class="map-controls-br" id="map-br-controls">
@@ -236,7 +227,10 @@
           <button type="button" class="btn-icon" aria-label="Zoom in">+</button>
           <button type="button" class="btn-icon" aria-label="Zoom out">−</button>
         </div>
-        <div class="map-attrib" style="left: 10px; right: auto; max-width: calc(100% - 76px); bottom: 118px;" id="map-attrib-el">© OpenStreetMap · Sample snapshot 2026-10-25 · Fuel/EV/WC planned</div>
+        <!-- Single Combined Legend + OSM Attribution Bar (No stacked legend cards) -->
+        <div class="map-attrib" style="left: 10px; right: auto; max-width: calc(100% - 76px); bottom: 124px;" id="map-attrib-el">
+          ● Start · ①② Stops · ■ Food · ◇ Planned · © OSM (<span class="nowrap">2026-10-25</span>)
+        </div>
 
         <!-- SCREEN B: TAPPED PIN CARD -->
         <div data-screen="b" class="card card-tight pin-card-float">
@@ -327,16 +321,16 @@
               Menu: <strong>View in plan</strong> · <strong>Add again</strong> · <span style="color:var(--color-verdict-blocker); font-weight:700;">Remove</span>
             </div>
 
-            <div class="text-xs text-muted">Drive 3h 54m (3h 15m base + 20% buffer · 145 km)</div>
+            <div class="text-xs text-muted">Drive <span class="nowrap">3h 54m</span> est. (<span class="nowrap">3h 15m</span> base + <span class="nowrap">20%</span> · <span class="nowrap">145 km</span> est.)</div>
 
             <div class="card card-tight" style="border-left:4px solid var(--color-brand-strong);">
               <div class="flex items-center justify-between">
-                <div><strong>1. Mysore Palace</strong><div class="text-xs text-muted">14:45–17:15 · 2h 30m</div></div>
+                <div><strong>1. Mysore Palace</strong><div class="text-xs text-muted"><span class="nowrap">14:45–17:15</span> · <span class="nowrap">2h 30m</span></div></div>
                 <span class="pill pill-brand">Highlighted</span>
               </div>
             </div>
 
-            <div class="text-xs text-muted" style="padding-left:10px;">↓ ~12m drive · 2.1 km</div>
+            <div class="text-xs text-muted" style="padding-left:10px;">↓ <span class="nowrap">30m</span> est. transfer (distance requires routing)</div>
 
             <div class="card card-tight" style="border-left:4px solid var(--color-brand-strong);">
               <div class="flex items-center justify-between">
@@ -369,26 +363,22 @@
     const body = document.getElementById('sheet-list-body');
     const br = document.getElementById('map-br-controls');
     const attr = document.getElementById('map-attrib-el');
-    const leg = document.getElementById('map-legend-el');
 
     if (sc === 'a-half' || sc === 'e') {
       sheet.style.height = '54%';
       body.style.display = 'flex';
       br.style.bottom = '57%';
       attr.style.bottom = '55%';
-      leg.style.bottom = '62%';
     } else if (sc === 'a-full') {
       sheet.style.height = '92%';
       body.style.display = 'flex';
       br.style.display = 'none';
       attr.style.display = 'none';
-      leg.style.display = 'none';
     } else if (sc === 'f') {
       document.getElementById('default-top-chrome').style.display = 'none';
       sheet.style.display = 'none';
       br.style.bottom = '28px';
       attr.style.bottom = '10px';
-      leg.style.display = 'none';
     } else if (sc === 'd' || sc === 'd-outside') {
       document.getElementById('default-top-chrome').style.display = 'none';
       if (sc === 'd-outside') {

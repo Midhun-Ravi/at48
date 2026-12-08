@@ -228,6 +228,8 @@ body.is-clean .wf-bar { display: none; }
 .wf-note strong { color: var(--color-brand-strong); }
 
 /* Typography & Layout Utilities */
+.nowrap { white-space: nowrap; flex-shrink: 0; }
+.num { font-variant-numeric: tabular-nums; }
 .h1 { font-size: 28px; font-weight: 900; line-height: 1.14; letter-spacing: -0.025em; margin: 0; }
 @media (min-width: 640px) { .h1 { font-size: 40px; } }
 .h2 { font-size: 20px; font-weight: 900; line-height: 1.2; margin: 0; }
@@ -386,3 +388,32 @@ summary { min-height: 44px; }
 [data-screen-flex] { display: none; }
 [data-screen-flex].show { display: flex; }
 body[data-screen-mode="f"] .desktop-list-panel { display: none; }
+
+/* Compact Type Scale Preview (?scale=compact on Schedule & Compare)
+   Body 14-15px | Secondary 13px | Labels 12px | Titles 16-18px
+   Max weight 600 except numeric stats (.num), tighter vertical spacing, >=44px targets */
+body.scale-compact { font-size: 14px; line-height: 1.42; }
+body.scale-compact .container { padding: 10px 12px 84px; }
+body.scale-compact .stepper { margin-bottom: 8px; }
+body.scale-compact .stepper-label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+body.scale-compact .h1,
+body.scale-compact .h2 { font-size: 18px; font-weight: 600; line-height: 1.22; letter-spacing: -0.015em; }
+body.scale-compact .h3 { font-size: 16px; font-weight: 600; line-height: 1.25; }
+body.scale-compact .text-sm { font-size: 14px; font-weight: 500; }
+body.scale-compact .text-xs { font-size: 12px; font-weight: 500; }
+body.scale-compact .sec-copy { font-size: 13px; font-weight: 400; color: var(--color-muted); }
+body.scale-compact strong:not(.num) { font-weight: 600; }
+body.scale-compact .num { font-weight: 700; }
+body.scale-compact .card { padding: 11px 12px; border-radius: 14px; }
+body.scale-compact .card-tight { padding: 9px 11px; }
+body.scale-compact .stop-card { padding: 10px 12px; border-radius: 14px; }
+body.scale-compact .rail-row { padding: 5px 0 5px 10px; font-size: 13px; }
+body.scale-compact .pill { font-size: 12px; font-weight: 600; padding: 2px 8px; }
+body.scale-compact .btn,
+body.scale-compact .btn-sm { font-size: 14px; font-weight: 600; min-height: 44px; padding: 8px 12px; }
+body.scale-compact .chip { font-size: 13px; font-weight: 600; min-height: 44px; padding: 6px 10px; }
+body.scale-compact .btn-link { font-size: 13px; font-weight: 600; min-height: 44px; }
+body.scale-compact .mt-3 { margin-top: 8px; }
+body.scale-compact .mt-2 { margin-top: 6px; }
+body.scale-compact .mb-3 { margin-bottom: 8px; }
+body.scale-compact .grid-2 { gap: 10px; }

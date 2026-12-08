@@ -39,6 +39,7 @@
     <a href="review.html">5. Review</a>
     <span>| State:</span>
     <a href="?state=default" id="sw-default">Comfortable</a>
+    <a href="?state=default&scale=compact" id="sw-compact">Compact Scale</a>
     <a href="?state=tight" id="sw-tight">Tight</a>
     <a href="?state=blocker" id="sw-blocker">Not Recommended</a>
     <a href="?state=multiday" id="sw-multiday">Day 2 (0 stops)</a>
@@ -143,80 +144,80 @@
             <div class="map-attrib">© OpenStreetMap</div>
           </div>
           <div class="flex items-center justify-between flex-wrap gap-2 mt-2 text-xs text-muted">
-            <span>Map shows free-flow (~3h 15m); schedule models +20% buffered drives (3h 54m). Legend: ● Start · ①② Stops · ◇ Pitstops.</span>
+            <span>Map shows free-flow (<span class="nowrap">~3h 15m</span>); schedule models <span class="nowrap">+20%</span> buffered (<span class="nowrap">3h 54m</span>). Legend: ● Start · ①② Stops · ◇ Pitstops.</span>
             <label class="flex items-center gap-2" style="min-height:44px; min-width:44px; padding:0 6px;"><input type="checkbox" checked /> Show pitstops</label>
           </div>
         </div>
 
         <!-- Day Tabs (Add Place moved OUT of Day tabs) -->
         <div class="flex items-center gap-2 mt-2" id="day-tabs">
-          <a href="?state=default" class="chip selected" id="tab-day1">Day 1 (2 stops)</a>
-          <a href="?state=multiday" class="chip" id="tab-day2">Day 2 (<span id="d2-count">0</span>)</a>
+          <a href="?state=default" class="chip selected" id="tab-day1">Day 1 (<span class="num">2</span> stops)</a>
+          <a href="?state=multiday" class="chip" id="tab-day2">Day 2 (<span id="d2-count" class="num">0</span>)</a>
         </div>
 
         <!-- STANDARD TIMELINE STATES (Visible on default, tight, blocker, ooty, guest, long, modals) -->
         <div id="timeline-day1" class="mt-2" style="display:flex; flex-direction:column; gap:8px;">
-          <!-- Quiet logistics rail row 1 (Drive 08:00-11:54) -->
+          <!-- Quiet logistics rail row 1: Drive estimate (time + km) -->
           <div class="rail-row">
-            <span><strong>08:00–11:54</strong> · Drive to Mysuru (3h 15m + 20% buffer)</span>
-            <span class="text-xs text-muted">3h 54m</span>
+            <span><strong class="nowrap num">08:00–11:54</strong> · Drive to Mysuru (<span class="nowrap">145 km</span> est. · <span class="nowrap">+20%</span> buffer)</span>
+            <span class="text-xs text-muted nowrap num">3h 54m</span>
           </div>
 
-          <!-- Quiet logistics rail row 2 explaining exact engine 11:54 -> 14:45 midday sequence -->
-          <div class="rail-row" style="font-size:12px;">
-            <span><strong>11:54–14:45</strong> · Wait for 1 PM check-in (1h 06m) · Lunch &amp; check-in (1h 15m) · Transfer (30m)</span>
-            <span class="text-xs text-muted">2h 51m</span>
+          <!-- Quiet non-editable Check-in window (real engine blocks custom stops in 11:54-14:45) -->
+          <div class="rail-row">
+            <span><strong class="nowrap num">11:54–14:45</strong> · Check-in window <span class="sec-copy">(est. wait, meal &amp; check-in)</span></span>
+            <span class="text-xs text-muted nowrap num">2h 51m</span>
           </div>
 
           <!-- Hero Stop Card #1 (Variants C default: Edit visible + Duration pill + "..." menu) -->
           <article class="stop-card">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2">
-                <span class="pill" style="background:var(--color-brand-strong); color:#FFFFFF; border:none;">1</span>
+                <span class="pill num" style="background:var(--color-brand-strong); color:#FFFFFF; border:none;">1</span>
                 <div>
                   <strong class="text-sm" id="stop1-name">Mysore Palace</strong>
-                  <div class="text-xs text-muted mt-1">14:45–17:15 IST · Last entry 17:00 · ₹120</div>
+                  <div class="text-xs text-muted sec-copy mt-1"><span class="nowrap">14:45–17:15 IST</span> · Last entry <span class="nowrap">17:00</span> · <span class="nowrap num">₹120</span></div>
                 </div>
               </div>
               <div class="flex items-center gap-1">
-                <a href="?state=modal-pace" class="chip" style="min-height:44px; padding:4px 10px;">2h 30m ▾</a>
+                <a href="?state=modal-pace" class="chip nowrap num" style="min-height:44px; padding:4px 10px;">2h 30m ▾</a>
                 <a href="?state=modal-move" class="btn-icon" aria-label="Stop options for Mysore Palace">⋯</a>
               </div>
             </div>
           </article>
 
-          <!-- Quiet Transfer Row -->
+          <!-- Quiet Pairwise Stop Transfer Row (estimate labelled honestly) -->
           <div class="rail-row">
-            <span><strong>17:15–17:45</strong> · Local transfer (30m)</span>
-            <a href="?state=modal-transfer" class="btn-link" style="min-height:44px;">Adjust</a>
+            <span><strong class="nowrap num">17:15–17:45</strong> · Local drive est. (<span class="nowrap">30m</span> · road km requires routing)</span>
+            <a href="?state=modal-transfer" class="btn-link nowrap" style="min-height:44px;">Adjust</a>
           </div>
 
           <!-- Hero Stop Card #2 -->
           <article class="stop-card">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2">
-                <span class="pill" style="background:var(--color-brand-strong); color:#FFFFFF; border:none;">2</span>
+                <span class="pill num" style="background:var(--color-brand-strong); color:#FFFFFF; border:none;">2</span>
                 <div>
                   <strong class="text-sm">Devaraja Market Walk</strong> <span class="text-xs text-muted">(Optional)</span>
-                  <div class="text-xs text-muted mt-1">17:45–18:45 IST · Hours not verified · Free</div>
+                  <div class="text-xs text-muted sec-copy mt-1"><span class="nowrap">17:45–18:45 IST</span> · Hours not verified · Free</div>
                 </div>
               </div>
               <div class="flex items-center gap-1">
-                <a href="?state=modal-pace" class="chip" style="min-height:44px; padding:4px 10px;">1h ▾</a>
+                <a href="?state=modal-pace" class="chip nowrap num" style="min-height:44px; padding:4px 10px;">1h ▾</a>
                 <a href="?state=modal-move" class="btn-icon" aria-label="Stop options for Devaraja Market">⋯</a>
               </div>
             </div>
           </article>
 
-          <!-- Thin Free-time Gap + 3.4.1 Idea 3 Spare-time Suggestion -->
+          <!-- Actual Engine FREE Window (18:45-21:00) + Add Place / Use Time -->
           <div class="card card-dashed card-tight">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div class="text-xs">
-                <strong>18:45–21:00 · 2h 15m spare</strong>
-                <div class="text-muted mt-1">Stay 30m longer at Devaraja Market? Planned buffer stays 2h 00m.</div>
+                <strong><span class="nowrap num">18:45–21:00</span> · <span class="nowrap num">2h 15m</span> spare</strong>
+                <div class="text-muted sec-copy mt-1">Open window for a custom stop or extend Market by <span class="nowrap">30m</span> (buffer stays <span class="nowrap">2h 00m</span>).</div>
               </div>
               <div class="flex gap-2">
-                <a href="?state=modal-pace" class="btn btn-sage btn-sm">Use time</a>
+                <a href="?state=modal-pace" class="btn btn-sage btn-sm">+ Add / Use time</a>
               </div>
             </div>
           </div>
@@ -448,6 +449,11 @@
   <script>
     const q = new URLSearchParams(location.search);
     if (q.get('clean') === '1') document.body.classList.add('is-clean');
+    if (q.get('scale') === 'compact') {
+      document.body.classList.add('scale-compact');
+      const swc = document.getElementById('sw-compact');
+      if (swc) swc.classList.add('wf-active');
+    }
     const st = q.get('state') || 'default';
     document.querySelectorAll('[data-when]').forEach(el => {
       const list = el.getAttribute('data-when').split(' ');
@@ -456,7 +462,7 @@
     document.querySelectorAll('[data-when-flex]').forEach(el => {
       if (el.getAttribute('data-when-flex') === st) el.classList.add('show');
     });
-    const sw = document.getElementById('sw-' + st);
+    const sw = q.get('scale') === 'compact' ? null : document.getElementById('sw-' + st);
     if (sw) sw.classList.add('wf-active');
 
     if (st === 'tight') {

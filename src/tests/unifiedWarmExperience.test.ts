@@ -18,12 +18,12 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const tactileSrc = readSrc('components/ui/TactileButton.tsx');
     const buttonSrc = readSrc('components/ui/Button.tsx');
 
-    // Semantic warm palette tokens in CSS
-    expect(resolveThemeToken('--color-surface-cream', css)).toBe('#FFF7F0');
-    expect(resolveThemeToken('--color-surface-peach-strong', css)).toBe('#F8E1D2');
-    expect(resolveThemeToken('--color-brand', css)).toBe('#C65B32');
-    expect(resolveThemeToken('--color-ink', css)).toBe('#344F48');
-    expect(resolveThemeToken('--color-sage', css)).toBe('#A3B5A4');
+    // Semantic Palette B neutral slate tokens in CSS
+    expect(resolveThemeToken('--color-surface-cream', css)).toBe('#F6F7F9');
+    expect(resolveThemeToken('--color-surface-peach-strong', css)).toBe('#E4E8EE');
+    expect(resolveThemeToken('--color-brand', css)).toBe('#111827');
+    expect(resolveThemeToken('--color-ink', css)).toBe('#0F172A');
+    expect(resolveThemeToken('--color-sage', css)).toBe('#CBD5E1');
     expect(css).toContain('background-color: var(--color-surface-cream)');
     expect(css).toContain('color: var(--color-ink)');
 
@@ -32,16 +32,15 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     expect(scenicSrc).toContain('viewBox="0 0 1200 240"');
     expect(scenicSrc).toMatch(/(?:fill|stopColor):\s*['"]var\(--color-surface-peach-strong\)['"]/);
 
-    // Button (and TactileButton re-export) styling with warm palette
+    // Button (and TactileButton re-export) styling with Palette B neutral slate tokens
     expect(tactileSrc).toContain("from './Button'");
     expect(buttonSrc).toMatch(/\bbg-brand-strong(?![\w-])/);
     expect(buttonSrc).toMatch(/\bborder-brand-depth(?![\w-])/);
-    expect(buttonSrc).toMatch(/\bbg-ink(?![\w-])/);
-    expect(buttonSrc).toMatch(/\bborder-ink-depth(?![\w-])/);
-    expect(resolveThemeToken('--color-brand', css)).toBe('#C65B32');
-    expect(resolveThemeToken('--color-brand-depth', css)).toBe('#8D3817');
-    expect(resolveThemeToken('--color-ink', css)).toBe('#344F48');
-    expect(resolveThemeToken('--color-ink-depth', css)).toBe('#1A2A26');
+    expect(buttonSrc).toMatch(/\bborder-border-strong(?![\w-])/);
+    expect(resolveThemeToken('--color-brand', css)).toBe('#111827');
+    expect(resolveThemeToken('--color-brand-depth', css)).toBe('#030712');
+    expect(resolveThemeToken('--color-ink', css)).toBe('#0F172A');
+    expect(resolveThemeToken('--color-ink-depth', css)).toBe('#020617');
   });
 
   it('2. verifies exact @48 logo preservation without illustrations or Bengaluru Edition pill', () => {

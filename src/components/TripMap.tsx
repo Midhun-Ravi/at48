@@ -264,17 +264,28 @@ export default function TripMap({
 
               <MapFitter bounds={bounds} />
 
-              {/* Road-following Polyline when OSRM geometry is available */}
+              {/* Road-following Polyline with white casing so route line stands out on OSM roads */}
               {routeState.geometry && (
-                <Polyline
-                  positions={routeState.geometry}
-                  pathOptions={{
-                    color: MAP_COLORS.routePolyline,
-                    weight: 4.5,
-                    opacity: 0.85,
-                    lineJoin: 'round',
-                  }}
-                />
+                <>
+                  <Polyline
+                    positions={routeState.geometry}
+                    pathOptions={{
+                      color: MAP_COLORS.routeCasing,
+                      weight: 7.5,
+                      opacity: 0.9,
+                      lineJoin: 'round',
+                    }}
+                  />
+                  <Polyline
+                    positions={routeState.geometry}
+                    pathOptions={{
+                      color: MAP_COLORS.routePolyline,
+                      weight: 4,
+                      opacity: 0.92,
+                      lineJoin: 'round',
+                    }}
+                  />
+                </>
               )}
 
               {places.map(place => {
@@ -376,8 +387,8 @@ export default function TripMap({
                               onClick={() => onTogglePitstop(place.pitstopId!)}
                               className={`w-full rounded-md px-2.5 py-1.5 font-bold text-xs transition-colors cursor-pointer ${
                                 isSelectedPitstop
-                                  ? 'border border-sage-strong bg-sage-strong text-white hover:bg-sage-hover'
-                                  : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                                  ? 'border border-border-strong bg-surface-peach text-ink hover:bg-surface-peach-strong'
+                                  : 'border border-border-strong bg-white text-ink hover:bg-surface-peach'
                               }`}
                             >
                               {isSelectedPitstop ? '✓ Included (Click to Remove)' : '+ Add Stop to Trip'}
@@ -388,7 +399,7 @@ export default function TripMap({
                             href={place.sourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-brand-strong hover:underline"
+                            className="text-xs text-brand-strong underline"
                           >
                             View OpenStreetMap Source ↗
                           </a>
@@ -452,8 +463,8 @@ export default function TripMap({
                       onClick={() => onTogglePitstop(place.pitstopId!)}
                       className={`relative rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:min-h-[44px] after:min-w-[44px] after:w-full after:h-full ${
                         isSelected
-                          ? 'bg-sage-strong text-white hover:bg-sage-hover'
-                          : 'bg-white border border-border text-ink hover:bg-surface-cream'
+                          ? 'border border-border-strong bg-surface-peach text-ink hover:bg-surface-peach-strong'
+                          : 'bg-white border border-border-strong text-ink hover:bg-surface-cream'
                       }`}
                     >
                       {isSelected ? '✓ Remove' : '+ Add'}
@@ -476,7 +487,7 @@ export default function TripMap({
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="relative font-bold text-brand-strong hover:underline flex items-start gap-1 after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:-translate-y-1/2 after:min-h-[44px]"
+          className="relative font-bold text-brand-strong underline flex items-start gap-1 after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:-translate-y-1/2 after:min-h-[44px]"
         >
           <Map className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Open Google Maps Directions ({waypoints.length} stops) ↗
         </a>

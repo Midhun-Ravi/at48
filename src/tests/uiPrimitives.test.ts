@@ -20,7 +20,7 @@ describe('UI Primitives (5b)', () => {
     const cases: Array<{ variant: ButtonVariant; expectedClass: string }> = [
       { variant: 'primary', expectedClass: 'bg-brand-strong' },
       { variant: 'secondary', expectedClass: 'bg-white' },
-      { variant: 'forest', expectedClass: 'bg-ink' },
+      { variant: 'forest', expectedClass: 'bg-surface-peach' },
       { variant: 'ghost', expectedClass: 'bg-transparent' },
       { variant: 'whatsapp', expectedClass: 'bg-whatsapp' },
     ];
@@ -28,7 +28,11 @@ describe('UI Primitives (5b)', () => {
     for (const { variant, expectedClass } of cases) {
       const html = renderToStaticMarkup(createElement(Button, { variant }, `Label-${variant}`));
       expect(html).toContain(expectedClass);
+      if (variant !== 'primary') {
+        expect(html).not.toContain('bg-brand-strong');
+      }
       expect(html).toContain('focus-visible:ring-brand-strong');
+      expect(html).toContain('focus-visible:ring-offset-white');
       expect(html).toContain('motion-reduce:transition-none');
     }
   });

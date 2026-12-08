@@ -78,7 +78,7 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
             onBlur={handleInputBlur}
             placeholder="0"
             aria-label="Custom per-person budget in rupees"
-            className="w-28 rounded-xl border border-border bg-white px-3 py-1.5 text-right text-sm font-semibold text-ink focus:border-brand-strong shadow-2xs"
+            className="w-28 rounded-xl border border-border-strong bg-white px-3 py-1.5 text-right text-sm font-semibold text-ink focus:border-brand-strong shadow-2xs"
           />
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function BudgetPicker({ budgetINR, onChange }: BudgetPickerProps)
             className={`min-h-[44px] min-w-[44px] rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
               budgetINR === preset.val
                 ? 'bg-brand-strong text-white shadow-xs'
-                : 'bg-white border border-border text-muted hover:bg-surface-peach-strong/60'
+                : 'bg-white border border-border-strong text-muted hover:bg-surface-peach-strong/60'
             }`}
           >
             {preset.label}

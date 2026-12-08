@@ -300,12 +300,12 @@ export default function MonthCalendarPicker({
                   : cell.isReturn
                   ? 'bg-ink text-white shadow-sm ring-1 sm:ring-2 ring-ink'
                   : cell.isInRange
-                  ? 'bg-surface-peach text-brand-strong border-y border-border rounded-none first-of-type:rounded-l-lg last-of-type:rounded-r-lg sm:first-of-type:rounded-l-xl sm:last-of-type:rounded-r-xl font-semibold'
+                  ? 'bg-surface-peach text-brand-strong border-y border-border-strong rounded-none first-of-type:rounded-l-lg last-of-type:rounded-r-lg sm:first-of-type:rounded-l-xl sm:last-of-type:rounded-r-xl font-semibold'
                   : cell.isSaturdayOrSunday
-                  ? 'bg-surface-peach text-ink hover:bg-surface-peach-strong/60 border border-border'
+                  ? 'bg-surface-peach text-ink hover:bg-surface-peach-strong/60 border border-border-strong'
                   : cell.isWeekend
-                  ? 'bg-surface-cream text-ink hover:bg-surface-peach-strong/40 border border-dashed border-border'
-                  : 'bg-white text-muted hover:bg-surface-peach border border-transparent hover:border-border'
+                  ? 'bg-surface-cream text-ink hover:bg-surface-peach-strong/40 border border-dashed border-border-strong'
+                  : 'bg-white text-muted hover:bg-surface-peach border border-border-strong'
               }`}
               aria-label={formatCalendarDayAriaLabel(
                 cell.dateStr,
@@ -374,7 +374,7 @@ export default function MonthCalendarPicker({
                     type="time"
                     value={currentDepTime}
                     onChange={e => handleDepTimeChange(e.target.value)}
-                    className="rounded-lg border border-border bg-surface-peach px-2 py-1 type-num font-bold text-ink focus:border-brand-strong"
+                    className="rounded-lg border border-border-strong bg-surface-peach px-2 py-1 type-num font-bold text-ink focus:border-brand-strong"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1 pt-1">
@@ -389,7 +389,7 @@ export default function MonthCalendarPicker({
                         className={`inline-flex items-center justify-center min-h-[24px] rounded px-2 py-0.5 type-label type-num font-bold transition-colors ${
                           currentDepTime === preset
                             ? 'bg-brand-strong text-white'
-                            : 'bg-surface-peach text-ink border border-border group-hover:bg-surface-peach-strong/60'
+                            : 'bg-surface-peach text-ink border border-border-strong group-hover:bg-surface-peach-strong/60'
                         }`}
                       >
                         {preset}
@@ -421,7 +421,7 @@ export default function MonthCalendarPicker({
                     type="time"
                     value={currentRetTime}
                     onChange={e => handleRetTimeChange(e.target.value)}
-                    className="rounded-lg border border-border bg-surface-peach px-2 py-1 type-num font-bold text-ink focus:border-brand-strong"
+                    className="rounded-lg border border-border-strong bg-surface-peach px-2 py-1 type-num font-bold text-ink focus:border-brand-strong"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1 pt-1">
@@ -436,7 +436,7 @@ export default function MonthCalendarPicker({
                         className={`inline-flex items-center justify-center min-h-[24px] rounded px-2 py-0.5 type-label type-num font-bold transition-colors ${
                           currentRetTime === preset
                             ? 'bg-ink text-white'
-                            : 'bg-surface-peach text-ink border border-border group-hover:bg-surface-peach-strong/60'
+                            : 'bg-surface-peach text-ink border border-border-strong group-hover:bg-surface-peach-strong/60'
                         }`}
                       >
                         {preset}

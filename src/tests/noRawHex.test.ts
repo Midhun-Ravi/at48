@@ -70,7 +70,7 @@ describe('Raw Hex Guard', () => {
 
       lines.forEach((line, idx) => {
         // HTML <meta name="theme-color"> requires a literal colour (does not evaluate CSS var())
-        if (relPath === 'index.html' && /<meta\s+name="theme-color"\s+content="#FFF7F0"\s*\/?>/.test(line)) {
+        if (relPath === 'index.html' && /<meta\s+name="theme-color"\s+content="#F6F7F9"\s*\/?>/.test(line)) {
           return;
         }
         // Ignore URL fragment anchors or hex-like issue IDs only match CSS/Tailwind color hex literals

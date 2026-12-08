@@ -76,14 +76,26 @@ const PASSING_TEXT_PAIRS: ContrastPair[] = [
 ];
 
 /**
+ * Accessible UI component & focus-ring non-text contrast pairs (WCAG 2.1 SC 1.4.11 >= 3.0:1).
+ */
+const UI_BOUNDARY_PAIRS: ContrastPair[] = [
+  { label: 'border-strong on surface-card (inputs, selects, unselected chips)', fg: '--color-border-strong', bg: '--color-surface-card', minRatio: 3.0 },
+  { label: 'border-strong on surface-cream (weekend cells, page border)', fg: '--color-border-strong', bg: '--color-surface-cream', minRatio: 3.0 },
+  { label: 'border-strong on surface-peach (panel inputs, secondary chips)', fg: '--color-border-strong', bg: '--color-surface-peach', minRatio: 3.0 },
+  { label: 'border-strong on surface-sage (Schedule free-time dashed box)', fg: '--color-border-strong', bg: '--color-surface-sage', minRatio: 3.0 },
+  { label: 'focus-visible ring (brand-strong) on surface-card', fg: '--color-brand-strong', bg: '--color-surface-card', minRatio: 3.0 },
+  { label: 'focus-visible ring (brand-strong) on surface-cream', fg: '--color-brand-strong', bg: '--color-surface-cream', minRatio: 3.0 },
+];
+
+/**
  * Known sub-4.5:1 text pairs currently used in rendered components.
  * All entries here MUST be removed once fixed in Phase 3 (the test fails if any crosses >= 4.5:1).
  */
 const KNOWN_CONTRAST_ISSUES: Array<ContrastPair & { reason: string }> = [];
 
 /**
- * Genuinely non-text tokens (borders, bevel depths, decorative sage hill fills, scenic gradient stops,
- * strong-peach non-text accents/highlights, and decorative `#C65B32` shapes/dots/polyline/underline).
+ * Genuinely non-text tokens (borders, bevel depths, decorative slate/sage hill fills, scenic gradient stops,
+ * strong-panel non-text accents/highlights, and decorative route shapes/dots/underline).
  * No token used for rendered text may appear here.
  */
 export const EXCLUDED_DECORATIVE_TOKENS = [
@@ -101,7 +113,7 @@ export const EXCLUDED_DECORATIVE_TOKENS = [
 
 describe('Design System WCAG Contrast Gate', () => {
   it('ensures every semantic text/background token pair meets WCAG 2.1 AA (>= 4.5:1)', () => {
-    expect(EXCLUDED_DECORATIVE_TOKENS.length).toBeGreaterThan(0);
+    expect(EXCLUDED_DECORATIVE_TOKENS.length).toBe(10);
 
     for (const pair of PASSING_TEXT_PAIRS) {
       const fg = resolveColor(pair.fg);
@@ -112,6 +124,20 @@ describe('Design System WCAG Contrast Gate', () => {
       expect(
         ratio,
         `Contrast failed for "${pair.label}" (${fg} on ${bg}): ${ratio.toFixed(2)}:1 < ${threshold}:1`
+      ).toBeGreaterThanOrEqual(threshold);
+    }
+  });
+
+  it('ensures every interactive boundary and focus ring meets WCAG 2.1 SC 1.4.11 (>= 3.0:1)', () => {
+    for (const pair of UI_BOUNDARY_PAIRS) {
+      const fg = resolveColor(pair.fg);
+      const bg = resolveColor(pair.bg);
+      const ratio = contrastRatio(fg, bg);
+      const threshold = pair.minRatio ?? 3.0;
+
+      expect(
+        ratio,
+        `SC 1.4.11 UI boundary contrast failed for "${pair.label}" (${fg} on ${bg}): ${ratio.toFixed(2)}:1 < ${threshold}:1`
       ).toBeGreaterThanOrEqual(threshold);
     }
   });

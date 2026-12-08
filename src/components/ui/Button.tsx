@@ -35,13 +35,13 @@ const VARIANT_STYLES: Record<ButtonVariant, {
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   secondary: {
-    base: 'bg-white text-ink border border-border hover:bg-surface-cream',
+    base: 'bg-white text-ink border border-border-strong hover:bg-surface-cream',
     depth: 'border-b-[3px] border-b-border-strong shadow-xs',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   forest: {
-    base: 'bg-ink text-white hover:bg-ink-hover',
-    depth: 'border-b-[3px] border-ink-depth shadow-sm',
+    base: 'bg-surface-peach text-ink border border-border-strong hover:bg-surface-peach-strong',
+    depth: 'border-b-[3px] border-b-border-strong shadow-xs',
     active: 'active:translate-y-[2px] active:border-b-[1px]',
   },
   ghost: {
@@ -92,7 +92,7 @@ export default function Button({
   const commonClasses = [
     'inline-flex items-center justify-center select-none font-sans',
     'transition-all duration-75 ease-out cursor-pointer',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong focus-visible:ring-offset-2',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong focus-visible:ring-offset-2 focus-visible:ring-offset-white',
     'motion-reduce:transform-none motion-reduce:transition-none',
     vStyle.base,
     vStyle.depth,

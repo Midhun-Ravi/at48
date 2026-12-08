@@ -397,7 +397,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                               type="button"
                               onClick={() => updateAdj(d.id, -15)}
                               disabled={adj <= -60}
-                              className="h-11 w-11 rounded-lg bg-surface-peach border border-border text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                              className="h-11 w-11 rounded-lg bg-surface-peach border border-border-strong text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                               title="Reduce allowance by 15m"
                             >
                               −15
@@ -409,7 +409,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                               type="button"
                               onClick={() => updateAdj(d.id, 15)}
                               disabled={adj >= 120}
-                              className="h-11 w-11 rounded-lg bg-surface-peach border border-border text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                              className="h-11 w-11 rounded-lg bg-surface-peach border border-border-strong text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                               title="Add 15m delay allowance"
                             >
                               +15
@@ -426,7 +426,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                                 className={`min-h-[44px] min-w-[44px] rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
                                   adj === preset
                                     ? 'bg-brand-strong text-white shadow-xs'
-                                    : 'bg-surface-peach border border-border text-ink hover:bg-white'
+                                    : 'bg-surface-peach border border-border-strong text-ink hover:bg-white'
                                 }`}
                               >
                                 {preset === 0 ? 'Baseline' : `+${preset}m`}
@@ -532,7 +532,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 <button
                   type="button"
                   onClick={() => setExpandedCardId(isExpanded ? null : d.id)}
-                  className="order-2 sm:order-1 min-h-[44px] text-xs font-bold text-ink hover:text-brand-strong flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl border border-border bg-surface-peach/70 hover:bg-surface-peach-strong transition-colors cursor-pointer"
+                  className="order-2 sm:order-1 min-h-[44px] text-xs font-bold text-ink hover:text-brand-strong flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl border border-border-strong bg-surface-peach/70 hover:bg-surface-peach-strong transition-colors cursor-pointer"
                   aria-expanded={isExpanded}
                 >
                   <span>{isExpanded ? 'Hide details' : 'Why this result? / Trip details'}</span>

@@ -17,54 +17,55 @@ export interface MapPinStyle {
 }
 
 export const MAP_COLORS = {
-  routePolyline: '#C65B32', // --color-brand
+  routePolyline: '#111827', // --color-brand
+  routeCasing: '#FFFFFF',   // --color-surface-card (thin white casing under #111827 line on OSM roads)
   origin: {
-    color: '#344F48',       // --color-ink (solid ink dot)
-    fillColor: '#344F48',   // --color-ink
+    color: '#0F172A',       // --color-ink (hollow ring)
+    fillColor: '#FFFFFF',   // --color-surface-card
     radius: 8,
-    weight: 2,
-    fillOpacity: 1,
+    weight: 3,
+    fillOpacity: 0,
   },
   destination: {
     color: '#FFFFFF',       // --color-surface-card (white halo ring)
-    fillColor: '#B04D27',   // --color-brand-strong (larger brand-strong dot)
+    fillColor: '#111827',   // --color-brand-strong (larger solid marker)
     radius: 12,
     weight: 3.5,
     fillOpacity: 1,
   },
   pitstopSelected: {
     color: '#FFFFFF',       // --color-surface-card (white halo ring)
-    fillColor: '#5F7B6B',   // --color-sage-strong (sage-strong dot)
+    fillColor: '#334155',   // --color-sage-strong (slate accent dot)
     radius: 7,
     weight: 3,
     fillOpacity: 1,
   },
   pitstopUnselected: {
-    color: '#5E6F6A',       // --color-muted (small hollow muted dot)
-    fillColor: '#FFF7F0',   // --color-surface-cream
+    color: '#556070',       // --color-muted (small hollow muted dot)
+    fillColor: '#F6F7F9',   // --color-surface-cream
     radius: 5,
     weight: 2.5,
     fillOpacity: 0,
   },
   attraction: {
-    color: '#8D3817',       // --color-brand-depth
-    fillColor: '#C65B32',   // --color-brand
-    radius: 8,
+    color: '#030712',       // --color-brand-depth
+    fillColor: '#111827',   // --color-brand (smaller solid dot than origin/destination)
+    radius: 6,
     weight: 2,
     fillOpacity: 0.9,
   },
   stay: {
-    color: '#344F48',       // --color-ink
-    fillColor: '#FAF2EB',   // --color-surface-peach
+    color: '#0F172A',       // --color-ink
+    fillColor: '#EEF0F4',   // --color-surface-peach
     radius: 7,
     weight: 2,
     fillOpacity: 0.9,
   },
   defaultPin: {
-    color: '#5E6F6A',       // --color-muted
-    fillColor: '#FFF7F0',   // --color-surface-cream
+    color: '#556070',       // --color-muted
+    fillColor: '#F6F7F9',   // --color-surface-cream
     radius: 7,
     weight: 2,
     fillOpacity: 0,
   },
-} as const satisfies { routePolyline: string } & Record<string, string | MapPinStyle>;
+} as const satisfies { routePolyline: string; routeCasing: string } & Record<string, string | MapPinStyle>;

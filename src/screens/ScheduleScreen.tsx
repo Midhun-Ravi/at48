@@ -548,7 +548,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             <div className="flex items-center gap-2">
               <Link
                 to="/compare"
-                className="inline-flex min-h-[44px] items-center text-xs font-bold text-muted hover:text-brand-strong px-3 py-1.5 rounded-xl border border-border bg-white transition-colors"
+                className="inline-flex min-h-[44px] items-center text-xs font-bold text-muted hover:text-brand-strong px-3 py-1.5 rounded-xl border border-border-strong bg-white transition-colors"
               >
                 ← Other Destinations
               </Link>
@@ -617,7 +617,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             type="button"
             onClick={handleUndo}
             disabled={historyStack.length === 0}
-            className="relative flex items-center gap-1.5 rounded-xl bg-surface-peach border border-border hover:bg-surface-peach-strong px-3 py-1.5 text-xs font-black text-brand-strong transition-colors shrink-0 shadow-2xs cursor-pointer after:content-[''] after:absolute after:-inset-y-2 after:inset-x-0 after:min-h-[44px]"
+            className="relative flex items-center gap-1.5 rounded-xl bg-surface-peach border border-border-strong hover:bg-surface-peach-strong px-3 py-1.5 text-xs font-black text-brand-strong transition-colors shrink-0 shadow-2xs cursor-pointer after:content-[''] after:absolute after:-inset-y-2 after:inset-x-0 after:min-h-[44px]"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
             <span>Undo</span>
@@ -760,7 +760,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
           size="sm"
           touchTarget="compact-44"
           onClick={() => setShowMobileMap(!showMobileMap)}
-          className="bg-surface-peach hover:bg-surface-peach-strong text-brand-strong !border-b !border-border shadow-2xs active:!translate-y-0"
+          className="bg-surface-peach hover:bg-surface-peach-strong text-brand-strong !border !border-border-strong shadow-2xs active:!translate-y-0"
           leftIcon={
             showMobileMap ? (
               <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -919,7 +919,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                               size="sm"
                               touchTarget="compact-44"
                               onClick={() => handleOpenVisitEditorForActivity(entry)}
-                              className="bg-surface-peach hover:bg-surface-peach-strong !px-2.5 !py-1 !border-b !border-border shadow-2xs active:!translate-y-0"
+                              className="bg-surface-peach hover:bg-surface-peach-strong !px-2.5 !py-1 !border !border-border-strong shadow-2xs active:!translate-y-0"
                               title="Edit visit timing & duration"
                               leftIcon={<Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
                             >
@@ -931,7 +931,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                               size="sm"
                               touchTarget="compact-44"
                               onClick={() => handleOpenMoveModal(entry.activityId)}
-                              className="!px-2.5 !py-1 text-brand-strong hover:bg-surface-peach !border-b !border-border shadow-2xs active:!translate-y-0"
+                              className="!px-2.5 !py-1 text-brand-strong hover:bg-surface-peach !border !border-border-strong shadow-2xs active:!translate-y-0"
                               title="Move stop to another day"
                               leftIcon={<ArrowLeftRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
                             >
@@ -1018,7 +1018,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     return (
                       <div
                         key={entry.id}
-                        className="rounded-xl border-2 border-dashed border-sage-strong/40 bg-surface-sage/40 p-3.5 text-xs transition-all shadow-2xs hover:border-sage-strong flex items-center justify-between gap-3"
+                        className="rounded-xl border-2 border-dashed border-border-strong bg-surface-sage p-3.5 text-xs transition-all shadow-2xs hover:border-ink flex items-center justify-between gap-3"
                       >
                         <div className="flex items-start gap-2.5">
                           <TimelineCategoryIcon
@@ -1029,7 +1029,10 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <h4 className="text-xs font-black text-ink">{entry.label}</h4>
-                              <span className="rounded-md bg-surface-sage px-1.5 py-0.5 text-xs font-bold text-ink uppercase tracking-wider">
+                              <span className="rounded-md bg-white border border-border-strong px-1.5 py-0.5 text-xs font-bold text-ink uppercase tracking-wider">
+                                Free
+                              </span>
+                              <span className="rounded-md bg-white/80 border border-border px-1.5 py-0.5 text-xs font-semibold text-ink uppercase tracking-wider">
                                 {isEvening ? 'Evening Leisure' : 'Daytime Free Time'}
                               </span>
                             </div>
@@ -1043,7 +1046,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         <button
                           type="button"
                           onClick={() => handleOpenVisitEditorForFreeTime(entry)}
-                          className="relative rounded-lg bg-sage-strong hover:bg-sage-pressed text-white px-3 py-1.5 text-xs font-bold transition-all shadow-2xs shrink-0 flex items-center gap-1 cursor-pointer after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:min-h-[44px] after:min-w-[44px] after:w-full after:h-full"
+                          className="relative rounded-lg border border-border-strong bg-white hover:bg-surface-peach text-ink px-3 py-1.5 text-xs font-bold transition-all shadow-2xs shrink-0 flex items-center gap-1 cursor-pointer after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:min-h-[44px] after:min-w-[44px] after:w-full after:h-full"
                           title="Use available free time to schedule a visit"
                         >
                           <Zap className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -1161,7 +1164,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     onChange={e => setCustomPlaceName(e.target.value)}
                     placeholder="e.g. Silk Store or Cafe"
                     required
-                    className="w-full rounded-xl border border-border bg-surface-peach p-2.5 text-xs text-ink focus:border-brand-strong focus:bg-white"
+                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2.5 text-xs text-ink focus:border-brand-strong focus:bg-white"
                   />
                 </div>
 
@@ -1171,7 +1174,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     <select
                       value={customPlaceCategory}
                       onChange={e => setCustomPlaceCategory(e.target.value as any)}
-                      className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
+                      className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink"
                     >
                       <option value="sightseeing">Attraction / Culture</option>
                       <option value="food">Food & Beverage</option>
@@ -1185,7 +1188,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     <select
                       value={customPlaceDuration}
                       onChange={e => setCustomPlaceDuration(Number(e.target.value))}
-                      className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
+                      className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink"
                     >
                       <option value={30}>30 minutes</option>
                       <option value={45}>45 minutes</option>
@@ -1200,7 +1203,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     <select
                       value={customPlaceTransfer}
                       onChange={e => setCustomPlaceTransfer(Number(e.target.value))}
-                      className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
+                      className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink"
                     >
                       <option value={10}>+10 min transfer</option>
                       <option value={15}>+15 min transfer</option>
@@ -1376,7 +1379,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       type="button"
                       onClick={() => setDrivingAdjustment((currentInputs.drivingAdjustmentMinutes ?? 0) - 15)}
                       disabled={(currentInputs.drivingAdjustmentMinutes ?? 0) <= -60}
-                      className="h-11 w-11 rounded-lg bg-surface-peach border border-border text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 cursor-pointer"
+                      className="h-11 w-11 rounded-lg bg-surface-peach border border-border-strong text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 cursor-pointer"
                     >
                       −15
                     </button>
@@ -1391,7 +1394,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       type="button"
                       onClick={() => setDrivingAdjustment((currentInputs.drivingAdjustmentMinutes ?? 0) + 15)}
                       disabled={(currentInputs.drivingAdjustmentMinutes ?? 0) >= 120}
-                      className="h-11 w-11 rounded-lg bg-surface-peach border border-border text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 cursor-pointer"
+                      className="h-11 w-11 rounded-lg bg-surface-peach border border-border-strong text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 cursor-pointer"
                     >
                       +15
                     </button>
@@ -1407,7 +1410,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                         className={`min-h-[44px] min-w-[44px] rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
                           (currentInputs.drivingAdjustmentMinutes ?? 0) === p
                             ? 'bg-brand-strong text-white shadow-xs'
-                            : 'bg-surface-peach border border-border text-ink hover:bg-white'
+                            : 'bg-surface-peach border border-border-strong text-ink hover:bg-white'
                         }`}
                       >
                         {p === 0 ? 'Baseline' : `+${p}m`}
@@ -1558,7 +1561,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                       className={`min-h-[44px] rounded-xl border p-2.5 text-center text-xs font-bold transition-all cursor-pointer ${
                         moveTargetPosition === slot.position
                           ? 'border-brand bg-surface-peach text-brand-strong ring-1 ring-brand'
-                          : 'border-border bg-white text-muted hover:bg-surface-peach'
+                          : 'border-border-strong bg-white text-muted hover:bg-surface-peach'
                       }`}
                     >
                       {slot.label}
@@ -1700,7 +1703,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     id="schedule-editor-curated-stop"
                     value={editorActivityId}
                     onChange={e => setEditorActivityId(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
+                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink"
                   >
                     {dest.activities.map(a => (
                       <option key={a.id} value={a.id}>
@@ -1718,7 +1721,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     value={editorName}
                     onChange={e => setEditorName(e.target.value)}
                     placeholder="e.g. Silk Store or Cafe"
-                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink focus:border-brand-strong focus:bg-white"
+                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink focus:border-brand-strong focus:bg-white"
                   />
                 </div>
               ) : null}
@@ -1732,7 +1735,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     type="time"
                     value={editorVisitStartTime}
                     onChange={e => setEditorVisitStartTime(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink font-bold focus:border-brand-strong"
+                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink font-bold focus:border-brand-strong"
                   />
                 </div>
 
@@ -1742,7 +1745,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     id="schedule-editor-duration"
                     value={editorDurationMinutes}
                     onChange={e => setEditorDurationMinutes(Number(e.target.value))}
-                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink font-bold"
+                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink font-bold"
                   >
                     <option value={30}>30 minutes</option>
                     <option value={45}>45 minutes</option>
@@ -1761,7 +1764,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                     id="schedule-editor-transfer"
                     value={editorTransferMinutes}
                     onChange={e => setEditorTransferMinutes(Number(e.target.value))}
-                    className="w-full rounded-xl border border-border bg-surface-peach p-2 text-xs text-ink"
+                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink"
                   >
                     <option value={10}>10 minutes</option>
                     <option value={15}>15 minutes (Standard)</option>

@@ -7,9 +7,10 @@ import { resolveThemeToken } from './helpers/themeTokens';
 describe('Map Colour Tokens Sync Gate', () => {
   it('keeps Leaflet MAP_COLORS literals aligned with @theme tokens in src/index.css', () => {
     expect(MAP_COLORS.routePolyline).toBe(resolveThemeToken('--color-brand'));
+    expect(MAP_COLORS.routeCasing).toBe(resolveThemeToken('--color-surface-card'));
 
     expect(MAP_COLORS.origin.color).toBe(resolveThemeToken('--color-ink'));
-    expect(MAP_COLORS.origin.fillColor).toBe(resolveThemeToken('--color-ink'));
+    expect(MAP_COLORS.origin.fillColor).toBe(resolveThemeToken('--color-surface-card'));
 
     expect(MAP_COLORS.destination.color).toBe(resolveThemeToken('--color-surface-card'));
     expect(MAP_COLORS.destination.fillColor).toBe(resolveThemeToken('--color-brand-strong'));
@@ -30,21 +31,27 @@ describe('Map Colour Tokens Sync Gate', () => {
     expect(MAP_COLORS.defaultPin.fillColor).toBe(resolveThemeToken('--color-surface-cream'));
   });
 
-  it('maintains distinct sizes, hollow/solid shapes, and origin-only permanent Start label so pins stay distinguishable without colour', () => {
+  it('maintains distinct sizes, hollow/solid shapes, white route casing, and origin-only permanent Start label so pins stay distinguishable without colour', () => {
     expect(MAP_COLORS.destination.radius).toBe(12);
     expect(MAP_COLORS.origin.radius).toBe(8);
     expect(MAP_COLORS.pitstopSelected.radius).toBe(7);
+    expect(MAP_COLORS.attraction.radius).toBe(6);
     expect(MAP_COLORS.pitstopUnselected.radius).toBe(5);
     expect(MAP_COLORS.destination.radius).toBeGreaterThan(MAP_COLORS.origin.radius);
     expect(MAP_COLORS.origin.radius).toBeGreaterThan(MAP_COLORS.pitstopSelected.radius);
-    expect(MAP_COLORS.pitstopSelected.radius).toBeGreaterThan(MAP_COLORS.pitstopUnselected.radius);
+    expect(MAP_COLORS.pitstopSelected.radius).toBeGreaterThan(MAP_COLORS.attraction.radius);
+    expect(MAP_COLORS.attraction.radius).toBeGreaterThan(MAP_COLORS.pitstopUnselected.radius);
 
+    expect(MAP_COLORS.origin.fillOpacity).toBe(0);
+    expect(MAP_COLORS.origin.weight).toBeGreaterThanOrEqual(3);
     expect(MAP_COLORS.pitstopUnselected.fillOpacity).toBe(0);
-    expect(MAP_COLORS.origin.fillOpacity).toBe(1);
     expect(MAP_COLORS.pitstopSelected.fillOpacity).toBe(1);
     expect(MAP_COLORS.destination.fillOpacity).toBe(1);
+    expect(MAP_COLORS.destination.color).toBe('#FFFFFF');
+    expect(MAP_COLORS.attraction.fillOpacity).toBeGreaterThan(0);
 
     const tripMapSrc = fs.readFileSync(path.resolve(__dirname, '../components/TripMap.tsx'), 'utf8');
+    expect(tripMapSrc).toMatch(/MAP_COLORS\.routeCasing[\s\S]*MAP_COLORS\.routePolyline/);
     expect(tripMapSrc).toMatch(/isOrigin[\s\S]*?<Tooltip\s+permanent[\s\S]*?>\s*Start\s*<\/Tooltip>/);
     expect(tripMapSrc).toMatch(/isSelectedPitstop[\s\S]*?<Tooltip\b(?![^>]*\bpermanent\b)[^>]*>\s*\{place\.shortName\}\s*<\/Tooltip>/);
   });

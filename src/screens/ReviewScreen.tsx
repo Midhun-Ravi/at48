@@ -306,7 +306,7 @@ export default function ReviewScreen({ inputs }: Props) {
 
           <Link
             to={editUrl}
-            className="inline-flex items-center min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline transition-colors"
+            className="inline-flex items-center min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 text-xs font-bold text-brand-strong hover:text-brand-strong-hover underline transition-colors"
           >
             ← Edit Schedule
           </Link>
@@ -579,7 +579,7 @@ export default function ReviewScreen({ inputs }: Props) {
                     setGuestError('');
                     setGuestName(cleanInputDisplayName(e.target.value));
                   }}
-                  className="flex-1 rounded-xl border border-border p-2.5 text-xs text-ink placeholder:text-muted focus:border-brand-strong"
+                  className="flex-1 rounded-xl border border-border-strong bg-white p-2.5 text-xs text-ink placeholder:text-muted focus:border-brand-strong"
                 />
                 <Button
                   variant="whatsapp"
@@ -746,7 +746,7 @@ export default function ReviewScreen({ inputs }: Props) {
               href={googleMapsDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 text-xs font-bold text-brand-strong hover:underline"
+              className="inline-flex items-center min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 text-xs font-bold text-brand-strong underline"
             >
               Open in Google Maps ↗
             </a>

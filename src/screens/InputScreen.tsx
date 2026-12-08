@@ -307,7 +307,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
             onChange={e =>
               modify({ returnDeadlineDateTime: `${retDate}T${e.target.value}` })
             }
-            className="min-h-[44px] rounded-xl border border-border bg-white px-3 py-2 type-body type-num text-ink focus:border-brand-strong"
+            className="min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body type-num text-ink focus:border-brand-strong"
           >
             {returnTimeOptions.map(opt => (
               <option key={opt.value} value={opt.value}>
@@ -357,7 +357,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
                       className={`min-h-[44px] min-w-[44px] rounded-xl border px-3 py-2 type-label type-num transition-colors cursor-pointer ${
                         depTime === preset
                           ? 'bg-brand-strong text-white border-brand-strong'
-                          : 'bg-white text-ink border-border hover:bg-surface-cream'
+                          : 'bg-white text-ink border-border-strong hover:bg-surface-cream'
                       }`}
                     >
                       {format12HourTime(preset)}
@@ -382,7 +382,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
                       className={`min-h-[44px] min-w-[44px] rounded-xl border px-3 py-2 type-label type-num transition-colors cursor-pointer ${
                         inputs.perPersonBudgetINR === amt
                           ? 'bg-brand-strong text-white border-brand-strong'
-                          : 'bg-white text-ink border-border hover:bg-surface-cream'
+                          : 'bg-white text-ink border-border-strong hover:bg-surface-cream'
                       }`}
                     >
                       ₹{amt.toLocaleString('en-IN')}
@@ -401,7 +401,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
                       }
                     }}
                     aria-label="Custom budget per person in INR"
-                    className="min-h-[44px] w-24 rounded-xl border border-border bg-white px-2.5 py-2 type-body type-num text-ink focus:border-brand-strong"
+                    className="min-h-[44px] w-24 rounded-xl border border-border-strong bg-white px-2.5 py-2 type-body type-num text-ink focus:border-brand-strong"
                   />
                 </div>
               </div>
@@ -428,7 +428,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
         <div className="flex flex-col items-center gap-0.5 pt-0.5">
           <Link
             to={exampleTripUrl}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 type-body font-semibold text-brand-strong hover:text-brand-strong-hover hover:underline"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 type-body font-semibold text-brand-strong hover:text-brand-strong-hover underline"
           >
             See an example trip
           </Link>

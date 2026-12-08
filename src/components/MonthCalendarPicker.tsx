@@ -8,6 +8,7 @@ interface MonthCalendarPickerProps {
   departureDateTime: string; // YYYY-MM-DDTHH:mm
   returnDeadlineDateTime: string; // YYYY-MM-DDTHH:mm
   onChange: (departure: string, returnDeadline: string) => void;
+  hideTimeControls?: boolean;
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -43,6 +44,7 @@ export default function MonthCalendarPicker({
   departureDateTime,
   returnDeadlineDateTime,
   onChange,
+  hideTimeControls = false,
 }: MonthCalendarPickerProps) {
   const currentDepDate = departureDateTime.slice(0, 10);
   const currentDepTime = departureDateTime.slice(11, 16) || '08:00';
@@ -200,9 +202,9 @@ export default function MonthCalendarPicker({
   const isOrderValid = returnDeadlineDateTime > departureDateTime;
 
   return (
-    <div className="space-y-3.5 sm:space-y-4 rounded-2xl sm:rounded-3xl border border-border bg-white p-2.5 sm:p-5 text-ink shadow-sm">
+    <div className="space-y-3 rounded-2xl border border-border bg-white px-1.5 py-3 sm:p-4 text-ink shadow-xs">
       {/* Calendar Header with Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2.5 border-b border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-border px-1">
         <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
           <TactileButton
             variant="secondary"
@@ -210,12 +212,12 @@ export default function MonthCalendarPicker({
             onClick={handlePrevMonth}
             aria-label="Previous month"
             title="Previous month"
-            className="min-w-[44px] !px-2.5 !py-1 text-xs"
+            className="min-w-[44px] !px-2.5 !py-1"
           >
             <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           </TactileButton>
 
-          <span className="text-sm sm:text-base font-black tracking-tight text-ink flex-1 sm:flex-none text-center sm:min-w-[140px]">
+          <span className="type-title tracking-tight text-ink flex-1 sm:flex-none text-center sm:min-w-[140px]">
             {MONTH_NAMES[viewMonth]} {viewYear}
           </span>
 
@@ -225,41 +227,43 @@ export default function MonthCalendarPicker({
             onClick={handleNextMonth}
             aria-label="Next month"
             title="Next month"
-            className="min-w-[44px] !px-2.5 !py-1 text-xs"
+            className="min-w-[44px] !px-2.5 !py-1"
           >
             <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           </TactileButton>
         </div>
 
         {/* Quick Presets */}
-        <div className="flex items-center justify-center gap-1.5 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => handleQuickWeekendPreset(0)}
-            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border bg-surface-peach px-3 py-2 text-xs font-bold text-brand-strong hover:bg-surface-peach-strong transition-colors cursor-pointer"
-          >
-            This Weekend
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickWeekendPreset(1)}
-            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border bg-surface-peach px-3 py-2 text-xs font-bold text-ink hover:bg-surface-peach-strong transition-colors cursor-pointer"
-          >
-            Next Weekend
-          </button>
-        </div>
+        {!hideTimeControls && (
+          <div className="flex items-center justify-center gap-1.5 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => handleQuickWeekendPreset(0)}
+              className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border bg-surface-peach px-3 py-2 type-label font-semibold text-brand-strong hover:bg-surface-peach-strong transition-colors cursor-pointer"
+            >
+              This Weekend
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickWeekendPreset(1)}
+              className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border bg-surface-peach px-3 py-2 type-label font-semibold text-ink hover:bg-surface-peach-strong transition-colors cursor-pointer"
+            >
+              Next Weekend
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Weekday Labels (Mon - Sun, with Fri/Sat/Sun highlighted) */}
-      <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center">
+      <div className="grid grid-cols-7 gap-[1px] sm:gap-1.5 text-center">
         {WEEKDAYS.map((wd, i) => {
           const isWeekendHeader = i >= 4; // Fri, Sat, Sun
           return (
             <div
               key={wd}
-              className={`py-1 text-xs font-black uppercase tracking-wider rounded ${
+              className={`py-1 type-label font-semibold uppercase tracking-wider rounded ${
                 isWeekendHeader
-                  ? 'text-brand-strong bg-surface-peach font-black'
+                  ? 'text-brand-strong bg-surface-peach'
                   : 'text-muted'
               }`}
             >
@@ -269,14 +273,14 @@ export default function MonthCalendarPicker({
         })}
       </div>
 
-      {/* Calendar Days Grid */}
-      <div className="grid grid-cols-7 gap-0.5 sm:gap-1.5" role="group" aria-label="Month dates">
+      {/* Calendar Days Grid (>= 44x44 actual boxes at 360/375/390; 320px fits cleanly without overflow) */}
+      <div className="grid grid-cols-7 gap-[1px] sm:gap-1.5" role="group" aria-label="Month dates">
         {calendarDays.map((cell, idx) => {
           if (!cell.isCurrentMonth) {
             return (
               <div
                 key={`empty-${idx}`}
-                className="aspect-square rounded-xl bg-transparent pointer-events-none"
+                className="min-h-[44px] rounded-xl bg-transparent pointer-events-none"
               />
             );
           }
@@ -288,7 +292,7 @@ export default function MonthCalendarPicker({
               key={cell.dateStr}
               type="button"
               onClick={() => handleDateClick(cell.dateStr)}
-              className={`relative aspect-square min-h-[36px] min-[360px]:min-h-[44px] min-w-0 max-w-full flex flex-col items-center justify-center rounded-lg sm:rounded-xl p-0.5 sm:p-1 text-xs font-bold transition-all cursor-pointer after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:h-full min-[360px]:after:min-w-[44px] min-[360px]:after:w-full ${
+              className={`relative min-h-[44px] min-[360px]:min-w-[44px] min-w-0 w-full flex flex-col items-center justify-center rounded-lg sm:rounded-xl p-0.5 sm:p-1 type-label font-medium transition-all cursor-pointer ${
                 cell.isDeparture && cell.isReturn
                   ? 'bg-brand-strong text-white shadow-sm ring-1 sm:ring-2 ring-brand-depth'
                   : cell.isDeparture
@@ -296,7 +300,7 @@ export default function MonthCalendarPicker({
                   : cell.isReturn
                   ? 'bg-ink text-white shadow-sm ring-1 sm:ring-2 ring-ink'
                   : cell.isInRange
-                  ? 'bg-surface-peach text-brand-strong border-y border-border rounded-none first-of-type:rounded-l-lg last-of-type:rounded-r-lg sm:first-of-type:rounded-l-xl sm:last-of-type:rounded-r-xl font-black'
+                  ? 'bg-surface-peach text-brand-strong border-y border-border rounded-none first-of-type:rounded-l-lg last-of-type:rounded-r-lg sm:first-of-type:rounded-l-xl sm:last-of-type:rounded-r-xl font-semibold'
                   : cell.isSaturdayOrSunday
                   ? 'bg-surface-peach text-ink hover:bg-surface-peach-strong/60 border border-border'
                   : cell.isWeekend
@@ -310,147 +314,149 @@ export default function MonthCalendarPicker({
                 cell.isReturn
               )}
             >
-              <span className={`text-xs leading-none sm:text-sm ${isSelectedEndpoint ? 'font-black' : ''}`}>
+              <span className={`type-label leading-none ${isSelectedEndpoint ? 'type-num font-bold' : 'type-num font-bold'}`}>
                 {cell.dayNumber}
               </span>
 
               {/* Status Pill on Selected Days (rendered via CSS content so accessible DOM text stays solely the dayNumber) */}
               {cell.isDeparture && cell.isReturn ? (
-                <span aria-hidden="true" className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter after:content-['1-Day']" />
+                <span aria-hidden="true" className="type-label leading-none font-semibold text-white uppercase tracking-tighter after:content-['1-Day']" />
               ) : cell.isDeparture ? (
-                <span aria-hidden="true" className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter after:content-['Dep']" />
+                <span aria-hidden="true" className="type-label leading-none font-semibold text-white uppercase tracking-tighter after:content-['Dep']" />
               ) : cell.isReturn ? (
-                <span aria-hidden="true" className="text-xs leading-none font-extrabold text-white uppercase tracking-tighter after:content-['Ret']" />
+                <span aria-hidden="true" className="type-label leading-none font-semibold text-white uppercase tracking-tighter after:content-['Ret']" />
               ) : cell.isSaturdayOrSunday ? (
-                <span aria-hidden="true" className="text-xs leading-none font-medium text-brand-strong hidden sm:inline sm:after:content-['Wknd']" />
+                <span aria-hidden="true" className="type-label leading-none font-medium text-brand-strong hidden sm:inline sm:after:content-['Wknd']" />
               ) : null}
             </button>
           );
         })}
       </div>
 
-      {/* Selected Trip Window Summary & Time Selectors */}
-      <div className="rounded-2xl border border-border bg-surface-peach p-3.5 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted">
-              Trip Window:
-            </span>
-            <span className="rounded-lg bg-surface-peach border border-border px-2.5 py-0.5 text-xs font-black text-brand-strong">
-              {calendarDaysCount} {calendarDaysCount === 1 ? 'Calendar Day' : 'Calendar Days'}
-            </span>
-          </div>
-
-          <div className="text-xs text-muted font-medium">
-            Strict IST interpretation (Asia/Kolkata)
-          </div>
-        </div>
-
-        {/* Departure & Return Controls */}
-        <div className="grid sm:grid-cols-2 gap-3 text-xs">
-          {/* Departure */}
-          <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
-            <div className="flex items-start justify-between gap-2">
-              <span className="inline-flex items-start gap-1.5 font-black uppercase tracking-wider text-brand-strong">
-                <Navigation className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Departure Date & Time
+      {/* Selected Trip Window Summary & Time Selectors (kept intact when hideTimeControls is false) */}
+      {!hideTimeControls && (
+        <div className="rounded-2xl border border-border bg-surface-peach p-3.5 sm:p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="type-label font-semibold uppercase tracking-wider text-muted">
+                Trip Window:
               </span>
-              <span className="text-xs font-bold text-ink whitespace-nowrap shrink-0">
-                {formatReadableDateWithYear(departureDateTime)}
+              <span className="rounded-lg bg-surface-peach border border-border px-2.5 py-0.5 type-label type-num font-bold text-brand-strong">
+                {calendarDaysCount} {calendarDaysCount === 1 ? 'Calendar Day' : 'Calendar Days'}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <div className="flex items-center gap-2">
-                <label htmlFor="dep-time-input" className="text-muted shrink-0 font-medium">
-                  Time (IST):
-                </label>
-                <input
-                  id="dep-time-input"
-                  type="time"
-                  value={currentDepTime}
-                  onChange={e => handleDepTimeChange(e.target.value)}
-                  className="rounded-lg border border-border bg-surface-peach px-2 py-1 font-bold text-ink focus:border-brand-strong"
-                />
+            <div className="type-label text-muted font-medium">
+              Strict IST interpretation (Asia/Kolkata)
+            </div>
+          </div>
+
+          {/* Departure & Return Controls */}
+          <div className="grid sm:grid-cols-2 gap-3 type-label">
+            {/* Departure */}
+            <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
+              <div className="flex items-start justify-between gap-2">
+                <span className="inline-flex items-start gap-1.5 font-semibold uppercase tracking-wider text-brand-strong">
+                  <Navigation className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Departure Date &amp; Time
+                </span>
+                <span className="type-label type-num font-bold text-ink whitespace-nowrap shrink-0">
+                  {formatReadableDateWithYear(departureDateTime)}
+                </span>
               </div>
-              <div className="flex flex-wrap gap-1 pt-1">
-                {TIME_PRESETS_DEP.slice(0, 3).map(preset => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => handleDepTimeChange(preset)}
-                    className="group inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 cursor-pointer"
-                  >
-                    <span
-                      className={`inline-flex items-center justify-center min-h-[24px] rounded px-2 py-0.5 text-xs font-bold transition-colors ${
-                        currentDepTime === preset
-                          ? 'bg-brand-strong text-white'
-                          : 'bg-surface-peach text-ink border border-border group-hover:bg-surface-peach-strong/60'
-                      }`}
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex items-center gap-2">
+                  <label htmlFor="dep-time-input" className="text-muted shrink-0 font-medium">
+                    Time (IST):
+                  </label>
+                  <input
+                    id="dep-time-input"
+                    type="time"
+                    value={currentDepTime}
+                    onChange={e => handleDepTimeChange(e.target.value)}
+                    className="rounded-lg border border-border bg-surface-peach px-2 py-1 type-num font-bold text-ink focus:border-brand-strong"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {TIME_PRESETS_DEP.slice(0, 3).map(preset => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => handleDepTimeChange(preset)}
+                      className="group inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 cursor-pointer"
                     >
-                      {preset}
-                    </span>
-                  </button>
-                ))}
+                      <span
+                        className={`inline-flex items-center justify-center min-h-[24px] rounded px-2 py-0.5 type-label type-num font-bold transition-colors ${
+                          currentDepTime === preset
+                            ? 'bg-brand-strong text-white'
+                            : 'bg-surface-peach text-ink border border-border group-hover:bg-surface-peach-strong/60'
+                        }`}
+                      >
+                        {preset}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Return Deadline */}
-          <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
-            <div className="flex items-start justify-between gap-2">
-              <span className="inline-flex items-start gap-1.5 font-black uppercase tracking-wider text-ink">
-                <Flag className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Return Deadline (IST)
-              </span>
-              <span className="text-xs font-bold text-ink whitespace-nowrap shrink-0">
-                {formatReadableDateWithYear(returnDeadlineDateTime)}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <div className="flex items-center gap-2">
-                <label htmlFor="ret-time-input" className="text-muted shrink-0 font-medium">
-                  Time (IST):
-                </label>
-                <input
-                  id="ret-time-input"
-                  type="time"
-                  value={currentRetTime}
-                  onChange={e => handleRetTimeChange(e.target.value)}
-                  className="rounded-lg border border-border bg-surface-peach px-2 py-1 font-bold text-ink focus:border-brand-strong"
-                />
+            {/* Return Deadline */}
+            <div className="rounded-xl bg-white p-3 border border-border space-y-1.5 shadow-2xs">
+              <div className="flex items-start justify-between gap-2">
+                <span className="inline-flex items-start gap-1.5 font-semibold uppercase tracking-wider text-ink">
+                  <Flag className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Return Deadline (IST)
+                </span>
+                <span className="type-label type-num font-bold text-ink whitespace-nowrap shrink-0">
+                  {formatReadableDateWithYear(returnDeadlineDateTime)}
+                </span>
               </div>
-              <div className="flex flex-wrap gap-1 pt-1">
-                {TIME_PRESETS_RET.slice(1, 4).map(preset => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => handleRetTimeChange(preset)}
-                    className="group inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 cursor-pointer"
-                  >
-                    <span
-                      className={`inline-flex items-center justify-center min-h-[24px] rounded px-2 py-0.5 text-xs font-bold transition-colors ${
-                        currentRetTime === preset
-                          ? 'bg-ink text-white'
-                          : 'bg-surface-peach text-ink border border-border group-hover:bg-surface-peach-strong/60'
-                      }`}
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex items-center gap-2">
+                  <label htmlFor="ret-time-input" className="text-muted shrink-0 font-medium">
+                    Time (IST):
+                  </label>
+                  <input
+                    id="ret-time-input"
+                    type="time"
+                    value={currentRetTime}
+                    onChange={e => handleRetTimeChange(e.target.value)}
+                    className="rounded-lg border border-border bg-surface-peach px-2 py-1 type-num font-bold text-ink focus:border-brand-strong"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {TIME_PRESETS_RET.slice(1, 4).map(preset => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => handleRetTimeChange(preset)}
+                      className="group inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 cursor-pointer"
                     >
-                      {preset}
-                    </span>
-                  </button>
-                ))}
+                      <span
+                        className={`inline-flex items-center justify-center min-h-[24px] rounded px-2 py-0.5 type-label type-num font-bold transition-colors ${
+                          currentRetTime === preset
+                            ? 'bg-ink text-white'
+                            : 'bg-surface-peach text-ink border border-border group-hover:bg-surface-peach-strong/60'
+                        }`}
+                      >
+                        {preset}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Validation indicator */}
-        {!isOrderValid && (
-          <div className="flex items-start gap-1.5 rounded-lg bg-verdict-blocker-bg p-2 text-xs font-bold text-verdict-blocker border border-verdict-blocker-border">
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>Return date and time must be strictly after departure date and time in IST.</span>
-          </div>
-        )}
-      </div>
+          {/* Validation indicator */}
+          {!isOrderValid && (
+            <div className="flex items-start gap-1.5 rounded-lg bg-verdict-blocker-bg p-2 type-label font-semibold text-verdict-blocker border border-verdict-blocker-border">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Return date and time must be strictly after departure date and time in IST.</span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

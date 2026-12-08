@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import type { UserConstraints } from './types';
-import HomeScreen from './screens/HomeScreen';
 import InputScreen from './screens/InputScreen';
 import CompareScreen from './screens/CompareScreen';
 import ScheduleScreen from './screens/ScheduleScreen';
@@ -9,19 +8,24 @@ import ReviewScreen from './screens/ReviewScreen';
 import BottomNav from './components/BottomNav';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
-import TactileButton from './components/ui/TactileButton';
 
-function upcomingWeekend(): [string, string] {
-  const nowIST = new Date(Date.now() + 330 * 60_000);
+export function upcomingWeekend(nowMs = Date.now(), offsetWeeks = 0): [string, string] {
+  const nowIST = new Date(nowMs + 330 * 60_000);
   const dayUTC = nowIST.getUTCDay();
   let daysAhead = (6 - dayUTC + 7) % 7;
   if (dayUTC === 6 && nowIST.getUTCHours() >= 8) daysAhead = 7;
+  daysAhead += offsetWeeks * 7;
   const saturday = new Date(nowIST.getTime() + daysAhead * 86_400_000);
   const sunday = new Date(saturday.getTime() + 86_400_000);
   return [
     saturday.toISOString().slice(0, 10) + 'T08:00',
     sunday.toISOString().slice(0, 10) + 'T20:30',
   ];
+}
+
+function PlanRedirect() {
+  const loc = useLocation();
+  return <Navigate to={{ pathname: '/', search: loc.search }} replace />;
 }
 
 const [departureDateTime, returnDeadlineDateTime] = upcomingWeekend();
@@ -49,10 +53,10 @@ export default function App() {
       <ScrollToTop />
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur-md shadow-xs">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-3 sm:px-4 py-3 sm:py-3.5">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2.5">
           <Link
             to="/"
-            className="relative flex items-center gap-2.5 sm:gap-3 group after:content-[''] after:absolute after:-inset-y-1.5 after:inset-x-0 after:min-h-[44px]"
+            className="flex min-h-[44px] items-center gap-2.5 sm:gap-3 group"
           >
             <img
               src="/images/at48-logo.png"
@@ -72,25 +76,10 @@ export default function App() {
           <div className="flex items-center gap-2.5 sm:gap-4">
             <Link
               to="/compare"
-              className="type-label font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline"
+              className="inline-flex min-h-[44px] items-center type-label font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline-flex"
             >
               Destinations
             </Link>
-            <a
-              href="/#how-it-works"
-              className="type-label font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline"
-            >
-              How It Works
-            </a>
-            <TactileButton
-              variant="primary"
-              size="sm"
-              touchTarget="compact-44"
-              to="/plan"
-              className="!px-3 !py-1.5"
-            >
-              Plan a Trip
-            </TactileButton>
           </div>
         </div>
       </header>
@@ -99,8 +88,8 @@ export default function App() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 py-6 sm:py-8 pb-28 overflow-x-clip">
         <ErrorBoundary resetKey={location.pathname + location.search}>
         <Routes>
-          <Route path="/" element={<HomeScreen />} />
-          <Route path="/plan" element={<InputScreen inputs={inputs} setInputs={setInputs} />} />
+          <Route path="/" element={<InputScreen inputs={inputs} setInputs={setInputs} />} />
+          <Route path="/plan" element={<PlanRedirect />} />
           <Route path="/compare" element={<CompareScreen inputs={inputs} setInputs={setInputs} />} />
           <Route path="/schedule/:id" element={<ScheduleScreen inputs={inputs} setInputs={setInputs} />} />
           <Route path="/review/:id" element={<ReviewScreen inputs={inputs} setInputs={setInputs} />} />
@@ -109,7 +98,7 @@ export default function App() {
             element={
               <div className="rounded-2xl border border-border bg-white p-8 text-center space-y-3 shadow-sm">
                 <p className="type-title text-ink">Page not found.</p>
-                <Link to="/plan" className="inline-block type-body font-semibold text-brand-strong hover:underline">
+                <Link to="/" className="inline-block type-body font-semibold text-brand-strong hover:underline">
                   Return to planning
                 </Link>
               </div>

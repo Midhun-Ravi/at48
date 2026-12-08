@@ -14,6 +14,8 @@ export const MIGRATED_TYPOGRAPHY_FILES = [
   'src/components/ui/Modal.tsx',
   'src/components/ProgressBar.tsx',
   'src/App.tsx',
+  'src/screens/InputScreen.tsx',
+  'src/components/MonthCalendarPicker.tsx',
 ] as const;
 
 const HEAVY_WEIGHT_RE = /\bfont-(?:bold|extrabold|black)\b/g;
@@ -34,7 +36,8 @@ export function findTypographyViolations(source: string, relPath: string): strin
 
   lines.forEach((line, idx) => {
     const heavyMatches = line.match(HEAVY_WEIGHT_RE);
-    if (heavyMatches && !line.includes('tabular-nums')) {
+    const isFontBoldOnly = heavyMatches?.every(m => m === 'font-bold') ?? false;
+    if (heavyMatches && !(isFontBoldOnly && line.includes('type-num'))) {
       violations.push(`${relPath}:${idx + 1}: disallowed weight (${heavyMatches.join(', ')})`);
     }
     const oversizedMatches = line.match(OVERSIZED_TEXT_RE);
@@ -70,8 +73,9 @@ describe('P6 Compact Typography & Weight Guard', () => {
 
   it('detects synthetic font-black / font-bold / text-2xl violations (sanity check on guard helper)', () => {
     expect(findTypographyViolations('<h2 className="font-bold">Title</h2>', 'sample.tsx')).toHaveLength(1);
+    expect(findTypographyViolations('<span className="tabular-nums font-bold">2h 30m</span>', 'sample.tsx')).toHaveLength(1);
     expect(findTypographyViolations('<span className="font-extrabold">Badge</span>', 'sample.tsx')).toHaveLength(1);
     expect(findTypographyViolations('<h1 className="text-2xl">Heading</h1>', 'sample.tsx')).toHaveLength(1);
-    expect(findTypographyViolations('<span className="type-num tabular-nums font-bold">2h 30m</span>', 'sample.tsx')).toEqual([]);
+    expect(findTypographyViolations('<span className="type-num font-bold">2h 30m</span>', 'sample.tsx')).toEqual([]);
   });
 });

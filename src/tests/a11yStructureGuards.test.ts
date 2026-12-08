@@ -26,14 +26,14 @@ describe('Phase 3 Accessibility & Touch-Target Guards (3d & 3e)', () => {
   it('keeps >= 44px hit-target classes on every fixed sub-24px control across components and screens', () => {
     const checks: Array<{ file: string; snippet: string; classCheck: RegExp }> = [
       {
-        file: 'src/screens/HomeScreen.tsx',
-        snippet: 'to="/compare"',
-        classCheck: /to="\/compare"\s+className="[^"]*\bmin-h-\[44px\][^"]*"/,
+        file: 'src/screens/InputScreen.tsx',
+        snippet: 'See results primary CTA min-44',
+        classCheck: /<TactileButton[\s\S]{0,160}touchTarget="min-44"[\s\S]{0,160}See results →/,
       },
       {
-        file: 'src/components/OriginPicker.tsx',
-        snippet: 'onClick={handleUseCurrentLocation}',
-        classCheck: /onClick=\{handleUseCurrentLocation\}\s+className="[^"]*\bmin-h-\[44px\][^"]*"/,
+        file: 'src/screens/InputScreen.tsx',
+        snippet: 'See an example trip min-44',
+        classCheck: /to=\{exampleTripUrl\}[\s\S]{0,120}className="[^"]*\bmin-h-\[44px\][^"]*"/,
       },
       {
         file: 'src/components/MonthCalendarPicker.tsx',
@@ -90,12 +90,9 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     'src/components/BudgetPicker.tsx',
     'src/components/DestinationGuideModal.tsx',
     'src/components/GroupSizePicker.tsx',
-    'src/components/HowItWorksAnimation.tsx',
     'src/components/MonthCalendarPicker.tsx',
-    'src/components/OriginPicker.tsx',
     'src/components/TripMap.tsx',
     'src/components/TrustNote.tsx',
-    'src/screens/HomeScreen.tsx',
     'src/screens/InputScreen.tsx',
     'src/screens/CompareScreen.tsx',
     'src/screens/ScheduleScreen.tsx',
@@ -141,7 +138,6 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     const modalConsumerFiles = [
       'src/components/BottomNav.tsx',
       'src/components/DestinationGuideModal.tsx',
-      'src/components/OriginPicker.tsx',
       'src/screens/CompareScreen.tsx',
       'src/screens/ScheduleScreen.tsx',
     ];

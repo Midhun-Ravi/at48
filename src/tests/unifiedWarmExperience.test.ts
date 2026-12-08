@@ -46,7 +46,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
 
   it('2. verifies exact @48 logo preservation without illustrations or Bengaluru Edition pill', () => {
     const appSrc = readSrc('App.tsx');
-    const homeSrc = readSrc('screens/HomeScreen.tsx');
+    const planSrc = readSrc('screens/InputScreen.tsx');
 
     // Logo image is strictly preserved
     expect(appSrc).toContain('src="/images/at48-logo.png"');
@@ -56,18 +56,18 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     // No "Bengaluru Edition" pill next to the logo
     expect(appSrc).not.toContain('Bengaluru Edition');
     expect(appSrc).not.toContain('BENGALURU EDITION');
-    expect(homeSrc).not.toContain('Bengaluru Edition');
-    expect(homeSrc).not.toContain('BENGALURU EDITION');
+    expect(planSrc).not.toContain('Bengaluru Edition');
+    expect(planSrc).not.toContain('BENGALURU EDITION');
   });
 
   it('3. verifies customer view does not expose Prototype V2 labels, device switcher pills, or test fixtures', () => {
-    const homeSrc = readSrc('screens/HomeScreen.tsx');
+    const planSrc = readSrc('screens/InputScreen.tsx');
     const compareSrc = readSrc('screens/CompareScreen.tsx');
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
     const reviewSrc = readSrc('screens/ReviewScreen.tsx');
 
     // Customer screens must not contain developer toggles
-    for (const src of [homeSrc, compareSrc, scheduleSrc, reviewSrc]) {
+    for (const src of [planSrc, compareSrc, scheduleSrc, reviewSrc]) {
       expect(src).not.toContain('Prototype V2');
       expect(src).not.toContain('📱 Mobile');
       expect(src).not.toContain('💻 Desktop');

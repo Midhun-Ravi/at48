@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
-import { CircleQuestionMark, Compass, House, IndianRupee, Lock, Luggage, Timer, Trash2, Users } from 'lucide-react';
+import { CircleQuestionMark, Compass, IndianRupee, Lock, Luggage, Timer, Trash2, Users } from 'lucide-react';
 import { DESTINATIONS } from '../data/destinations';
 import { getDestinationImage } from '../data/images';
 import { getSavedTrips, deleteSavedTrip, type SavedTrip } from '../utils/savedTrips';
@@ -33,20 +33,6 @@ export default function BottomNav() {
         className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md rounded-2xl border border-border bg-white/95 backdrop-blur-md px-1.5 sm:px-3 py-2 shadow-xl mb-[env(safe-area-inset-bottom)]"
       >
         <div className="flex items-center justify-around">
-          {/* Home */}
-          <Link
-            to="/"
-            onClick={closeModal}
-            className={`flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 px-1.5 sm:px-2 rounded-xl text-xs font-medium transition-colors ${
-              location.pathname === '/' && !activeModal
-                ? 'text-brand-strong font-bold'
-                : 'text-muted hover:text-ink'
-            }`}
-          >
-            <House className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>Home</span>
-          </Link>
-
           {/* Explore */}
           <button
             type="button"
@@ -61,16 +47,16 @@ export default function BottomNav() {
             <span>Explore</span>
           </button>
 
-          {/* Plan (Center Prominent CTA) */}
+          {/* Plan (Center Prominent CTA -> /) */}
           <Link
-            to="/plan"
+            to="/"
             onClick={closeModal}
-            className="flex flex-col items-center -mt-5 px-2 group"
+            className="flex flex-col items-center -mt-5 px-2 group min-w-[44px] min-h-[44px]"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-strong text-white shadow-lg shadow-brand/30 border-2 border-white group-hover:bg-brand-strong-hover group-active:scale-95 transition-all">
               <span className="text-xl font-black leading-none">+</span>
             </div>
-            <span className="text-xs font-bold text-ink mt-1">Plan</span>
+            <span className={`text-xs mt-1 ${location.pathname === '/' && !activeModal ? 'font-bold text-brand-strong' : 'font-bold text-ink'}`}>Plan</span>
           </Link>
 
           {/* My Trip */}
@@ -205,7 +191,7 @@ export default function BottomNav() {
                 </p>
                 <div className="pt-2">
                   <Link
-                    to="/plan"
+                    to="/"
                     onClick={closeModal}
                     className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-strong text-white px-4 py-2 text-xs font-bold hover:bg-brand-strong-hover transition-colors"
                   >

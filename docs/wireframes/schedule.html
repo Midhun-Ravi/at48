@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@48 Wireframe — Schedule</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    .sch-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 1024px) { .sch-grid { grid-template-columns: 7fr 5fr; } }
+    .rail-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px 6px 14px;
+      border-left: 2px solid var(--color-border-strong);
+      margin-left: 10px;
+      font-size: 13px; color: var(--color-ink-soft);
+    }
+    .stop-card {
+      border-left: 4px solid var(--color-brand-strong);
+      border-radius: 14px; border-top: 1px solid var(--color-border);
+      border-right: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);
+      background: #FFFFFF; padding: 12px 14px;
+      box-shadow: 0 1px 2px rgba(52,79,72,0.06);
+    }
+    .menu-wrap { position: relative; }
+    .desktop-map-col { display: none; }
+    @media (min-width: 1024px) { .desktop-map-col { display: block; position: sticky; top: 76px; } }
+    .mobile-map-toggle { display: flex; }
+    @media (min-width: 1024px) { .mobile-map-toggle { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wf-bar">
+    <a href="index.html">Directory</a>
+    <a href="home.html">1. Home</a>
+    <a href="plan.html">2. Plan</a>
+    <a href="compare.html">3. Compare</a>
+    <span class="wf-active">4. Schedule</span>
+    <a href="review.html">5. Review</a>
+    <span>| State:</span>
+    <a href="?state=default" id="sw-default">Comfortable</a>
+    <a href="?state=tight" id="sw-tight">Tight</a>
+    <a href="?state=blocker" id="sw-blocker">Not Recommended</a>
+    <a href="?state=multiday" id="sw-multiday">Day 2 (0 stops)</a>
+    <a href="?state=ooty" id="sw-ooty">Ooty Curfew</a>
+    <a href="?state=guest" id="sw-guest">Guest (Option A)</a>
+    <a href="?state=long" id="sw-long">Long/Budget</a>
+    <a href="?state=variants" id="sw-variants">3 Stop Variants</a>
+    <a href="?state=modal-pace" id="sw-modal-pace">Modal: Pace</a>
+    <a href="?state=modal-move" id="sw-modal-move">Modal: Move</a>
+    <a href="?state=modal-transfer" id="sw-modal-transfer">Modal: Transfer</a>
+    <a href="?state=map-expanded" id="sw-map-expanded">Map Expanded</a>
+    <a href="?state=map-clustered" id="sw-map-clustered">Map Clustered</a>
+  </div>
+
+  <header class="app-header">
+    <div class="header-inner" style="padding-top:6px; padding-bottom:6px;">
+      <a href="home.html" class="brand-link">
+        <img src="../../public/images/at48-logo.png" alt="@48 Logo" class="brand-logo" style="width:32px; height:32px;" />
+        <span class="brand-name" style="font-size:18px;">@48</span>
+      </a>
+      <div class="text-xs text-muted" style="font-weight:700;">Step 3 of 4 · Schedule</div>
+      <a href="compare.html" class="btn-link">← Escapes</a>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:10px; padding-bottom:108px;">
+    <!-- Compact single-line header + trip metadata (replaces 5 stacked blocks) -->
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div>
+        <h1 class="h3" id="dest-title">Mysuru Itinerary</h1>
+        <div class="text-xs text-muted flex items-center gap-1 flex-wrap">
+          <span>Sat 5–Sun 6 Dec · 2 ppl · Balanced ·</span>
+          <a href="plan.html" class="btn-link" style="text-decoration:underline;">Edit</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guest Option A Banner (?state=guest) -->
+    <div data-when="guest" class="card card-peach card-tight mt-2 text-xs flex items-center justify-between flex-wrap gap-2">
+      <span><strong>Shared copy:</strong> Editing your own ephemeral copy. Organizer's saved plan is untouched.</span>
+      <button type="button" class="btn-link" style="text-decoration:underline;">Reset copy</button>
+    </div>
+
+    <!-- Bandipur Curfew Banner (?state=ooty) — Always visible, never silently dropped -->
+    <div data-when="ooty" class="card card-tight badge-tight mt-2 text-xs">
+      <strong>Bandipur Road Curfew:</strong> Highway closed 21:00–06:00 IST. Outbound crossing must stay outside curfew window.
+    </div>
+
+    <!-- Blocker Banner (?state=blocker) -->
+    <div data-when="blocker" class="card card-tight badge-blocker mt-2 text-xs">
+      <strong>Not Recommended:</strong> Expected arrival 21:20 IST misses 20:30 IST return deadline (−50m margin). Drop an optional stop or extend deadline.
+    </div>
+
+    <!-- Long Names + Budget Warning (?state=long) -->
+    <div data-when="long" class="card card-tight badge-tight mt-2 text-xs">
+      <strong>Budget warning (non-blocking):</strong> Estimated ₹7,450/person exceeds your ₹6,000 target. Schedule stays feasible.
+    </div>
+
+    <!-- Single compact verdict line (visible above fold) -->
+    <div id="verdict-line" class="flex items-center justify-between gap-2 mt-2 card card-tight" style="padding:8px 12px;">
+      <span id="verdict-badge" class="pill badge-comfortable">✓ Comfortable</span>
+      <span id="verdict-text" class="text-xs" style="font-weight:800;">Back 18:30 · 2h 00m planned buffer</span>
+    </div>
+
+    <!-- Main 2-Col Grid -->
+    <div class="sch-grid mt-2">
+      <!-- LEFT: Timeline / Variants / Map Expanded -->
+      <div>
+        <!-- Mobile Collapsible Map Strip -->
+        <div class="card card-peach card-tight mobile-map-toggle items-center justify-between gap-2" id="mobile-map-strip">
+          <div class="text-xs"><strong>Corridor Map</strong> · Pins #1–#2</div>
+          <a href="?state=map-expanded" class="btn btn-secondary btn-sm" style="min-height:44px;">Expand map</a>
+        </div>
+
+        <!-- Expanded Map (?state=map-expanded or ?state=map-clustered) -->
+        <div data-when="map-expanded map-clustered" class="card card-tight mt-2">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <strong class="text-sm" id="map-panel-title">Mysuru Corridor Map (Expanded)</strong>
+            <a href="?state=default" class="btn btn-secondary btn-sm">Collapse map</a>
+          </div>
+          <div class="map-canvas" style="height:260px;">
+            <svg viewBox="0 0 340 240" width="100%" height="100%" aria-label="Route corridor diagram">
+              <path d="M 275 45 Q 190 120 75 185" fill="none" stroke="#C65B32" stroke-width="4" stroke-linecap="round"/>
+              <!-- Start Bengaluru -->
+              <circle cx="275" cy="45" r="8" fill="#344F48" />
+              <text x="242" y="30" font-size="12" font-weight="700" fill="#344F48">Start</text>
+              <!-- NH 275 Cluster / Pitstops -->
+              <circle cx="215" cy="95" r="7" fill="#5F7B6B" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="195" cy="112" r="5" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="2"/>
+              <circle cx="178" cy="126" r="5" fill="#FFF7F0" stroke="#5E6F6A" stroke-width="2"/>
+              <!-- Cluster badge shown in clustered state -->
+              <g id="cluster-badge" style="display:none;">
+                <circle cx="195" cy="112" r="15" fill="#344F48" stroke="#FFFFFF" stroke-width="2"/>
+                <text x="195" y="116" font-size="12" font-weight="800" fill="#FFFFFF" text-anchor="middle">3</text>
+              </g>
+              <!-- Numbered Stops matching Timeline -->
+              <circle cx="75" cy="185" r="14" fill="#B04D27" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="75" y="190" font-size="12" font-weight="800" fill="#FFFFFF" text-anchor="middle">1</text>
+              <circle cx="52" cy="168" r="13" fill="#B04D27" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="52" y="173" font-size="12" font-weight="800" fill="#FFFFFF" text-anchor="middle">2</text>
+            </svg>
+            <div class="map-attrib">© OpenStreetMap</div>
+          </div>
+          <div class="flex items-center justify-between flex-wrap gap-2 mt-2 text-xs text-muted">
+            <span>Map shows free-flow (~1h 59m); plan shows +20% buffered (3h 54m).</span>
+            <label class="flex items-center gap-2" style="min-height:44px; min-width:44px; padding:0 6px;"><input type="checkbox" checked /> Show pitstops</label>
+          </div>
+        </div>
+
+        <!-- Day Tabs (Add Place moved OUT of Day tabs) -->
+        <div class="flex items-center gap-2 mt-2" id="day-tabs">
+          <a href="?state=default" class="chip selected" id="tab-day1">Day 1 (2 stops)</a>
+          <a href="?state=multiday" class="chip" id="tab-day2">Day 2 (<span id="d2-count">0</span>)</a>
+        </div>
+
+        <!-- STANDARD TIMELINE STATES (Visible on default, tight, blocker, ooty, guest, long, modals) -->
+        <div id="timeline-day1" class="mt-2" style="display:flex; flex-direction:column; gap:8px;">
+          <!-- Quiet logistics rail row 1 -->
+          <div class="rail-row">
+            <span><strong>08:00–11:54</strong> · Drive to destination (+20% buffer)</span>
+            <span class="text-xs text-muted">3h 54m</span>
+          </div>
+
+          <!-- Hero Stop Card #1 (Variants C default: Edit visible + Duration pill + "..." menu) -->
+          <article class="stop-card">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2">
+                <span class="pill" style="background:var(--color-brand-strong); color:#FFFFFF; border:none;">1</span>
+                <div>
+                  <strong class="text-sm" id="stop1-name">Mysore Palace</strong>
+                  <div class="text-xs text-muted mt-1">14:45–17:15 IST · Last entry 17:00 · ₹120</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <a href="?state=modal-pace" class="chip" style="min-height:44px; padding:4px 10px;">2h 30m ▾</a>
+                <a href="?state=modal-move" class="btn-icon" aria-label="Stop options for Mysore Palace">⋯</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Quiet Transfer Row -->
+          <div class="rail-row">
+            <span><strong>17:15–17:45</strong> · Local transfer (30m)</span>
+            <a href="?state=modal-transfer" class="btn-link" style="min-height:44px;">Adjust</a>
+          </div>
+
+          <!-- Hero Stop Card #2 -->
+          <article class="stop-card">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2">
+                <span class="pill" style="background:var(--color-brand-strong); color:#FFFFFF; border:none;">2</span>
+                <div>
+                  <strong class="text-sm">Devaraja Market Walk</strong> <span class="text-xs text-muted">(Optional)</span>
+                  <div class="text-xs text-muted mt-1">17:45–18:45 IST · Hours not verified · Free</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <a href="?state=modal-pace" class="chip" style="min-height:44px; padding:4px 10px;">1h ▾</a>
+                <a href="?state=modal-move" class="btn-icon" aria-label="Stop options for Devaraja Market">⋯</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Thin Free-time Gap + 3.4.1 Idea 3 Spare-time Suggestion -->
+          <div class="card card-dashed card-tight">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="text-xs">
+                <strong>18:45–21:00 · 2h 15m spare</strong>
+                <div class="text-muted mt-1">Stay 30m longer at Devaraja Market? Planned buffer stays 2h 00m.</div>
+              </div>
+              <div class="flex gap-2">
+                <a href="?state=modal-pace" class="btn btn-sage btn-sm">Use time</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsed More Options (Pitstops + Delay Simulator) -->
+          <details class="card card-tight">
+            <summary class="text-sm" style="font-weight:800; min-height:44px; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
+              <span>More options (Corridor pitstops · Delay scenarios)</span>
+              <span>▾</span>
+            </summary>
+            <div class="mt-2 text-xs text-muted">
+              <div class="flex items-center justify-between">
+                <span>Maddur Tiffanys (NH 275 · +10m detour, 30m dwell)</span>
+                <button type="button" class="btn-link">+ Add stop</button>
+              </div>
+              <div>Outbound delay simulator: Baseline / +30m / +45m / +60m</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- DAY 2 EMPTY STATE (?state=multiday) -->
+        <div data-when="multiday" class="mt-2">
+          <div class="card card-dashed card-tight">
+            <strong class="text-sm">Day 2 (Sunday) — 0 planned stops</strong>
+            <p class="text-xs text-muted mt-1">Morning spare window: 07:45–14:36 IST (6h 51m before buffered return).</p>
+            <div class="flex gap-2 mt-2 flex-wrap">
+              <a href="map-planning.html?screen=a-half" class="btn btn-primary btn-sm">+ Browse route stops on map</a>
+              <a href="?state=modal-move" class="btn btn-secondary btn-sm">Move a Day 1 stop here</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 STOP-CARD VARIANTS FOR USER TESTING (?state=variants) -->
+        <div data-when="variants" class="mt-2" style="display:none; flex-direction:column; gap:12px;">
+          <h2 class="h3">3.4.1 Stop-Card Variants (For 4–5 User Test)</h2>
+
+          <!-- Variant A: Presets only -->
+          <div class="card card-tight">
+            <div class="text-xs text-brand" style="font-weight:800;">Variant A — Presets Only</div>
+            <strong class="text-sm">Mysore Palace</strong>
+            <div class="text-xs text-muted mt-1">Closes 17:30 · Last entry 17:00</div>
+            <div class="grid-3 mt-2">
+              <button type="button" class="chip" style="flex-direction:column; white-space:normal;">Quick<br/>1h 30m</button>
+              <button type="button" class="chip selected" style="flex-direction:column; white-space:normal;">Take time<br/>2h 30m</button>
+              <button type="button" class="chip" style="flex-direction:column; white-space:normal;">Linger<br/>3h 00m</button>
+            </div>
+          </div>
+
+          <!-- Variant B: Stepper only -->
+          <div class="card card-tight">
+            <div class="text-xs text-brand" style="font-weight:800;">Variant B — 15m Stepper Only</div>
+            <div class="flex items-center justify-between mt-1">
+              <div>
+                <strong class="text-sm">Mysore Palace</strong>
+                <div class="text-xs text-muted">14:45–17:15 IST · ₹120</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="btn-icon" aria-label="Decrease 15m">−15</button>
+                <strong class="text-sm">2h 30m</strong>
+                <button type="button" class="btn-icon" aria-label="Increase 15m">+15</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Variant C: Presets + Inline Live Buffer Effect -->
+          <div class="card card-tight">
+            <div class="text-xs text-brand" style="font-weight:800;">Variant C — Presets + Live Buffer Effect</div>
+            <div class="flex items-center justify-between">
+              <strong class="text-sm">Mysore Palace</strong>
+              <span class="pill badge-comfortable">2h 30m</span>
+            </div>
+            <div class="grid-3 mt-2">
+              <button type="button" class="chip">Quick (1h 30m)</button>
+              <button type="button" class="chip selected">Take time (2h 30m)</button>
+              <button type="button" class="chip">Custom ▾</button>
+            </div>
+            <div class="mt-2">
+              <div class="flex justify-between text-xs"><span>Planned buffer</span><strong>2h 00m → 1h 30m</strong></div>
+              <div class="meter-track mt-1"><div class="meter-fill-ok" style="width:75%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT (Desktop 1024px+): Sticky Corridor Map -->
+      <aside class="desktop-map-col">
+        <div class="card card-tight">
+          <div class="flex items-center justify-between mb-2">
+            <strong class="text-sm">Corridor Map</strong>
+            <a href="map-planning.html?screen=f" class="btn-link">Full screen ↗</a>
+          </div>
+          <div class="map-canvas" style="height:310px;">
+            <svg viewBox="0 0 340 240" width="100%" height="100%" aria-label="Desktop Corridor Map">
+              <path d="M 275 45 Q 190 120 75 185" fill="none" stroke="#C65B32" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="275" cy="45" r="8" fill="#344F48" />
+              <text x="245" y="32" font-size="12" font-weight="700" fill="#344F48">Start</text>
+              <circle cx="75" cy="185" r="14" fill="#B04D27" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="75" y="190" font-size="12" font-weight="800" fill="#FFFFFF" text-anchor="middle">1</text>
+              <circle cx="52" cy="168" r="13" fill="#B04D27" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="52" y="173" font-size="12" font-weight="800" fill="#FFFFFF" text-anchor="middle">2</text>
+            </svg>
+            <div class="map-attrib">© OpenStreetMap</div>
+          </div>
+          <p class="text-xs text-muted mt-2">
+            Map shows free-flow times (~1h 59m); schedule models +20% buffered drives (3h 54m).
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- STICKY BOTTOM BAR: Live Buffer Meter + Single Primary CTA -->
+  <div class="sticky-action-bar">
+    <div class="sticky-action-inner">
+      <div style="flex:1; min-width:0;">
+        <div class="flex items-center gap-2 text-xs">
+          <span id="meter-label" style="font-weight:800;">Planned buffer: 2h 00m</span>
+        </div>
+        <div class="meter-track mt-1" style="max-width:220px;">
+          <div id="meter-fill" class="meter-fill-ok" style="width:100%;"></div>
+        </div>
+      </div>
+      <a href="review.html" class="btn btn-primary btn-sm">Review &amp; Share →</a>
+    </div>
+  </div>
+
+  <!-- MODAL: PACE PRESETS (?state=modal-pace) -->
+  <div data-when-flex="modal-pace" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mp-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <div class="text-xs text-brand" style="font-weight:800;">STOP DURATION</div>
+          <h2 class="h3" id="mp-title">Mysore Palace</h2>
+        </div>
+        <a href="?state=default" class="btn-icon" aria-label="Close duration sheet">✕</a>
+      </div>
+      <div class="modal-body">
+        <div class="text-xs text-muted">Open 10:00–17:30 · Last entry 17:00</div>
+        <div class="grid-3 mt-3">
+          <button type="button" class="chip" style="flex-direction:column;"><span>Quick look</span><span class="text-xs">1h 30m</span></button>
+          <button type="button" class="chip selected" style="flex-direction:column;"><span>Take time</span><span class="text-xs">2h 30m</span></button>
+          <button type="button" class="chip" style="flex-direction:column;"><span>Linger</span><span class="text-xs">3h 00m</span></button>
+        </div>
+        <div class="wf-note"><strong>[ASSUMED PRESETS]</strong> Only single baseline <code>durationMinutes</code> (150m) exists in <code>destinations.ts</code>; presets require PO approval.</div>
+        <div class="flex items-center justify-between mt-3">
+          <span class="text-sm" style="font-weight:700;">Custom (15m steps)</span>
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn-icon" aria-label="Subtract 15m">−15</button>
+            <strong>2h 30m</strong>
+            <button type="button" class="btn-icon" aria-label="Add 15m">+15</button>
+          </div>
+        </div>
+        <div class="card card-tight badge-tight mt-3 text-xs">
+          <strong>Engine preview:</strong> 3h 00m finishes 17:45 — misses 17:30 closing. Planned buffer 2h 00m → 1h 30m.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a href="?state=default" class="btn btn-secondary btn-sm">Cancel</a>
+        <a href="?state=default" class="btn btn-primary btn-sm">Apply duration</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MOVE ACTIVITY (?state=modal-move) -->
+  <div data-when-flex="modal-move" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mm-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <div class="text-xs text-brand" style="font-weight:800;">SCHEDULE ADJUSTMENT</div>
+          <h2 class="h3" id="mm-title">Move Activity</h2>
+        </div>
+        <a href="?state=default" class="btn-icon" aria-label="Close move dialog">✕</a>
+      </div>
+      <div class="modal-body">
+        <div class="text-xs text-muted" style="font-weight:800;">ACTIVITY</div>
+        <div class="flex flex-col gap-2 mt-1">
+          <button type="button" class="chip selected">Mysore Palace (Day 1 · 2h 30m)</button>
+          <button type="button" class="chip">Devaraja Market Walk (Day 1 · 1h)</button>
+        </div>
+        <div class="text-xs text-muted mt-3" style="font-weight:800;">TARGET DAY</div>
+        <div class="grid-2 mt-1" style="grid-template-columns:1fr 1fr;">
+          <button type="button" class="chip">Day 1</button>
+          <button type="button" class="chip selected">Day 2</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a href="?state=default" class="btn btn-secondary btn-sm">Cancel</a>
+        <a href="?state=default" class="btn btn-primary btn-sm">Confirm &amp; Apply Move →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRANSFER ALLOWANCE (?state=modal-transfer) -->
+  <div data-when-flex="modal-transfer" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mt-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <div class="text-xs text-brand" style="font-weight:800;">TRANSFER PLANNING ALLOWANCE</div>
+          <h2 class="h3" id="mt-title">Review &amp; Adjust Transfer</h2>
+        </div>
+        <a href="?state=default" class="btn-icon" aria-label="Close transfer dialog">✕</a>
+      </div>
+      <div class="modal-body">
+        <div class="text-xs text-muted">Mysore Palace → Devaraja Market · Baseline 30m (assumption)</div>
+        <div class="flex gap-2 flex-wrap mt-3">
+          <button type="button" class="chip">15m</button>
+          <button type="button" class="chip selected">30m</button>
+          <button type="button" class="chip">45m</button>
+          <button type="button" class="chip">60m</button>
+        </div>
+        <div class="card card-peach card-tight mt-3 text-xs">
+          <strong>Simulated Return Buffer:</strong> +2h 00m (unchanged)
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a href="?state=default" class="btn btn-secondary btn-sm">Cancel</a>
+        <a href="?state=default" class="btn btn-primary btn-sm">Apply Allowance →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.get('clean') === '1') document.body.classList.add('is-clean');
+    const st = q.get('state') || 'default';
+    document.querySelectorAll('[data-when]').forEach(el => {
+      const list = el.getAttribute('data-when').split(' ');
+      if (list.includes(st)) el.classList.add('show');
+    });
+    document.querySelectorAll('[data-when-flex]').forEach(el => {
+      if (el.getAttribute('data-when-flex') === st) el.classList.add('show');
+    });
+    const sw = document.getElementById('sw-' + st);
+    if (sw) sw.classList.add('wf-active');
+
+    if (st === 'tight') {
+      document.getElementById('verdict-badge').className = 'pill badge-tight';
+      document.getElementById('verdict-badge').textContent = '▲ Tight Schedule';
+      document.getElementById('verdict-text').textContent = 'Back 19:50 · 40m planned buffer';
+      document.getElementById('meter-label').textContent = 'Planned buffer: 40m (Tight)';
+      document.getElementById('meter-fill').className = 'meter-fill-tight';
+      document.getElementById('meter-fill').style.width = '34%';
+    } else if (st === 'blocker') {
+      document.getElementById('verdict-badge').className = 'pill badge-blocker';
+      document.getElementById('verdict-badge').textContent = '✕ Not Recommended';
+      document.getElementById('verdict-text').textContent = 'Back 21:20 · misses 20:30 limit';
+      document.getElementById('meter-label').textContent = 'Return margin: −50m (Blocker)';
+      document.getElementById('meter-fill').className = 'meter-fill-bad';
+      document.getElementById('meter-fill').style.width = '12%';
+    } else if (st === 'ooty') {
+      document.getElementById('dest-title').textContent = 'Ooty Itinerary (Bandipur Route)';
+    } else if (st === 'long') {
+      document.getElementById('stop1-name').textContent = 'Mysore Palace & Royal Indo-Saracenic Grounds (5 stops total)';
+    } else if (st === 'multiday') {
+      document.getElementById('timeline-day1').style.display = 'none';
+      document.getElementById('tab-day1').classList.remove('selected');
+      document.getElementById('tab-day2').classList.add('selected');
+    } else if (st === 'variants') {
+      document.getElementById('timeline-day1').style.display = 'none';
+      document.querySelector('[data-when="variants"]').style.display = 'flex';
+    } else if (st === 'map-clustered') {
+      document.getElementById('map-panel-title').textContent = 'Coorg NH 275 Corridor (Clustered Pins)';
+      document.getElementById('cluster-badge').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@48 Wireframe — Review</title>
+  <link rel="stylesheet" href="tokens.css" />
+</head>
+<body>
+  <div class="wf-bar">
+    <a href="index.html">Directory</a>
+    <a href="home.html">1. Home</a>
+    <a href="plan.html">2. Plan</a>
+    <a href="compare.html">3. Compare</a>
+    <a href="schedule.html">4. Schedule</a>
+    <span class="wf-active">5. Review</span>
+    <span>| State:</span>
+    <a href="?state=default" id="sw-default">Organizer Default</a>
+    <a href="?state=open" id="sw-open">Accordions Open</a>
+    <a href="?state=guest" id="sw-guest">Guest (Option A)</a>
+  </div>
+
+  <header class="app-header">
+    <div class="header-inner" style="padding-top:6px; padding-bottom:6px;">
+      <a href="home.html" class="brand-link">
+        <img src="../../public/images/at48-logo.png" alt="@48 Logo" class="brand-logo" style="width:32px; height:32px;" />
+        <span class="brand-name" style="font-size:18px;">@48</span>
+      </a>
+      <div class="text-xs text-muted" style="font-weight:700;">Step 4 of 4 · Review</div>
+      <a href="schedule.html" class="btn-link">← Edit Schedule</a>
+    </div>
+  </header>
+
+  <main class="container narrow" style="padding-top:12px; padding-bottom:108px;">
+    <!-- Slim Photo Hero with Verdict Chip (Keeps share bar above fold at 375x667) -->
+    <section class="card" style="padding:0; overflow:hidden;">
+      <div style="position:relative; height:112px;">
+        <img src="../../public/images/destinations/mysuru.jpg" alt="Mysuru" style="width:100%; height:100%; object-fit:cover; display:block;" />
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%);"></div>
+        <span class="pill badge-comfortable" style="position:absolute; top:10px; right:10px;">✓ Comfortable</span>
+        <div style="position:absolute; bottom:10px; left:14px; color:#FFFFFF;">
+          <h1 style="margin:0; font-size:20px; font-weight:900;">Mysuru Weekend</h1>
+          <div style="font-size:12px; opacity:0.9;">Sat 5 Dec 08:00 – Sun 6 Dec 20:30 · 2 people</div>
+        </div>
+      </div>
+
+      <!-- Compact Summary: Home-by / Return Buffer / Cost Per Traveler -->
+      <div class="grid-3 card-peach" style="padding:12px; text-align:center;">
+        <div>
+          <div class="text-xs text-muted">Home by</div>
+          <strong class="text-sm">Sun 6:30 pm</strong>
+        </div>
+        <div>
+          <div class="text-xs text-muted">Planned buffer</div>
+          <strong class="text-sm" style="color:var(--color-verdict-comfortable);">+2h 00m</strong>
+        </div>
+        <div>
+          <div class="text-xs text-muted">Est. cost / person</div>
+          <strong class="text-sm">₹3,750</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Organizer Name asked ONLY at share time (Decision 1) -->
+    <section data-when="default open" class="card card-tight mt-3">
+      <label for="org-input" class="text-xs text-muted" style="font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">
+        Your name for invitation (optional)
+      </label>
+      <input id="org-input" type="text" placeholder="e.g. Sujil (appears on WhatsApp link)" style="width:100%; margin-top:6px; min-height:44px; border-radius:10px; border:1px solid var(--color-border); background:var(--color-surface-peach); padding:8px 12px; font-size:14px;" />
+      <p class="text-xs text-muted mt-2">
+        All trip details live in the share URL — no server account or separate "Save Trip (This Device)" button required.
+      </p>
+    </section>
+
+    <!-- Guest View Option A Card (?state=guest) -->
+    <section data-when="guest" class="card card-peach card-tight mt-3">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <strong class="text-sm">Invited by Midhun</strong>
+        <a href="schedule.html?state=guest" class="btn btn-secondary btn-sm">Edit My Own Copy</a>
+      </div>
+      <div class="mt-3">
+        <label for="rsvp-name" class="text-xs text-muted" style="font-weight:700;">Your name to RSVP</label>
+        <input id="rsvp-name" type="text" placeholder="e.g. Arun" style="width:100%; margin-top:4px; min-height:44px; border-radius:10px; border:1px solid var(--color-border); background:#FFFFFF; padding:8px 12px;" />
+        <p class="text-xs text-muted mt-2">
+          WhatsApp RSVP opens WhatsApp with a prefilled reply. Opening WhatsApp does not confirm delivery automatically. Guest changes stay local and never alter the organizer's copy.
+        </p>
+      </div>
+    </section>
+
+    <!-- Accordions (Collapsed in default, open in ?state=open) -->
+    <section class="mt-3" style="display:flex; flex-direction:column; gap:8px;">
+      <details class="card card-tight" id="acc-days">
+        <summary class="text-sm" style="font-weight:800; min-height:44px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+          <span>Day-by-day schedule summary</span><span>▾</span>
+        </summary>
+        <div class="mt-2 text-xs text-soft">
+          Day 1: Drive 08:00–11:54 · Mysore Palace 14:45–17:15 · Devaraja Market 17:45–18:45.<br/>
+          Day 2: Breakfast 07:00 · Free morning · Return 14:36–18:30 IST.
+        </div>
+      </details>
+
+      <details class="card card-tight" id="acc-costs">
+        <summary class="text-sm" style="font-weight:800; min-height:44px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+          <span>Vehicle &amp; cost estimate (₹3,750 / person)</span><span>▾</span>
+        </summary>
+        <div class="mt-2 text-xs text-soft">
+          1 Standard Car (2 travelers) · Fuel ₹2,800 · Tolls ₹660 · Stay (1 twin room) ₹3,800 · Tickets ₹240. Planning estimates only.
+        </div>
+      </details>
+
+      <details class="card card-tight">
+        <summary class="text-sm" style="font-weight:800; min-height:44px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+          <span>More ways to share (Plain-text summary &amp; Maps)</span><span>▾</span>
+        </summary>
+        <div class="mt-2 flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-secondary btn-sm">Copy text summary</button>
+          <a href="#" class="btn btn-secondary btn-sm">Open in Google Maps ↗</a>
+        </div>
+      </details>
+
+      <details class="card card-tight">
+        <summary class="text-sm" style="font-weight:800; min-height:44px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+          <span>Assumptions &amp; disclosures</span><span>▾</span>
+        </summary>
+        <div class="mt-2 text-xs text-muted">
+          20% driving contingency · Corridor baseline from Bengaluru · No live traffic, booking, or account sync.
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- STICKY PRIMARY SHARE BAR (Visible without scrolling at 375x667) -->
+  <div class="sticky-action-bar">
+    <div class="sticky-action-inner">
+      <button type="button" class="btn btn-secondary btn-sm" style="flex:1;">Copy link</button>
+      <button type="button" class="btn btn-whatsapp btn-sm" style="flex:1.6;" id="primary-wa">WhatsApp invite</button>
+    </div>
+  </div>
+
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.get('clean') === '1') document.body.classList.add('is-clean');
+    const st = q.get('state') || 'default';
+    document.querySelectorAll('[data-when]').forEach(el => {
+      const list = el.getAttribute('data-when').split(' ');
+      if (list.includes(st)) el.classList.add('show');
+    });
+    const sw = document.getElementById('sw-' + st);
+    if (sw) sw.classList.add('wf-active');
+    if (st === 'open') {
+      document.getElementById('acc-days').open = true;
+      document.getElementById('acc-costs').open = true;
+    }
+    if (st === 'guest') {
+      document.getElementById('primary-wa').textContent = 'Send RSVP via WhatsApp';
+    }
+  </script>
+</body>
+</html>

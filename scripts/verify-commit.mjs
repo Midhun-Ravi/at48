@@ -232,6 +232,94 @@ async function main() {
       await ctx.close();
     }
 
+    // 1c. P6-3 Results interactive behaviour: single Link per card, ⓘ rule, "Why this result?" opens breakdown modal, tight ranking note
+    console.log(`\n[${TAG}] === 1c. P6-3 RESULTS INTERACTIVE BEHAVIOUR ===`);
+    {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+      const p = await ctx.newPage();
+      await p.goto(`${BASE_URL}/compare?${compareQuery}`, { waitUntil: 'networkidle' });
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(150);
+
+      const cardAudit = await p.evaluate(() => {
+        const cards = Array.from(document.querySelectorAll('section article'));
+        return cards.map(card => {
+          const links = Array.from(card.querySelectorAll('a[href]'));
+          const whyBtn = Array.from(card.querySelectorAll('button')).find(b => b.textContent?.includes('Why this result?'));
+          const infoBtn = card.querySelector('button[aria-label="How Best fit works"]');
+          return {
+            title: card.querySelector('h2')?.textContent?.trim() || '',
+            linkCount: links.length,
+            linkAriaLabel: links[0]?.getAttribute('aria-label') || '',
+            linkVisibleText: links[0]?.textContent?.trim() || '',
+            whyOutsideLink: Boolean(whyBtn && links[0] && !links[0].contains(whyBtn)),
+            infoOutsideLink: infoBtn ? Boolean(links[0] && !links[0].contains(infoBtn)) : null,
+          };
+        });
+      });
+      console.log('  cards:', JSON.stringify(cardAudit));
+      if (cardAudit.length !== 4) throw new Error(`Expected 4 Results cards, got ${cardAudit.length}`);
+      for (const c of cardAudit) {
+        if (c.linkCount !== 1 || c.linkAriaLabel !== `Plan this trip to ${c.title}` || !c.linkVisibleText.includes('Plan this trip →') || !c.whyOutsideLink) {
+          throw new Error(`Results card link structure check failed: ${JSON.stringify(c)}`);
+        }
+        if (c.infoOutsideLink === false) throw new Error(`Best fit ⓘ must be outside card Link`);
+      }
+
+      // Focus first card link via Tab to verify focus ring + screenshot
+      const firstCardLink = p.getByRole('link', { name: `Plan this trip to ${cardAudit[0].title}` });
+      await firstCardLink.focus();
+      await p.waitForTimeout(80);
+      await p.screenshot({ path: path.join(OUT_DIR, 'compare-focus-card-375.png'), fullPage: false });
+
+      // Click ⓘ Best fit info button -> stays on /compare, reveals rule
+      await p.getByRole('button', { name: 'How Best fit works' }).click();
+      const ruleTextVisible = await p.locator('text=Best fit: the place that suits a trip this long').isVisible();
+      if (!ruleTextVisible) throw new Error('Best fit rule did not open after clicking ⓘ');
+
+      // Click "Why this result?" -> must open breakdown modal [role="dialog"] without navigating
+      await p.getByRole('button', { name: 'Why this result?' }).first().click();
+      await p.waitForSelector('[role="dialog"]');
+      await p.waitForTimeout(120);
+      const modalAxe = await new AxeBuilder({ page: p }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      if (modalAxe.violations.length > 0) throw new Error(`Breakdown modal axe violations: ${modalAxe.violations.length}`);
+
+      const delayBtns = await p.locator('[role="dialog"] [aria-label="One-way delay simulation"] button').allTextContents();
+      console.log('  modal delay controls:', JSON.stringify(delayBtns));
+      if (JSON.stringify(delayBtns) !== JSON.stringify(['−15', 'Baseline', '+15', '+30', '+60'])) {
+        throw new Error(`Unexpected delay buttons: ${JSON.stringify(delayBtns)}`);
+      }
+      await p.locator('[role="dialog"] button', { hasText: '+30' }).click();
+      await p.waitForTimeout(80);
+      const hasTradeOff = await p.locator('[role="dialog"]').textContent();
+      if (!hasTradeOff?.includes('Trade-Off Impact of +30m delay scenario')) {
+        throw new Error('Modal did not live-update Trade-Off Impact when +30 clicked');
+      }
+      await p.screenshot({ path: path.join(OUT_DIR, 'compare-modal-375.png'), fullPage: false });
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(100);
+      if (await p.locator('[role="dialog"]').count() !== 0) throw new Error('Modal did not close on Escape');
+
+      // Non-Comfortable top card ranking note check
+      await p.goto(`${BASE_URL}/compare?v=1&dep=2026-12-12T10%3A00&ret=2026-12-12T17%3A30&party=2&budget=6000&pace=balanced`, { waitUntil: 'networkidle' });
+      await p.waitForTimeout(150);
+      const tightBody = await p.evaluate(() => document.body.innerText);
+      if (tightBody.includes('Best fit') || !tightBody.includes('Nothing fits comfortably in this window. Sorted by free time at the destination, then earliest home.')) {
+        throw new Error('Tight-top Results page must hide Best fit and show exact ranking explanation');
+      }
+      await p.screenshot({ path: path.join(OUT_DIR, 'compare-tight-375.png'), fullPage: false });
+      // Confirm clicking non-button body/photo of a card navigates via the card's stretched Link
+      await p.goto(`${BASE_URL}/compare?${compareQuery}`, { waitUntil: 'networkidle' });
+      const secondH2 = p.locator('section article').nth(1).locator('h2');
+      await secondH2.evaluate(el => el.scrollIntoView({ block: 'center' }));
+      await p.waitForTimeout(80);
+      const box = await secondH2.boundingBox();
+      if (!box) throw new Error('Second card h2 boundingBox missing');
+      await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await p.waitForURL('**/schedule/nandi-hills*');
+      await ctx.close();
+    }
+
     // 2. Capture screenshots + Logo crop + Axe + Contrast Large-Text Audit + Tap Targets + Sub-12px @ 375x667
     console.log(`\n[${TAG}] === 2. AXE, LARGE-TEXT CONTRAST, TYPOGRAPHY & TAP TARGETS (375x667) ===`);
     const logoFiles = {};

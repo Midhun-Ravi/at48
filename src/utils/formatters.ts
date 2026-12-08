@@ -68,6 +68,28 @@ function parseISTString(isoString: string): ParsedDateTime {
 }
 
 /**
+ * Formats a time ("08:00", "20:30") or ISO datetime ("2026-12-12T08:00") into lowercase 12-hour format ("8:00 am", "8:30 pm").
+ */
+export function formatTime12h(isoOrTime: string): string {
+  const timeMatch = /(?:^|T)(\d{1,2}):(\d{2})/.exec(isoOrTime.trim());
+  if (!timeMatch) return isoOrTime;
+  const hour = Number(timeMatch[1]);
+  const minute = Number(timeMatch[2]);
+  if (Number.isNaN(hour) || Number.isNaN(minute)) return isoOrTime;
+  const ampm = hour >= 12 ? 'pm' : 'am';
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${hour12}:${String(minute).padStart(2, '0')} ${ampm}`;
+}
+
+/**
+ * Formats YYYY-MM-DDTHH:mm into "Sat, 24 Oct, 8:30 am" (IST, 12-hour single format).
+ */
+export function formatReadableDateTime12h(isoString: string): string {
+  const p = parseISTString(isoString);
+  return `${p.dayOfWeek}, ${p.day} ${p.monthName}, ${formatTime12h(isoString)}`;
+}
+
+/**
  * Formats YYYY-MM-DDTHH:mm into "Sat, 24 Oct, 08:30 AM" (IST).
  */
 export function formatReadableDateTime(isoString: string): string {

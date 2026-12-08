@@ -47,8 +47,8 @@ describe('Phase 3 Accessibility & Touch-Target Guards (3d & 3e)', () => {
       },
       {
         file: 'src/screens/CompareScreen.tsx',
-        snippet: 'to="/plan"',
-        classCheck: /to="\/plan"\s+className="[^"]*\bmin-h-\[44px\][^"]*"/,
+        snippet: 'to="/"',
+        classCheck: /to="\/"[\s\S]{0,80}className="[^"]*\bmin-h-\[44px\][^"]*"/,
       },
       {
         file: 'src/screens/ScheduleScreen.tsx',
@@ -168,7 +168,7 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
 
     const compare = readSrc('src/screens/CompareScreen.tsx');
     expect(compare).toContain('closeLabel="Close mathematical breakdown"');
-    expect(compare).toContain('aria-expanded={isExpanded}');
+    expect(compare).toContain('aria-expanded={showBestFitRule}');
 
     const schedule = readSrc('src/screens/ScheduleScreen.tsx');
     expect(schedule).toContain('aria-label={`Remove ${entry.label}`}');

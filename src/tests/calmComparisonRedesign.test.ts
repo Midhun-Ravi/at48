@@ -10,15 +10,15 @@ describe('@48 Page 2 Visual & UX Correction — Calm Comparison Redesign', () =>
   const readSrc = (relPath: string) =>
     fs.readFileSync(path.resolve(__dirname, '..', relPath), 'utf8');
 
-  it('1. verifies CompareScreen card structure has primary CTA "Explore This Trip" and secondary "Why this result? / Trip details"', () => {
+  it('1. verifies CompareScreen card structure has single card Link "Plan this trip →" and secondary "Why this result?"', () => {
     const compareSrc = readSrc('screens/CompareScreen.tsx');
 
-    // Primary CTA: Explore This Trip
-    expect(compareSrc).toContain('Explore This Trip →');
+    // Primary CTA Link per card
+    expect(compareSrc).toContain('Plan this trip →');
+    expect(compareSrc).toContain('aria-label={`Plan this trip to ${d.name}`}');
 
-    // Secondary Expandable Action
-    expect(compareSrc).toContain('Why this result? / Trip details');
-    expect(compareSrc).toContain('aria-expanded={isExpanded}');
+    // Secondary Breakdown trigger (outside card link)
+    expect(compareSrc).toContain('Why this result?');
 
     // 2-column desktop layout
     expect(compareSrc).toContain('grid gap-6 md:grid-cols-2');
@@ -29,7 +29,7 @@ describe('@48 Page 2 Visual & UX Correction — Calm Comparison Redesign', () =>
 
     // Three prominent metrics
     expect(compareSrc).toContain('One-Way Drive');
-    expect(compareSrc).toContain('Sightseeing');
+    expect(compareSrc).toContain('Free time');
     expect(compareSrc).toContain('Return Margin');
 
     // Plain-language feasibility explanation verdicts
@@ -38,23 +38,27 @@ describe('@48 Page 2 Visual & UX Correction — Calm Comparison Redesign', () =>
     expect(compareSrc).toContain('Projected late:');
   });
 
-  it('3. verifies verbose technical details, delay what-if simulations, and drive arithmetic are moved into expandable details', () => {
+  it('3. verifies technical details, delay what-if simulations, and drive arithmetic live in the "Why this result?" breakdown modal', () => {
     const compareSrc = readSrc('screens/CompareScreen.tsx');
 
-    // Expandable details container
-    expect(compareSrc).toContain('{isExpanded && (');
+    // Breakdown modal state
+    expect(compareSrc).toContain('open={Boolean(whyModalData)}');
 
-    // Delay what-if simulation inside details
+    // Trimmed delay simulation inside modal
     expect(compareSrc).toContain('What if the drive takes longer?');
     expect(compareSrc).toContain('Planning scenario · Not live GPS');
-    expect(compareSrc).toContain('Extra travel allowance:');
+    expect(compareSrc).toContain("label: '−15'");
+    expect(compareSrc).toContain("label: 'Baseline'");
+    expect(compareSrc).toContain("label: '+15'");
+    expect(compareSrc).toContain("label: '+30'");
+    expect(compareSrc).toContain("label: '+60'");
     expect(compareSrc).toContain('Trade-Off Impact of');
 
     // Drive breakdown and 20% contingency buffer
     expect(compareSrc).toContain('Drive Breakdown (One Way):');
-    expect(compareSrc).toContain('Includes 20% traffic contingency buffer to account for NICE Road toll plaza queues');
+    expect(compareSrc).toContain('Includes 20% highway traffic contingency buffer');
 
-    // Checkpoint timeline and departure/return repetitions
+    // Checkpoint timeline
     expect(compareSrc).toContain('Will I return before my deadline?');
     expect(compareSrc).toContain('Depart Bangalore:');
     expect(compareSrc).toContain('Return Arrival:');

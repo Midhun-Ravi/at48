@@ -16,6 +16,7 @@ export const MIGRATED_TYPOGRAPHY_FILES = [
   'src/App.tsx',
   'src/screens/InputScreen.tsx',
   'src/components/MonthCalendarPicker.tsx',
+  'src/screens/CompareScreen.tsx',
 ] as const;
 
 const HEAVY_WEIGHT_RE = /\bfont-(?:bold|extrabold|black)\b/g;

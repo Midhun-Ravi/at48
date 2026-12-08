@@ -135,14 +135,14 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     // 20% traffic buffer breakdown & explanation
     expect(compareSrc).toContain('Drive Breakdown (One Way):');
     expect(compareSrc).toContain('+20% traffic');
-    expect(compareSrc).toContain('Includes 20% traffic contingency buffer to account for NICE Road toll plaza queues');
+    expect(compareSrc).toContain('Includes 20% highway traffic contingency buffer');
 
     // Why this result breakdown modal
     expect(compareSrc).toContain('Why this result?');
     expect(compareSrc).toContain('Deterministic Feasibility Breakdown');
 
-    // Select & Build Itinerary CTA
-    expect(compareSrc).toContain('Select & Build Itinerary →');
+    // Uniform Plan this trip CTA on every Results card
+    expect(compareSrc).toContain('Plan this trip →');
   });
 
   it('7. verifies ScheduleScreen connected workspace, Move Activity, Use This Time, and transactional Undo', () => {

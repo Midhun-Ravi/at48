@@ -1,10 +1,9 @@
 import { useState, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { BookOpen, Camera, ChevronDown, CircleCheck, CircleX, Info, MapPin, TriangleAlert } from 'lucide-react';
+import { BookOpen, Camera, CircleCheck, CircleX, Info, MapPin, TriangleAlert } from 'lucide-react';
 import type { UserConstraints, PacePreference } from '../types';
-import { formatDuration, formatReadableDateTime } from '../utils/formatters';
+import { formatDuration, formatTime12h, formatReadableDateTime12h } from '../utils/formatters';
 import { getDestinationImage } from '../data/images';
-import ProgressBar from '../components/ProgressBar';
 import DestinationGuideModal from '../components/DestinationGuideModal';
 import { getDestinationGuide } from '../data/destinationGuides';
 import { getCalendarDaysCount, parseIST, evaluateFeasibility } from '../engine/scheduler';
@@ -12,23 +11,32 @@ import { getDestinationRecommendations } from '../engine/recommendations';
 import { buildShareableParams } from '../utils/tripShare';
 import TactileButton from '../components/ui/TactileButton';
 import Modal from '../components/ui/Modal';
-import ScenicBackground from '../components/scenic/ScenicBackground';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
 
-interface WhyModalData {
-  dest: any;
-  feasibility: any;
-  baseFeasibility: any;
-  adj: number;
+const DELAY_PRESETS = [
+  { value: -15, label: '−15' },
+  { value: 0, label: 'Baseline' },
+  { value: 15, label: '+15' },
+  { value: 30, label: '+30' },
+  { value: 60, label: '+60' },
+] as const;
+
+const BEST_FIT_RULE =
+  'Best fit: the place that suits a trip this long, if it still gets you home on time. Others follow by free time at the destination.';
+
+/** Converts embedded 24-hour HH:MM timestamps in engine rationale strings into consistent 12-hour format ("9:00 pm"). */
+function formatInlineTimes12h(text: string): string {
+  return text.replace(/\b(\d{2}):(\d{2})\b/g, (_m, hh, mm) => formatTime12h(`${hh}:${mm}`));
 }
 
 export default function CompareScreen({ inputs, setInputs }: Props) {
   const [searchParams] = useSearchParams();
   const [activeGuideId, setActiveGuideId] = useState<string | null>(null);
-  const [whyModalData, setWhyModalData] = useState<WhyModalData | null>(null);
-  const [expandedCardId, setExpandedCardId] = useState<string | null>(() => searchParams.get('expand') || null);
+  const [whyModalDestId, setWhyModalDestId] = useState<string | null>(() => searchParams.get('expand') || null);
+  const [showBestFitRule, setShowBestFitRule] = useState(false);
   const navigate = useNavigate();
+
   const adjustments = inputs.destinationAdjustments ?? {};
   const getAdj = (destId: string) => adjustments[destId] ?? 0;
 
@@ -43,12 +51,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
     }));
   };
 
-  const updateAdj = (destId: string, delta: number) => {
-    const current = getAdj(destId);
-    setExactAdj(destId, current + delta);
-  };
-
-  // If query params are present, defensively merge into activeInputs
+  // Defensively merge URL query params if shared directly
   const activeInputs = useMemo<UserConstraints>(() => {
     const dep = searchParams.get('dep');
     const ret = searchParams.get('ret');
@@ -62,7 +65,9 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
     const party = parseInt(searchParams.get('party') || '', 10);
     const budget = parseInt(searchParams.get('budget') || '', 10);
     const rawPace = searchParams.get('pace');
-    const pace = rawPace === 'relaxed' || rawPace === 'packed' || rawPace === 'balanced' ? rawPace : (inputs.pace || 'balanced');
+    const pace = rawPace === 'relaxed' || rawPace === 'packed' || rawPace === 'balanced'
+      ? rawPace
+      : (inputs.pace || 'balanced');
 
     return {
       ...inputs,
@@ -83,100 +88,121 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
   // GATE 2: Show only the 4 destinations that support complete feasibility calculations
   const verifiedRecs = allRecommendations.filter(r => r.isVerified && r.destination && r.feasibility);
 
-  return (
-    <section className="relative space-y-6 w-full min-w-0">
-      {/* 4-part segmented progress meter */}
-      <ProgressBar currentStep={2} />
+  // Provable deterministic corridor comparisons across the 4 results (shown only when strictly unique)
+  const { shortestDriveId, mostFreeTimeId } = useMemo(() => {
+    if (verifiedRecs.length < 2) {
+      return { shortestDriveId: null as string | null, mostFreeTimeId: null as string | null };
+    }
+    const minDrive = Math.min(...verifiedRecs.map(rec => rec.feasibility!.outboundDriveMinutes));
+    const shortestMatches = verifiedRecs.filter(rec => rec.feasibility!.outboundDriveMinutes === minDrive);
 
-      {/* Screen Hero Banner with Warm Scenic Layers */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-b from-surface-peach-strong/50 via-surface-peach to-surface-cream p-4 sm:p-6 border border-border">
-        <ScenicBackground variant="compact" />
-        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-strong border border-border shadow-2xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-              Step 2 · Destination Chooser
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight leading-snug">
-              Compare weekend escapes before you commit
-            </h1>
-            <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
-              Deterministic feasibility calculations for your <strong className="text-ink">{numDays} calendar date(s)</strong> ({durationHours} hours).
-              We calculate return buffers, daylight leisure, and toll traffic for Bengaluru weekend corridors.
-            </p>
-          </div>
+    const maxSlack = Math.max(...verifiedRecs.map(rec => rec.feasibility!.destinationSlackMinutes));
+    const mostFreeMatches = maxSlack > 0
+      ? verifiedRecs.filter(rec => rec.feasibility!.destinationSlackMinutes === maxSlack)
+      : [];
+
+    return {
+      shortestDriveId: shortestMatches.length === 1 ? shortestMatches[0].id : null,
+      mostFreeTimeId: mostFreeMatches.length === 1 ? mostFreeMatches[0].id : null,
+    };
+  }, [verifiedRecs]);
+
+  const topIsComfortable = verifiedRecs[0]?.feasibility?.rating === 'Comfortable';
+
+  // Reactive modal data bound to whyModalDestId so delay chips update modal live
+  const whyModalData = useMemo(() => {
+    if (!whyModalDestId) return null;
+    const rec = verifiedRecs.find(r => r.id === whyModalDestId);
+    if (!rec?.destination || !rec.feasibility) return null;
+    const adj = getAdj(rec.id);
+    const baseFeasibility = adj !== 0
+      ? evaluateFeasibility(rec.destination, { ...activeInputs, drivingAdjustmentMinutes: 0 })
+      : rec.feasibility;
+    return {
+      rec,
+      dest: rec.destination,
+      feasibility: rec.feasibility,
+      baseFeasibility,
+      adj,
+      isBestFit: verifiedRecs[0]?.id === rec.id && rec.feasibility.rating === 'Comfortable',
+    };
+  }, [whyModalDestId, verifiedRecs, adjustments, activeInputs]);
+
+  return (
+    <section className="relative space-y-5 w-full min-w-0">
+      {/* Compact Header: one H1, one context line, one clear back link */}
+      <header className="space-y-2 border-b border-border pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="type-title-lg font-semibold text-ink tracking-tight">
+            Where to go
+          </h1>
           <Link
-            to="/plan"
-            className="inline-flex items-center gap-1 min-h-[44px] min-w-[44px] -my-2 px-1 -mx-1 text-xs font-bold text-brand-strong hover:text-brand-strong-hover hover:underline transition-colors"
+            to="/"
+            onClick={() => setInputs(activeInputs)}
+            className="inline-flex items-center min-h-[44px] min-w-[44px] px-1 type-body font-semibold text-brand-strong underline hover:text-brand-strong-hover transition-colors"
           >
-            ← Edit dates & limits
+            ← Edit plan
           </Link>
         </div>
-      </div>
 
-      {/* Comparison Grid Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
-        <div>
-          <h2 className="text-base sm:text-lg font-black text-ink">
-            Weekend Escapes ({verifiedRecs.length} Corridors Evaluated)
-          </h2>
-          <p className="text-xs text-muted leading-relaxed">
-            Ranked by return deadline safety margin, usable daylight leisure, and route curfews.
+        <p className="type-secondary text-muted leading-relaxed">
+          <span className="type-num">{numDays}</span> {numDays === 1 ? 'date' : 'dates'} (
+          <span className="type-num">{durationHours}h</span>) · Leave{' '}
+          <span className="type-num">{formatReadableDateTime12h(activeInputs.departureDateTime)}</span> · Home by{' '}
+          <span className="type-num">{formatReadableDateTime12h(activeInputs.returnDeadlineDateTime)}</span> ·{' '}
+          <span className="type-num">{activeInputs.partySize}</span>{' '}
+          {activeInputs.partySize === 1 ? 'traveler' : 'travelers'} · Budget{' '}
+          <span className="type-num">₹{activeInputs.perPersonBudgetINR.toLocaleString('en-IN')}</span>/person
+        </p>
+
+        {verifiedRecs.length > 0 && !topIsComfortable && (
+          <p className="type-secondary text-ink rounded-xl border border-border bg-surface-peach px-3 py-2">
+            Nothing fits comfortably in this window. Sorted by free time at the destination, then earliest home.
           </p>
-        </div>
-        <span className="rounded-full bg-surface-peach border border-border px-3 py-1 text-xs font-bold text-ink">
-          ✓ Deterministic Reality Check
-        </span>
-      </div>
+        )}
+      </header>
 
-      {/* 2-Column Desktop / 1-Column Mobile Calm Comparison Grid */}
+      {/* 2-Column Desktop / 1-Column Mobile Results Grid */}
       <div className="grid gap-6 md:grid-cols-2">
-        {verifiedRecs.map(rec => {
+        {verifiedRecs.map((rec, idx) => {
           const d = rec.destination!;
           const r = rec.feasibility!;
           const img = getDestinationImage(d.id);
           const adj = getAdj(d.id);
-
-          // Calculate baseline feasibility (0 driving adjustment) to show clear before/after trade-offs
-          const baseFeasibility = adj !== 0
-            ? evaluateFeasibility(d, { ...activeInputs, drivingAdjustmentMinutes: 0 })
-            : r;
-
-          const baseDriveMinutes = d.baselineOneWayDriveMinutes;
-          const trafficBufferMinutes = Math.round(baseDriveMinutes * 0.20);
           const totalOneWayMinutes = r.outboundDriveMinutes;
-
-          // Distinguish daylight sightseeing from evening leisure
           const totalSlack = r.destinationSlackMinutes;
-          const daylightMins = Math.min(totalSlack, Math.round(totalSlack * 0.72));
-          const eveningMins = Math.max(0, totalSlack - daylightMins);
 
           const isComfortable = r.rating === 'Comfortable';
           const isTight = r.rating === 'Tight';
-          const isExpanded = expandedCardId === d.id;
+          const isBestFit = idx === 0 && isComfortable;
+          const scheduleUrl = `/schedule/${d.id}?${buildShareableParams(d.id, activeInputs).toString()}`;
+
+          const facts: string[] = [];
+          if (shortestDriveId === d.id) facts.push('Shortest drive of the four');
+          if (mostFreeTimeId === d.id) facts.push('Most free time');
 
           return (
             <article
               key={d.id}
-              className="group flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-border bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-brand/40 transition-all duration-300"
+              className="relative group flex flex-col justify-between rounded-2xl border border-border bg-white overflow-hidden shadow-xs transition-all duration-150 hover:border-border-strong hover:shadow-md has-[.at48-card-link:active]:translate-y-[1px] has-[.at48-card-link:active]:bg-surface-cream has-[.at48-card-link:focus-visible]:outline-2 has-[.at48-card-link:focus-visible]:outline-brand-strong has-[.at48-card-link:focus-visible]:outline-offset-2"
             >
               <div>
-                {/* 1. Large Real Destination Photo Header with Subtle Bottom Gradient */}
-                <div className="relative h-52 sm:h-60 w-full overflow-hidden bg-slate-100">
+                {/* Destination Photo Header */}
+                <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-surface-peach">
                   {img && (
                     <img
                       src={img.src}
                       alt={img.alt}
                       loading="lazy"
-                      className="h-full w-full object-cover group-hover:scale-102 transition-transform duration-500 ease-out"
+                      className="h-full w-full object-cover group-hover:scale-102 transition-transform duration-500 ease-out motion-reduce:transition-none"
                     />
                   )}
                   <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
 
-                  {/* Grounded Feasibility Verdict Pill */}
+                  {/* Verdict Pill */}
                   <div className="absolute top-3 left-3">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-sm backdrop-blur-md ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 type-label font-semibold uppercase tracking-wider shadow-sm backdrop-blur-md ${
                         isComfortable
                           ? 'bg-verdict-comfortable text-white'
                           : isTight
@@ -193,77 +219,104 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                     </span>
                   </div>
 
-                  {/* Verified Photo Attribution */}
+                  {/* Photo Attribution */}
                   {img && (
                     <div className="absolute top-3 right-3">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 text-xs font-medium text-white/90">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 type-label text-white/90">
                         <Camera className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         <span>{img.author}</span>
                       </span>
                     </div>
                   )}
 
-                  {/* 2. Destination Name, Short Subtitle & Distance */}
-                  <div className="absolute bottom-3.5 left-4 right-4 text-white">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">{d.name}</h3>
-                      {rec.tierLabel && (
-                        <span className="text-xs font-bold text-white uppercase tracking-wider bg-black/55 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
-                          {rec.tierLabel}
-                        </span>
-                      )}
-                    </div>
-                    <p className="flex items-start gap-1 text-xs text-white/90 mt-0.5">
+                  {/* Destination Name & Route */}
+                  <div className="absolute bottom-3 left-4 right-4 text-white">
+                    <h2 className="type-title-lg font-semibold tracking-tight">{d.name}</h2>
+                    <p className="flex items-start gap-1 type-label text-white/90 mt-0.5">
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>{d.oneWayDistanceKm} km via {d.routeName}</span>
+                      <span>
+                        <span className="type-num">{d.oneWayDistanceKm} km</span> via {d.routeName}
+                      </span>
                     </p>
                   </div>
                 </div>
 
-                {/* Card Body — Calm Default View */}
-                <div className="p-4 sm:p-5 space-y-4">
-                  {/* Short Subtitle / Editorial Highlight */}
-                  {rec.whyRecommended && (
-                    <p className="text-xs sm:text-sm font-medium text-ink-soft leading-relaxed">
-                      {rec.whyRecommended}
+                {/* Card Body */}
+                <div className="p-4 sm:p-5 space-y-3.5">
+                  {/* Best fit badge + info button (outside card link) */}
+                  {(isBestFit || facts.length > 0) && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isBestFit && (
+                        <div className="inline-flex items-center gap-1">
+                          <span className="rounded-full bg-brand-strong text-white px-2.5 py-0.5 type-label font-semibold">
+                            Best fit
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowBestFitRule(v => !v)}
+                            aria-label="How Best fit works"
+                            aria-expanded={showBestFitRule}
+                            className="relative z-10 inline-flex min-h-[44px] min-w-[44px] -my-2 items-center justify-center rounded-full text-brand-strong hover:bg-surface-peach transition-colors cursor-pointer"
+                          >
+                            <Info className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
+                      {facts.map(fact => (
+                        <span
+                          key={fact}
+                          className="rounded-full border border-border bg-surface-peach px-2.5 py-0.5 type-label font-semibold text-ink"
+                        >
+                          {fact}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {isBestFit && showBestFitRule && (
+                    <p className="relative z-10 rounded-xl border border-border bg-surface-peach p-2.5 type-label text-ink leading-relaxed">
+                      {BEST_FIT_RULE}
                     </p>
                   )}
 
-                  {/* 3. Three Prominent Metrics Bar */}
-                  <div className="grid grid-cols-3 gap-2 bg-surface-peach p-3 sm:p-3.5 rounded-2xl border border-border text-center">
-                    {/* Metric 1: One-Way Drive Time (including buffer) */}
+                  {rec.whyRecommended && (
+                    <p className="type-secondary text-ink-soft leading-relaxed">
+                      {formatInlineTimes12h(rec.whyRecommended)}
+                    </p>
+                  )}
+
+                  {/* Three Prominent Metrics Bar */}
+                  <div className="grid grid-cols-3 gap-2 bg-surface-peach p-3 rounded-xl border border-border text-center">
                     <div className="space-y-0.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
+                      <span className="type-label font-semibold uppercase tracking-wider text-muted block">
                         One-Way Drive
                       </span>
-                      <div className="text-base sm:text-lg font-black text-ink">
+                      <div className="type-title type-num text-ink">
                         {formatDuration(totalOneWayMinutes)}
                       </div>
-                      <span className="text-xs text-muted block">
-                        incl. +20% traffic
+                      <span className="type-label text-muted block">
+                        {adj !== 0 ? `${adj > 0 ? `+${adj}m` : `${adj}m`} delay test` : 'incl. +20% traffic'}
                       </span>
                     </div>
 
-                    {/* Metric 2: Usable Sightseeing Time */}
                     <div className="space-y-0.5 border-x border-border px-1">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
-                        Sightseeing
+                      <span className="type-label font-semibold uppercase tracking-wider text-muted block">
+                        Free time
                       </span>
-                      <div className="text-base sm:text-lg font-black text-ink">
+                      <div className="type-title type-num text-ink">
                         {formatDuration(totalSlack)}
                       </div>
-                      <span className="text-xs text-muted block">
-                        usable leisure
+                      <span className="type-label text-muted block">
+                        usable at spot
                       </span>
                     </div>
 
-                    {/* Metric 3: Return-Deadline Margin */}
                     <div className="space-y-0.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted block">
+                      <span className="type-label font-semibold uppercase tracking-wider text-muted block">
                         Return Margin
                       </span>
                       <div
-                        className={`text-base sm:text-lg font-black ${
+                        className={`type-title type-num ${
                           r.returnDeadlineMarginMinutes >= 60
                             ? 'text-verdict-comfortable'
                             : r.returnDeadlineMarginMinutes >= 0
@@ -275,7 +328,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                           ? `+${formatDuration(r.returnDeadlineMarginMinutes)}`
                           : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}`}
                       </div>
-                      <span className="text-xs text-muted block">
+                      <span className="type-label text-muted block">
                         {r.returnDeadlineMarginMinutes >= 60
                           ? 'safe return buffer'
                           : r.returnDeadlineMarginMinutes >= 0
@@ -285,283 +338,70 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                     </div>
                   </div>
 
-                  {/* 4. One Concise, Plain-Language Feasibility Explanation */}
-                  <div className="rounded-xl bg-surface-peach/70 border border-border p-3 text-xs leading-relaxed text-ink">
+                  {/* Plain-language feasibility explanation (12-hour times) */}
+                  <div className="rounded-xl bg-surface-peach/70 border border-border p-3 type-label leading-relaxed text-ink">
                     {r.returnDeadlineMarginMinutes >= 60 ? (
                       <p>
-                        <strong className="text-verdict-comfortable">
-                          <CircleCheck className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />On schedule:
-                        </strong> You arrive back in Bengaluru around{' '}
-                        <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, comfortably ahead of your{' '}
-                        <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> return deadline with traffic contingency included.
+                        <strong className="font-semibold text-verdict-comfortable">
+                          <CircleCheck className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />
+                          On schedule:
+                        </strong>{' '}
+                        You arrive back around{' '}
+                        <span className="type-num text-ink">{formatReadableDateTime12h(r.homeArrivalTime)}</span>, ahead of your{' '}
+                        <span className="type-num text-ink">{formatReadableDateTime12h(activeInputs.returnDeadlineDateTime)}</span> deadline.
                       </p>
                     ) : r.returnDeadlineMarginMinutes >= 0 ? (
                       <p>
-                        <strong className="text-verdict-tight">
-                          <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />Narrow buffer:
-                        </strong> You arrive back around{' '}
-                        <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, leaving only{' '}
-                        <strong>{formatDuration(r.returnDeadlineMarginMinutes)}</strong> before your deadline. Highway slowdowns risk cutting into return buffer.
+                        <strong className="font-semibold text-verdict-tight">
+                          <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />
+                          Narrow buffer:
+                        </strong>{' '}
+                        Back around <span className="type-num text-ink">{formatReadableDateTime12h(r.homeArrivalTime)}</span>, leaving{' '}
+                        <span className="type-num text-ink">{formatDuration(r.returnDeadlineMarginMinutes)}</span> before your deadline.
                       </p>
                     ) : (
                       <p>
-                        <strong className="text-verdict-blocker">
-                          <CircleX className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />Projected late:
-                        </strong> Expected return arrival is{' '}
-                        <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, which exceeds your{' '}
-                        <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> deadline by{' '}
-                        <strong>{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}</strong>.
+                        <strong className="font-semibold text-verdict-blocker">
+                          <CircleX className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={2} aria-hidden="true" />
+                          Projected late:
+                        </strong>{' '}
+                        Expected return is{' '}
+                        <span className="type-num text-ink">{formatReadableDateTime12h(r.homeArrivalTime)}</span>, past your{' '}
+                        <span className="type-num text-ink">{formatReadableDateTime12h(activeInputs.returnDeadlineDateTime)}</span> deadline by{' '}
+                        <span className="type-num text-ink">{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}</span>.
                       </p>
                     )}
                   </div>
-
-                  {/* EXPANDABLE DETAILS PANEL (Moved out of default view, fully accessible) */}
-                  {isExpanded && (
-                    <div className="rounded-2xl border border-border bg-surface-peach/40 p-4 space-y-4 text-xs animate-in fade-in duration-200">
-                      {/* Checkpoint Timeline & Will I Return Box */}
-                      <div className="rounded-xl border border-border bg-white p-3 space-y-2">
-                        <div className="flex items-center justify-between font-bold text-ink">
-                          <span>Will I return before my deadline?</span>
-                          <span
-                            className={`font-black ${
-                              r.returnDeadlineMarginMinutes >= 60
-                                ? 'text-verdict-comfortable'
-                                : r.returnDeadlineMarginMinutes >= 0
-                                ? 'text-verdict-tight'
-                                : 'text-verdict-blocker'
-                            }`}
-                          >
-                            {r.returnDeadlineMarginMinutes >= 0
-                              ? `+${formatDuration(r.returnDeadlineMarginMinutes)} margin`
-                              : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} projected late`}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 text-xs text-muted pt-1 border-t border-border">
-                          <div>
-                            <span className="block font-medium">Depart Bangalore:</span>
-                            <strong className="text-ink">{formatReadableDateTime(activeInputs.departureDateTime)}</strong>
-                          </div>
-                          <div>
-                            <span className="block font-medium">Return Arrival:</span>
-                            <strong className="text-ink">{formatReadableDateTime(r.homeArrivalTime)}</strong>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Usable Destination Leisure Time Breakdown */}
-                      <div className="rounded-xl border border-border bg-white p-3 space-y-1.5">
-                        <div className="flex items-center justify-between text-xs font-bold text-ink">
-                          <span>Usable Destination Leisure Time</span>
-                          <span className="text-ink font-black">{formatDuration(totalSlack)}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs text-muted">
-                          <span>Usable Daylight: <strong className="text-ink">{formatDuration(daylightMins)}</strong></span>
-                          <span>Evening Leisure: <strong className="text-ink">+{formatDuration(eveningMins)} evening</strong></span>
-                        </div>
-                      </div>
-
-                      {/* 20% Highway Traffic Buffer Breakdown */}
-                      <div className="rounded-xl border border-border bg-white p-3 space-y-1">
-                        <div className="flex items-center justify-between text-xs font-bold text-ink">
-                          <span>Drive Breakdown (One Way):</span>
-                          <span className="text-brand-strong">
-                            {formatDuration(baseDriveMinutes)} base + {formatDuration(trafficBufferMinutes)} traffic buffer
-                          </span>
-                        </div>
-                        <p className="text-xs text-muted leading-relaxed">
-                          Includes 20% traffic contingency buffer to account for NICE Road toll plaza queues, highway construction, and weekend outbound congestion.
-                        </p>
-                      </div>
-
-                      {/* Delay Scenarios: What if the drive takes longer? */}
-                      <div className="rounded-xl border border-border bg-white p-3.5 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-1">
-                          <div>
-                            <h4 className="font-bold text-ink text-xs">
-                              What if the drive takes longer?
-                            </h4>
-                            <p className="text-xs text-muted leading-relaxed mt-0.5">
-                              Add extra travel time to see how it affects your itinerary and return deadline.
-                            </p>
-                          </div>
-                          <span className="rounded-full bg-surface-peach border border-border px-2 py-0.5 text-xs font-semibold text-ink">
-                            Planning scenario · Not live GPS
-                          </span>
-                        </div>
-
-                        {/* Allowance Adjustment Controls & Presets */}
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <span className="text-xs font-bold text-ink">Extra travel allowance:</span>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => updateAdj(d.id, -15)}
-                              disabled={adj <= -60}
-                              className="h-11 w-11 rounded-lg bg-surface-peach border border-border-strong text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                              title="Reduce allowance by 15m"
-                            >
-                              −15
-                            </button>
-                            <span className="min-w-12 text-center text-xs font-extrabold text-ink">
-                              {adj > 0 ? `+${adj}m` : adj < 0 ? `${adj}m` : '0m'}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => updateAdj(d.id, 15)}
-                              disabled={adj >= 120}
-                              className="h-11 w-11 rounded-lg bg-surface-peach border border-border-strong text-xs font-bold text-ink hover:bg-surface-peach-strong disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                              title="Add 15m delay allowance"
-                            >
-                              +15
-                            </button>
-                          </div>
-
-                          {/* Quick Presets */}
-                          <div className="flex flex-wrap items-center gap-1.5 ml-auto">
-                            {([0, 30, 45, 60] as const).map(preset => (
-                              <button
-                                key={preset}
-                                type="button"
-                                onClick={() => setExactAdj(d.id, preset)}
-                                className={`min-h-[44px] min-w-[44px] rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
-                                  adj === preset
-                                    ? 'bg-brand-strong text-white shadow-xs'
-                                    : 'bg-surface-peach border border-border-strong text-ink hover:bg-white'
-                                }`}
-                              >
-                                {preset === 0 ? 'Baseline' : `+${preset}m`}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Trade-Off Impact */}
-                        {adj !== 0 ? (
-                          <div className="rounded-lg bg-surface-peach border border-border p-2.5 space-y-1.5 text-xs">
-                            <div className="flex items-center justify-between font-bold text-brand-strong">
-                              <span>Trade-Off Impact of {adj > 0 ? `+${adj}m delay scenario` : `${adj}m shorter drive`}:</span>
-                              {baseFeasibility.rating !== r.rating && (
-                                <span className="inline-flex items-start gap-1 text-verdict-blocker font-extrabold">
-                                  <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                                  <span>Verdict shifts: {baseFeasibility.rating} → {r.rating}</span>
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-2 text-center">
-                              <div className="bg-white p-2 rounded-lg border border-border">
-                                <span className="block text-muted text-xs">One-Way Drive</span>
-                                <span className="font-extrabold text-ink">
-                                  {formatDuration(baseFeasibility.outboundDriveMinutes)} → {formatDuration(r.outboundDriveMinutes)}
-                                </span>
-                              </div>
-                              <div className="bg-white p-2 rounded-lg border border-border">
-                                <span className="block text-muted text-xs">Leisure Time</span>
-                                <span className="font-extrabold text-ink">
-                                  {formatDuration(baseFeasibility.destinationSlackMinutes)} → {formatDuration(r.destinationSlackMinutes)}
-                                </span>
-                              </div>
-                              <div className="bg-white p-2 rounded-lg border border-border">
-                                <span className="block text-muted text-xs">Return Margin</span>
-                                <span
-                                  className={`font-extrabold ${
-                                    r.returnDeadlineMarginMinutes >= 60
-                                      ? 'text-verdict-comfortable'
-                                      : r.returnDeadlineMarginMinutes >= 0
-                                      ? 'text-verdict-tight'
-                                      : 'text-verdict-blocker'
-                                  }`}
-                                >
-                                  {formatDuration(baseFeasibility.returnDeadlineMarginMinutes, true)} → {formatDuration(r.returnDeadlineMarginMinutes, true)}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="text-xs text-muted leading-relaxed">
-                            Currently showing baseline calculation with standard 20% highway traffic buffer included. Select +30m or +45m above to test how highway delays impact your return deadline.
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Curfew Warning (if present) */}
-                      {d.routeRestriction && (
-                        <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-2.5 text-xs text-verdict-tight leading-relaxed">
-                          <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          <strong>Night Curfew:</strong> {d.routeRestriction.name} ({d.routeRestriction.startTime}–{d.routeRestriction.endTime} closure). Transit through reserve must clear before 21:00.
-                        </div>
-                      )}
-
-                      {/* Secondary Actions inside Expanded Drawer */}
-                      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border">
-                        <button
-                          type="button"
-                          onClick={() => setWhyModalData({ dest: d, feasibility: r, baseFeasibility, adj })}
-                          className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors cursor-pointer"
-                        >
-                          <span>Detailed Mathematical Breakdown</span>
-                          <Info className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setActiveGuideId(d.id)}
-                          className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-bold text-ink hover:text-brand-strong py-2 px-3 rounded-xl border border-border bg-white hover:bg-surface-peach transition-colors cursor-pointer"
-                        >
-                          <span>Explore Guide</span>
-                          <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                        </button>
-
-                        <TactileButton
-                          variant="secondary"
-                          size="sm"
-                          to={`/schedule/${d.id}?${buildShareableParams(d.id, activeInputs).toString()}`}
-                          className="ml-auto text-xs"
-                        >
-                          Select & Build Itinerary →
-                        </TactileButton>
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
 
-              {/* 5. Primary CTA and 6. Secondary Expandable Action Footer */}
-              <div className="p-4 sm:p-5 pt-0 mt-1 border-t border-border flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-3.5">
-                {/* Secondary Action: Why this result? / Trip details */}
+              {/* Footer: Secondary Breakdown Modal Button (outside link) + Single Stretched Card Link */}
+              <div className="p-4 sm:p-5 pt-3.5 mt-1 border-t border-border flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setExpandedCardId(isExpanded ? null : d.id)}
-                  className="order-2 sm:order-1 min-h-[44px] text-xs font-bold text-ink hover:text-brand-strong flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl border border-border-strong bg-surface-peach/70 hover:bg-surface-peach-strong transition-colors cursor-pointer"
-                  aria-expanded={isExpanded}
+                  onClick={() => setWhyModalDestId(d.id)}
+                  className="relative z-10 order-2 sm:order-1 min-h-[44px] type-body font-semibold text-ink hover:text-brand-strong flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-xl border border-border-strong bg-white hover:bg-surface-peach transition-colors cursor-pointer"
                 >
-                  <span>{isExpanded ? 'Hide details' : 'Why this result? / Trip details'}</span>
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${isExpanded ? 'rotate-180' : ''}`}
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
+                  <span>Why this result?</span>
                 </button>
 
-                {/* Primary CTA: Explore This Trip */}
-                <TactileButton
-                  variant="primary"
-                  size="sm"
-                  to={`/schedule/${d.id}?${buildShareableParams(d.id, activeInputs).toString()}`}
-                  className="order-1 sm:order-2 sm:flex-1 justify-center text-xs font-bold"
+                <Link
+                  to={scheduleUrl}
+                  aria-label={`Plan this trip to ${d.name}`}
+                  className="at48-card-link after:content-[''] after:absolute after:inset-0 after:z-0 order-1 sm:order-2 sm:flex-1 inline-flex items-center justify-center min-h-[44px] rounded-xl bg-brand-strong hover:bg-brand-strong-hover active:bg-brand-depth text-white px-4 py-2 type-body font-semibold border-b-[3px] border-brand-depth shadow-sm transition-colors duration-75 ease-out active:border-b-[1px] focus-visible:outline-none"
                 >
-                  Explore This Trip →
-                </TactileButton>
+                  Plan this trip →
+                </Link>
               </div>
             </article>
           );
         })}
       </div>
 
-      {/* "Why this result?" Mathematical Breakdown Modal */}
+      {/* Breakdown & Delay Simulation Modal ("Why this result?") */}
       <Modal
         open={Boolean(whyModalData)}
-        onClose={() => setWhyModalData(null)}
+        onClose={() => setWhyModalDestId(null)}
         eyebrow="Deterministic Feasibility Breakdown"
         title={
           whyModalData
@@ -578,108 +418,230 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
               fullWidth
               onClick={() => {
                 const targetId = whyModalData.dest.id;
-                setWhyModalData(null);
+                setWhyModalDestId(null);
                 navigate(`/schedule/${targetId}?${buildShareableParams(targetId, activeInputs).toString()}`);
               }}
             >
-              Select & Build Itinerary →
+              Plan this trip →
             </TactileButton>
           ) : undefined
         }
       >
-        {whyModalData && (
-          <div className="space-y-3.5 text-xs text-ink">
-              {/* Checkpoint Timeline */}
-              <div className="rounded-xl bg-surface-peach p-3.5 space-y-2 border border-border">
-                <span className="font-black text-ink block uppercase tracking-wider text-xs">
-                  Simulated Itinerary Checkpoints
-                </span>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <span className="text-muted block">Outbound Departure:</span>
-                    <strong>{formatReadableDateTime(activeInputs.departureDateTime)}</strong>
-                  </div>
-                  <div>
-                    <span className="text-muted block">Destination Arrival:</span>
-                    <strong>{formatReadableDateTime(whyModalData.feasibility.destinationArrivalDay1Time || whyModalData.feasibility.homeArrivalTime)}</strong>
-                  </div>
-                  <div>
-                    <span className="text-muted block">Return Departure:</span>
-                    <strong>{formatReadableDateTime(whyModalData.feasibility.inboundDepartureTime || whyModalData.feasibility.homeArrivalTime)}</strong>
-                  </div>
-                  <div>
-                    <span className="text-muted block">Home Arrival (MG Road):</span>
-                    <strong>{formatReadableDateTime(whyModalData.feasibility.homeArrivalTime)}</strong>
-                  </div>
+        {whyModalData && (() => {
+          const { dest: d, feasibility: r, baseFeasibility, adj, isBestFit } = whyModalData;
+          const baseDriveMinutes = d.baselineOneWayDriveMinutes;
+          const trafficBufferMinutes = Math.round(baseDriveMinutes * 0.20);
+          const totalSlack = r.destinationSlackMinutes;
+          const daylightMins = Math.min(totalSlack, Math.round(totalSlack * 0.72));
+          const eveningMins = Math.max(0, totalSlack - daylightMins);
+
+          return (
+            <div className="space-y-3.5 type-label text-ink">
+              {isBestFit && (
+                <div className="rounded-xl bg-surface-peach border border-border p-3 type-secondary text-ink leading-relaxed">
+                  {BEST_FIT_RULE}
                 </div>
-              </div>
+              )}
 
-              {/* Driving Time & Buffer Math */}
-              <div className="rounded-xl border border-border p-3.5 space-y-1.5">
-                <span className="font-black text-ink block uppercase tracking-wider text-xs">
-                  One-Way Highway Timing Math
-                </span>
-                <ul className="space-y-1 text-xs text-muted">
-                  <li className="flex justify-between">
-                    <span>Base highway drive time:</span>
-                    <strong className="text-ink">{formatDuration(whyModalData.dest.baselineOneWayDriveMinutes)}</strong>
-                  </li>
-                  <li className="flex justify-between">
-                    <span>+20% highway traffic & toll buffer:</span>
-                    <strong className="text-ink">+{formatDuration(Math.round(whyModalData.dest.baselineOneWayDriveMinutes * 0.20))}</strong>
-                  </li>
-                  {whyModalData.adj !== 0 && (
-                    <li className="flex justify-between">
-                      <span>User-selected delay scenario:</span>
-                      <strong className="text-ink">{whyModalData.adj > 0 ? `+${whyModalData.adj}m` : `${whyModalData.adj}m`}</strong>
-                    </li>
-                  )}
-                  <li className="flex justify-between border-t border-border pt-1 font-bold text-ink">
-                    <span>Total modeled one-way drive:</span>
-                    <span className="text-ink">{formatDuration(whyModalData.feasibility.outboundDriveMinutes)}</span>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Return Safety Margin */}
-              <div className="rounded-xl border border-border p-3.5 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-ink">Return Deadline Safety Margin:</span>
+              {/* Checkpoint Timeline & Will I Return Box */}
+              <div className="rounded-xl bg-surface-peach p-3.5 space-y-2 border border-border">
+                <div className="flex items-center justify-between gap-2 font-semibold text-ink">
+                  <span>Will I return before my deadline?</span>
                   <span
-                    className={`font-black ${
-                      whyModalData.feasibility.returnDeadlineMarginMinutes >= 60
+                    className={`type-num ${
+                      r.returnDeadlineMarginMinutes >= 60
                         ? 'text-verdict-comfortable'
-                        : whyModalData.feasibility.returnDeadlineMarginMinutes >= 0
+                        : r.returnDeadlineMarginMinutes >= 0
                         ? 'text-verdict-tight'
                         : 'text-verdict-blocker'
                     }`}
                   >
-                    {whyModalData.feasibility.returnDeadlineMarginMinutes >= 0
-                      ? `+${formatDuration(whyModalData.feasibility.returnDeadlineMarginMinutes)}`
-                      : `−${formatDuration(Math.abs(whyModalData.feasibility.returnDeadlineMarginMinutes))} late`}
+                    {r.returnDeadlineMarginMinutes >= 0
+                      ? `+${formatDuration(r.returnDeadlineMarginMinutes)} margin`
+                      : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} projected late`}
                   </span>
                 </div>
-                <p className="text-xs text-muted leading-relaxed">
-                  Calculated against your hard return deadline of {formatReadableDateTime(activeInputs.returnDeadlineDateTime)}.
-                  A positive margin means you have buffer for unexpected slowdowns. A negative margin indicates you cannot finish all stops and return in time.
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
+                  <div>
+                    <span className="text-muted block">Depart Bangalore:</span>
+                    <span className="type-num text-ink">{formatReadableDateTime12h(activeInputs.departureDateTime)}</span>
+                  </div>
+                  <div>
+                    <span className="text-muted block">Destination Arrival:</span>
+                    <span className="type-num text-ink">
+                      {formatReadableDateTime12h(
+                        r.timeline.find(t => t.category === 'DRIVE')?.endTime || r.homeArrivalTime
+                      )}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted block">Return Departure:</span>
+                    <span className="type-num text-ink">
+                      {formatReadableDateTime12h(
+                        [...r.timeline].reverse().find(t => t.category === 'DRIVE')?.startTime || r.homeArrivalTime
+                      )}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted block">Return Arrival:</span>
+                    <span className="type-num text-ink">{formatReadableDateTime12h(r.homeArrivalTime)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Usable Destination Leisure Time */}
+              <div className="rounded-xl border border-border bg-white p-3.5 space-y-1.5">
+                <div className="flex items-center justify-between font-semibold text-ink">
+                  <span>Usable Destination Leisure Time</span>
+                  <span className="type-num text-ink">{formatDuration(totalSlack)}</span>
+                </div>
+                <div className="flex items-center justify-between text-muted">
+                  <span>
+                    Usable Daylight: <span className="type-num text-ink">{formatDuration(daylightMins)}</span>
+                  </span>
+                  <span>
+                    Evening: <span className="type-num text-ink">+{formatDuration(eveningMins)} evening</span>
+                  </span>
+                </div>
+              </div>
+
+              {/* 20% Highway Traffic Buffer Breakdown */}
+              <div className="rounded-xl border border-border bg-white p-3.5 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1 font-semibold text-ink">
+                  <span>Drive Breakdown (One Way):</span>
+                  <span className="type-num text-ink">
+                    {formatDuration(baseDriveMinutes)} base + {formatDuration(trafficBufferMinutes)} (+20% buffer)
+                  </span>
+                </div>
+                <p className="text-muted leading-relaxed">
+                  Includes 20% highway traffic contingency buffer for toll plazas and city exits. Planning assumption, not live traffic.
                 </p>
               </div>
 
-              {/* Cost Estimate Breakdown */}
-              <div className="rounded-xl border border-border p-3.5 space-y-1">
-                <span className="font-black text-ink block uppercase tracking-wider text-xs">
-                  Estimated Cost Per Traveler (₹{whyModalData.feasibility.estimatedCostPerPersonINR.toLocaleString('en-IN')})
-                </span>
-                <p className="text-xs text-muted leading-relaxed">
-                  Includes shared round-trip fuel (₹{whyModalData.dest.approximateRoundTripFuelINR}), round-trip highway tolls (₹{whyModalData.dest.approximateRoundTripTollsINR}),
-                  twin-sharing accommodation (₹{whyModalData.dest.approximateOneNightStayINR}/night), and official attraction entry tickets divided across {activeInputs.partySize} travelers.
+              {/* Delay Scenarios: trimmed wireframe set (-15 | Baseline | +15 | +30 | +60) */}
+              <div className="rounded-xl border border-border bg-white p-3.5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <div>
+                    <h3 className="type-secondary font-semibold text-ink">What if the drive takes longer?</h3>
+                    <p className="text-muted leading-relaxed mt-0.5">
+                      Add extra travel time to see how it affects your itinerary and return deadline.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-surface-peach border border-border px-2.5 py-0.5 type-label font-semibold text-ink">
+                    Planning scenario · Not live GPS
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="One-way delay simulation">
+                  {DELAY_PRESETS.map(preset => {
+                    const active = adj === preset.value;
+                    return (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        onClick={() => setExactAdj(d.id, preset.value)}
+                        aria-pressed={active}
+                        className={`min-h-[44px] min-w-[44px] rounded-xl border px-3 py-2 type-label type-num transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-brand-strong text-white border-brand-strong'
+                            : 'bg-white text-ink border-border-strong hover:bg-surface-peach'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {adj !== 0 && (
+                  <div className="rounded-xl bg-surface-peach border border-border p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1 font-semibold text-ink">
+                      <span>
+                        Trade-Off Impact of {adj > 0 ? `+${adj}m delay scenario` : `${adj}m shorter drive`}:
+                      </span>
+                      {baseFeasibility.rating !== r.rating && (
+                        <span className="inline-flex items-center gap-1 text-verdict-blocker font-semibold">
+                          <TriangleAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <span>
+                            Verdict shifts: {baseFeasibility.rating} → {r.rating}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:text-center">
+                      <div className="bg-white p-2 rounded-lg border border-border flex items-center justify-between sm:block">
+                        <span className="sm:block text-muted">Drive</span>
+                        <span className="type-num text-ink">
+                          {formatDuration(baseFeasibility.outboundDriveMinutes)} → {formatDuration(r.outboundDriveMinutes)}
+                        </span>
+                      </div>
+                      <div className="bg-white p-2 rounded-lg border border-border flex items-center justify-between sm:block">
+                        <span className="sm:block text-muted">Free time</span>
+                        <span className="type-num text-ink">
+                          {formatDuration(baseFeasibility.destinationSlackMinutes)} → {formatDuration(r.destinationSlackMinutes)}
+                        </span>
+                      </div>
+                      <div className="bg-white p-2 rounded-lg border border-border flex items-center justify-between sm:block">
+                        <span className="sm:block text-muted">Margin</span>
+                        <span
+                          className={`type-num ${
+                            r.returnDeadlineMarginMinutes >= 60
+                              ? 'text-verdict-comfortable'
+                              : r.returnDeadlineMarginMinutes >= 0
+                              ? 'text-verdict-tight'
+                              : 'text-verdict-blocker'
+                          }`}
+                        >
+                          {formatDuration(baseFeasibility.returnDeadlineMarginMinutes, true)} → {formatDuration(r.returnDeadlineMarginMinutes, true)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {d.routeRestriction && (
+                <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-3 text-verdict-tight leading-relaxed">
+                  <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <strong className="font-semibold">Night Curfew:</strong> {d.routeRestriction.name} (
+                  {formatTime12h(d.routeRestriction.startTime)}–{formatTime12h(d.routeRestriction.endTime)} closure). Transit clears before{' '}
+                  {formatTime12h(d.routeRestriction.startTime)}.
+                </div>
+              )}
+
+              {/* Cost Estimate & Destination Guide */}
+              <div className="rounded-xl border border-border p-3.5 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-ink uppercase tracking-wider">
+                    Estimated Cost (<span className="type-num">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</span>/person)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const guideDest = d.id;
+                      setWhyModalDestId(null);
+                      setActiveGuideId(guideDest);
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border-strong bg-white px-3 py-1.5 type-label font-semibold text-ink hover:bg-surface-peach transition-colors cursor-pointer"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Explore Guide</span>
+                  </button>
+                </div>
+                <p className="text-muted leading-relaxed">
+                  Assumes shared fuel (<span className="type-num">₹{d.approximateRoundTripFuelINR.toLocaleString('en-IN')}</span>), round-trip tolls (
+                  <span className="type-num">₹{d.approximateRoundTripTollsINR.toLocaleString('en-IN')}</span>), twin-sharing stay (
+                  <span className="type-num">₹{d.approximateOneNightStayINR.toLocaleString('en-IN')}</span>/night), and attraction entries across{' '}
+                  <span className="type-num">{activeInputs.partySize}</span> travelers.
                 </p>
               </div>
             </div>
-        )}
+          );
+        })()}
       </Modal>
 
-      {/* Destination Guide Modal (Preserved for verified destinations) */}
+      {/* Destination Guide Modal */}
       <DestinationGuideModal
         guide={activeGuideId ? getDestinationGuide(activeGuideId, numDays, activeInputs.pace) : null}
         onClose={() => setActiveGuideId(null)}

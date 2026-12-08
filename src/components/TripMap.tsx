@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Map, MapPin, Route, TriangleAlert } from 'lucide-react';
 import L from 'leaflet';
 import type { LatLngBoundsExpression } from 'leaflet';
-import { CircleMarker, MapContainer, Popup, TileLayer, Polyline, Tooltip, useMap } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, Popup, TileLayer, Polyline, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 
 import type { Destination, FeasibilityResult, UserConstraints } from '../types';
@@ -10,6 +10,15 @@ import { getPlacesForDestination, type RoutePlace } from '../data/routePlaces';
 import { formatDuration, formatTimelineTime } from '../utils/formatters';
 import { MAP_COLORS, type MapPinStyle } from '../styles/mapColors';
 import Card from './ui/Card';
+
+/** Diamond glyph DivIcon so attraction markers stay visually distinct from circular highway pitstops & city halos. */
+const ATTRACTION_DIAMOND_ICON = L.divIcon({
+  className: '',
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
+  popupAnchor: [0, -8],
+  html: `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1 15,8 8,15 1,8" fill="${MAP_COLORS.attraction.fillColor}" fill-opacity="${MAP_COLORS.attraction.fillOpacity}" stroke="${MAP_COLORS.attraction.color}" stroke-width="${MAP_COLORS.attraction.weight}" stroke-linejoin="round" /></svg>`,
+});
 
 interface TripMapProps {
   destination: Destination;
@@ -320,6 +329,85 @@ export default function TripMap({
                   pinStyle = MAP_COLORS.stay;
                 }
 
+                const markerPopup = (
+                  <Popup className="at48-marker-popup">
+                    <div className="p-1 space-y-1.5 max-w-xs text-xs text-slate-800">
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">
+                        <strong className="font-bold text-slate-900 text-sm leading-tight">{place.name}</strong>
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
+                            isOrigin
+                              ? 'bg-ink text-white'
+                              : isDestination
+                              ? 'bg-surface-peach border border-border text-brand-strong'
+                              : isPitstop
+                              ? 'bg-surface-sage text-ink'
+                              : isStay
+                              ? 'bg-surface-peach text-ink'
+                              : 'bg-surface-peach text-brand-strong'
+                          }`}
+                        >
+                          {place.type}
+                        </span>
+                      </div>
+
+                      {place.description && <p className="text-slate-600 leading-relaxed">{place.description}</p>}
+
+                      {scheduledEntry && (
+                        <div className="rounded bg-slate-50 border border-slate-200 p-1.5 text-xs">
+                          <span className="font-semibold text-slate-700">Scheduled Time: </span>
+                          <strong>
+                            {formatTimelineTime(scheduledEntry.startTime)} → {formatTimelineTime(scheduledEntry.endTime)}
+                          </strong>
+                        </div>
+                      )}
+
+                      {place.address && (
+                        <p className="flex items-start gap-1 text-xs text-slate-500 leading-relaxed">
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+                          <span>{place.address}</span>
+                        </p>
+                      )}
+
+                      <div className="pt-1 flex flex-col gap-1.5">
+                        {isPitstop && place.pitstopId && onTogglePitstop && (
+                          <button
+                            onClick={() => onTogglePitstop(place.pitstopId!)}
+                            className={`w-full rounded-md px-2.5 py-1.5 font-bold text-xs transition-colors cursor-pointer ${
+                              isSelectedPitstop
+                                ? 'border border-border-strong bg-surface-peach text-ink hover:bg-surface-peach-strong'
+                                : 'border border-border-strong bg-white text-ink hover:bg-surface-peach'
+                            }`}
+                          >
+                            {isSelectedPitstop ? '✓ Included (Click to Remove)' : '+ Add Stop to Trip'}
+                          </button>
+                        )}
+
+                        <a
+                          href={place.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-brand-strong underline"
+                        >
+                          View OpenStreetMap Source ↗
+                        </a>
+                      </div>
+                    </div>
+                  </Popup>
+                );
+
+                if (pinStyle.shape === 'diamond') {
+                  return (
+                    <Marker
+                      key={place.id}
+                      position={[place.latitude, place.longitude]}
+                      icon={ATTRACTION_DIAMOND_ICON}
+                    >
+                      {markerPopup}
+                    </Marker>
+                  );
+                }
+
                 return (
                   <CircleMarker
                     key={place.id}
@@ -342,70 +430,7 @@ export default function TripMap({
                         {place.shortName}
                       </Tooltip>
                     )}
-                    <Popup className="at48-marker-popup">
-                      <div className="p-1 space-y-1.5 max-w-xs text-xs text-slate-800">
-                        <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">
-                          <strong className="font-bold text-slate-900 text-sm leading-tight">{place.name}</strong>
-                          <span
-                            className={`rounded px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                              isOrigin
-                                ? 'bg-ink text-white'
-                                : isDestination
-                                ? 'bg-surface-peach border border-border text-brand-strong'
-                                : isPitstop
-                                ? 'bg-surface-sage text-ink'
-                                : isStay
-                                ? 'bg-surface-peach text-ink'
-                                : 'bg-surface-peach text-brand-strong'
-                            }`}
-                          >
-                            {place.type}
-                          </span>
-                        </div>
-
-                        {place.description && <p className="text-slate-600 leading-relaxed">{place.description}</p>}
-
-                        {scheduledEntry && (
-                          <div className="rounded bg-slate-50 border border-slate-200 p-1.5 text-xs">
-                            <span className="font-semibold text-slate-700">Scheduled Time: </span>
-                            <strong>
-                              {formatTimelineTime(scheduledEntry.startTime)} → {formatTimelineTime(scheduledEntry.endTime)}
-                            </strong>
-                          </div>
-                        )}
-
-                        {place.address && (
-                          <p className="flex items-start gap-1 text-xs text-slate-500 leading-relaxed">
-                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
-                            <span>{place.address}</span>
-                          </p>
-                        )}
-
-                        <div className="pt-1 flex flex-col gap-1.5">
-                          {isPitstop && place.pitstopId && onTogglePitstop && (
-                            <button
-                              onClick={() => onTogglePitstop(place.pitstopId!)}
-                              className={`w-full rounded-md px-2.5 py-1.5 font-bold text-xs transition-colors cursor-pointer ${
-                                isSelectedPitstop
-                                  ? 'border border-border-strong bg-surface-peach text-ink hover:bg-surface-peach-strong'
-                                  : 'border border-border-strong bg-white text-ink hover:bg-surface-peach'
-                              }`}
-                            >
-                              {isSelectedPitstop ? '✓ Included (Click to Remove)' : '+ Add Stop to Trip'}
-                            </button>
-                          )}
-
-                          <a
-                            href={place.sourceUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-brand-strong underline"
-                          >
-                            View OpenStreetMap Source ↗
-                          </a>
-                        </div>
-                      </div>
-                    </Popup>
+                    {markerPopup}
                   </CircleMarker>
                 );
               })}

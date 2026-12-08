@@ -239,14 +239,14 @@ export default function MonthCalendarPicker({
             <button
               type="button"
               onClick={() => handleQuickWeekendPreset(0)}
-              className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border bg-surface-peach px-3 py-2 type-label font-semibold text-brand-strong hover:bg-surface-peach-strong transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border-strong bg-surface-peach px-3 py-2 type-label font-semibold text-brand-strong hover:bg-surface-peach-strong transition-colors cursor-pointer"
             >
               This Weekend
             </button>
             <button
               type="button"
               onClick={() => handleQuickWeekendPreset(1)}
-              className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border bg-surface-peach px-3 py-2 type-label font-semibold text-ink hover:bg-surface-peach-strong transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-center rounded-lg border border-border-strong bg-surface-peach px-3 py-2 type-label font-semibold text-ink hover:bg-surface-peach-strong transition-colors cursor-pointer"
             >
               Next Weekend
             </button>

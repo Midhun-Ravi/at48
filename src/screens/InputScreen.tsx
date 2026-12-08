@@ -207,7 +207,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
               className={`min-h-[44px] whitespace-nowrap rounded-xl border px-1.5 sm:px-2 py-2 type-label font-semibold transition-colors cursor-pointer ${
                 whenPreset === 'this'
                   ? 'bg-brand-strong text-white border-brand-strong'
-                  : 'bg-white text-ink border-border hover:bg-surface-peach'
+                  : 'bg-white text-ink border-border-strong hover:bg-surface-peach'
               }`}
             >
               This weekend
@@ -218,7 +218,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
               className={`min-h-[44px] whitespace-nowrap rounded-xl border px-1.5 sm:px-2 py-2 type-label font-semibold transition-colors cursor-pointer ${
                 whenPreset === 'next'
                   ? 'bg-brand-strong text-white border-brand-strong'
-                  : 'bg-white text-ink border-border hover:bg-surface-peach'
+                  : 'bg-white text-ink border-border-strong hover:bg-surface-peach'
               }`}
             >
               Next weekend
@@ -230,7 +230,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
               className={`min-h-[44px] whitespace-nowrap rounded-xl border px-1.5 sm:px-2 py-2 type-label font-semibold transition-colors cursor-pointer ${
                 whenPreset === 'custom'
                   ? 'bg-brand-strong text-white border-brand-strong'
-                  : 'bg-white text-ink border-border hover:bg-surface-peach'
+                  : 'bg-white text-ink border-border-strong hover:bg-surface-peach'
               }`}
             >
               Pick dates

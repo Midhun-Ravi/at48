@@ -1029,9 +1029,6 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <h4 className="text-xs font-black text-ink">{entry.label}</h4>
-                              <span className="rounded-md bg-white border border-border-strong px-1.5 py-0.5 text-xs font-bold text-ink uppercase tracking-wider">
-                                Free
-                              </span>
                               <span className="rounded-md bg-white/80 border border-border px-1.5 py-0.5 text-xs font-semibold text-ink uppercase tracking-wider">
                                 {isEvening ? 'Evening Leisure' : 'Daytime Free Time'}
                               </span>

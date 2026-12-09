@@ -355,7 +355,7 @@ describe('Resubmission Product Focus Sprint (Gates 1-8)', () => {
     expect(compareSrc).toContain('Will I return before my deadline?');
     expect(compareSrc).toContain('Usable Destination Leisure Time');
     expect(compareSrc).toContain('projected late');
-    expect(tripVerdictSrc).toContain('projected late');
+    expect(tripVerdictSrc).toContain('past your return time');
 
     // GATE 4: "What if the drive takes longer?" section with before/after comparison
     expect(compareSrc).toContain('What if the drive takes longer?');

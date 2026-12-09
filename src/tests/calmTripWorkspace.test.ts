@@ -16,23 +16,25 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
 
     // Header structure
-    expect(headerSrc).toContain('Step 3 · Trip Workspace');
-    expect(headerSrc).toContain('What should we explore along the way?');
+    expect(headerSrc).not.toContain('Step 3 · Trip Workspace');
+    expect(headerSrc).toContain('← Results');
     expect(headerSrc).toMatch(/<Pencil[^>]*\/>(?:(?!<\/Link>)[\s\S]){0,120}Edit dates & limits|Edit dates & limits(?:(?!<\/Link>)[\s\S]){0,120}<Pencil\b/);
-    expect(headerSrc).toContain('formatReadableDateTime(departureDateTime)');
+    expect(headerSrc).toContain('formatReadableDateTime12h(departureDateTime)');
     expect(headerSrc).toContain('partySize');
     expect(scheduleSrc).toContain('partySize={currentInputs.partySize}');
   });
 
   it('2. verifies sticky compact feasibility indicator with return margin, blockers, and Make Fit action', () => {
     const verdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
+    const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
 
     // Sticky compact feasibility bar
     expect(verdictSrc).toContain('sticky top-16 z-30');
-    expect(verdictSrc).toContain('Return Margin:');
+    expect(verdictSrc).toContain('spare');
+    expect(verdictSrc).toContain('past your return time');
     expect(verdictSrc).toContain('Blocker Violation');
     expect(verdictSrc).toMatch(/leftIcon=\{<ArrowLeftRight\b(?:(?!<\/TactileButton>)[\s\S]){0,220}Move Activity \/ Make Fit|<ArrowLeftRight[^>]*\/>(?:(?!<\/(?:button|TactileButton)>)[\s\S]){0,120}Move Activity \/ Make Fit/);
-    expect(verdictSrc).toContain('Review & Share →');
+    expect(scheduleSrc).toContain('Review & share →');
   });
 
   it('3. verifies 2-column desktop layout with sticky Leaflet map and mobile collapsible toggle', () => {

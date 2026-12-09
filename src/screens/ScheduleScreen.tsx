@@ -20,7 +20,11 @@ import {
   type VisitSchedulingPreview,
 } from '../engine/timelineEditing';
 import TripMap from '../components/TripMap';
-import ProgressBar from '../components/ProgressBar';
+import {
+  formatDuration,
+  formatTime12h,
+  formatTimeRange12h,
+} from '../utils/formatters';
 import {
   buildShareableParams,
   parseShareableTrip,
@@ -264,7 +268,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
     const next = Math.max(-60, Math.min(120, minutes));
     updateInputs(
       prev => ({ ...prev, drivingAdjustmentMinutes: next }),
-      `Updated travel allowance to ${next > 0 ? `+${next}m` : `${next}m`}.`
+      `Updated travel allowance to ${formatDuration(next, true)}.`
     );
   };
 
@@ -298,13 +302,22 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
   const handleConfirmMove = () => {
     if (!movePreview || !movePreview.isValid) return;
+    const afterMarginText =
+      movePreview.after.returnMarginMinutes >= 0
+        ? `+${formatDuration(movePreview.after.returnMarginMinutes)} spare`
+        : `${formatDuration(Math.abs(movePreview.after.returnMarginMinutes))} past your return time`;
     const deltaMsg = movePreview.deltas.marginDeltaMinutes !== 0
-      ? ` (Return margin: ${movePreview.after.returnMarginMinutes >= 0 ? '+' : ''}${movePreview.after.returnMarginMinutes}m)`
-      : ` (Return margin unchanged at +${movePreview.after.returnMarginMinutes}m)`;
+      ? ` (${afterMarginText})`
+      : ` (${afterMarginText} unchanged)`;
+
+    const timeWindow =
+      movePreview.after.activityStartTime && movePreview.after.activityEndTime
+        ? ` (${formatTimeRange12h(movePreview.after.activityStartTime, movePreview.after.activityEndTime)})`
+        : '';
 
     recordHistory(
       movePreview.proposedConstraints,
-      `Moved "${movePreview.activityName}" to Day ${moveTargetDay} (${movePreview.after.activityStartTime}–${movePreview.after.activityEndTime} IST).${deltaMsg}`
+      `Moved "${movePreview.activityName}" to Day ${moveTargetDay}${timeWindow}.${deltaMsg}`
     );
     setIsMoveModalOpen(false);
   };
@@ -335,9 +348,13 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
   const handleConfirmTransferAdjustment = () => {
     if (!transferPreview || !transferPreview.isValid) return;
     const destName = transferDetails?.destinationLabel || 'stop';
+    const spareText =
+      transferPreview.after.returnMarginMinutes >= 0
+        ? `+${formatDuration(transferPreview.after.returnMarginMinutes)} spare`
+        : `${formatDuration(Math.abs(transferPreview.after.returnMarginMinutes))} past your return time`;
     recordHistory(
       transferPreview.proposedConstraints,
-      `Adjusted transfer to "${destName}" to ${transferPreview.proposedDurationMinutes}m. Return margin: ${transferPreview.after.returnMarginMinutes >= 0 ? '+' : ''}${transferPreview.after.returnMarginMinutes}m.`
+      `Adjusted transfer to "${destName}" to ${formatDuration(transferPreview.proposedDurationMinutes)}. ${spareText}.`
     );
     setIsTransferModalOpen(false);
     setSelectedTransferEntry(null);
@@ -444,13 +461,13 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
   const handleConfirmVisitScheduling = () => {
     if (!visitSchedulingPreview || !visitSchedulingPreview.isValid) return;
     const actName = visitSchedulingPreview.details.activityName;
-    const timeStr = visitSchedulingPreview.details.visitStartTime.slice(11);
+    const time12h = formatTime12h(visitSchedulingPreview.details.visitStartTime);
     const dayNum = visitSchedulingPreview.details.day;
 
     const actionText =
       editorMode === 'edit_visit'
-        ? `Updated visit timing for "${actName}" to ${timeStr} on Day ${dayNum}.`
-        : `Scheduled "${actName}" at ${timeStr} on Day ${dayNum} (${visitSchedulingPreview.params.durationMinutes}m visit).`;
+        ? `Updated visit timing for "${actName}" to ${time12h} on Day ${dayNum}.`
+        : `Scheduled "${actName}" at ${time12h} on Day ${dayNum} (${formatDuration(visitSchedulingPreview.params.durationMinutes)} visit).`;
 
     recordHistory(visitSchedulingPreview.proposedConstraints, actionText);
     setIsVisitEditorOpen(false);
@@ -522,9 +539,6 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
   return (
     <section className="relative space-y-5 w-full min-w-0">
-      {/* 4-part segmented progress meter */}
-      <ProgressBar currentStep={3} />
-
       <TripHeader
         dest={dest}
         departureDateTime={currentInputs.departureDateTime}
@@ -532,7 +546,6 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
         partySize={currentInputs.partySize}
         pace={currentInputs.pace}
         isGuestView={isGuestView}
-        onReview={goToReviewScreen}
       />
 
       {/* Persistent "What Changed?" Transactional Notification with Undo */}
@@ -548,7 +561,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             type="button"
             onClick={handleUndo}
             disabled={historyStack.length === 0}
-            className="relative flex items-center gap-1.5 rounded-xl bg-surface-peach border border-border-strong hover:bg-surface-peach-strong px-3 py-1.5 text-xs font-black text-brand-strong transition-colors shrink-0 shadow-2xs cursor-pointer after:content-[''] after:absolute after:-inset-y-2 after:inset-x-0 after:min-h-[44px]"
+            className="min-h-[44px] min-w-[44px] flex items-center gap-1.5 rounded-xl bg-surface-peach border border-border-strong hover:bg-surface-peach-strong px-3 py-2 text-xs font-bold text-brand-strong transition-colors shrink-0 shadow-2xs cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
             <span>Undo</span>
@@ -575,7 +588,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
         <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-3 text-xs text-verdict-tight flex items-start gap-2">
           <TriangleAlert className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
           <p className="leading-relaxed">
-            <strong>Night Curfew in Effect:</strong> {dest.routeRestriction.name} gates close between {dest.routeRestriction.startTime} and {dest.routeRestriction.endTime}. Transit through the reserve must clear before 21:00.
+            <strong>Night Curfew in Effect:</strong> {dest.routeRestriction.name} gates close between {formatTime12h(dest.routeRestriction.startTime)} and {formatTime12h(dest.routeRestriction.endTime)}. Transit through the reserve must clear before {formatTime12h('21:00')}.
           </p>
         </div>
       )}
@@ -589,9 +602,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
         <Button
           variant="secondary"
           size="sm"
-          touchTarget="compact-44"
           onClick={() => setShowMobileMap(!showMobileMap)}
-          className="bg-surface-peach hover:bg-surface-peach-strong text-brand-strong !border !border-border-strong shadow-2xs active:!translate-y-0"
+          className="min-h-[44px] bg-surface-peach hover:bg-surface-peach-strong text-brand-strong !border !border-border-strong shadow-2xs active:!translate-y-0"
           leftIcon={
             showMobileMap ? (
               <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -693,9 +705,9 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
               size="lg"
               fullWidth
               onClick={goToReviewScreen}
-              className="text-base font-black shadow-md"
+              className="min-h-[44px] text-base font-semibold shadow-md"
             >
-              Review Trip & Cost Sharing →
+              Review & share →
             </TactileButton>
           </div>
         </fieldset>

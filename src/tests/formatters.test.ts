@@ -18,6 +18,7 @@ import {
   formatTime12h,
   formatTimeRange12h,
   formatTimelineTime,
+  formatTripTimeText,
   plural,
 } from '../utils/formatters';
 
@@ -183,6 +184,7 @@ describe('unified 12-hour formatters and plural()', () => {
     expect(formatTimeRange12h('2026-12-12T11:30', '2026-12-12T13:00')).toBe('11:30 am–1:00 pm');
     expect(formatTimeRange12h('2026-12-12T14:45', '2026-12-12T17:15')).toBe('2:45–5:15 pm');
     expect(formatInlineTimes12h('Bandipur closed 21:00–06:00 IST')).toBe('Bandipur closed 9:00 pm–6:00 am IST');
+    expect(formatTripTimeText('Conflicts with 10 PM anchor (18:30 IST)')).toBe('Conflicts with 10:00 pm anchor (6:30 pm)');
   });
 
   it('pluralises 1 vs many nouns', () => {

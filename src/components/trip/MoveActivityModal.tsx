@@ -3,6 +3,7 @@ import type {
   getInsertionSlotsForDay,
   getMoveCandidates,
 } from '../../engine/moveActivity';
+import { formatDuration, formatTripTimeText } from '../../utils/formatters';
 import Modal from '../ui/Modal';
 import TactileButton from '../ui/TactileButton';
 
@@ -90,7 +91,7 @@ export default function MoveActivityModal({
               >
                 <strong className="font-bold text-ink block">{cand.name}</strong>
                 <span className="text-xs text-muted block mt-0.5">
-                  Currently: Day {cand.currentDay} ({cand.durationMinutes}m duration)
+                  Currently: Day {cand.currentDay} ({formatDuration(cand.durationMinutes)} duration)
                 </span>
               </button>
             ))}
@@ -140,7 +141,7 @@ export default function MoveActivityModal({
                     : 'border-border-strong bg-white text-muted hover:bg-surface-peach'
                 }`}
               >
-                {slot.label}
+                {formatTripTimeText(slot.label)}
               </button>
             ))}
           </div>
@@ -165,26 +166,30 @@ export default function MoveActivityModal({
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="bg-white p-2.5 rounded-lg border border-border">
                 <span className="text-muted block text-xs">Previous Home Arrival:</span>
-                <strong>{movePreview.before.homeArrival}</strong>
+                <strong>{formatTripTimeText(movePreview.before.homeArrival)}</strong>
                 <span className="text-muted block mt-0.5">
-                  Margin: {movePreview.before.returnMarginMinutes >= 0 ? '+' : ''}{movePreview.before.returnMarginMinutes}m
+                  {movePreview.before.returnMarginMinutes >= 0
+                    ? `${formatDuration(movePreview.before.returnMarginMinutes)} spare`
+                    : `${formatDuration(Math.abs(movePreview.before.returnMarginMinutes))} past your return time`}
                 </span>
               </div>
 
               <div className="bg-white p-2.5 rounded-lg border border-border">
                 <span className="text-muted block text-xs">Proposed Home Arrival:</span>
-                <strong>{movePreview.after.homeArrival}</strong>
+                <strong>{formatTripTimeText(movePreview.after.homeArrival)}</strong>
                 <span className="text-brand-strong block mt-0.5 font-bold">
-                  Margin: {movePreview.after.returnMarginMinutes >= 0 ? '+' : ''}{movePreview.after.returnMarginMinutes}m
+                  {movePreview.after.returnMarginMinutes >= 0
+                    ? `${formatDuration(movePreview.after.returnMarginMinutes)} spare`
+                    : `${formatDuration(Math.abs(movePreview.after.returnMarginMinutes))} past your return time`}
                 </span>
               </div>
             </div>
 
             {(movePreview.validationError || movePreview.deltas.newConflicts.length > 0) && (
               <div className="rounded-lg bg-verdict-blocker-bg border border-verdict-blocker-border p-2 text-xs leading-relaxed text-verdict-blocker space-y-0.5">
-                {movePreview.validationError && <div>• {movePreview.validationError}</div>}
+                {movePreview.validationError && <div>• {formatTripTimeText(movePreview.validationError)}</div>}
                 {movePreview.deltas.newConflicts.map((c, idx) => (
-                  <div key={idx}>• {c}</div>
+                  <div key={idx}>• {formatTripTimeText(c)}</div>
                 ))}
               </div>
             )}

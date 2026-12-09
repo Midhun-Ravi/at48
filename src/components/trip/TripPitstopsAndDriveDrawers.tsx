@@ -1,5 +1,6 @@
 import { ChevronDown, Coffee, MapPin, Timer } from 'lucide-react';
 import type { Destination, Pitstop } from '../../types';
+import { formatDuration, plural } from '../../utils/formatters';
 import Card from '../ui/Card';
 import TactileButton from '../ui/TactileButton';
 
@@ -51,7 +52,7 @@ export default function TripPitstopsAndDriveDrawers({
               </h3>
               <p className="text-xs text-muted">
                 {selectedPitstopIds.length > 0
-                  ? `${selectedPitstopIds.length} pitstop(s) selected for this trip`
+                  ? `${plural(selectedPitstopIds.length, 'pitstop')} selected for this trip`
                   : 'Curated highway rest stops with verified coordinates & dining'}
               </p>
             </div>
@@ -120,7 +121,7 @@ export default function TripPitstopsAndDriveDrawers({
                       variant={isSelected ? 'primary' : 'secondary'}
                       size="sm"
                       onClick={() => togglePitstop(stop.id)}
-                      className="!px-3 !py-1 text-xs shrink-0"
+                      className="min-h-[44px] !px-3 !py-2 text-xs shrink-0"
                     >
                       {isSelected ? '✓ Added' : '+ Add Stop'}
                     </TactileButton>
@@ -146,7 +147,7 @@ export default function TripPitstopsAndDriveDrawers({
               <h2 className="text-sm sm:text-base font-black text-ink">What if the drive takes longer?</h2>
               <p className="text-xs leading-relaxed text-muted">
                 {drivingAdjustmentMinutes !== 0
-                  ? `Active delay allowance: +${drivingAdjustmentMinutes}m extra`
+                  ? `Active delay allowance: ${formatDuration(drivingAdjustmentMinutes, true)} extra`
                   : 'Test highway delay scenarios against your return deadline'}
               </p>
             </div>
@@ -221,7 +222,7 @@ export default function TripPitstopsAndDriveDrawers({
             </div>
 
             <p className="text-xs text-muted leading-relaxed">
-              Standard 20% highway traffic buffer (+{Math.round(dest.baselineOneWayDriveMinutes * 0.20)}m) is always active. Use these controls to stress-test your return margin against extra toll gate slowdowns or roadwork delays.
+              Standard 20% highway traffic buffer (+{formatDuration(Math.round(dest.baselineOneWayDriveMinutes * 0.20))}) is always active. Use these controls to stress-test your return margin against extra toll gate slowdowns or roadwork delays.
             </p>
           </div>
         )}

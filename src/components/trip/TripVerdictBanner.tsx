@@ -6,7 +6,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import type { FeasibilityResult } from '../../types';
-import { formatDuration } from '../../utils/formatters';
+import { formatDuration, formatTime12h, formatTripTimeText } from '../../utils/formatters';
 import Badge from '../ui/Badge';
 import TactileButton from '../ui/TactileButton';
 
@@ -42,13 +42,13 @@ export default function TripVerdictBanner({
     <>
       {/* 2. Sticky Compact Feasibility Indicator */}
       <div className="sticky top-16 z-30 rounded-2xl border border-border bg-white/95 backdrop-blur-md p-3 sm:p-4 shadow-sm transition-all duration-200">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Grounded Feasibility Verdict & Return Margin */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Left: Grounded Feasibility Verdict & Spare Time */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <Badge
               tone={isComfortable ? 'comfortable' : isTight ? 'tight' : 'blocker'}
               size="md"
-              className="font-black"
+              className="font-bold"
               icon={
                 isComfortable ? (
                   <CircleCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -62,37 +62,33 @@ export default function TripVerdictBanner({
               {isComfortable ? 'Comfortable' : isTight ? 'Tight Schedule' : 'Not Recommended'}
             </Badge>
 
-            {/* Return Margin Pill */}
-            <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-              <span className="text-muted font-medium hidden sm:inline">Return Margin:</span>
-              <strong
-                className={`font-black ${
-                  r.returnDeadlineMarginMinutes >= 60
-                    ? 'text-verdict-comfortable'
-                    : r.returnDeadlineMarginMinutes >= 0
-                    ? 'text-verdict-tight'
-                    : 'text-verdict-blocker'
-                }`}
-              >
-                {r.returnDeadlineMarginMinutes >= 0
-                  ? `+${formatDuration(r.returnDeadlineMarginMinutes)} margin`
-                  : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} projected late`}
-              </strong>
-            </div>
+            <strong
+              className={`type-num text-xs sm:text-sm font-bold ${
+                r.returnDeadlineMarginMinutes >= 60
+                  ? 'text-verdict-comfortable'
+                  : r.returnDeadlineMarginMinutes >= 0
+                  ? 'text-verdict-tight'
+                  : 'text-verdict-blocker'
+              }`}
+            >
+              {r.returnDeadlineMarginMinutes >= 0
+                ? `+${formatDuration(r.returnDeadlineMarginMinutes)} spare`
+                : `${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} past your return time`}
+            </strong>
 
-            {/* Home arrival & deadline reminder */}
-            <span className="text-xs text-muted hidden md:inline">
-              (Arrive ~{r.homeArrivalTime.slice(11, 16)} IST · Deadline {returnDeadlineDateTime.slice(11, 16)})
+            {/* Home arrival & return time strip */}
+            <span className="text-xs text-muted">
+              Home ~{formatTime12h(r.homeArrivalTime)} · Return time {formatTime12h(returnDeadlineDateTime)}
             </span>
 
             {hasBlocker && (
-              <span className="rounded-full bg-verdict-blocker-bg text-verdict-blocker border border-verdict-blocker-border px-2.5 py-0.5 text-xs font-bold animate-pulse">
+              <span className="rounded-full bg-verdict-blocker-bg text-verdict-blocker border border-verdict-blocker-border px-2.5 py-0.5 text-xs font-bold">
                 {activeBlockersCount} Blocker Violation
               </span>
             )}
           </div>
 
-          {/* Right: Make Fit Button & Review Action */}
+          {/* Right: Make Fit Button */}
           <div className="flex items-center gap-2">
             <TactileButton
               variant="secondary"
@@ -100,18 +96,9 @@ export default function TripVerdictBanner({
               disabled={isGuestView}
               onClick={onOpenMoveModal}
               leftIcon={<ArrowLeftRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-              className="!px-3 !py-1 text-xs font-bold"
+              className="min-h-[44px] !px-3 !py-2 text-xs font-bold"
             >
               Move Activity / Make Fit
-            </TactileButton>
-
-            <TactileButton
-              variant="primary"
-              size="sm"
-              onClick={onReview}
-              className="!px-3 !py-1 text-xs font-bold hidden sm:inline-flex"
-            >
-              Review & Share →
             </TactileButton>
           </div>
         </div>
@@ -121,8 +108,8 @@ export default function TripVerdictBanner({
           <p className="text-xs leading-relaxed text-muted mt-1.5 pt-1.5 border-t border-border font-medium">
             <TriangleAlert className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-verdict-tight" strokeWidth={1.75} aria-hidden="true" />
             {hasBlocker
-              ? `Schedule conflict: ${firstBlockerMessage || 'Operating window or transfer exceeded.'} Click "Move Activity / Make Fit" to resolve.`
-              : `Return buffer is tight (+${r.returnDeadlineMarginMinutes}m). Highway traffic or prolonged stops risk missing the return deadline.`}
+              ? `Schedule conflict: ${firstBlockerMessage ? formatTripTimeText(firstBlockerMessage) : 'Operating window or transfer exceeded.'} Click "Move Activity / Make Fit" to resolve.`
+              : `Return buffer is tight (${formatDuration(r.returnDeadlineMarginMinutes)} spare). Highway traffic or prolonged stops risk missing your return time.`}
           </p>
         )}
       </div>
@@ -137,10 +124,13 @@ export default function TripVerdictBanner({
               size="sm"
               leftIcon={<Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
               onClick={onEditOwnCopy}
+              className="min-h-[44px]"
             >
               Edit My Own Copy
             </TactileButton>
-            <TactileButton variant="secondary" size="sm" onClick={onReview}>Review & RSVP →</TactileButton>
+            <TactileButton variant="secondary" size="sm" onClick={onReview} className="min-h-[44px]">
+              Review & RSVP →
+            </TactileButton>
           </div>
         </div>
       )}

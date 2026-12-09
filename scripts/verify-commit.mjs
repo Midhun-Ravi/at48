@@ -121,7 +121,7 @@ async function main() {
       const res = await page.evaluate(() => {
         const txt = document.body.innerText;
         const raw = document.body.textContent || '';
-        const bufferMatch = txt.match(/(\+?\d+h(?:\s*\d+m)?\s*(?:margin|buffer)?|\+\d+m)/i);
+        const bufferMatch = txt.match(/(\+?\d+h(?:\s*\d+m)?\s*(?:margin|buffer|spare)?|\+\d+m)/i);
         return {
           invalid: txt.includes("This trip link couldn't be loaded") || txt.includes('Unknown destination'),
           title: document.querySelector('h1, h2')?.textContent?.trim() || '',

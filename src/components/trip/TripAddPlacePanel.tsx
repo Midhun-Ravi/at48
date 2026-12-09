@@ -42,7 +42,7 @@ export default function TripAddPlacePanel({
         <button
           type="button"
           onClick={onClose}
-          className="relative flex items-center gap-1 text-xs font-bold text-muted hover:text-brand-strong cursor-pointer after:content-[''] after:absolute after:-inset-y-2.5 after:-inset-x-1 after:min-h-[44px] after:min-w-[44px]"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1 text-xs font-semibold text-muted hover:text-brand-strong cursor-pointer px-2 rounded-xl"
         >
           <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span>Close</span>
@@ -110,16 +110,16 @@ export default function TripAddPlacePanel({
           <TactileButton
             variant="secondary"
             size="sm"
-            touchTarget="compact-44"
             onClick={onClose}
+            className="min-h-[44px]"
           >
             Cancel
           </TactileButton>
           <TactileButton
             variant="primary"
             size="sm"
-            touchTarget="compact-44"
             type="submit"
+            className="min-h-[44px]"
           >
             + Add to Day {currentActiveDay}
           </TactileButton>

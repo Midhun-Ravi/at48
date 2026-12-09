@@ -191,7 +191,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     expect(addPlaceSrc).toContain('+ Add to Day');
 
     // Review & Share Itinerary CTA
-    expect(verdictSrc).toContain('Review & Share →');
+    expect(scheduleSrc).toContain('Review & share →');
   });
 
   it('8. verifies ReviewScreen transparent vehicle fleet breakdown and WhatsApp RSVP generator', () => {

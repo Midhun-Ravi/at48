@@ -1,5 +1,10 @@
 import type { Destination } from '../../types';
 import type { VisitSchedulingPreview } from '../../engine/timelineEditing';
+import {
+  formatDuration,
+  formatTimeRange12h,
+  formatTripTimeText,
+} from '../../utils/formatters';
 import Modal from '../ui/Modal';
 import TactileButton from '../ui/TactileButton';
 
@@ -81,7 +86,7 @@ export default function VisitEditorModal({
         {selectedFreeWindowInfo && (
           <div className="rounded-xl bg-surface-peach p-3 border border-border text-xs text-ink flex justify-between items-center">
             <span>Selected Free Window:</span>
-            <strong>{selectedFreeWindowInfo.start}–{selectedFreeWindowInfo.end} IST ({selectedFreeWindowInfo.mins}m available)</strong>
+            <strong>{formatTimeRange12h(selectedFreeWindowInfo.start, selectedFreeWindowInfo.end)} ({formatDuration(selectedFreeWindowInfo.mins)} available)</strong>
           </div>
         )}
 
@@ -137,7 +142,7 @@ export default function VisitEditorModal({
             >
               {dest.activities.map(a => (
                 <option key={a.id} value={a.id}>
-                  {a.name} ({a.openTime}–{a.closeTime})
+                  {a.name} ({formatTimeRange12h(a.openTime, a.closeTime)})
                 </option>
               ))}
             </select>
@@ -159,7 +164,7 @@ export default function VisitEditorModal({
         {/* Start Time & Duration */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="schedule-editor-start-time" className="block text-xs font-bold text-muted mb-1">Visit Start Time (IST)</label>
+            <label htmlFor="schedule-editor-start-time" className="block text-xs font-bold text-muted mb-1">Visit Start Time</label>
             <input
               id="schedule-editor-start-time"
               type="time"
@@ -220,14 +225,16 @@ export default function VisitEditorModal({
               </span>
             </div>
             <div className="flex justify-between text-muted">
-              <span>Proposed Return Margin:</span>
+              <span>Proposed Return Spare:</span>
               <strong className="text-ink">
-                {visitSchedulingPreview.after.returnMarginMinutes >= 0 ? '+' : ''}{visitSchedulingPreview.after.returnMarginMinutes}m
+                {visitSchedulingPreview.after.returnMarginMinutes >= 0
+                  ? `${formatDuration(visitSchedulingPreview.after.returnMarginMinutes)} spare`
+                  : `${formatDuration(Math.abs(visitSchedulingPreview.after.returnMarginMinutes))} past your return time`}
               </strong>
             </div>
             {visitSchedulingPreview.validationError && (
               <div className="text-verdict-blocker font-medium">
-                • {visitSchedulingPreview.validationError}
+                • {formatTripTimeText(visitSchedulingPreview.validationError)}
               </div>
             )}
           </div>

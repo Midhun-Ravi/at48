@@ -3,6 +3,7 @@ import type {
   evaluateTransferAdjustment,
   getTransferDetails,
 } from '../../engine/timelineEditing';
+import { formatDuration, formatTimeRange12h } from '../../utils/formatters';
 import Modal from '../ui/Modal';
 import TactileButton from '../ui/TactileButton';
 
@@ -62,7 +63,7 @@ export default function TransferAdjustmentModal({
           <div className="rounded-xl bg-surface-peach p-3 border border-border">
             <strong className="block text-ink">{selectedTransferEntry.label}</strong>
             <span className="text-xs text-muted">
-              Baseline time: {transferDetails?.currentDurationMinutes ?? 30}m ({selectedTransferEntry.startTime.slice(11)}–{selectedTransferEntry.endTime.slice(11)} IST)
+              Baseline time: {transferDetails?.currentDurationMinutes ?? 30}m ({formatTimeRange12h(selectedTransferEntry.startTime, selectedTransferEntry.endTime)})
             </span>
           </div>
 
@@ -90,9 +91,11 @@ export default function TransferAdjustmentModal({
 
           {transferPreview && (
             <div className="rounded-xl border border-border bg-surface-peach p-3 text-xs flex justify-between items-center">
-              <span>Simulated Return Margin:</span>
+              <span>Simulated Return Spare:</span>
               <strong className="text-ink">
-                {transferPreview.after.returnMarginMinutes >= 0 ? '+' : ''}{transferPreview.after.returnMarginMinutes}m
+                {transferPreview.after.returnMarginMinutes >= 0
+                  ? `${formatDuration(transferPreview.after.returnMarginMinutes)} spare`
+                  : `${formatDuration(Math.abs(transferPreview.after.returnMarginMinutes))} past your return time`}
               </strong>
             </div>
           )}

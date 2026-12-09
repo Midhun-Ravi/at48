@@ -11,8 +11,9 @@ const sharp = require('sharp');
 
 const ARG1 = process.argv[2] || 'p6-5a';
 const IS_RECORD = ARG1 === '--record';
-const TAG = IS_RECORD ? (process.argv[3] || 'p6-5a') : ARG1;
-const BASELINE_TAG = IS_RECORD ? '' : (process.argv[3] || 'p6-5a');
+const IS_DUMP = ARG1 === '--dump';
+const TAG = IS_RECORD || IS_DUMP ? (process.argv[3] || 'p6-6a') : ARG1;
+const BASELINE_TAG = IS_RECORD || IS_DUMP ? '' : (process.argv[3] || 'p6-6a');
 const FIXED_CLOCK_ISO = process.env.AT48_CLOCK || '';
 
 const PORT = 4243;
@@ -63,10 +64,11 @@ function waitForServer(url, retries = 40) {
 }
 
 async function launchBrowser() {
+  const args = ['--disable-gpu'];
   try {
-    return await chromium.launch({ channel: 'chrome', headless: true });
+    return await chromium.launch({ channel: 'chrome', headless: true, args });
   } catch {
-    return await chromium.launch({ headless: true });
+    return await chromium.launch({ headless: true, args });
   }
 }
 
@@ -162,7 +164,8 @@ async function diffPngMasked(fileA, fileB, masks = []) {
 async function captureSnapshot(page, includeDay2 = false) {
   const snap = await page.evaluate(() => {
     const h1 = document.querySelector('h1')?.textContent?.trim() || '';
-    const marginText = document.body.innerText.match(/([+\-−]\d+h(?:\s*\d+m)?\s*(?:margin|projected late)|[+\-−]\d+m\s*(?:margin|projected late))/i)?.[0] || '';
+    const bodyText = document.body.innerText;
+    const marginText = bodyText.match(/([+\-−]\d+h(?:\s*\d+m)?\s*spare|[+\-−]\d+m\s*spare|\d+h(?:\s*\d+m)?\s*past your return time|\d+m\s*past your return time)/i)?.[0] || '';
     const undoBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.trim() === 'Undo');
     const undoNotice = undoBtn?.parentElement?.querySelector('p')?.textContent?.trim() || null;
     const fieldset = document.querySelector('fieldset');
@@ -171,12 +174,16 @@ async function captureSnapshot(page, includeDay2 = false) {
       .filter(Boolean);
     const dayTabs = Array.from(document.querySelectorAll('button'))
       .map(b => b.textContent?.replace(/\s+/g, ' ').trim() || '')
-      .filter(t => /^Day \d+ \(\d+ stops\)$/.test(t));
+      .filter(t => /^Day \d+ \(\d+ stops?\)$/.test(t));
     // Extract exact Day 1 cards rendered inside Tab 1 container
     const dayContainer = document.querySelector('fieldset > div.space-y-3\\.5');
     const cards = dayContainer
       ? Array.from(dayContainer.children).map(c => c.innerText.replace(/\s+/g, ' ').trim())
       : [];
+    const has24hOrUpperMeridiem = /\b(?:AM|PM|IST)\b/.test(bodyText) || /(?:^|[^\d])(?:1[3-9]|2[0-3]):\d{2}\b|\b0\d:\d{2}\b/.test(bodyText);
+    if (has24hOrUpperMeridiem) {
+      throw new Error(`Forbidden 24-hour time, AM/PM, or IST found in visible Trip text:\n${bodyText}`);
+    }
     return {
       h1,
       marginText,
@@ -208,7 +215,7 @@ async function captureSnapshot(page, includeDay2 = false) {
 }
 
 async function readResultShareUrl(page) {
-  await page.getByRole('button', { name: 'Review & Share →' }).first().click();
+  await page.getByRole('button', { name: 'Review & share →' }).first().click();
   await page.waitForURL('**/review/**');
   const shareUrl = normalizeShareUrl(page.url());
   await page.goBack({ waitUntil: 'load' });
@@ -432,6 +439,11 @@ async function main() {
     await waitForServer(`${BASE_URL}/`);
 
     const flows = await runGoldenFlows(browser, guestUrl);
+    if (IS_DUMP) {
+      fs.writeFileSync(path.join(OUT_DIR, 'live-flows.json'), JSON.stringify({ defaultPath: DEFAULT_SCHEDULE_PATH, guestUrl, flows }, null, 2));
+      console.log(`[${TAG}] DUMPED ${Object.keys(flows).length} live golden flows to ${path.join(OUT_DIR, 'live-flows.json')}`);
+      return;
+    }
     const masks = await captureOpenedScreenshots(browser, guestUrl);
 
     if (IS_RECORD) {
@@ -448,7 +460,11 @@ async function main() {
       if (JSON.stringify(gotFlow) !== JSON.stringify(expFlow)) {
         throw new Error(`Golden mismatch on flow "${name}":\nExpected: ${JSON.stringify(expFlow)}\nReceived: ${JSON.stringify(gotFlow)}`);
       }
-      console.log(`  PASS golden flow: ${name} (shareUrl=${gotFlow.shareUrl || 'n/a'})`);
+      const combinedText = [gotFlow.h1, gotFlow.marginText, gotFlow.undoNotice || '', ...(gotFlow.dayTabs || []), ...(gotFlow.day1Cards || []), ...(gotFlow.day2Cards || [])].join('\n');
+      if (/\b(?:AM|PM|IST)\b/.test(combinedText) || /(?:^|[^\d])(?:1[3-9]|2[0-3]):\d{2}\b|\b0\d:\d{2}\b/.test(combinedText)) {
+        throw new Error(`Golden invariant failed on "${name}": 24h or AM/PM/IST detected`);
+      }
+      console.log(`  PASS golden flow: ${name} (12h-clean, shareUrl=${gotFlow.shareUrl || 'n/a'})`);
     }
 
     if (BASELINE_TAG && BASELINE_TAG !== TAG) {

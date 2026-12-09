@@ -12,25 +12,26 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
     fs.readFileSync(path.resolve(__dirname, '..', relPath), 'utf8');
 
   it('1. verifies Header layout has destination, dates, travelers, pace and editable trip summary', () => {
+    const headerSrc = readSrc('components/trip/TripHeader.tsx');
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
 
     // Header structure
-    expect(scheduleSrc).toContain('Step 3 · Trip Workspace');
-    expect(scheduleSrc).toContain('What should we explore along the way?');
-    expect(scheduleSrc).toMatch(/<Pencil[^>]*\/>(?:(?!<\/Link>)[\s\S]){0,120}Edit dates & limits|Edit dates & limits(?:(?!<\/Link>)[\s\S]){0,120}<Pencil\b/);
-    expect(scheduleSrc).toContain('formatReadableDateTime(currentInputs.departureDateTime)');
-    expect(scheduleSrc).toContain('currentInputs.partySize');
+    expect(headerSrc).toContain('Step 3 · Trip Workspace');
+    expect(headerSrc).toContain('What should we explore along the way?');
+    expect(headerSrc).toMatch(/<Pencil[^>]*\/>(?:(?!<\/Link>)[\s\S]){0,120}Edit dates & limits|Edit dates & limits(?:(?!<\/Link>)[\s\S]){0,120}<Pencil\b/);
+    expect(headerSrc).toContain('formatReadableDateTime(departureDateTime)');
+    expect(scheduleSrc).toContain('partySize={currentInputs.partySize}');
   });
 
   it('2. verifies sticky compact feasibility indicator with return margin, blockers, and Make Fit action', () => {
-    const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    const verdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
 
     // Sticky compact feasibility bar
-    expect(scheduleSrc).toContain('sticky top-16 z-30');
-    expect(scheduleSrc).toContain('Return Margin:');
-    expect(scheduleSrc).toContain('Blocker Violation');
-    expect(scheduleSrc).toMatch(/leftIcon=\{<ArrowLeftRight\b(?:(?!<\/TactileButton>)[\s\S]){0,220}Move Activity \/ Make Fit|<ArrowLeftRight[^>]*\/>(?:(?!<\/(?:button|TactileButton)>)[\s\S]){0,120}Move Activity \/ Make Fit/);
-    expect(scheduleSrc).toContain('Review & Share →');
+    expect(verdictSrc).toContain('sticky top-16 z-30');
+    expect(verdictSrc).toContain('Return Margin:');
+    expect(verdictSrc).toContain('Blocker Violation');
+    expect(verdictSrc).toMatch(/leftIcon=\{<ArrowLeftRight\b(?:(?!<\/TactileButton>)[\s\S]){0,220}Move Activity \/ Make Fit|<ArrowLeftRight[^>]*\/>(?:(?!<\/(?:button|TactileButton)>)[\s\S]){0,120}Move Activity \/ Make Fit/);
+    expect(verdictSrc).toContain('Review & Share →');
   });
 
   it('3. verifies 2-column desktop layout with sticky Leaflet map and mobile collapsible toggle', () => {
@@ -49,17 +50,17 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
   });
 
   it('4. verifies progressive disclosure for Pitstops and Delay Scenarios', () => {
-    const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    const drawersSrc = readSrc('components/trip/TripPitstopsAndDriveDrawers.tsx');
 
     // Collapsible pitstops drawer
-    expect(scheduleSrc).toContain('Verified Highway Pitstops');
-    expect(scheduleSrc).toContain('isPitstopsOpen');
-    expect(scheduleSrc).toContain('Dietary Preference:');
+    expect(drawersSrc).toContain('Verified Highway Pitstops');
+    expect(drawersSrc).toContain('isPitstopsOpen');
+    expect(drawersSrc).toContain('Dietary Preference:');
 
     // Collapsible delay scenarios drawer
-    expect(scheduleSrc).toContain('What if the drive takes longer?');
-    expect(scheduleSrc).toContain('isDelayScenarioOpen');
-    expect(scheduleSrc).toContain('Extra travel allowance:');
+    expect(drawersSrc).toContain('What if the drive takes longer?');
+    expect(drawersSrc).toContain('isDelayScenarioOpen');
+    expect(drawersSrc).toContain('Extra travel allowance:');
   });
 
   it('5. verifies timeline actions (Edit, Move, Remove, Use This Time, Review/Adjust, Undo)', () => {
@@ -119,12 +120,13 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
     expect(preview.proposedConstraints.customActivities?.length).toBe(1);
   });
   it('7. lets invitation viewers create an editable copy without modifying the original guest link', () => {
-    const src = readSrc('screens/ScheduleScreen.tsx');
-    expect(src).toContain('Edit My Own Copy');
-    expect(src).toContain("params.delete('guest')");
-    expect(src).toContain("params.delete('org')");
-    expect(src).toContain('setCurrentInputs(editableInputs)');
-    expect(src).toContain('Shared trip preview');
+    const verdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
+    const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    expect(verdictSrc).toContain('Edit My Own Copy');
+    expect(scheduleSrc).toContain("params.delete('guest')");
+    expect(scheduleSrc).toContain("params.delete('org')");
+    expect(scheduleSrc).toContain('setCurrentInputs(editableInputs)');
+    expect(verdictSrc).toContain('Shared trip preview');
   });
 
 });

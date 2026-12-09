@@ -93,6 +93,10 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     'src/components/MonthCalendarPicker.tsx',
     'src/components/TripMap.tsx',
     'src/components/TrustNote.tsx',
+    'src/components/trip/TripAddPlacePanel.tsx',
+    'src/components/trip/TripHeader.tsx',
+    'src/components/trip/TripPitstopsAndDriveDrawers.tsx',
+    'src/components/trip/TripVerdictBanner.tsx',
     'src/screens/InputScreen.tsx',
     'src/screens/CompareScreen.tsx',
     'src/screens/ScheduleScreen.tsx',
@@ -175,11 +179,16 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     expect(schedule).toContain('aria-label={`Remove rest buffer: ${entry.label}`}');
     expect(schedule).toContain('closeLabel="Close move activity dialog"');
     expect((schedule.match(/closeLabel="Close dialog"/g) || []).length).toBe(2);
-    expect(schedule).toContain('aria-expanded={isPitstopsOpen}');
-    expect(schedule).toContain('aria-expanded={isDelayScenarioOpen}');
+    const drawers = readSrc('src/components/trip/TripPitstopsAndDriveDrawers.tsx');
+    expect(drawers).toContain('aria-expanded={isPitstopsOpen}');
+    expect(drawers).toContain('aria-expanded={isDelayScenarioOpen}');
 
     for (const rel of [
       'src/components/BottomNav.tsx',
+      'src/components/trip/TripAddPlacePanel.tsx',
+      'src/components/trip/TripHeader.tsx',
+      'src/components/trip/TripPitstopsAndDriveDrawers.tsx',
+      'src/components/trip/TripVerdictBanner.tsx',
       'src/screens/CompareScreen.tsx',
       'src/screens/ReviewScreen.tsx',
       'src/screens/ScheduleScreen.tsx',

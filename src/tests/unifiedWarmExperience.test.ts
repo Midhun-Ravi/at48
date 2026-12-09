@@ -63,10 +63,14 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const planSrc = readSrc('screens/InputScreen.tsx');
     const compareSrc = readSrc('screens/CompareScreen.tsx');
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    const tripHeaderSrc = readSrc('components/trip/TripHeader.tsx');
+    const tripVerdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
+    const tripAddPlaceSrc = readSrc('components/trip/TripAddPlacePanel.tsx');
+    const tripDrawersSrc = readSrc('components/trip/TripPitstopsAndDriveDrawers.tsx');
     const reviewSrc = readSrc('screens/ReviewScreen.tsx');
 
     // Customer screens must not contain developer toggles
-    for (const src of [planSrc, compareSrc, scheduleSrc, reviewSrc]) {
+    for (const src of [planSrc, compareSrc, scheduleSrc, tripHeaderSrc, tripVerdictSrc, tripAddPlaceSrc, tripDrawersSrc, reviewSrc]) {
       expect(src).not.toContain('Prototype V2');
       expect(src).not.toContain('📱 Mobile');
       expect(src).not.toContain('💻 Desktop');
@@ -147,6 +151,8 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
 
   it('7. verifies ScheduleScreen connected workspace, Move Activity, Use This Time, and transactional Undo', () => {
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    const verdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
+    const addPlaceSrc = readSrc('components/trip/TripAddPlacePanel.tsx');
 
     // Connected 2-column workspace layout
     expect(scheduleSrc).toContain('grid grid-cols-12 gap-6 items-start');
@@ -154,7 +160,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     expect(scheduleSrc).toContain('hidden lg:block col-span-5 sticky');
 
     // Move Activity modal ("Make This Trip Fit")
-    expect(scheduleSrc).toContain('Move Activity / Make Fit');
+    expect(verdictSrc).toContain('Move Activity / Make Fit');
     expect(scheduleSrc).toContain('Make This Trip Fit · Schedule Adjustment');
     expect(scheduleSrc).toContain('Engine Feasibility Verdict');
 
@@ -174,10 +180,10 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
 
     // Add custom spot
     expect(scheduleSrc).toContain('Add Place / Spot');
-    expect(scheduleSrc).toContain('+ Add to Day');
+    expect(addPlaceSrc).toContain('+ Add to Day');
 
     // Review & Share Itinerary CTA
-    expect(scheduleSrc).toContain('Review & Share →');
+    expect(verdictSrc).toContain('Review & Share →');
   });
 
   it('8. verifies ReviewScreen transparent vehicle fleet breakdown and WhatsApp RSVP generator', () => {

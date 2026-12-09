@@ -328,6 +328,16 @@ async function runGoldenFlows(browser, guestUrl) {
   return flows;
 }
 
+async function assertBodyText12hClean(page, label) {
+  const bodyText = await page.evaluate(() => document.body.innerText);
+  if (
+    /\b(?:AM|PM|IST)\b/.test(bodyText) ||
+    /(?:^|[^\d])(?:1[3-9]|2[0-3]):\d{2}\b|\b0\d:\d{2}\b/.test(bodyText)
+  ) {
+    throw new Error(`12-hour invariant failed while "${label}" was open:\n${bodyText}`);
+  }
+}
+
 async function captureOpenedScreenshots(browser, guestUrl) {
   const masks = {};
 
@@ -338,6 +348,7 @@ async function captureOpenedScreenshots(browser, guestUrl) {
 
   // Default 375
   await gotoScheduleReady(p, DEFAULT_SCHEDULE_PATH);
+  await assertBodyText12hClean(p, 'default-375');
   masks['schedule-375.png'] = await captureMapMasks(p);
   await p.screenshot({ path: path.join(OUT_DIR, 'schedule-375.png'), fullPage: false });
 
@@ -346,6 +357,7 @@ async function captureOpenedScreenshots(browser, guestUrl) {
   await p.waitForSelector('text=Road Geometry', { timeout: 3000 }).catch(() => {});
   await p.waitForTimeout(250);
   await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+  await assertBodyText12hClean(p, 'mobile-map-375');
   masks['trip-mobile-map-375.png'] = await captureMapMasks(p);
   await p.screenshot({ path: path.join(OUT_DIR, 'trip-mobile-map-375.png'), fullPage: false });
   await p.getByRole('button', { name: /Hide Map/i }).click();
@@ -354,6 +366,7 @@ async function captureOpenedScreenshots(browser, guestUrl) {
   await p.getByRole('button', { name: /Add Place \/ Spot/ }).click();
   await p.waitForTimeout(250);
   await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+  await assertBodyText12hClean(p, 'add-place-panel-375');
   masks['trip-panel-addplace-375.png'] = await captureMapMasks(p);
   await p.screenshot({ path: path.join(OUT_DIR, 'trip-panel-addplace-375.png'), fullPage: false });
   await p.getByRole('button', { name: 'Close' }).first().click();
@@ -364,6 +377,7 @@ async function captureOpenedScreenshots(browser, guestUrl) {
   await pitBtn.click();
   await p.waitForTimeout(250);
   await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+  await assertBodyText12hClean(p, 'pitstops-drawer-375');
   masks['trip-drawer-pitstops-375.png'] = await captureMapMasks(p);
   await p.screenshot({ path: path.join(OUT_DIR, 'trip-drawer-pitstops-375.png'), fullPage: false });
   await pitBtn.click();
@@ -375,6 +389,7 @@ async function captureOpenedScreenshots(browser, guestUrl) {
   await drvBtn.click();
   await p.waitForTimeout(250);
   await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+  await assertBodyText12hClean(p, 'drive-drawer-375');
   masks['trip-drawer-drive-375.png'] = await captureMapMasks(p);
   await p.screenshot({ path: path.join(OUT_DIR, 'trip-drawer-drive-375.png'), fullPage: false });
 
@@ -383,6 +398,7 @@ async function captureOpenedScreenshots(browser, guestUrl) {
   await p.getByRole('button', { name: 'Move Activity / Make Fit' }).click();
   await p.waitForSelector('[role="dialog"]');
   await p.waitForTimeout(120);
+  await assertBodyText12hClean(p, 'move-modal-375');
   masks['trip-modal-move-375.png'] = [];
   await p.screenshot({ path: path.join(OUT_DIR, 'trip-modal-move-375.png'), fullPage: false });
   await p.keyboard.press('Escape');
@@ -392,8 +408,12 @@ async function captureOpenedScreenshots(browser, guestUrl) {
   await p.getByRole('button', { name: 'Use This Time' }).first().click();
   await p.waitForSelector('[role="dialog"]');
   await p.waitForTimeout(120);
+  await assertBodyText12hClean(p, 'visit-modal-custom-375');
   masks['trip-modal-visit-375.png'] = [];
   await p.screenshot({ path: path.join(OUT_DIR, 'trip-modal-visit-375.png'), fullPage: false });
+  await p.locator('[role="dialog"] button', { hasText: 'Curated Spot' }).click();
+  await p.waitForTimeout(60);
+  await assertBodyText12hClean(p, 'visit-modal-curated-375');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(80);
 
@@ -401,12 +421,14 @@ async function captureOpenedScreenshots(browser, guestUrl) {
   await p.getByRole('button', { name: 'Review / Adjust' }).first().click();
   await p.waitForSelector('[role="dialog"]');
   await p.waitForTimeout(120);
+  await assertBodyText12hClean(p, 'transfer-modal-375');
   masks['trip-modal-transfer-375.png'] = [];
   await p.screenshot({ path: path.join(OUT_DIR, 'trip-modal-transfer-375.png'), fullPage: false });
   await p.keyboard.press('Escape');
 
   // Guest view 375
   await gotoScheduleReady(p, guestUrl);
+  await assertBodyText12hClean(p, 'guest-view-375');
   masks['trip-guest-375.png'] = await captureMapMasks(p);
   await p.screenshot({ path: path.join(OUT_DIR, 'trip-guest-375.png'), fullPage: false });
   await ctx375.close();

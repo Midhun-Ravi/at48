@@ -120,7 +120,10 @@ export function formatInlineTimes12h(text: string): string {
  * Formats embedded times cleanly into lowercase 12-hour format without "IST" suffix for Trip views.
  */
 export function formatTripTimeText(text: string): string {
-  return formatInlineTimes12h(text)
+  const withReadableIso = text.replace(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\b/g, iso =>
+    formatReadableDateTime12h(iso)
+  );
+  return formatInlineTimes12h(withReadableIso)
     .replace(/\b(1[0-2]|[1-9])\s+(AM|PM)\b/g, (_m, h, mer) => `${h}:00 ${mer.toLowerCase()}`)
     .replace(/\s*\bIST\b/g, '');
 }

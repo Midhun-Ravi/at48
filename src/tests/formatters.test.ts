@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DESTINATIONS } from '../data/destinations';
 import { evaluateFeasibility, parseIST } from '../engine/scheduler';
+import { evaluateActivityMove, getInsertionSlotsForDay } from '../engine/moveActivity';
+import { evaluateTransferAdjustment, evaluateVisitScheduling } from '../engine/timelineEditing';
 import { buildShareableParams, parseShareableTrip } from '../utils/tripShare';
 import type { UserConstraints } from '../types';
 import {
@@ -191,5 +193,75 @@ describe('unified 12-hour formatters and plural()', () => {
     expect(plural(1, 'room')).toBe('1 room');
     expect(plural(2, 'room')).toBe('2 rooms');
     expect(plural(0, 'segment')).toBe('0 segments');
+  });
+
+  it('strips 24-hour times, uppercase AM/PM, and IST from real engine messages across all four destinations and multiple windows', () => {
+    const windows = [
+      { dep: '2026-12-12T08:00', ret: '2026-12-13T20:30' }, // standard 2-day
+      { dep: '2026-12-12T15:00', ret: '2026-12-13T16:00' }, // late arrival + 10 PM anchor / Bandipur conflicts
+      { dep: '2026-12-12T08:00', ret: '2026-12-12T15:00' }, // same-day overdue
+      { dep: '2026-12-12T06:00', ret: '2026-12-15T21:00' }, // 4-day
+    ];
+
+    const collected: string[] = [];
+    for (const dest of DESTINATIONS) {
+      for (const w of windows) {
+        const constraints: UserConstraints = {
+          departureDateTime: w.dep,
+          returnDeadlineDateTime: w.ret,
+          pace: 'balanced',
+          partySize: 2,
+          perPersonBudgetINR: 6000,
+          drivingAdjustmentMinutes: 0,
+          simulateDelayMinutes: 0,
+          disabledActivityIds: [],
+        };
+        const res = evaluateFeasibility(dest, constraints);
+        for (const v of res.violations) collected.push(v.message);
+        for (const o of res.activityOutcomes) {
+          if (o.reason) collected.push(o.reason);
+        }
+
+        const slots = getInsertionSlotsForDay(dest, constraints, 1);
+        for (const s of slots) collected.push(s.label);
+
+        if (dest.activities[0]) {
+          const movePrev = evaluateActivityMove(dest, constraints, dest.activities[0].id, 2, 0);
+          collected.push(movePrev.before.homeArrival, movePrev.after.homeArrival);
+          if (movePrev.validationError) collected.push(movePrev.validationError);
+          collected.push(...movePrev.deltas.newConflicts);
+
+          const transferPrev = evaluateTransferAdjustment(dest.activities[0].id, 60, dest, constraints);
+          if (transferPrev.validationError) collected.push(transferPrev.validationError);
+
+          const visitPrev = evaluateVisitScheduling(
+            {
+              activityId: dest.activities[0].id,
+              name: dest.activities[0].name,
+              day: 1,
+              visitStartTime: '20:30',
+              durationMinutes: 90,
+              transferMinutes: 15,
+              costPerPersonINR: 0,
+              openTime: dest.activities[0].openTime,
+              closeTime: dest.activities[0].closeTime,
+              lastEntryTime: dest.activities[0].lastEntryTime,
+            },
+            dest,
+            constraints
+          );
+          if (visitPrev.validationError) collected.push(visitPrev.validationError);
+        }
+      }
+    }
+
+    expect(collected.length).toBeGreaterThan(20);
+    for (const rawMsg of collected) {
+      const cleaned = formatTripTimeText(rawMsg);
+      expect(cleaned, `formatTripTimeText failed on: "${rawMsg}" -> "${cleaned}"`).not.toMatch(/\b(?:AM|PM|IST)\b/);
+      expect(cleaned, `24h time survived in: "${rawMsg}" -> "${cleaned}"`).not.toMatch(
+        /(?:^|[^\d])(?:1[3-9]|2[0-3]):\d{2}\b|\b0\d:\d{2}\b/
+      );
+    }
   });
 });

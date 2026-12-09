@@ -30,8 +30,8 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
 
     // Sticky compact feasibility bar
     expect(verdictSrc).toContain('sticky top-16 z-30');
-    expect(verdictSrc).toContain('spare');
-    expect(verdictSrc).toContain('past your return time');
+    expect(verdictSrc).toContain('`+${formatDuration(r.returnDeadlineMarginMinutes)} spare`');
+    expect(verdictSrc).toContain('`${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} past your return time`');
     expect(verdictSrc).toContain('Blocker Violation');
     expect(verdictSrc).toMatch(/leftIcon=\{<ArrowLeftRight\b(?:(?!<\/TactileButton>)[\s\S]){0,220}Move Activity \/ Make Fit|<ArrowLeftRight[^>]*\/>(?:(?!<\/(?:button|TactileButton)>)[\s\S]){0,120}Move Activity \/ Make Fit/);
     expect(scheduleSrc).toContain('Review & share →');

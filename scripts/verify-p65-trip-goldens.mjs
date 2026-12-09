@@ -13,6 +13,7 @@ const ARG1 = process.argv[2] || 'p6-5a';
 const IS_RECORD = ARG1 === '--record';
 const TAG = IS_RECORD ? (process.argv[3] || 'p6-5a') : ARG1;
 const BASELINE_TAG = IS_RECORD ? '' : (process.argv[3] || 'p6-5a');
+const FIXED_CLOCK_ISO = process.env.AT48_CLOCK || '';
 
 const PORT = 4243;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -72,6 +73,26 @@ async function launchBrowser() {
 function normalizeShareUrl(fullUrl) {
   const u = new URL(fullUrl);
   return `${u.pathname}${u.search}`.replace(/custom_\d+/g, 'custom_<TS>');
+}
+
+async function installClockOverride(context) {
+  if (!FIXED_CLOCK_ISO) return;
+  const fixedMs = Date.parse(FIXED_CLOCK_ISO);
+  if (Number.isNaN(fixedMs)) throw new Error(`Invalid AT48_CLOCK value: ${FIXED_CLOCK_ISO}`);
+  await context.addInitScript(ms => {
+    const RealDate = Date;
+    class FixedDate extends RealDate {
+      constructor(...args) {
+        super(...(args.length === 0 ? [ms] : args));
+      }
+      static now() {
+        return ms;
+      }
+    }
+    FixedDate.UTC = RealDate.UTC;
+    FixedDate.parse = RealDate.parse;
+    window.Date = FixedDate;
+  }, fixedMs);
 }
 
 async function gotoScheduleReady(page, relPath) {
@@ -202,6 +223,7 @@ async function readResultShareUrl(page) {
 async function runGoldenFlows(browser, guestUrl) {
   const flows = {};
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await installClockOverride(ctx);
   const page = await ctx.newPage();
 
   // 1. Baseline
@@ -308,6 +330,7 @@ async function captureOpenedScreenshots(browser, guestUrl) {
 
   // Mobile 375x667 states
   const ctx375 = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  await installClockOverride(ctx375);
   const p = await ctx375.newPage();
 
   // Default 375
@@ -388,6 +411,7 @@ async function captureOpenedScreenshots(browser, guestUrl) {
   // Desktop 1280x800 + Mobile 390x844
   for (const vp of [{ name: 'schedule-390.png', w: 390, h: 844, mob: true }, { name: 'schedule-1280.png', w: 1280, h: 800, mob: false }]) {
     const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.mob, hasTouch: vp.mob, reducedMotion: 'reduce' });
+    await installClockOverride(ctx);
     const vpPage = await ctx.newPage();
     await gotoScheduleReady(vpPage, DEFAULT_SCHEDULE_PATH);
     if (!vp.mob) {

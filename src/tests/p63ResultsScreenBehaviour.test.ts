@@ -192,9 +192,12 @@ describe('P6-3 Results Screen (/compare) Behaviour', () => {
         );
       }
     }
+  });
 
-    // Concrete 2-day case (Sat 10:00 am -> Sun 5:30 pm): Tight-feasibility VIABLE Coorg outranks Mysuru
-    // (originally RECOMMENDED, downgraded to TIGHT) despite Mysuru having more free time and earlier home arrival.
+  it('documents a known engine quirk: Tight-feasibility VIABLE Coorg outranks downgraded RECOMMENDED-to-TIGHT Mysuru', () => {
+    // Documents a known engine quirk in src/engine/recommendations.ts (docs/DESIGN.md):
+    // on Sat 10:00 am -> Sun 5:30 pm, Coorg starts in VIABLE and keeps tier='VIABLE' under Tight feasibility,
+    // outranking Mysuru (originally RECOMMENDED, downgraded to tier='TIGHT') despite Mysuru having more free time and earlier home arrival.
     const viableVsDowngraded = getDestinationRecommendations({
       ...COMFORTABLE_CONSTRAINTS,
       departureDateTime: '2026-12-12T10:00',

@@ -30,7 +30,7 @@ export default function BottomNav() {
       {/* Floating Bottom Navigation Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md rounded-2xl border border-border-strong bg-surface-card px-1.5 sm:px-3 py-2 shadow-xl mb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-[var(--bottom-nav-gap)] left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md min-h-[var(--bottom-nav-h)] rounded-2xl border border-border-strong bg-surface-card px-1.5 sm:px-3 py-2 shadow-xl mb-[env(safe-area-inset-bottom)]"
       >
         <div className="flex items-center justify-around">
           {/* Explore */}

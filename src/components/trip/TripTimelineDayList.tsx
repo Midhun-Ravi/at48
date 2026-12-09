@@ -103,7 +103,7 @@ export default function TripTimelineDayList({
 
       {/* TAB 1: Chronological Timetable View */}
       {activeTab === 'schedule' && (
-        <div className="space-y-3.5">
+        <div data-timeline-list className="space-y-3.5">
           {(() => {
             const dayEntries = r.timeline.filter(t => t.day === currentActiveDay);
             const dayScheduledStops = dayEntries.filter(
@@ -140,7 +140,7 @@ export default function TripTimelineDayList({
                         </div>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="text-sm sm:text-base font-semibold text-ink">{entry.label}</h4>
+                            <h2 className="type-body font-semibold text-ink">{entry.label}</h2>
                             {entry.isOptional && (
                               <span className="rounded-md bg-surface-peach border border-border px-2 py-0.5 text-xs font-medium text-muted">
                                 Optional
@@ -225,7 +225,7 @@ export default function TripTimelineDayList({
                     <div className="flex items-start gap-2 min-w-0">
                       <TimelineCategoryIcon category={entry.category} isRestBuffer={entry.isRestBuffer} />
                       <span className="leading-relaxed">
-                        {drivePlaceLabel} · about <span className="type-num">{transferMins}</span> min
+                        {drivePlaceLabel} · about <span className="tabular-nums font-normal">{transferMins}</span> min
                       </span>
                     </div>
 
@@ -262,11 +262,12 @@ export default function TripTimelineDayList({
                         isEvening={isEvening}
                       />
                       <div>
-                        <h4 className="text-xs font-semibold text-ink">{entry.label}</h4>
-                        <div className="flex items-start gap-1 text-xs text-muted mt-0.5">
+                        <h2 className="type-label font-semibold text-ink">{entry.label}</h2>
+                        <div className="flex items-start gap-1 type-label text-muted mt-0.5">
                           <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           <span>
-                            <strong className="type-num font-bold text-ink">{formatTimeRange12h(entry.startTime, entry.endTime)}</strong> ({formatDuration(freeMins)} available)
+                            <span className="font-semibold tabular-nums whitespace-nowrap text-ink">{formatTimeRange12h(entry.startTime, entry.endTime)}</span>{' '}
+                            <span className="whitespace-nowrap">({formatDuration(freeMins)} available)</span>
                           </span>
                         </div>
                       </div>
@@ -330,7 +331,7 @@ export default function TripTimelineDayList({
                   >
                     <TimelineCategoryIcon category="CHECK_IN" isRestBuffer={false} />
                     <span className="leading-relaxed">
-                      <span className="type-num">{formatTimeRange12h(entry.startTime, checkInEntry.endTime)}</span> ·{' '}
+                      <span className="tabular-nums whitespace-nowrap font-normal text-muted">{formatTimeRange12h(entry.startTime, checkInEntry.endTime)}</span> ·{' '}
                       {pitstopCheckIn
                         ? 'Check-in window (meal taken at pitstop)'
                         : 'Check-in window (est. wait, meal & check-in)'}
@@ -351,7 +352,7 @@ export default function TripTimelineDayList({
                   >
                     <TimelineCategoryIcon category={entry.category} isRestBuffer={false} />
                     <span className="leading-relaxed">
-                      <span className="type-num">{formatTimeRange12h(entry.startTime, entry.endTime)}</span> ·{' '}
+                      <span className="tabular-nums whitespace-nowrap font-normal text-muted">{formatTimeRange12h(entry.startTime, entry.endTime)}</span> ·{' '}
                       {pitstopCheckIn
                         ? 'Check-in window (meal taken at pitstop)'
                         : 'Check-in window (est. meal & check-in)'}
@@ -369,7 +370,7 @@ export default function TripTimelineDayList({
                 >
                   <TimelineCategoryIcon category={entry.category} isRestBuffer={entry.isRestBuffer} />
                   <span className="leading-relaxed">
-                    <span className="type-num">{formatTimeRange12h(entry.startTime, entry.endTime)}</span> · {formatTripTimeText(entry.label)}
+                    <span className="tabular-nums whitespace-nowrap font-normal text-muted">{formatTimeRange12h(entry.startTime, entry.endTime)}</span> · {formatTripTimeText(entry.label)}
                   </span>
                 </div>
               );

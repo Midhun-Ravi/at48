@@ -34,7 +34,7 @@ export default function TripAddPlacePanel({
     <div className="space-y-4 rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-sm">
       <div className="flex items-center justify-between border-b border-border pb-2">
         <div>
-          <h3 className="text-sm font-black text-ink">Add Place to Day {currentActiveDay}</h3>
+          <h3 className="type-title text-ink">Add Place to Day {currentActiveDay}</h3>
           <p className="text-xs leading-relaxed text-muted">
             Add a custom spot or personal stop with duration and planning transfer allowance.
           </p>
@@ -51,7 +51,7 @@ export default function TripAddPlacePanel({
 
       <form onSubmit={onSubmit} className="space-y-3.5 text-xs">
         <div>
-          <label className="block text-xs font-bold text-muted mb-1">Place / Activity Name</label>
+          <label className="block type-label font-semibold text-muted mb-1">Place / Activity Name</label>
           <input
             type="text"
             value={customPlaceName}
@@ -64,7 +64,7 @@ export default function TripAddPlacePanel({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-bold text-muted mb-1">Category</label>
+            <label className="block type-label font-semibold text-muted mb-1">Category</label>
             <select
               value={customPlaceCategory}
               onChange={e => setCustomPlaceCategory(e.target.value as 'sightseeing' | 'food' | 'nature' | 'relaxation')}
@@ -78,7 +78,7 @@ export default function TripAddPlacePanel({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-muted mb-1">Visit Duration</label>
+            <label className="block type-label font-semibold text-muted mb-1">Visit Duration</label>
             <select
               value={customPlaceDuration}
               onChange={e => setCustomPlaceDuration(Number(e.target.value))}
@@ -93,7 +93,7 @@ export default function TripAddPlacePanel({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-muted mb-1">Transfer Allowance</label>
+            <label className="block type-label font-semibold text-muted mb-1">Transfer Allowance</label>
             <select
               value={customPlaceTransfer}
               onChange={e => setCustomPlaceTransfer(Number(e.target.value))}

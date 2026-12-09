@@ -96,6 +96,7 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     'src/components/trip/MoveActivityModal.tsx',
     'src/components/trip/TransferAdjustmentModal.tsx',
     'src/components/trip/TripAddPlacePanel.tsx',
+    'src/components/trip/TripBottomSheet.tsx',
     'src/components/trip/TripHeader.tsx',
     'src/components/trip/TripPitstopsAndDriveDrawers.tsx',
     'src/components/trip/TripTimelineDayList.tsx',

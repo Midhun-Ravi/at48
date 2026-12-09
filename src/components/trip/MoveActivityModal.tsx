@@ -74,7 +74,7 @@ export default function MoveActivityModal({
         </p>
         {/* Activity Selection */}
         <div>
-          <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
+          <label className="block type-label font-semibold text-muted mb-1.5 uppercase tracking-wider">
             1. Choose Activity to Move
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -89,7 +89,7 @@ export default function MoveActivityModal({
                     : 'border-border bg-white hover:bg-surface-peach/60'
                 }`}
               >
-                <strong className="font-bold text-ink block">{cand.name}</strong>
+                <strong className="font-semibold text-ink block">{cand.name}</strong>
                 <span className="text-xs text-muted block mt-0.5">
                   Currently: Day {cand.currentDay} ({formatDuration(cand.durationMinutes)} duration)
                 </span>
@@ -100,7 +100,7 @@ export default function MoveActivityModal({
 
         {/* Target Day Selection */}
         <div>
-          <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
+          <label className="block type-label font-semibold text-muted mb-1.5 uppercase tracking-wider">
             2. Target Day
           </label>
           <div className="flex gap-2">
@@ -112,7 +112,7 @@ export default function MoveActivityModal({
                   setMoveTargetDay(dNum);
                   setMoveTargetPosition(0);
                 }}
-                className={`min-h-[44px] flex-1 rounded-xl py-2 px-3 text-xs font-bold cursor-pointer transition-all ${
+                className={`min-h-[44px] flex-1 rounded-xl py-2 px-3 type-label font-semibold cursor-pointer transition-all ${
                   moveTargetDay === dNum
                     ? 'bg-brand-strong text-white shadow-xs'
                     : 'bg-surface-peach text-muted border border-border hover:text-ink'
@@ -126,7 +126,7 @@ export default function MoveActivityModal({
 
         {/* Insertion Position */}
         <div>
-          <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
+          <label className="block type-label font-semibold text-muted mb-1.5 uppercase tracking-wider">
             3. Insertion Position in Day {moveTargetDay}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -135,7 +135,7 @@ export default function MoveActivityModal({
                 key={slot.position}
                 type="button"
                 onClick={() => setMoveTargetPosition(slot.position)}
-                className={`min-h-[44px] rounded-xl border p-2.5 text-center text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[44px] rounded-xl border p-2.5 text-center type-label font-semibold transition-all cursor-pointer ${
                   moveTargetPosition === slot.position
                     ? 'border-brand bg-surface-peach text-brand-strong ring-1 ring-brand'
                     : 'border-border-strong bg-white text-muted hover:bg-surface-peach'
@@ -151,9 +151,9 @@ export default function MoveActivityModal({
         {movePreview && (
           <div className="rounded-xl border border-border bg-surface-peach p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-ink">Engine Feasibility Verdict:</span>
+              <span className="font-semibold text-ink">Engine Feasibility Verdict:</span>
               <span
-                className={`rounded-md px-2 py-0.5 text-xs font-black ${
+                className={`rounded-md px-2 py-0.5 type-label font-semibold ${
                   movePreview.isValid
                     ? 'bg-verdict-comfortable-bg text-verdict-comfortable'
                     : 'bg-verdict-blocker-bg text-verdict-blocker'
@@ -177,7 +177,7 @@ export default function MoveActivityModal({
               <div className="bg-white p-2.5 rounded-lg border border-border">
                 <span className="text-muted block text-xs">Proposed Home Arrival:</span>
                 <strong>{formatTripTimeText(movePreview.after.homeArrival)}</strong>
-                <span className="text-brand-strong block mt-0.5 font-bold">
+                <span className="text-brand-strong block mt-0.5 font-semibold">
                   {movePreview.after.returnMarginMinutes >= 0
                     ? `${formatDuration(movePreview.after.returnMarginMinutes)} spare`
                     : `${formatDuration(Math.abs(movePreview.after.returnMarginMinutes))} past your return time`}

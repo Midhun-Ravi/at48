@@ -41,14 +41,14 @@ export default function TripVerdictBanner({
   return (
     <>
       {/* 2. Sticky Compact Feasibility Indicator */}
-      <div className="sticky top-16 z-30 rounded-2xl border border-border bg-white/95 backdrop-blur-md p-3 sm:p-4 shadow-sm transition-all duration-200">
+      <div className="rounded-2xl border border-border bg-white p-3 sm:p-4 shadow-2xs transition-all duration-200">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Left: Grounded Feasibility Verdict & Spare Time */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <Badge
               tone={isComfortable ? 'comfortable' : isTight ? 'tight' : 'blocker'}
               size="md"
-              className="font-bold"
+              className="font-semibold"
               icon={
                 isComfortable ? (
                   <CircleCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -82,7 +82,7 @@ export default function TripVerdictBanner({
             </span>
 
             {hasBlocker && (
-              <span className="rounded-full bg-verdict-blocker-bg text-verdict-blocker border border-verdict-blocker-border px-2.5 py-0.5 text-xs font-bold">
+              <span className="rounded-full bg-verdict-blocker-bg text-verdict-blocker border border-verdict-blocker-border px-2.5 py-0.5 type-label font-semibold">
                 {activeBlockersCount} Blocker Violation
               </span>
             )}
@@ -96,7 +96,7 @@ export default function TripVerdictBanner({
               disabled={isGuestView}
               onClick={onOpenMoveModal}
               leftIcon={<ArrowLeftRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-              className="min-h-[44px] !px-3 !py-2 text-xs font-bold"
+              className="min-h-[44px] !px-3 !py-2 type-label font-semibold"
             >
               Move Activity / Make Fit
             </TactileButton>

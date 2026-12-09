@@ -579,7 +579,22 @@ async function main() {
           if (rect.width < 43.5 || rect.height < 43.5) smallBox++;
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
-          if (cx >= 0 && cx < window.innerWidth && cy >= 0 && cy < window.innerHeight) {
+          let inScrollClip = cy >= 0 && cy < window.innerHeight && cx >= 0 && cx < window.innerWidth;
+          if (inScrollClip) {
+            let p = el.parentElement;
+            while (p && p !== document.body) {
+              const pcs = getComputedStyle(p);
+              if (pcs.overflowY === 'auto' || pcs.overflowY === 'scroll' || pcs.overflowY === 'hidden' || pcs.overflow === 'hidden') {
+                const pr = p.getBoundingClientRect();
+                if (cy < pr.top || cy > pr.bottom || cx < pr.left || cx > pr.right) {
+                  inScrollClip = false;
+                  break;
+                }
+              }
+              p = p.parentElement;
+            }
+          }
+          if (inScrollClip) {
             const hit = document.elementFromPoint(cx, cy);
             if (hit && hit !== el && !el.contains(hit) && !hit.contains(el)) {
               blockedCenter++;
@@ -619,13 +634,31 @@ async function main() {
         // On Results grid/Plan card, inspect deepest visible bottom inside last block
         const lastCards = lastEl.matches('section, div')
           ? Array.from(lastEl.querySelectorAll('article, details, form, div')).filter(el => {
+              if (el.closest('.leaflet-container')) return false;
               const pos = getComputedStyle(el).position;
               return pos !== 'sticky' && pos !== 'fixed';
             })
           : [];
+        const visibleBottomOf = el => {
+          let bottom = el.getBoundingClientRect().bottom;
+          let p = el.parentElement;
+          while (p && p !== document.body) {
+            const pcs = getComputedStyle(p);
+            if (
+              pcs.overflowY === 'auto' ||
+              pcs.overflowY === 'scroll' ||
+              pcs.overflowY === 'hidden' ||
+              pcs.overflow === 'hidden'
+            ) {
+              bottom = Math.min(bottom, p.getBoundingClientRect().bottom);
+            }
+            p = p.parentElement;
+          }
+          return bottom;
+        };
         const deepestBottom = Math.max(
-          lastEl.getBoundingClientRect().bottom,
-          ...lastCards.map(el => el.getBoundingClientRect().bottom)
+          visibleBottomOf(lastEl),
+          ...lastCards.map(el => visibleBottomOf(el))
         );
         const stickyBar = document.querySelector('[data-sticky-share-bar]');
         const stickyBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : null;

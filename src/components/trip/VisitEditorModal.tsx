@@ -92,12 +92,12 @@ export default function VisitEditorModal({
 
         {/* Activity Type Selector */}
         <div>
-          <label className="block text-xs font-bold text-muted mb-1">Type</label>
+          <label className="block type-label font-semibold text-muted mb-1">Type</label>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => setEditorActivityType('custom')}
-              className={`min-h-[44px] rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
+              className={`min-h-[44px] rounded-xl py-2 px-2 text-center font-semibold type-label cursor-pointer ${
                 editorActivityType === 'custom'
                   ? 'bg-brand-strong text-white shadow-2xs'
                   : 'bg-surface-peach text-muted border border-border'
@@ -108,7 +108,7 @@ export default function VisitEditorModal({
             <button
               type="button"
               onClick={() => setEditorActivityType('curated')}
-              className={`min-h-[44px] rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
+              className={`min-h-[44px] rounded-xl py-2 px-2 text-center font-semibold type-label cursor-pointer ${
                 editorActivityType === 'curated'
                   ? 'bg-brand-strong text-white shadow-2xs'
                   : 'bg-surface-peach text-muted border border-border'
@@ -119,7 +119,7 @@ export default function VisitEditorModal({
             <button
               type="button"
               onClick={() => setEditorActivityType('buffer')}
-              className={`min-h-[44px] rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
+              className={`min-h-[44px] rounded-xl py-2 px-2 text-center font-semibold type-label cursor-pointer ${
                 editorActivityType === 'buffer'
                   ? 'bg-brand-strong text-white shadow-2xs'
                   : 'bg-surface-peach text-muted border border-border'
@@ -133,7 +133,7 @@ export default function VisitEditorModal({
         {/* Name or Selection */}
         {editorActivityType === 'curated' ? (
           <div>
-            <label htmlFor="schedule-editor-curated-stop" className="block text-xs font-bold text-muted mb-1">Select Curated Stop</label>
+            <label htmlFor="schedule-editor-curated-stop" className="block type-label font-semibold text-muted mb-1">Select Curated Stop</label>
             <select
               id="schedule-editor-curated-stop"
               value={editorActivityId}
@@ -149,7 +149,7 @@ export default function VisitEditorModal({
           </div>
         ) : editorActivityType === 'custom' ? (
           <div>
-            <label htmlFor="schedule-editor-custom-name" className="block text-xs font-bold text-muted mb-1">Place Name</label>
+            <label htmlFor="schedule-editor-custom-name" className="block type-label font-semibold text-muted mb-1">Place Name</label>
             <input
               id="schedule-editor-custom-name"
               type="text"
@@ -164,23 +164,23 @@ export default function VisitEditorModal({
         {/* Start Time & Duration */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="schedule-editor-start-time" className="block text-xs font-bold text-muted mb-1">Visit Start Time</label>
+            <label htmlFor="schedule-editor-start-time" className="block type-label font-semibold text-muted mb-1">Visit Start Time</label>
             <input
               id="schedule-editor-start-time"
               type="time"
               value={editorVisitStartTime}
               onChange={e => setEditorVisitStartTime(e.target.value)}
-              className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink font-bold focus:border-brand-strong"
+              className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 type-label type-num text-ink font-semibold focus:border-brand-strong"
             />
           </div>
 
           <div>
-            <label htmlFor="schedule-editor-duration" className="block text-xs font-bold text-muted mb-1">Visit Duration (Minutes)</label>
+            <label htmlFor="schedule-editor-duration" className="block type-label font-semibold text-muted mb-1">Visit Duration (Minutes)</label>
             <select
               id="schedule-editor-duration"
               value={editorDurationMinutes}
               onChange={e => setEditorDurationMinutes(Number(e.target.value))}
-              className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink font-bold"
+              className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 type-label type-num text-ink font-semibold"
             >
               <option value={30}>30 minutes</option>
               <option value={45}>45 minutes</option>
@@ -194,7 +194,7 @@ export default function VisitEditorModal({
         {/* Transfer Planning Allowance */}
         {editorActivityType !== 'buffer' && (
           <div>
-            <label htmlFor="schedule-editor-transfer" className="block text-xs font-bold text-muted mb-1">Transfer Planning Allowance</label>
+            <label htmlFor="schedule-editor-transfer" className="block type-label font-semibold text-muted mb-1">Transfer Planning Allowance</label>
             <select
               id="schedule-editor-transfer"
               value={editorTransferMinutes}
@@ -213,9 +213,9 @@ export default function VisitEditorModal({
         {visitSchedulingPreview && (
           <div className="rounded-xl border border-border bg-surface-peach p-3 space-y-1.5 text-xs">
             <div className="flex justify-between items-center">
-              <span className="font-bold text-ink">Engine Feasibility:</span>
+              <span className="font-semibold text-ink">Engine Feasibility:</span>
               <span
-                className={`rounded px-1.5 py-0.2 font-black ${
+                className={`rounded px-1.5 py-0.2 font-semibold ${
                   visitSchedulingPreview.isValid
                     ? 'bg-verdict-comfortable-bg text-verdict-comfortable'
                     : 'bg-verdict-blocker-bg text-verdict-blocker'

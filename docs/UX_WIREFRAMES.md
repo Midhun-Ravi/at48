@@ -257,6 +257,9 @@ Suggested implementation order (`Plan -> Review -> Compare -> Home -> Schedule -
 - Real-device touch ergonomics (bottom-sheet drag handle, `320px` calendar pitch, iOS Safari `dvh` safe area, VoiceOver/TalkBack navigation).
 - Live OSRM / production vector tile rendering latency inside Leaflet vs static SVG/CSS wireframe approximations.
 
+### P6-6b Fallback Note
+- The Trip screen uses **one interactive map/list mechanism** (`TripBottomSheet` drag + keyboard handle with `peek` / `half` / `full` snap points). The legacy `Map View | Stop List` UI toggle was removed; `TripMap` falls back automatically to its verified coordinate stop list only when OpenStreetMap tiles fail to load (`tileError`). Pin ↔ list bidirectional linking is deferred beyond `P6-6b`.
+
 ---
 
 ## 7. Proposed Test Diffs (Pending Approval — Zero `src/` Changes Yet)

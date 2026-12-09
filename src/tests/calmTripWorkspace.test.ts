@@ -24,12 +24,12 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
     expect(scheduleSrc).toContain('partySize={currentInputs.partySize}');
   });
 
-  it('2. verifies sticky compact feasibility indicator with return margin, blockers, and Make Fit action', () => {
+  it('2. verifies verdict indicator inside sheet with return spare margin, blockers, and Make Fit action', () => {
     const verdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
 
-    // Sticky compact feasibility bar
-    expect(verdictSrc).toContain('sticky top-16 z-30');
+    // Non-sticky verdict strip inside TripBottomSheet (replaces old mobile sticky banner)
+    expect(verdictSrc).not.toContain('sticky top-16 z-30');
     expect(verdictSrc).toContain('`+${formatDuration(r.returnDeadlineMarginMinutes)} spare`');
     expect(verdictSrc).toContain('`${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} past your return time`');
     expect(verdictSrc).toContain('Blocker Violation');
@@ -37,19 +37,18 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
     expect(scheduleSrc).toContain('Review & share →');
   });
 
-  it('3. verifies 2-column desktop layout with sticky Leaflet map and mobile collapsible toggle', () => {
+  it('3. verifies 2-column desktop layout with sticky Leaflet map and mobile draggable bottom sheet', () => {
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    const sheetSrc = readSrc('components/trip/TripBottomSheet.tsx');
 
-    // Desktop 2-column layout
-    expect(scheduleSrc).toContain('grid grid-cols-12 gap-6 items-start');
-    expect(scheduleSrc).toContain('col-span-12 lg:col-span-7');
-    expect(scheduleSrc).toContain('hidden lg:block col-span-5 sticky');
+    // Unified DOM renders desktop 2-column grid + sticky map and mobile bottom sheet (no Map/Hide toggle)
+    expect(scheduleSrc).toContain('lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch');
+    expect(sheetSrc).toContain('lg:col-span-7');
+    expect(scheduleSrc).toContain('lg:col-span-5 lg:sticky');
+    expect(scheduleSrc).toContain('TripBottomSheet');
     expect(scheduleSrc).toContain('TripMap');
-
-    // Mobile collapsible map
-    expect(scheduleSrc).toContain('lg:hidden');
-    expect(scheduleSrc).toContain('Show Map');
-    expect(scheduleSrc).toContain('Hide Map');
+    expect(scheduleSrc).not.toContain('Show Map');
+    expect(scheduleSrc).not.toContain('Hide Map');
   });
 
   it('4. verifies progressive disclosure for Pitstops and Delay Scenarios', () => {

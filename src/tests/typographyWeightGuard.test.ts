@@ -17,6 +17,17 @@ export const MIGRATED_TYPOGRAPHY_FILES = [
   'src/screens/InputScreen.tsx',
   'src/components/MonthCalendarPicker.tsx',
   'src/screens/CompareScreen.tsx',
+  'src/screens/ScheduleScreen.tsx',
+  'src/components/TripMap.tsx',
+  'src/components/trip/TripBottomSheet.tsx',
+  'src/components/trip/TripHeader.tsx',
+  'src/components/trip/TripVerdictBanner.tsx',
+  'src/components/trip/TripTimelineDayList.tsx',
+  'src/components/trip/TripAddPlacePanel.tsx',
+  'src/components/trip/TripPitstopsAndDriveDrawers.tsx',
+  'src/components/trip/MoveActivityModal.tsx',
+  'src/components/trip/VisitEditorModal.tsx',
+  'src/components/trip/TransferAdjustmentModal.tsx',
   'src/screens/ReviewScreen.tsx',
 ] as const;
 

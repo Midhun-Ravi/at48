@@ -155,6 +155,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
 
   it('7. verifies ScheduleScreen connected workspace, Move Activity, Use This Time, and transactional Undo', () => {
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    const sheetSrc = readSrc('components/trip/TripBottomSheet.tsx');
     const verdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
     const timelineSrc = readSrc('components/trip/TripTimelineDayList.tsx');
     const addPlaceSrc = readSrc('components/trip/TripAddPlacePanel.tsx');
@@ -162,10 +163,10 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const visitModalSrc = readSrc('components/trip/VisitEditorModal.tsx');
     const transferModalSrc = readSrc('components/trip/TransferAdjustmentModal.tsx');
 
-    // Connected 2-column workspace layout
-    expect(scheduleSrc).toContain('grid grid-cols-12 gap-6 items-start');
-    expect(scheduleSrc).toContain('col-span-12 lg:col-span-7');
-    expect(scheduleSrc).toContain('hidden lg:block col-span-5 sticky');
+    // Connected 2-column desktop workspace + mobile bottom sheet layout
+    expect(scheduleSrc).toContain('lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch');
+    expect(sheetSrc).toContain('lg:col-span-7');
+    expect(scheduleSrc).toContain('lg:col-span-5 lg:sticky');
 
     // Move Activity modal ("Make This Trip Fit")
     expect(verdictSrc).toContain('Move Activity / Make Fit');

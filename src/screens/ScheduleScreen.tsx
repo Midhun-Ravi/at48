@@ -1,10 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
-  Map,
   RotateCcw,
   TriangleAlert,
-  X,
 } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { CustomPlannedActivity, Destination, UserConstraints, TimetableEntry } from '../types';
@@ -31,10 +29,11 @@ import {
   type ParseTripResult,
 } from '../utils/tripShare';
 import TactileButton from '../components/ui/TactileButton';
-import Button from '../components/ui/Button';
 import DestinationGuideModal from '../components/DestinationGuideModal';
 import TripHeader from '../components/trip/TripHeader';
 import TripVerdictBanner from '../components/trip/TripVerdictBanner';
+import TripBottomSheet from '../components/trip/TripBottomSheet';
+import type { SheetSnap } from '../components/trip/tripSheetGeometry';
 import TripTimelineDayList from '../components/trip/TripTimelineDayList';
 import TripAddPlacePanel from '../components/trip/TripAddPlacePanel';
 import TripPitstopsAndDriveDrawers from '../components/trip/TripPitstopsAndDriveDrawers';
@@ -77,15 +76,15 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
         <div className="flex justify-center">
           <TriangleAlert className="h-8 w-8 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <h2 className="text-xl font-bold text-verdict-blocker">Trip Link Could Not Be Loaded</h2>
-        <p className="text-sm text-verdict-blocker">{parsedTrip.error}</p>
-        <p className="text-xs text-verdict-blocker">
+        <h2 className="type-title-lg text-verdict-blocker">Trip Link Could Not Be Loaded</h2>
+        <p className="type-body text-verdict-blocker">{parsedTrip.error}</p>
+        <p className="type-label text-verdict-blocker">
           The link may be corrupted, truncated, or contains out-of-range travel dates.
         </p>
         <div className="pt-2">
           <Link
             to="/"
-            className="inline-block rounded-xl bg-brand-strong px-5 py-3 text-sm font-bold text-white hover:bg-brand-strong-hover transition-colors"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-brand-strong px-5 py-3 type-body font-semibold text-white hover:bg-brand-strong-hover transition-colors"
           >
             ← Create a new trip
           </Link>
@@ -99,7 +98,7 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
   if (!dest) {
     return (
       <div className="mx-auto max-w-xl space-y-4 py-8 text-center text-ink">
-        <p className="text-lg font-bold text-ink">Unknown destination.</p>
+        <p className="type-title text-ink">Unknown destination.</p>
         <Link to="/compare" className="text-brand-strong underline font-semibold">
           ← Back to comparison
         </Link>
@@ -121,10 +120,12 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
 function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspaceProps) {
   const nav = useNavigate();
 
-  // Active day tab (1 to N)
+  // Active day tab (1 to N) and mobile bottom sheet state
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
+  const [dragSheetHeightPx, setDragSheetHeightPx] = useState<number | null>(null);
   const [activeDay, setActiveDay] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'schedule' | 'places'>('schedule');
-  const [showMobileMap, setShowMobileMap] = useState<boolean>(false);
   const [activeGuideId, setActiveGuideId] = useState<string | null>(null);
 
   // Active inputs: Reconstructed from URL if valid share link opened; otherwise use props from planning flow
@@ -537,194 +538,185 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
     nav(`/schedule/${dest.id}?${params.toString()}`);
   };
 
+  const sheetSummaryLabel =
+    r.returnDeadlineMarginMinutes >= 0
+      ? `${dest.name} · +${formatDuration(r.returnDeadlineMarginMinutes)} spare`
+      : `${dest.name} · ${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} past return`;
+
+  const sheetCurrentHeightExpr =
+    dragSheetHeightPx !== null
+      ? `${dragSheetHeightPx}px`
+      : sheetSnap === 'peek'
+      ? 'var(--trip-sheet-peek)'
+      : sheetSnap === 'full'
+      ? 'var(--trip-sheet-full)'
+      : 'var(--trip-sheet-half)';
+
   return (
-    <section className="relative space-y-5 w-full min-w-0">
-      <TripHeader
-        dest={dest}
-        departureDateTime={currentInputs.departureDateTime}
-        returnDeadlineDateTime={currentInputs.returnDeadlineDateTime}
-        partySize={currentInputs.partySize}
-        pace={currentInputs.pace}
-        isGuestView={isGuestView}
-      />
-
-      {/* Persistent "What Changed?" Transactional Notification with Undo */}
-      {whatChangedNotice && (
-        <div className="rounded-2xl border border-border bg-white p-3.5 sm:p-4 shadow-sm flex items-start justify-between gap-3 animate-in fade-in duration-200">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <span className="mt-1.5 h-2 w-2 rounded-full bg-sage-strong shrink-0" />
-            <p className="text-xs sm:text-sm font-semibold text-ink leading-snug">
-              {whatChangedNotice.message}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleUndo}
-            disabled={historyStack.length === 0}
-            className="min-h-[44px] min-w-[44px] flex items-center gap-1.5 rounded-xl bg-surface-peach border border-border-strong hover:bg-surface-peach-strong px-3 py-2 text-xs font-bold text-brand-strong transition-colors shrink-0 shadow-2xs cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span>Undo</span>
-          </button>
-        </div>
-      )}
-
-      <TripVerdictBanner
-        result={r}
-        returnDeadlineDateTime={currentInputs.returnDeadlineDateTime}
-        isComfortable={isComfortable}
-        isTight={isTight}
-        hasBlocker={hasBlocker}
-        activeBlockersCount={activeBlockers.length}
-        firstBlockerMessage={activeBlockers[0]?.message}
-        isGuestView={isGuestView}
-        onOpenMoveModal={() => handleOpenMoveModal()}
-        onReview={goToReviewScreen}
-        onEditOwnCopy={handleEditOwnCopy}
-      />
-
-      {/* Road & Operating Advisories Banner (if night curfew active) */}
-      {dest.routeRestriction && (
-        <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-3 text-xs text-verdict-tight flex items-start gap-2">
-          <TriangleAlert className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-          <p className="leading-relaxed">
-            <strong>Night Curfew in Effect:</strong> {dest.routeRestriction.name} gates close between {formatTime12h(dest.routeRestriction.startTime)} and {formatTime12h(dest.routeRestriction.endTime)}. Transit through the reserve must clear before {formatTime12h('21:00')}.
-          </p>
-        </div>
-      )}
-
-      {/* Mobile Map Toggle Button (Collapsible) */}
-      <div className="lg:hidden flex items-center justify-between bg-white border border-border p-2.5 rounded-2xl shadow-2xs">
-        <span className="text-xs font-bold text-ink flex items-center gap-1.5">
-          <Map className="h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
-          <span>Corridor Map & Stops</span>
-        </span>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => setShowMobileMap(!showMobileMap)}
-          className="min-h-[44px] bg-surface-peach hover:bg-surface-peach-strong text-brand-strong !border !border-border-strong shadow-2xs active:!translate-y-0"
-          leftIcon={
-            showMobileMap ? (
-              <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <Map className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            )
-          }
+    <section
+      ref={stageRef}
+      data-trip-stage
+      style={{ '--trip-sheet-current-h': sheetCurrentHeightExpr } as React.CSSProperties}
+      className="relative w-full min-w-0 h-[calc(100dvh_-_var(--app-header-h)_-_var(--bottom-nav-offset))] lg:h-[calc(100dvh_-_var(--app-header-h)_-_var(--bottom-nav-offset)_-_16px)] overflow-hidden"
+    >
+      {/* Mobile Stage (sheet over half-page map) <-> Desktop 2-Column Workspace (lg:) */}
+      <div className="h-full relative lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch">
+        {/* 1. Primary DOM: Draggable Sheet on Mobile (< lg), Left Column (7/12) on Desktop (>= lg) */}
+        <TripBottomSheet
+          snap={sheetSnap}
+          onSnapChange={setSheetSnap}
+          stageRef={stageRef}
+          onDraggingChange={setDragSheetHeightPx}
+          summaryLabel={sheetSummaryLabel}
         >
-          {showMobileMap ? 'Hide Map' : 'Show Map'}
-        </Button>
-      </div>
+          <TripHeader
+            dest={dest}
+            departureDateTime={currentInputs.departureDateTime}
+            returnDeadlineDateTime={currentInputs.returnDeadlineDateTime}
+            partySize={currentInputs.partySize}
+            pace={currentInputs.pace}
+            isGuestView={isGuestView}
+          />
 
-      {/* Mobile Map View (Collapsible) */}
-      {showMobileMap && (
-        <div className="lg:hidden rounded-2xl border border-border overflow-hidden shadow-sm animate-in fade-in duration-200">
+          {/* Persistent "What Changed?" Transactional Notification with Undo */}
+          {whatChangedNotice && (
+            <div className="rounded-2xl border border-border bg-white p-3.5 sm:p-4 shadow-sm flex items-start justify-between gap-3 animate-in fade-in duration-200">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span className="mt-1.5 h-2 w-2 rounded-full bg-sage-strong shrink-0" />
+                <p className="type-secondary font-semibold text-ink leading-snug">
+                  {whatChangedNotice.message}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={historyStack.length === 0}
+                className="min-h-[44px] min-w-[44px] flex items-center gap-1.5 rounded-xl bg-surface-peach border border-border-strong hover:bg-surface-peach-strong px-3 py-2 type-label font-semibold text-brand-strong transition-colors shrink-0 shadow-2xs cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>Undo</span>
+              </button>
+            </div>
+          )}
+
+          <TripVerdictBanner
+            result={r}
+            returnDeadlineDateTime={currentInputs.returnDeadlineDateTime}
+            isComfortable={isComfortable}
+            isTight={isTight}
+            hasBlocker={hasBlocker}
+            activeBlockersCount={activeBlockers.length}
+            firstBlockerMessage={activeBlockers[0]?.message}
+            isGuestView={isGuestView}
+            onOpenMoveModal={() => handleOpenMoveModal()}
+            onReview={goToReviewScreen}
+            onEditOwnCopy={handleEditOwnCopy}
+          />
+
+          {/* Road & Operating Advisories Banner (if night curfew active) */}
+          {dest.routeRestriction && (
+            <div className="rounded-xl border border-verdict-tight-border bg-verdict-tight-bg p-3 type-label text-verdict-tight flex items-start gap-2">
+              <TriangleAlert className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+              <p className="leading-relaxed">
+                <strong className="font-semibold">Night Curfew in Effect:</strong> {dest.routeRestriction.name} gates close between {formatTime12h(dest.routeRestriction.startTime)} and {formatTime12h(dest.routeRestriction.endTime)}. Transit through the reserve must clear before {formatTime12h('21:00')}.
+              </p>
+            </div>
+          )}
+
+          {isGuestView && (
+            <nav aria-label="Preview itinerary days" className="flex flex-wrap gap-2">
+              {availableDays.map(day => (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => { setActiveDay(day); setActiveTab('schedule'); }}
+                  aria-current={currentActiveDay === day ? 'page' : undefined}
+                  className={`min-h-[44px] rounded-xl border px-4 py-2 type-body font-semibold ${currentActiveDay === day ? 'border-brand bg-surface-peach text-ink' : 'border-border bg-white text-ink'}`}
+                >
+                  Day {day}
+                </button>
+              ))}
+            </nav>
+          )}
+
+          {/* Timeline, Tabs & Editing Tools */}
+          <fieldset disabled={isGuestView} className="min-w-0 space-y-5 border-0 p-0">
+            <TripTimelineDayList
+              dest={dest}
+              currentInputs={currentInputs}
+              result={r}
+              availableDays={availableDays}
+              activeDay={activeDay}
+              currentActiveDay={currentActiveDay}
+              activeTab={activeTab}
+              onSelectDay={setActiveDay}
+              onSelectTab={setActiveTab}
+              onOpenVisitEditorForActivity={handleOpenVisitEditorForActivity}
+              onOpenVisitEditorForFreeTime={handleOpenVisitEditorForFreeTime}
+              onOpenMoveModal={handleOpenMoveModal}
+              onRemoveCustomActivity={handleRemoveCustomActivity}
+              onToggleActivity={toggleActivity}
+              onOpenTransferModal={handleOpenTransferModal}
+            />
+
+            {/* TAB 2: Add Place or Custom Spot View */}
+            {activeTab === 'places' && (
+              <TripAddPlacePanel
+                currentActiveDay={currentActiveDay}
+                customPlaceName={customPlaceName}
+                setCustomPlaceName={setCustomPlaceName}
+                customPlaceCategory={customPlaceCategory}
+                setCustomPlaceCategory={setCustomPlaceCategory}
+                customPlaceDuration={customPlaceDuration}
+                setCustomPlaceDuration={setCustomPlaceDuration}
+                customPlaceTransfer={customPlaceTransfer}
+                setCustomPlaceTransfer={setCustomPlaceTransfer}
+                onSubmit={handleAddCustomSpot}
+                onClose={() => setActiveTab('schedule')}
+              />
+            )}
+
+            <TripPitstopsAndDriveDrawers
+              dest={dest}
+              filteredStops={filteredStops}
+              selectedPitstopIds={currentInputs.selectedPitstopIds ?? []}
+              isPitstopsOpen={isPitstopsOpen}
+              setIsPitstopsOpen={setIsPitstopsOpen}
+              dietaryFilter={dietaryFilter}
+              setDietaryFilter={setDietaryFilter}
+              togglePitstop={togglePitstop}
+              isDelayScenarioOpen={isDelayScenarioOpen}
+              setIsDelayScenarioOpen={setIsDelayScenarioOpen}
+              drivingAdjustmentMinutes={currentInputs.drivingAdjustmentMinutes ?? 0}
+              setDrivingAdjustment={setDrivingAdjustment}
+            />
+
+            {/* Primary Footer Navigation CTA */}
+            <div className="pt-2">
+              <TactileButton
+                variant="primary"
+                size="lg"
+                fullWidth
+                onClick={goToReviewScreen}
+                className="min-h-[44px] type-title font-semibold shadow-md"
+              >
+                Review & share →
+              </TactileButton>
+            </div>
+          </fieldset>
+        </TripBottomSheet>
+
+        {/* 2. Map Layer: Full-Stage Underlay on Mobile (< lg), Right Column (5/12) on Desktop (>= lg) */}
+        <div className="at48-stage-map max-lg:absolute max-lg:inset-0 max-lg:z-10 lg:col-span-5 lg:sticky lg:top-0 lg:space-y-3 lg:self-start">
           <TripMap
             destination={dest}
             inputs={currentInputs}
             result={r}
             onTogglePitstop={isGuestView ? undefined : togglePitstop}
           />
-        </div>
-      )}
 
-      {isGuestView && (
-        <nav aria-label="Preview itinerary days" className="flex flex-wrap gap-2">
-          {availableDays.map(day => (
-            <button
-              key={day}
-              type="button"
-              onClick={() => { setActiveDay(day); setActiveTab('schedule'); }}
-              aria-current={currentActiveDay === day ? 'page' : undefined}
-              className={`min-h-[44px] rounded-xl border px-4 py-2 text-sm font-semibold ${currentActiveDay === day ? 'border-brand bg-surface-peach text-ink' : 'border-border bg-white text-ink'}`}
-            >
-              Day {day}
-            </button>
-          ))}
-        </nav>
-      )}
-
-      {/* Connected 2-Column Desktop Workspace (Left: Timeline & Tools, Right: Sticky Map) */}
-      <div className="grid grid-cols-12 gap-6 items-start">
-        {/* Left Column (7 of 12 cols): Timeline, Tabs & Editing Tools */}
-        <fieldset disabled={isGuestView} className="col-span-12 lg:col-span-7 min-w-0 space-y-5 border-0 p-0">
-          <TripTimelineDayList
-            dest={dest}
-            currentInputs={currentInputs}
-            result={r}
-            availableDays={availableDays}
-            activeDay={activeDay}
-            currentActiveDay={currentActiveDay}
-            activeTab={activeTab}
-            onSelectDay={setActiveDay}
-            onSelectTab={setActiveTab}
-            onOpenVisitEditorForActivity={handleOpenVisitEditorForActivity}
-            onOpenVisitEditorForFreeTime={handleOpenVisitEditorForFreeTime}
-            onOpenMoveModal={handleOpenMoveModal}
-            onRemoveCustomActivity={handleRemoveCustomActivity}
-            onToggleActivity={toggleActivity}
-            onOpenTransferModal={handleOpenTransferModal}
-          />
-
-          {/* TAB 2: Add Place or Custom Spot View */}
-          {activeTab === 'places' && (
-            <TripAddPlacePanel
-              currentActiveDay={currentActiveDay}
-              customPlaceName={customPlaceName}
-              setCustomPlaceName={setCustomPlaceName}
-              customPlaceCategory={customPlaceCategory}
-              setCustomPlaceCategory={setCustomPlaceCategory}
-              customPlaceDuration={customPlaceDuration}
-              setCustomPlaceDuration={setCustomPlaceDuration}
-              customPlaceTransfer={customPlaceTransfer}
-              setCustomPlaceTransfer={setCustomPlaceTransfer}
-              onSubmit={handleAddCustomSpot}
-              onClose={() => setActiveTab('schedule')}
-            />
-          )}
-
-          <TripPitstopsAndDriveDrawers
-            dest={dest}
-            filteredStops={filteredStops}
-            selectedPitstopIds={currentInputs.selectedPitstopIds ?? []}
-            isPitstopsOpen={isPitstopsOpen}
-            setIsPitstopsOpen={setIsPitstopsOpen}
-            dietaryFilter={dietaryFilter}
-            setDietaryFilter={setDietaryFilter}
-            togglePitstop={togglePitstop}
-            isDelayScenarioOpen={isDelayScenarioOpen}
-            setIsDelayScenarioOpen={setIsDelayScenarioOpen}
-            drivingAdjustmentMinutes={currentInputs.drivingAdjustmentMinutes ?? 0}
-            setDrivingAdjustment={setDrivingAdjustment}
-          />
-
-          {/* Primary Footer Navigation CTA */}
-          <div className="pt-2">
-            <TactileButton
-              variant="primary"
-              size="lg"
-              fullWidth
-              onClick={goToReviewScreen}
-              className="min-h-[44px] text-base font-semibold shadow-md"
-            >
-              Review & share →
-            </TactileButton>
-          </div>
-        </fieldset>
-
-        {/* Right Column (5 of 12 cols): Sticky Connected Leaflet Map */}
-        <div className="hidden lg:block col-span-5 sticky top-24 space-y-3 self-start">
-          <div className="rounded-2xl sm:rounded-3xl border border-border bg-white overflow-hidden shadow-sm">
-            <TripMap
-              destination={dest}
-              inputs={currentInputs}
-              result={r}
-              onTogglePitstop={isGuestView ? undefined : togglePitstop}
-            />
-          </div>
-
-          <div className="rounded-xl border border-border bg-surface-peach p-3 text-xs leading-relaxed text-muted space-y-1">
-            <strong className="text-ink block">Interactive Map & Waypoint Routing</strong>
+          <div className="hidden lg:block rounded-xl border border-border bg-surface-peach p-3 type-label leading-relaxed text-muted space-y-1">
+            <strong className="font-semibold text-ink block">Interactive Map & Waypoint Routing</strong>
             <p>
               Shows verified OpenStreetMap corridor routing from MG Road, Bengaluru with stops and pitstops plotted at exact geographic coordinates.
             </p>

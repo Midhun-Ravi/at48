@@ -68,7 +68,7 @@ export default function TransferAdjustmentModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-muted mb-1">
+            <label className="block type-label font-semibold text-muted mb-1">
               Custom Planning Allowance (Minutes)
             </label>
             <div className="flex items-center gap-2">
@@ -77,7 +77,7 @@ export default function TransferAdjustmentModal({
                   key={mins}
                   type="button"
                   onClick={() => setTransferMinutesInput(mins)}
-                  className={`min-h-[44px] min-w-[44px] flex-1 rounded-xl py-2 text-xs font-bold transition-all cursor-pointer ${
+                  className={`min-h-[44px] min-w-[44px] flex-1 rounded-xl py-2 type-label font-semibold transition-all cursor-pointer ${
                     transferMinutesInput === mins
                       ? 'bg-brand-strong text-white shadow-2xs'
                       : 'bg-surface-peach text-muted border border-border'

@@ -47,13 +47,14 @@ const DEFAULTS: UserConstraints = {
 export default function App() {
   const [inputs, setInputs] = useState<UserConstraints>(DEFAULTS);
   const location = useLocation();
+  const isScheduleRoute = location.pathname.startsWith('/schedule/');
 
   return (
     <div className="min-h-screen bg-surface-cream text-ink flex flex-col font-sans selection:bg-brand-strong selection:text-white">
       <ScrollToTop />
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur-md shadow-xs">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-3 sm:px-4 py-1.5 sm:py-2.5">
+      {/* Sticky Top Header (shares --app-header-h with Trip mobile stage) */}
+      <header className="sticky top-0 z-40 h-[var(--app-header-h)] border-b border-border bg-white/95 backdrop-blur-md shadow-xs">
+        <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-3 sm:px-4">
           <Link
             to="/"
             className="flex min-h-[44px] items-center gap-2.5 sm:gap-3 group"
@@ -81,8 +82,14 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Area (shared clearance avoids floating BottomNav overlap) */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 py-6 sm:py-8 pb-bottom-nav overflow-x-clip">
+      {/* Main Content Area (Trip stage is full-bleed edge-to-edge below < lg:; other screens clear BottomNav) */}
+      <main
+        className={
+          isScheduleRoute
+            ? 'mx-auto w-full max-w-5xl flex-1 px-0 py-0 pb-0 lg:px-4 lg:pt-4 lg:pb-0 overflow-x-clip'
+            : 'mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 py-6 sm:py-8 pb-bottom-nav overflow-x-clip'
+        }
+      >
         <ErrorBoundary resetKey={location.pathname + location.search}>
         <Routes>
           <Route path="/" element={<InputScreen inputs={inputs} setInputs={setInputs} />} />
@@ -106,7 +113,11 @@ export default function App() {
       </main>
 
       {/* Desktop Accessible Footer */}
-      <footer className="mx-auto w-full max-w-5xl px-4 pb-20 pt-4 text-center text-xs text-muted border-t border-border hidden md:block">
+      <footer
+        className={`mx-auto w-full max-w-5xl px-4 pb-20 pt-4 text-center text-xs text-muted border-t border-border ${
+          isScheduleRoute ? 'hidden' : 'hidden md:block'
+        }`}
+      >
         <p>
           @48 provides deterministic planning estimates from MG Road, Bengaluru. Always verify live highway conditions and attraction rules.
         </p>

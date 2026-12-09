@@ -22,11 +22,11 @@ export default function TripHeader({
   isGuestView,
 }: TripHeaderProps) {
   return (
-    <div className="rounded-2xl sm:rounded-3xl bg-white p-4 sm:p-5 border border-border shadow-2xs space-y-3">
+    <div className="max-lg:border-b max-lg:border-border max-lg:pb-2.5 max-lg:space-y-2 lg:rounded-3xl lg:bg-white lg:p-5 lg:border lg:border-border lg:shadow-2xs lg:space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/compare"
-          className="inline-flex min-h-[44px] items-center text-xs font-bold text-ink hover:text-brand-strong px-3 py-2 rounded-xl border border-border-strong bg-white transition-colors"
+          className="inline-flex min-h-[44px] items-center type-label font-semibold text-ink hover:text-brand-strong px-3 py-2 rounded-xl border border-border-strong bg-white transition-colors"
         >
           ← Results
         </Link>
@@ -38,10 +38,10 @@ export default function TripHeader({
       </div>
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight leading-snug">
+        <h1 className="type-title-lg text-ink tracking-tight leading-snug">
           {dest.name}
         </h1>
-        <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed mt-0.5">
+        <p className="type-secondary text-muted max-w-2xl leading-relaxed mt-0.5">
           Reorder stops, adjust local drives, or use open slots while checking when you get home.
         </p>
       </div>
@@ -68,7 +68,7 @@ export default function TripHeader({
         {!isGuestView && (
           <Link
             to="/plan"
-            className="inline-flex min-h-[44px] items-center gap-1 text-xs font-bold text-brand-strong underline px-2.5 py-2 transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1 type-label font-semibold text-brand-strong underline px-2.5 py-2 transition-colors"
           >
             <span>Edit dates & limits</span>
             <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />

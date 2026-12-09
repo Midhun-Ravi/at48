@@ -169,7 +169,7 @@ async function captureSnapshot(page, includeDay2 = false) {
     const undoBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.trim() === 'Undo');
     const undoNotice = undoBtn?.parentElement?.querySelector('p')?.textContent?.trim() || null;
     const fieldset = document.querySelector('fieldset');
-    const timelineLines = Array.from(document.querySelectorAll('fieldset h4, fieldset strong, fieldset .space-y-3\\.5 > div'))
+    const timelineLines = Array.from(document.querySelectorAll('fieldset [data-timeline-list] h2, fieldset [data-timeline-list] h4, fieldset [data-timeline-list] strong, fieldset [data-timeline-list] > div'))
       .map(el => el.innerText.replace(/\s+/g, ' ').trim())
       .filter(Boolean);
     const dayTabs = Array.from(document.querySelectorAll('button'))
@@ -352,15 +352,17 @@ async function captureOpenedScreenshots(browser, guestUrl) {
   masks['schedule-375.png'] = await captureMapMasks(p);
   await p.screenshot({ path: path.join(OUT_DIR, 'schedule-375.png'), fullPage: false });
 
-  // Opened Mobile Map 375
-  await p.getByRole('button', { name: /Show Map/i }).click();
-  await p.waitForSelector('text=Road Geometry', { timeout: 3000 }).catch(() => {});
-  await p.waitForTimeout(250);
+  // Opened Mobile Map 375 (sheet collapsed to peek)
+  await p.locator('[data-sheet-handle]').focus();
+  await p.keyboard.press('ArrowDown');
+  await p.waitForTimeout(260);
   await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
   await assertBodyText12hClean(p, 'mobile-map-375');
   masks['trip-mobile-map-375.png'] = await captureMapMasks(p);
   await p.screenshot({ path: path.join(OUT_DIR, 'trip-mobile-map-375.png'), fullPage: false });
-  await p.getByRole('button', { name: /Hide Map/i }).click();
+  await p.locator('[data-sheet-handle]').focus();
+  await p.keyboard.press('ArrowUp');
+  await p.waitForTimeout(260);
 
   // Opened Add Place tab
   await p.getByRole('button', { name: /Add Place \/ Spot/ }).click();

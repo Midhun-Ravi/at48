@@ -27,6 +27,9 @@ describe('Final Two Corrections: Pace Removal & Page 4 Single Destination RSVP',
       '../components/trip/TripTimelineDayList.tsx',
       '../components/trip/TripAddPlacePanel.tsx',
       '../components/trip/TripPitstopsAndDriveDrawers.tsx',
+      '../components/trip/MoveActivityModal.tsx',
+      '../components/trip/VisitEditorModal.tsx',
+      '../components/trip/TransferAdjustmentModal.tsx',
     ].map(rel => fs.readFileSync(path.resolve(__dirname, rel), 'utf8'));
 
     // Page 3 must not contain the removed invitation elements

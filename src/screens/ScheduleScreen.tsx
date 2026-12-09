@@ -28,13 +28,15 @@ import {
 } from '../utils/tripShare';
 import TactileButton from '../components/ui/TactileButton';
 import Button from '../components/ui/Button';
-import Modal from '../components/ui/Modal';
 import DestinationGuideModal from '../components/DestinationGuideModal';
 import TripHeader from '../components/trip/TripHeader';
 import TripVerdictBanner from '../components/trip/TripVerdictBanner';
 import TripTimelineDayList from '../components/trip/TripTimelineDayList';
 import TripAddPlacePanel from '../components/trip/TripAddPlacePanel';
 import TripPitstopsAndDriveDrawers from '../components/trip/TripPitstopsAndDriveDrawers';
+import MoveActivityModal from '../components/trip/MoveActivityModal';
+import VisitEditorModal from '../components/trip/VisitEditorModal';
+import TransferAdjustmentModal from '../components/trip/TransferAdjustmentModal';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
 
@@ -720,420 +722,54 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
 
       {/* ===================== MODALS ===================== */}
 
-      {/* 1. MOVE ACTIVITY MODAL ("Make This Trip Fit") */}
-      <Modal
+      <MoveActivityModal
         open={!isGuestView && isMoveModalOpen}
+        availableDays={availableDays}
+        moveCandidates={moveCandidates}
+        insertionSlots={insertionSlots}
+        movePreview={movePreview}
+        selectedMoveActivityId={selectedMoveActivityId}
+        setSelectedMoveActivityId={setSelectedMoveActivityId}
+        moveTargetDay={moveTargetDay}
+        setMoveTargetDay={setMoveTargetDay}
+        moveTargetPosition={moveTargetPosition}
+        setMoveTargetPosition={setMoveTargetPosition}
         onClose={() => setIsMoveModalOpen(false)}
-        eyebrow="Make This Trip Fit · Schedule Adjustment"
-        title="Move an Activity Between Days"
-        closeLabel="Close move activity dialog"
-        maxWidth="2xl"
-        initialFocus="cancel"
-        footer={
-          <div className="flex justify-end gap-2">
-            <TactileButton
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsMoveModalOpen(false)}
-            >
-              Cancel
-            </TactileButton>
-            <TactileButton
-              variant="primary"
-              size="sm"
-              disabled={!movePreview || !movePreview.isValid}
-              onClick={handleConfirmMove}
-            >
-              Confirm & Apply Move →
-            </TactileButton>
-          </div>
-        }
-      >
-        <div className="space-y-4 text-xs">
-          <p className="text-xs leading-relaxed text-muted -mt-1">
-            Simulate proposed activity insertion against opening hours, transfers, and your return deadline.
-          </p>
-              {/* Activity Selection */}
-              <div>
-                <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
-                  1. Choose Activity to Move
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {moveCandidates.map(cand => (
-                    <button
-                      key={cand.activityId}
-                      type="button"
-                      onClick={() => setSelectedMoveActivityId(cand.activityId)}
-                      className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
-                        selectedMoveActivityId === cand.activityId
-                          ? 'border-brand bg-surface-peach ring-1 ring-brand'
-                          : 'border-border bg-white hover:bg-surface-peach/60'
-                      }`}
-                    >
-                      <strong className="font-bold text-ink block">{cand.name}</strong>
-                      <span className="text-xs text-muted block mt-0.5">
-                        Currently: Day {cand.currentDay} ({cand.durationMinutes}m duration)
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+        onConfirm={handleConfirmMove}
+      />
 
-              {/* Target Day Selection */}
-              <div>
-                <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
-                  2. Target Day
-                </label>
-                <div className="flex gap-2">
-                  {availableDays.map(dNum => (
-                    <button
-                      key={dNum}
-                      type="button"
-                      onClick={() => {
-                        setMoveTargetDay(dNum);
-                        setMoveTargetPosition(0);
-                      }}
-                      className={`min-h-[44px] flex-1 rounded-xl py-2 px-3 text-xs font-bold cursor-pointer transition-all ${
-                        moveTargetDay === dNum
-                          ? 'bg-brand-strong text-white shadow-xs'
-                          : 'bg-surface-peach text-muted border border-border hover:text-ink'
-                      }`}
-                    >
-                      Day {dNum}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Insertion Position */}
-              <div>
-                <label className="block text-xs font-bold text-muted mb-1.5 uppercase tracking-wider">
-                  3. Insertion Position in Day {moveTargetDay}
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {insertionSlots.map(slot => (
-                    <button
-                      key={slot.position}
-                      type="button"
-                      onClick={() => setMoveTargetPosition(slot.position)}
-                      className={`min-h-[44px] rounded-xl border p-2.5 text-center text-xs font-bold transition-all cursor-pointer ${
-                        moveTargetPosition === slot.position
-                          ? 'border-brand bg-surface-peach text-brand-strong ring-1 ring-brand'
-                          : 'border-border-strong bg-white text-muted hover:bg-surface-peach'
-                      }`}
-                    >
-                      {slot.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Live Before / After Preview */}
-              {movePreview && (
-                <div className="rounded-xl border border-border bg-surface-peach p-3.5 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-ink">Engine Feasibility Verdict:</span>
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-xs font-black ${
-                        movePreview.isValid
-                          ? 'bg-verdict-comfortable-bg text-verdict-comfortable'
-                          : 'bg-verdict-blocker-bg text-verdict-blocker'
-                      }`}
-                    >
-                      {movePreview.resolutionLabel}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="bg-white p-2.5 rounded-lg border border-border">
-                      <span className="text-muted block text-xs">Previous Home Arrival:</span>
-                      <strong>{movePreview.before.homeArrival}</strong>
-                      <span className="text-muted block mt-0.5">
-                        Margin: {movePreview.before.returnMarginMinutes >= 0 ? '+' : ''}{movePreview.before.returnMarginMinutes}m
-                      </span>
-                    </div>
-
-                    <div className="bg-white p-2.5 rounded-lg border border-border">
-                      <span className="text-muted block text-xs">Proposed Home Arrival:</span>
-                      <strong>{movePreview.after.homeArrival}</strong>
-                      <span className="text-brand-strong block mt-0.5 font-bold">
-                        Margin: {movePreview.after.returnMarginMinutes >= 0 ? '+' : ''}{movePreview.after.returnMarginMinutes}m
-                      </span>
-                    </div>
-                  </div>
-
-                  {(movePreview.validationError || movePreview.deltas.newConflicts.length > 0) && (
-                    <div className="rounded-lg bg-verdict-blocker-bg border border-verdict-blocker-border p-2 text-xs leading-relaxed text-verdict-blocker space-y-0.5">
-                      {movePreview.validationError && <div>• {movePreview.validationError}</div>}
-                      {movePreview.deltas.newConflicts.map((c, idx) => (
-                        <div key={idx}>• {c}</div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-        </div>
-      </Modal>
-
-      {/* 2. VISIT SCHEDULING MODAL ("Use This Time") */}
-      <Modal
+      <VisitEditorModal
         open={!isGuestView && isVisitEditorOpen}
+        editorMode={editorMode}
+        dest={dest}
+        selectedFreeWindowInfo={selectedFreeWindowInfo}
+        editorActivityType={editorActivityType}
+        setEditorActivityType={setEditorActivityType}
+        editorActivityId={editorActivityId}
+        setEditorActivityId={setEditorActivityId}
+        editorName={editorName}
+        setEditorName={setEditorName}
+        editorVisitStartTime={editorVisitStartTime}
+        setEditorVisitStartTime={setEditorVisitStartTime}
+        editorDurationMinutes={editorDurationMinutes}
+        setEditorDurationMinutes={setEditorDurationMinutes}
+        editorTransferMinutes={editorTransferMinutes}
+        setEditorTransferMinutes={setEditorTransferMinutes}
+        visitSchedulingPreview={visitSchedulingPreview}
         onClose={() => setIsVisitEditorOpen(false)}
-        eyebrow={editorMode === 'edit_visit' ? 'Edit Scheduled Stop' : 'Use Free Time Window'}
-        title={editorMode === 'edit_visit' ? 'Adjust Stop Timing' : 'Schedule Activity or Buffer'}
-        closeLabel="Close dialog"
-        maxWidth="lg"
-        initialFocus="cancel"
-        footer={
-          <div className="flex justify-end gap-2">
-            <TactileButton
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsVisitEditorOpen(false)}
-            >
-              Cancel
-            </TactileButton>
-            <TactileButton
-              variant="primary"
-              size="sm"
-              disabled={!visitSchedulingPreview || !visitSchedulingPreview.isValid}
-              onClick={handleConfirmVisitScheduling}
-            >
-              Confirm & Apply →
-            </TactileButton>
-          </div>
-        }
-      >
-        <div className="space-y-3.5 text-xs">
-              {/* Free Window Info */}
-              {selectedFreeWindowInfo && (
-                <div className="rounded-xl bg-surface-peach p-3 border border-border text-xs text-ink flex justify-between items-center">
-                  <span>Selected Free Window:</span>
-                  <strong>{selectedFreeWindowInfo.start}–{selectedFreeWindowInfo.end} IST ({selectedFreeWindowInfo.mins}m available)</strong>
-                </div>
-              )}
+        onConfirm={handleConfirmVisitScheduling}
+      />
 
-              {/* Activity Type Selector */}
-              <div>
-                <label className="block text-xs font-bold text-muted mb-1">Type</label>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditorActivityType('custom')}
-                    className={`min-h-[44px] rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
-                      editorActivityType === 'custom'
-                        ? 'bg-brand-strong text-white shadow-2xs'
-                        : 'bg-surface-peach text-muted border border-border'
-                    }`}
-                  >
-                    Custom Spot
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditorActivityType('curated')}
-                    className={`min-h-[44px] rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
-                      editorActivityType === 'curated'
-                        ? 'bg-brand-strong text-white shadow-2xs'
-                        : 'bg-surface-peach text-muted border border-border'
-                    }`}
-                  >
-                    Curated Spot
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditorActivityType('buffer')}
-                    className={`min-h-[44px] rounded-xl py-2 px-2 text-center font-bold text-xs cursor-pointer ${
-                      editorActivityType === 'buffer'
-                        ? 'bg-brand-strong text-white shadow-2xs'
-                        : 'bg-surface-peach text-muted border border-border'
-                    }`}
-                  >
-                    Rest Buffer
-                  </button>
-                </div>
-              </div>
-
-              {/* Name or Selection */}
-              {editorActivityType === 'curated' ? (
-                <div>
-                  <label htmlFor="schedule-editor-curated-stop" className="block text-xs font-bold text-muted mb-1">Select Curated Stop</label>
-                  <select
-                    id="schedule-editor-curated-stop"
-                    value={editorActivityId}
-                    onChange={e => setEditorActivityId(e.target.value)}
-                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink"
-                  >
-                    {dest.activities.map(a => (
-                      <option key={a.id} value={a.id}>
-                        {a.name} ({a.openTime}–{a.closeTime})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : editorActivityType === 'custom' ? (
-                <div>
-                  <label htmlFor="schedule-editor-custom-name" className="block text-xs font-bold text-muted mb-1">Place Name</label>
-                  <input
-                    id="schedule-editor-custom-name"
-                    type="text"
-                    value={editorName}
-                    onChange={e => setEditorName(e.target.value)}
-                    placeholder="e.g. Silk Store or Cafe"
-                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink focus:border-brand-strong focus:bg-white"
-                  />
-                </div>
-              ) : null}
-
-              {/* Start Time & Duration */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="schedule-editor-start-time" className="block text-xs font-bold text-muted mb-1">Visit Start Time (IST)</label>
-                  <input
-                    id="schedule-editor-start-time"
-                    type="time"
-                    value={editorVisitStartTime}
-                    onChange={e => setEditorVisitStartTime(e.target.value)}
-                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink font-bold focus:border-brand-strong"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="schedule-editor-duration" className="block text-xs font-bold text-muted mb-1">Visit Duration (Minutes)</label>
-                  <select
-                    id="schedule-editor-duration"
-                    value={editorDurationMinutes}
-                    onChange={e => setEditorDurationMinutes(Number(e.target.value))}
-                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink font-bold"
-                  >
-                    <option value={30}>30 minutes</option>
-                    <option value={45}>45 minutes</option>
-                    <option value={60}>60 minutes</option>
-                    <option value={90}>90 minutes</option>
-                    <option value={120}>2 hours</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Transfer Planning Allowance */}
-              {editorActivityType !== 'buffer' && (
-                <div>
-                  <label htmlFor="schedule-editor-transfer" className="block text-xs font-bold text-muted mb-1">Transfer Planning Allowance</label>
-                  <select
-                    id="schedule-editor-transfer"
-                    value={editorTransferMinutes}
-                    onChange={e => setEditorTransferMinutes(Number(e.target.value))}
-                    className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink"
-                  >
-                    <option value={10}>10 minutes</option>
-                    <option value={15}>15 minutes (Standard)</option>
-                    <option value={20}>20 minutes</option>
-                    <option value={30}>30 minutes</option>
-                  </select>
-                </div>
-              )}
-
-              {/* Feasibility Simulation Preview */}
-              {visitSchedulingPreview && (
-                <div className="rounded-xl border border-border bg-surface-peach p-3 space-y-1.5 text-xs">
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-ink">Engine Feasibility:</span>
-                    <span
-                      className={`rounded px-1.5 py-0.2 font-black ${
-                        visitSchedulingPreview.isValid
-                          ? 'bg-verdict-comfortable-bg text-verdict-comfortable'
-                          : 'bg-verdict-blocker-bg text-verdict-blocker'
-                      }`}
-                    >
-                      {visitSchedulingPreview.isValid ? 'Fits Schedule' : 'Schedule Conflict'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-muted">
-                    <span>Proposed Return Margin:</span>
-                    <strong className="text-ink">
-                      {visitSchedulingPreview.after.returnMarginMinutes >= 0 ? '+' : ''}{visitSchedulingPreview.after.returnMarginMinutes}m
-                    </strong>
-                  </div>
-                  {visitSchedulingPreview.validationError && (
-                    <div className="text-verdict-blocker font-medium">
-                      • {visitSchedulingPreview.validationError}
-                    </div>
-                  )}
-                </div>
-              )}
-        </div>
-      </Modal>
-
-      {/* 3. LOCAL TRANSFER ADJUSTMENT MODAL */}
-      <Modal
+      <TransferAdjustmentModal
         open={!isGuestView && isTransferModalOpen && Boolean(selectedTransferEntry)}
+        selectedTransferEntry={selectedTransferEntry}
+        transferDetails={transferDetails}
+        transferMinutesInput={transferMinutesInput}
+        setTransferMinutesInput={setTransferMinutesInput}
+        transferPreview={transferPreview}
         onClose={() => setIsTransferModalOpen(false)}
-        eyebrow="Transfer Planning Allowance"
-        title="Review & Adjust Transfer"
-        closeLabel="Close dialog"
-        maxWidth="md"
-        initialFocus="cancel"
-        footer={
-          <div className="flex justify-end gap-2">
-            <TactileButton
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsTransferModalOpen(false)}
-            >
-              Cancel
-            </TactileButton>
-            <TactileButton
-              variant="primary"
-              size="sm"
-              disabled={!transferPreview || !transferPreview.isValid}
-              onClick={handleConfirmTransferAdjustment}
-            >
-              Apply Allowance →
-            </TactileButton>
-          </div>
-        }
-      >
-        {selectedTransferEntry && (
-          <div className="space-y-3 text-xs">
-              <div className="rounded-xl bg-surface-peach p-3 border border-border">
-                <strong className="block text-ink">{selectedTransferEntry.label}</strong>
-                <span className="text-xs text-muted">
-                  Baseline time: {transferDetails?.currentDurationMinutes ?? 30}m ({selectedTransferEntry.startTime.slice(11)}–{selectedTransferEntry.endTime.slice(11)} IST)
-                </span>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-muted mb-1">
-                  Custom Planning Allowance (Minutes)
-                </label>
-                <div className="flex items-center gap-2">
-                  {[15, 20, 30, 45, 60].map(mins => (
-                    <button
-                      key={mins}
-                      type="button"
-                      onClick={() => setTransferMinutesInput(mins)}
-                      className={`min-h-[44px] min-w-[44px] flex-1 rounded-xl py-2 text-xs font-bold transition-all cursor-pointer ${
-                        transferMinutesInput === mins
-                          ? 'bg-brand-strong text-white shadow-2xs'
-                          : 'bg-surface-peach text-muted border border-border'
-                      }`}
-                    >
-                      {mins}m
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {transferPreview && (
-                <div className="rounded-xl border border-border bg-surface-peach p-3 text-xs flex justify-between items-center">
-                  <span>Simulated Return Margin:</span>
-                  <strong className="text-ink">
-                    {transferPreview.after.returnMarginMinutes >= 0 ? '+' : ''}{transferPreview.after.returnMarginMinutes}m
-                  </strong>
-                </div>
-              )}
-          </div>
-        )}
-      </Modal>
+        onConfirm={handleConfirmTransferAdjustment}
+      />
 
       {/* Destination Guide Modal */}
       <DestinationGuideModal

@@ -68,10 +68,13 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const tripTimelineSrc = readSrc('components/trip/TripTimelineDayList.tsx');
     const tripAddPlaceSrc = readSrc('components/trip/TripAddPlacePanel.tsx');
     const tripDrawersSrc = readSrc('components/trip/TripPitstopsAndDriveDrawers.tsx');
+    const moveModalSrc = readSrc('components/trip/MoveActivityModal.tsx');
+    const visitModalSrc = readSrc('components/trip/VisitEditorModal.tsx');
+    const transferModalSrc = readSrc('components/trip/TransferAdjustmentModal.tsx');
     const reviewSrc = readSrc('screens/ReviewScreen.tsx');
 
     // Customer screens must not contain developer toggles
-    for (const src of [planSrc, compareSrc, scheduleSrc, tripHeaderSrc, tripVerdictSrc, tripTimelineSrc, tripAddPlaceSrc, tripDrawersSrc, reviewSrc]) {
+    for (const src of [planSrc, compareSrc, scheduleSrc, tripHeaderSrc, tripVerdictSrc, tripTimelineSrc, tripAddPlaceSrc, tripDrawersSrc, moveModalSrc, visitModalSrc, transferModalSrc, reviewSrc]) {
       expect(src).not.toContain('Prototype V2');
       expect(src).not.toContain('📱 Mobile');
       expect(src).not.toContain('💻 Desktop');
@@ -155,6 +158,9 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const verdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
     const timelineSrc = readSrc('components/trip/TripTimelineDayList.tsx');
     const addPlaceSrc = readSrc('components/trip/TripAddPlacePanel.tsx');
+    const moveModalSrc = readSrc('components/trip/MoveActivityModal.tsx');
+    const visitModalSrc = readSrc('components/trip/VisitEditorModal.tsx');
+    const transferModalSrc = readSrc('components/trip/TransferAdjustmentModal.tsx');
 
     // Connected 2-column workspace layout
     expect(scheduleSrc).toContain('grid grid-cols-12 gap-6 items-start');
@@ -163,17 +169,17 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
 
     // Move Activity modal ("Make This Trip Fit")
     expect(verdictSrc).toContain('Move Activity / Make Fit');
-    expect(scheduleSrc).toContain('Make This Trip Fit · Schedule Adjustment');
-    expect(scheduleSrc).toContain('Engine Feasibility Verdict');
+    expect(moveModalSrc).toContain('Make This Trip Fit · Schedule Adjustment');
+    expect(moveModalSrc).toContain('Engine Feasibility Verdict');
 
     // Use This Time visit scheduling editor
     expect(timelineSrc).toContain('Use This Time');
-    expect(scheduleSrc).toContain('Use Free Time Window');
-    expect(scheduleSrc).toContain('Transfer Planning Allowance');
+    expect(visitModalSrc).toContain('Use Free Time Window');
+    expect(visitModalSrc).toContain('Transfer Planning Allowance');
 
     // Review / Adjust local transfers
     expect(timelineSrc).toContain('Review / Adjust');
-    expect(scheduleSrc).toContain('Custom Planning Allowance (Minutes)');
+    expect(transferModalSrc).toContain('Custom Planning Allowance (Minutes)');
 
     // Transactional Undo
     expect(scheduleSrc).toContain('recordHistory');

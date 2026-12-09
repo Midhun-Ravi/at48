@@ -51,7 +51,7 @@ describe('Phase 3 Accessibility & Touch-Target Guards (3d & 3e)', () => {
         classCheck: /to="\/"[\s\S]{0,80}className="[^"]*\bmin-h-\[44px\][^"]*"/,
       },
       {
-        file: 'src/screens/ScheduleScreen.tsx',
+        file: 'src/components/trip/MoveActivityModal.tsx',
         snippet: 'Close move activity dialog',
         classCheck: /closeLabel="Close move activity dialog"/,
       },
@@ -93,11 +93,14 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     'src/components/MonthCalendarPicker.tsx',
     'src/components/TripMap.tsx',
     'src/components/TrustNote.tsx',
+    'src/components/trip/MoveActivityModal.tsx',
+    'src/components/trip/TransferAdjustmentModal.tsx',
     'src/components/trip/TripAddPlacePanel.tsx',
     'src/components/trip/TripHeader.tsx',
     'src/components/trip/TripPitstopsAndDriveDrawers.tsx',
     'src/components/trip/TripTimelineDayList.tsx',
     'src/components/trip/TripVerdictBanner.tsx',
+    'src/components/trip/VisitEditorModal.tsx',
     'src/screens/InputScreen.tsx',
     'src/screens/CompareScreen.tsx',
     'src/screens/ScheduleScreen.tsx',
@@ -144,7 +147,9 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
       'src/components/BottomNav.tsx',
       'src/components/DestinationGuideModal.tsx',
       'src/screens/CompareScreen.tsx',
-      'src/screens/ScheduleScreen.tsx',
+      'src/components/trip/MoveActivityModal.tsx',
+      'src/components/trip/VisitEditorModal.tsx',
+      'src/components/trip/TransferAdjustmentModal.tsx',
     ];
     for (const rel of modalConsumerFiles) {
       const src = readSrc(rel);
@@ -178,20 +183,27 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     const timeline = readSrc('src/components/trip/TripTimelineDayList.tsx');
     expect(timeline).toContain('aria-label={`Remove ${entry.label}`}');
     expect(timeline).toContain('aria-label={`Remove rest buffer: ${entry.label}`}');
-    const schedule = readSrc('src/screens/ScheduleScreen.tsx');
-    expect(schedule).toContain('closeLabel="Close move activity dialog"');
-    expect((schedule.match(/closeLabel="Close dialog"/g) || []).length).toBe(2);
+    const moveModal = readSrc('src/components/trip/MoveActivityModal.tsx');
+    const visitModal = readSrc('src/components/trip/VisitEditorModal.tsx');
+    const transferModal = readSrc('src/components/trip/TransferAdjustmentModal.tsx');
+    expect(moveModal).toContain('closeLabel="Close move activity dialog"');
+    expect(
+      ((visitModal + transferModal).match(/closeLabel="Close dialog"/g) || []).length
+    ).toBe(2);
     const drawers = readSrc('src/components/trip/TripPitstopsAndDriveDrawers.tsx');
     expect(drawers).toContain('aria-expanded={isPitstopsOpen}');
     expect(drawers).toContain('aria-expanded={isDelayScenarioOpen}');
 
     for (const rel of [
       'src/components/BottomNav.tsx',
+      'src/components/trip/MoveActivityModal.tsx',
+      'src/components/trip/TransferAdjustmentModal.tsx',
       'src/components/trip/TripAddPlacePanel.tsx',
       'src/components/trip/TripHeader.tsx',
       'src/components/trip/TripPitstopsAndDriveDrawers.tsx',
       'src/components/trip/TripTimelineDayList.tsx',
       'src/components/trip/TripVerdictBanner.tsx',
+      'src/components/trip/VisitEditorModal.tsx',
       'src/screens/CompareScreen.tsx',
       'src/screens/ReviewScreen.tsx',
       'src/screens/ScheduleScreen.tsx',

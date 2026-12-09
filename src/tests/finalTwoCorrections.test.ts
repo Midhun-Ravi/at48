@@ -24,6 +24,7 @@ describe('Final Two Corrections: Pace Removal & Page 4 Single Destination RSVP',
       '../screens/ScheduleScreen.tsx',
       '../components/trip/TripHeader.tsx',
       '../components/trip/TripVerdictBanner.tsx',
+      '../components/trip/TripTimelineDayList.tsx',
       '../components/trip/TripAddPlacePanel.tsx',
       '../components/trip/TripPitstopsAndDriveDrawers.tsx',
     ].map(rel => fs.readFileSync(path.resolve(__dirname, rel), 'utf8'));

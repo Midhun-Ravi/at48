@@ -96,6 +96,7 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     'src/components/trip/TripAddPlacePanel.tsx',
     'src/components/trip/TripHeader.tsx',
     'src/components/trip/TripPitstopsAndDriveDrawers.tsx',
+    'src/components/trip/TripTimelineDayList.tsx',
     'src/components/trip/TripVerdictBanner.tsx',
     'src/screens/InputScreen.tsx',
     'src/screens/CompareScreen.tsx',
@@ -174,9 +175,10 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     expect(compare).toContain('closeLabel="Close mathematical breakdown"');
     expect(compare).toContain('aria-expanded={showBestFitRule}');
 
+    const timeline = readSrc('src/components/trip/TripTimelineDayList.tsx');
+    expect(timeline).toContain('aria-label={`Remove ${entry.label}`}');
+    expect(timeline).toContain('aria-label={`Remove rest buffer: ${entry.label}`}');
     const schedule = readSrc('src/screens/ScheduleScreen.tsx');
-    expect(schedule).toContain('aria-label={`Remove ${entry.label}`}');
-    expect(schedule).toContain('aria-label={`Remove rest buffer: ${entry.label}`}');
     expect(schedule).toContain('closeLabel="Close move activity dialog"');
     expect((schedule.match(/closeLabel="Close dialog"/g) || []).length).toBe(2);
     const drawers = readSrc('src/components/trip/TripPitstopsAndDriveDrawers.tsx');
@@ -188,6 +190,7 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
       'src/components/trip/TripAddPlacePanel.tsx',
       'src/components/trip/TripHeader.tsx',
       'src/components/trip/TripPitstopsAndDriveDrawers.tsx',
+      'src/components/trip/TripTimelineDayList.tsx',
       'src/components/trip/TripVerdictBanner.tsx',
       'src/screens/CompareScreen.tsx',
       'src/screens/ReviewScreen.tsx',

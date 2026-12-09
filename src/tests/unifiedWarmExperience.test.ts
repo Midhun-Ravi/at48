@@ -65,12 +65,13 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
     const tripHeaderSrc = readSrc('components/trip/TripHeader.tsx');
     const tripVerdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
+    const tripTimelineSrc = readSrc('components/trip/TripTimelineDayList.tsx');
     const tripAddPlaceSrc = readSrc('components/trip/TripAddPlacePanel.tsx');
     const tripDrawersSrc = readSrc('components/trip/TripPitstopsAndDriveDrawers.tsx');
     const reviewSrc = readSrc('screens/ReviewScreen.tsx');
 
     // Customer screens must not contain developer toggles
-    for (const src of [planSrc, compareSrc, scheduleSrc, tripHeaderSrc, tripVerdictSrc, tripAddPlaceSrc, tripDrawersSrc, reviewSrc]) {
+    for (const src of [planSrc, compareSrc, scheduleSrc, tripHeaderSrc, tripVerdictSrc, tripTimelineSrc, tripAddPlaceSrc, tripDrawersSrc, reviewSrc]) {
       expect(src).not.toContain('Prototype V2');
       expect(src).not.toContain('📱 Mobile');
       expect(src).not.toContain('💻 Desktop');
@@ -152,6 +153,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
   it('7. verifies ScheduleScreen connected workspace, Move Activity, Use This Time, and transactional Undo', () => {
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
     const verdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
+    const timelineSrc = readSrc('components/trip/TripTimelineDayList.tsx');
     const addPlaceSrc = readSrc('components/trip/TripAddPlacePanel.tsx');
 
     // Connected 2-column workspace layout
@@ -165,12 +167,12 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     expect(scheduleSrc).toContain('Engine Feasibility Verdict');
 
     // Use This Time visit scheduling editor
-    expect(scheduleSrc).toContain('Use This Time');
+    expect(timelineSrc).toContain('Use This Time');
     expect(scheduleSrc).toContain('Use Free Time Window');
     expect(scheduleSrc).toContain('Transfer Planning Allowance');
 
     // Review / Adjust local transfers
-    expect(scheduleSrc).toContain('Review / Adjust');
+    expect(timelineSrc).toContain('Review / Adjust');
     expect(scheduleSrc).toContain('Custom Planning Allowance (Minutes)');
 
     // Transactional Undo
@@ -179,7 +181,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     expect(scheduleSrc).toContain('Action undone. Schedule restored to previous state.');
 
     // Add custom spot
-    expect(scheduleSrc).toContain('Add Place / Spot');
+    expect(timelineSrc).toContain('Add Place / Spot');
     expect(addPlaceSrc).toContain('+ Add to Day');
 
     // Review & Share Itinerary CTA

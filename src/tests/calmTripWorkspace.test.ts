@@ -65,12 +65,13 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
 
   it('5. verifies timeline actions (Edit, Move, Remove, Use This Time, Review/Adjust, Undo)', () => {
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    const timelineSrc = readSrc('components/trip/TripTimelineDayList.tsx');
 
     // Action buttons in timeline
     expect(scheduleSrc).toContain('handleOpenVisitEditorForActivity');
     expect(scheduleSrc).toContain('handleOpenMoveModal');
-    expect(scheduleSrc).toContain('Use This Time');
-    expect(scheduleSrc).toContain('Review / Adjust');
+    expect(timelineSrc).toContain('Use This Time');
+    expect(timelineSrc).toContain('Review / Adjust');
     expect(scheduleSrc).toContain('handleUndo');
     expect(scheduleSrc).toContain('Action undone. Schedule restored to previous state.');
   });

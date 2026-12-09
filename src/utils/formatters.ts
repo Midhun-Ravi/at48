@@ -89,17 +89,10 @@ export function formatTime12h(isoOrTime: string): string {
 }
 
 /**
- * Formats an HH:MM string into lowercase 12-hour time ("8:00 am", "8:30 pm").
+ * Formats an HH:MM string into lowercase 12-hour time ("8:00 am", "8:30 pm"), delegating to formatTime12h.
  */
 export function format12HourTime(hhmm: string): string {
-  const [hStr, mStr] = hhmm.split(':');
-  const h = Number(hStr);
-  const m = Number(mStr);
-  if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
-  const suffix = h >= 12 ? 'pm' : 'am';
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  const minPadded = m < 10 ? `0${m}` : `${m}`;
-  return `${hour12}:${minPadded} ${suffix}`;
+  return formatTime12h(hhmm);
 }
 
 /**

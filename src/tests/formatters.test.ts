@@ -8,11 +8,17 @@ import type { UserConstraints } from '../types';
 import {
   buildTripSummaryText,
   buildWhatsAppShareUrl,
+  format12HourTime,
   formatDuration,
+  formatInlineTimes12h,
   formatReadableDate,
   formatReadableDateTime,
+  formatReadableDateTime12h,
   formatReadableDateWithYear,
+  formatTime12h,
+  formatTimeRange12h,
   formatTimelineTime,
+  plural,
 } from '../utils/formatters';
 
 describe('formatDuration', () => {
@@ -156,5 +162,32 @@ describe('buildTripSummaryText and WhatsApp sharing', () => {
 
     expect(waUrl.startsWith('https://api.whatsapp.com/send?text=')).toBe(true);
     expect(waUrl).toContain(encodeURIComponent('Destination:* Mysuru'));
+  });
+});
+
+describe('unified 12-hour formatters and plural()', () => {
+  it('routes formatTime12h, format12HourTime, formatReadableDateTime12h, formatTimeRange12h, and formatInlineTimes12h through one lowercase core', () => {
+    for (const [hhmm, expected] of [
+      ['00:05', '12:05 am'],
+      ['08:00', '8:00 am'],
+      ['12:00', '12:00 pm'],
+      ['14:45', '2:45 pm'],
+      ['20:30', '8:30 pm'],
+    ]) {
+      expect(formatTime12h(hhmm)).toBe(expected);
+      expect(format12HourTime(hhmm)).toBe(expected);
+    }
+
+    expect(format12HourTime('invalid')).toBe('invalid');
+    expect(formatReadableDateTime12h('2026-12-12T08:00')).toBe('Sat, 12 Dec, 8:00 am');
+    expect(formatTimeRange12h('2026-12-12T11:30', '2026-12-12T13:00')).toBe('11:30 am–1:00 pm');
+    expect(formatTimeRange12h('2026-12-12T14:45', '2026-12-12T17:15')).toBe('2:45–5:15 pm');
+    expect(formatInlineTimes12h('Bandipur closed 21:00–06:00 IST')).toBe('Bandipur closed 9:00 pm–6:00 am IST');
+  });
+
+  it('pluralises 1 vs many nouns', () => {
+    expect(plural(1, 'room')).toBe('1 room');
+    expect(plural(2, 'room')).toBe('2 rooms');
+    expect(plural(0, 'segment')).toBe('0 segments');
   });
 });

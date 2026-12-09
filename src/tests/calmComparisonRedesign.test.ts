@@ -30,7 +30,7 @@ describe('@48 Page 2 Visual & UX Correction — Calm Comparison Redesign', () =>
     // Three prominent metrics
     expect(compareSrc).toContain('One-Way Drive');
     expect(compareSrc).toContain('Free time');
-    expect(compareSrc).toContain('Return Margin');
+    expect(compareSrc).toContain('Spare time');
 
     // Plain-language feasibility explanation verdicts
     expect(compareSrc).toContain('On schedule:');
@@ -60,7 +60,7 @@ describe('@48 Page 2 Visual & UX Correction — Calm Comparison Redesign', () =>
 
     // Checkpoint timeline
     expect(compareSrc).toContain('Will I return before my deadline?');
-    expect(compareSrc).toContain('Depart Bangalore:');
+    expect(compareSrc).toContain('Depart Bengaluru:');
     expect(compareSrc).toContain('Return Arrival:');
   });
 

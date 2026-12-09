@@ -152,7 +152,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
         {verifiedRecs.length > 0 && !topIsComfortable && (
           <p className="type-secondary text-ink rounded-xl border border-border bg-surface-peach px-3 py-2">
-            Nothing fits comfortably in this window. Sorted by free time at the destination, then earliest home.
+            Nothing fits comfortably in this window. Ranked by how well each place suits a trip this long, then by free time at the destination.
           </p>
         )}
       </header>
@@ -308,7 +308,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
                     <div className="space-y-0.5">
                       <span className="type-label font-semibold uppercase tracking-wider text-muted block">
-                        Return Margin
+                        Spare time
                       </span>
                       <div
                         className={`type-title type-num ${
@@ -458,7 +458,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
                   <div>
-                    <span className="text-muted block">Depart Bangalore:</span>
+                    <span className="text-muted block">Depart Bengaluru:</span>
                     <span className="type-num text-ink">{formatReadableDateTime12h(activeInputs.departureDateTime)}</span>
                   </div>
                   <div>

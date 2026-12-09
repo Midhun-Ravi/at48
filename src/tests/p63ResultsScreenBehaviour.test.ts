@@ -68,6 +68,8 @@ describe('P6-3 Results Screen (/compare) Behaviour', () => {
     expect(plain).toContain('← Edit plan');
     expect(plain).toContain('8:00 am');
     expect(plain).toContain('8:30 pm');
+    expect(plain).toContain('Spare time');
+    expect(plain).not.toContain('Return Margin');
     expect(plain).not.toMatch(/\b(?:0?8:00\s*AM|0?8:30\s*PM|20:30)\b/);
 
     expect(plain).not.toContain('Step 2 of 4');
@@ -146,12 +148,23 @@ describe('P6-3 Results Screen (/compare) Behaviour', () => {
     expect(plain).not.toContain('Best fit:');
     expect(html).not.toContain('aria-label="How Best fit works"');
     expect(plain).toContain(
-      'Nothing fits comfortably in this window. Sorted by free time at the destination, then earliest home.'
+      'Nothing fits comfortably in this window. Ranked by how well each place suits a trip this long, then by free time at the destination.'
     );
   });
 
+  it('renders Results cards in the exact order returned by getDestinationRecommendations', () => {
+    for (const inputs of [COMFORTABLE_CONSTRAINTS, TIGHT_ONLY_CONSTRAINTS]) {
+      const html = renderCompare(inputs);
+      const expectedOrder = getDestinationRecommendations(inputs)
+        .filter(r => r.isVerified && r.destination && r.feasibility)
+        .map(r => r.destination!.name);
+      const renderedHeadings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(m => m[1].trim());
+      expect(renderedHeadings).toEqual(expectedOrder);
+    }
+  });
+
   it('sorts mixed tiers by TIER_ORDER primary key then destinationSlackMinutes descending (no earliest-home key)', () => {
-    // Tight-top 1-day window has mixed recommendation tiers (TIGHT and NOT_RECOMMENDED) and non-Comfortable #1
+    // Mirrors the TIER_ORDER + destinationSlackMinutes sort keys in src/engine/recommendations.ts.
     const recs = getDestinationRecommendations(TIGHT_ONLY_CONSTRAINTS).filter(
       r => r.isVerified && r.destination && r.feasibility
     );
@@ -180,16 +193,20 @@ describe('P6-3 Results Screen (/compare) Behaviour', () => {
       }
     }
 
-    // Check a 2-day compressed window (Sat 3:00 pm -> Sun 4:00 pm) where VIABLE + TIGHT/NOT_RECOMMENDED mix:
-    // TIER_ORDER still ranks before homeArrivalTime ("earliest home") and before slack across distinct tiers.
-    const twoDayMixed = getDestinationRecommendations({
+    // Concrete 2-day case (Sat 10:00 am -> Sun 5:30 pm): Tight-feasibility VIABLE Coorg outranks Mysuru
+    // (originally RECOMMENDED, downgraded to TIGHT) despite Mysuru having more free time and earlier home arrival.
+    const viableVsDowngraded = getDestinationRecommendations({
       ...COMFORTABLE_CONSTRAINTS,
-      departureDateTime: '2026-12-12T15:00',
-      returnDeadlineDateTime: '2026-12-13T16:00',
+      departureDateTime: '2026-12-12T10:00',
+      returnDeadlineDateTime: '2026-12-13T17:30',
     }).filter(r => r.isVerified && r.destination && r.feasibility);
-    expect(new Set(twoDayMixed.map(r => r.tier)).size).toBeGreaterThanOrEqual(2);
-    for (let i = 1; i < twoDayMixed.length; i++) {
-      expect(TIER_RANK[twoDayMixed[i].tier]).toBeGreaterThanOrEqual(TIER_RANK[twoDayMixed[i - 1].tier]);
-    }
+    const coorgIdx = viableVsDowngraded.findIndex(r => r.id === 'coorg-madikeri');
+    const mysuruIdx = viableVsDowngraded.findIndex(r => r.id === 'mysuru');
+    expect(coorgIdx).toBeGreaterThan(-1);
+    expect(mysuruIdx).toBeGreaterThan(coorgIdx);
+    expect(viableVsDowngraded[coorgIdx].tier).toBe('VIABLE');
+    expect(viableVsDowngraded[coorgIdx].feasibility!.rating).toBe('Tight');
+    expect(viableVsDowngraded[mysuruIdx].tier).toBe('TIGHT');
+    expect(viableVsDowngraded[mysuruIdx].feasibility!.rating).toBe('Tight');
   });
 });

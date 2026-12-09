@@ -109,8 +109,10 @@ async function main() {
     for (const [label, rel] of Object.entries(shares)) {
       const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
       const page = await ctx.newPage();
-      await page.goto(`${BASE_URL}${rel}`, { waitUntil: 'networkidle' });
-      await page.waitForTimeout(250);
+      await page.goto(`${BASE_URL}${rel}`, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator('h1, h2').first().waitFor({ state: 'visible' });
+      await page.waitForTimeout(200);
       // Expand any collapsed <details> on Review so custom stop & day-by-day summary are visible in UI
       await page.evaluate(() => {
         document.querySelectorAll('details').forEach(d => { d.open = true; });
@@ -121,7 +123,7 @@ async function main() {
         const raw = document.body.textContent || '';
         const bufferMatch = txt.match(/(\+?\d+h(?:\s*\d+m)?\s*(?:margin|buffer)?|\+\d+m)/i);
         return {
-          invalid: txt.includes('Trip Link Could Not Be Loaded') || txt.includes('Unknown destination'),
+          invalid: txt.includes("This trip link couldn't be loaded") || txt.includes('Unknown destination'),
           title: document.querySelector('h1, h2')?.textContent?.trim() || '',
           hasComfortable: /comfortable/i.test(txt),
           bufferSample: bufferMatch ? bufferMatch[0].trim() : null,
@@ -304,7 +306,10 @@ async function main() {
       await p.goto(`${BASE_URL}/compare?v=1&dep=2026-12-12T10%3A00&ret=2026-12-12T17%3A30&party=2&budget=6000&pace=balanced`, { waitUntil: 'networkidle' });
       await p.waitForTimeout(150);
       const tightBody = await p.evaluate(() => document.body.innerText);
-      if (tightBody.includes('Best fit') || !tightBody.includes('Nothing fits comfortably in this window. Sorted by free time at the destination, then earliest home.')) {
+      if (
+        tightBody.includes('Best fit') ||
+        !tightBody.includes('Nothing fits comfortably in this window. Ranked by how well each place suits a trip this long, then by free time at the destination.')
+      ) {
         throw new Error('Tight-top Results page must hide Best fit and show exact ranking explanation');
       }
       await p.screenshot({ path: path.join(OUT_DIR, 'compare-tight-375.png'), fullPage: false });
@@ -458,8 +463,9 @@ async function main() {
     for (const r of routes) {
       const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
       const page = await ctx.newPage();
-      await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'networkidle' });
+      await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
+      await page.locator('h1').first().waitFor({ state: 'visible' });
       await page.waitForTimeout(250);
 
       await page.screenshot({ path: path.join(OUT_DIR, `${r.name}-375.png`), fullPage: false });
@@ -646,7 +652,8 @@ async function main() {
       for (const r of routes) {
         await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(250);
+        await page.locator('h1').first().waitFor({ state: 'visible' });
+        await page.waitForTimeout(150);
         await page.screenshot({ path: path.join(OUT_DIR, `${r.name}-${vp.tag}.png`), fullPage: false });
       }
       await ctx.close();
@@ -661,7 +668,8 @@ async function main() {
       for (const r of routes) {
         await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(150);
+        await page.locator('h1').first().waitFor({ state: 'visible' });
+        await page.waitForTimeout(100);
         if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) fails.push(r.name);
       }
       console.log(`  width ${w}: ${fails.length === 0 ? '0 overflows' : 'OVERFLOW: ' + fails.join(',')}`);

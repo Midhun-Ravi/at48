@@ -20,6 +20,7 @@ describe('@48 Page 3 Calm Trip Workspace Redesign (/schedule/:id)', () => {
     expect(headerSrc).toContain('What should we explore along the way?');
     expect(headerSrc).toMatch(/<Pencil[^>]*\/>(?:(?!<\/Link>)[\s\S]){0,120}Edit dates & limits|Edit dates & limits(?:(?!<\/Link>)[\s\S]){0,120}<Pencil\b/);
     expect(headerSrc).toContain('formatReadableDateTime(departureDateTime)');
+    expect(headerSrc).toContain('partySize');
     expect(scheduleSrc).toContain('partySize={currentInputs.partySize}');
   });
 

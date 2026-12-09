@@ -131,7 +131,6 @@ async function diffPngMasked(fileA, fileB, masks = []) {
   }
   const { width, height } = imgA.info;
   let diffPixels = 0;
-  let ditherPixels = 0;
   let maskedPixels = 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -147,20 +146,17 @@ async function diffPngMasked(fileA, fileB, masks = []) {
         continue;
       }
       const idx = (y * width + x) * 4;
-      const maxDelta = Math.max(
-        Math.abs(imgA.data[idx] - imgB.data[idx]),
-        Math.abs(imgA.data[idx + 1] - imgB.data[idx + 1]),
-        Math.abs(imgA.data[idx + 2] - imgB.data[idx + 2]),
-        Math.abs(imgA.data[idx + 3] - imgB.data[idx + 3])
-      );
-      if (maxDelta > 2) {
+      if (
+        imgA.data[idx] !== imgB.data[idx] ||
+        imgA.data[idx + 1] !== imgB.data[idx + 1] ||
+        imgA.data[idx + 2] !== imgB.data[idx + 2] ||
+        imgA.data[idx + 3] !== imgB.data[idx + 3]
+      ) {
         diffPixels++;
-      } else if (maxDelta > 0) {
-        ditherPixels++;
       }
     }
   }
-  return { diffPixels, ditherPixels, maskedPixels, totalPixels: width * height };
+  return { diffPixels, maskedPixels, totalPixels: width * height };
 }
 
 async function captureSnapshot(page, includeDay2 = false) {
@@ -462,7 +458,7 @@ async function main() {
         const afterFile = path.join(OUT_DIR, fname);
         const unionMasks = [...(expected.masks?.[fname] || []), ...(masks[fname] || [])];
         const diff = await diffPngMasked(beforeFile, afterFile, unionMasks);
-        console.log(`  pixel diff ${fname} (masked=${diff.maskedPixels || 0}px, dither=${diff.ditherPixels || 0}px): diffPixels=${diff.diffPixels}`);
+        console.log(`  pixel diff ${fname} (masked=${diff.maskedPixels || 0}px): diffPixels=${diff.diffPixels}`);
         if (diff.diffPixels !== 0) {
           throw new Error(`Visual diff detected on ${fname}: ${JSON.stringify(diff)}`);
         }

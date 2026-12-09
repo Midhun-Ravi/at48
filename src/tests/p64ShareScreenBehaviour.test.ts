@@ -3,11 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
-import ReviewScreen, { formatTimeRange12h, plural } from '../screens/ReviewScreen';
+import ReviewScreen from '../screens/ReviewScreen';
 import { evaluateFeasibility } from '../engine/scheduler';
 import { getDestination } from '../data/destinations';
 import { getCompatiblePitstops } from '../data/pitstops';
-import { buildTripSummaryText } from '../utils/formatters';
+import { buildTripSummaryText, formatTimeRange12h, plural } from '../utils/formatters';
 import { buildShareableParams, buildWhatsAppRSVPMessage } from '../utils/tripShare';
 import type { UserConstraints } from '../types';
 

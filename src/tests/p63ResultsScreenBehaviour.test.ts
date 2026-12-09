@@ -149,4 +149,47 @@ describe('P6-3 Results Screen (/compare) Behaviour', () => {
       'Nothing fits comfortably in this window. Sorted by free time at the destination, then earliest home.'
     );
   });
+
+  it('sorts mixed tiers by TIER_ORDER primary key then destinationSlackMinutes descending (no earliest-home key)', () => {
+    // Tight-top 1-day window has mixed recommendation tiers (TIGHT and NOT_RECOMMENDED) and non-Comfortable #1
+    const recs = getDestinationRecommendations(TIGHT_ONLY_CONSTRAINTS).filter(
+      r => r.isVerified && r.destination && r.feasibility
+    );
+    expect(recs).toHaveLength(4);
+    expect(recs[0].feasibility!.rating).not.toBe('Comfortable');
+
+    const TIER_RANK: Record<string, number> = {
+      RECOMMENDED: 1,
+      VIABLE: 2,
+      TIGHT: 3,
+      NOT_RECOMMENDED: 4,
+    };
+
+    const distinctTiers = new Set(recs.map(r => r.tier));
+    expect(distinctTiers.size).toBeGreaterThanOrEqual(2);
+
+    // Assert actual sort invariant: non-decreasing TIER_RANK, then non-increasing destinationSlackMinutes within same tier
+    for (let i = 1; i < recs.length; i++) {
+      const prevTier = TIER_RANK[recs[i - 1].tier];
+      const currTier = TIER_RANK[recs[i].tier];
+      expect(currTier).toBeGreaterThanOrEqual(prevTier);
+      if (currTier === prevTier) {
+        expect(recs[i - 1].feasibility!.destinationSlackMinutes).toBeGreaterThanOrEqual(
+          recs[i].feasibility!.destinationSlackMinutes
+        );
+      }
+    }
+
+    // Check a 2-day compressed window (Sat 3:00 pm -> Sun 4:00 pm) where VIABLE + TIGHT/NOT_RECOMMENDED mix:
+    // TIER_ORDER still ranks before homeArrivalTime ("earliest home") and before slack across distinct tiers.
+    const twoDayMixed = getDestinationRecommendations({
+      ...COMFORTABLE_CONSTRAINTS,
+      departureDateTime: '2026-12-12T15:00',
+      returnDeadlineDateTime: '2026-12-13T16:00',
+    }).filter(r => r.isVerified && r.destination && r.feasibility);
+    expect(new Set(twoDayMixed.map(r => r.tier)).size).toBeGreaterThanOrEqual(2);
+    for (let i = 1; i < twoDayMixed.length; i++) {
+      expect(TIER_RANK[twoDayMixed[i].tier]).toBeGreaterThanOrEqual(TIER_RANK[twoDayMixed[i - 1].tier]);
+    }
+  });
 });

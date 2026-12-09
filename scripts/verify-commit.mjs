@@ -343,6 +343,7 @@ async function main() {
           const navVisualTop = Math.min(...navTops);
           return {
             ok: barRect.bottom <= navVisualTop + 0.5,
+            barTop: Number(barRect.top.toFixed(1)),
             barBottom: Number(barRect.bottom.toFixed(1)),
             navVisualTop: Number(navVisualTop.toFixed(1)),
           };
@@ -351,6 +352,23 @@ async function main() {
         if (!overlapCheck.ok) {
           throw new Error(`Sticky Share bar overlapped BottomNav at scrollY=${y}: ${JSON.stringify(overlapCheck)}`);
         }
+      }
+      // At bottom scroll, reserved bottom padding keeps Organizer card completely above the fixed Share bar
+      const bottomPadCheck = await p.evaluate(() => {
+        const bar = document.querySelector('[data-sticky-share-bar]');
+        const saveBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Save to this device'));
+        if (!bar || !saveBtn) return { ok: false, reason: 'missing bar or saveBtn' };
+        const cardBottom = saveBtn.closest('.rounded-2xl')?.getBoundingClientRect().bottom ?? saveBtn.getBoundingClientRect().bottom;
+        const barTop = bar.getBoundingClientRect().top;
+        return {
+          ok: cardBottom <= barTop + 0.5,
+          cardBottom: Number(cardBottom.toFixed(1)),
+          barTop: Number(barTop.toFixed(1)),
+          gapPx: Number((barTop - cardBottom).toFixed(1)),
+        };
+      });
+      if (!bottomPadCheck.ok) {
+        throw new Error(`Reserved Share bottom padding insufficient at scrollY=9999: ${JSON.stringify(bottomPadCheck)}`);
       }
       await p.evaluate(() => window.scrollTo(0, 0));
       await p.locator('#organizer-name-input').fill('Ananya');
@@ -383,7 +401,7 @@ async function main() {
       await p.getByRole('button', { name: 'Send RSVP via WhatsApp' }).click();
       const guestWarnVisible = await p.locator('text=Please enter your name').isVisible();
       if (!guestWarnVisible) throw new Error('Guest RSVP empty-name validation message did not appear');
-      console.log(`  stickyBarClearance=${JSON.stringify(stickyClearance)}, saveState=Saved on this device, saveReloadRoundTrip=ok, guestAxe=${guestAxe.violations.length}, guestValidation=${guestWarnVisible}`);
+      console.log(`  stickyBarClearance=${JSON.stringify(stickyClearance)}, bottomPadCheck=${JSON.stringify(bottomPadCheck)}, saveState=Saved on this device, saveReloadRoundTrip=ok, guestAxe=${guestAxe.violations.length}, guestValidation=${guestWarnVisible}`);
       await p.screenshot({ path: path.join(OUT_DIR, 'review-guest-375.png'), fullPage: false });
       await ctx.close();
 
@@ -429,6 +447,9 @@ async function main() {
         await vpCtx.close();
       }
       console.log(`  shareEfpByViewport=${JSON.stringify(efpReport)}`);
+      if (efpReport.some(r => r.occludedCount > 0)) {
+        throw new Error(`Share elementFromPoint occlusion detected: ${JSON.stringify(efpReport)}`);
+      }
     }
 
     // 2. Capture screenshots + Logo crop + Axe + Contrast Large-Text Audit + Tap Targets + Sub-12px @ 375x667
@@ -591,7 +612,10 @@ async function main() {
         const lastEl = visibleChildren.length > 0 ? visibleChildren[visibleChildren.length - 1] : container;
         // On Results grid/Plan card, inspect deepest visible bottom inside last block
         const lastCards = lastEl.matches('section, div')
-          ? Array.from(lastEl.querySelectorAll('article, details, form, div')).filter(el => getComputedStyle(el).position !== 'sticky')
+          ? Array.from(lastEl.querySelectorAll('article, details, form, div')).filter(el => {
+              const pos = getComputedStyle(el).position;
+              return pos !== 'sticky' && pos !== 'fixed';
+            })
           : [];
         const deepestBottom = Math.max(
           lastEl.getBoundingClientRect().bottom,
@@ -620,9 +644,9 @@ async function main() {
       const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.mob, hasTouch: vp.mob });
       const page = await ctx.newPage();
       for (const r of routes) {
-        await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'networkidle' });
+        await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(150);
+        await page.waitForTimeout(250);
         await page.screenshot({ path: path.join(OUT_DIR, `${r.name}-${vp.tag}.png`), fullPage: false });
       }
       await ctx.close();
@@ -635,8 +659,9 @@ async function main() {
       const page = await ctx.newPage();
       const fails = [];
       for (const r of routes) {
-        await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'networkidle' });
-        await page.waitForTimeout(120);
+        await page.goto(`${BASE_URL}${r.path}`, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(150);
         if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) fails.push(r.name);
       }
       console.log(`  width ${w}: ${fails.length === 0 ? '0 overflows' : 'OVERFLOW: ' + fails.join(',')}`);

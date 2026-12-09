@@ -135,6 +135,7 @@
   background-color: var(--color-surface-cream);
   --bottom-nav-offset: calc(96px + env(safe-area-inset-bottom));
   --bottom-nav-clearance: calc(112px + env(safe-area-inset-bottom));
+  --sticky-bar-clearance: 80px;
 }
 
 /* Shared scroll-container clearance equal to floating BottomNav height (+ button protrusion) + safe-area inset */
@@ -147,12 +148,9 @@
   bottom: var(--bottom-nav-offset);
 }
 
-/* Share action bar: sticky above BottomNav on >=620px mobile viewports; static in flow on desktop & short viewports */
-@utility share-sticky-mobile {
-  @media (max-width: 767px) and (min-height: 620px) {
-    position: sticky;
-    bottom: var(--bottom-nav-offset);
-  }
+/* Reserves scroll clearance equal to the Share action bar height above BottomNav on mobile */
+@utility pb-sticky-share {
+  padding-bottom: var(--sticky-bar-clearance);
 }
 
 @layer base {

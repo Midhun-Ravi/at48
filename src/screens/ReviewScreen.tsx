@@ -32,6 +32,8 @@ import {
   formatReadableDate,
   formatReadableDateTime12h,
   formatTime12h,
+  formatTimeRange12h,
+  plural,
 } from '../utils/formatters';
 import {
   buildShareableParams,
@@ -59,23 +61,6 @@ interface PlannedStopRow {
   entry: TimetableEntry;
   durationMinutes: number;
   transferBeforeMinutes: number | null;
-}
-
-/** Formats a count with singular/plural noun ("1 room", "2 rooms"). */
-export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
-  return `${count} ${count === 1 ? singular : pluralForm}`;
-}
-
-/** Formats start–end into compact 12-hour range ("2:45–5:15 pm" or "11:30 am–1:00 pm"). */
-export function formatTimeRange12h(startIso: string, endIso: string): string {
-  const start = formatTime12h(startIso);
-  const end = formatTime12h(endIso);
-  const [sTime, sMer] = start.split(' ');
-  const [eTime, eMer] = end.split(' ');
-  if (sMer && eMer && sMer === eMer) {
-    return `${sTime}–${eTime} ${eMer}`;
-  }
-  return `${start}–${end}`;
 }
 
 /** Builds ordered planned stops alongside any engine-derived inter-stop TRANSFER duration. */
@@ -342,8 +327,8 @@ function ReviewWorkspace({
   };
 
   return (
-    <section className="relative mx-auto max-w-5xl space-y-4 sm:space-y-5 min-[388px]:space-y-0 min-[388px]:grid min-[388px]:grid-cols-12 min-[388px]:gap-5 md:gap-6 md:items-start w-full min-w-0">
-      <div className="min-[388px]:col-span-12 min-[388px]:row-start-1 space-y-4">
+    <section className="relative mx-auto max-w-5xl space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-6 md:items-start pb-sticky-share md:pb-0 w-full min-w-0">
+      <div className="md:col-span-12 space-y-4">
       {/* Compact Header: one h1 + one clear back link */}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <h1 className="type-title-lg font-semibold text-ink tracking-tight">
@@ -400,9 +385,11 @@ function ReviewWorkspace({
       )}
       </div>
 
+      {/* Left Column: Hero -> Planned stops -> Planning assumptions -> Accordions (single visual/DOM order at all widths) */}
+      <div className="space-y-5 md:col-span-7">
       {/* Compact Destination Hero + 3 Primary Facts */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm min-[388px]:col-span-12 min-[388px]:row-start-2 md:col-span-7 md:col-start-1 md:row-start-2">
-        <div className="relative h-40 min-[388px]:h-44 md:h-72 w-full bg-surface-peach overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+        <div className="relative h-40 sm:h-48 md:h-56 w-full bg-surface-peach overflow-hidden">
           {heroImage && (
             <img
               src={heroImage.src}
@@ -487,8 +474,8 @@ function ReviewWorkspace({
         </div>
       </div>
 
-      {/* Planned Stops Card (DOM order first for <388px stack; row-start-4 at 390px and row-start-3 left col on md+) */}
-      <div className="rounded-2xl border border-border bg-white p-4 space-y-2.5 shadow-2xs min-[388px]:col-span-12 min-[388px]:row-start-4 md:col-span-7 md:col-start-1 md:row-start-3">
+      {/* Planned Stops Card */}
+      <div className="rounded-2xl border border-border bg-white p-4 space-y-2.5 shadow-2xs">
         <h2 className="type-title font-semibold text-ink">Planned stops</h2>
         {plannedStopRows.length === 0 ? (
           <p className="type-secondary text-muted">
@@ -526,98 +513,46 @@ function ReviewWorkspace({
         )}
       </div>
 
-      {/* Organizer Setup & Save OR Guest Read-Only RSVP */}
-      {!isGuestView ? (
-        <div className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs min-[388px]:col-span-12 min-[388px]:row-start-3 md:col-span-5 md:col-start-8 md:row-start-2">
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <label htmlFor="organizer-name-input" className="block type-label font-semibold text-muted">
-                Your name (shown on the invite)
-              </label>
-              <input
-                id="organizer-name-input"
-                type="text"
-                maxLength={40}
-                placeholder="e.g. Ananya (appears on WhatsApp link)"
-                value={draftOrganizerName}
-                onChange={e => setDraftOrganizerName(cleanInputDisplayName(e.target.value))}
-                className="w-full min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body text-ink placeholder:text-muted focus:border-brand-strong"
-              />
-            </div>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              touchTarget="min-44"
-              onClick={handleSaveTrip}
-              leftIcon={
-                savedSuccess ? (
-                  <Check className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                ) : (
-                  <Bookmark className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                )
-              }
-            >
-              {savedSuccess ? 'Saved on this device' : 'Save to this device'}
-            </Button>
-          </div>
-          {savedSuccess && (
-            <p className="type-label text-muted">Available under My Trip on this browser.</p>
-          )}
-        </div>
-      ) : (
-        <div id="guest-rsvp" className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs min-[388px]:col-span-12 min-[388px]:row-start-3 md:col-span-5 md:col-start-8 md:row-start-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="type-body font-semibold text-ink">
-              Read-only invitation from {organizerDisplayName || 'the organizer'}
+      {/* Honest Planning Assumptions & Disclosures */}
+      <div className="rounded-2xl border border-border bg-surface-peach/70 p-4 sm:p-5 space-y-2.5 type-label text-muted leading-relaxed">
+        <h2 className="type-label font-semibold uppercase tracking-wider text-ink">
+          Planning assumptions and disclosures
+        </h2>
+        <ul className="space-y-2 list-none">
+          <li className="flex items-start gap-2">
+            <Car className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">20% traffic cushion:</strong> Highway travel times include a mandatory 20% traffic buffer above Google Maps / OSM baseline times. This is a deterministic planning assumption, not live GPS traffic.
             </span>
-            <Link
-              to={makeCopyUrl}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-strong bg-surface-peach px-3.5 py-2 type-label font-semibold text-ink hover:bg-surface-peach-strong transition-colors"
-            >
-              Make my own copy
-            </Link>
-          </div>
+          </li>
+          <li className="flex items-start gap-2">
+            <IndianRupee className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">Cost estimate:</strong> Cost per person assumes {plural(partySize, 'traveler')} sharing {plural(fleet.vehicles, 'vehicle')} and {plural(Math.ceil(partySize / 2), 'twin-sharing hotel room')}. Personal meals, activities, and discretionary shopping are excluded.
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">Saved on this device only:</strong> Saving keeps your trip in this browser. There&apos;s no account or cloud copy, and clearing browser data removes it.
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">Starting point:</strong> Calculations use MG Road, Bengaluru as the common origin and final arrival point.
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">What the link includes:</strong> Shared trip links serialize dates, group size, budget, highway pitstops, custom stops, and timing edits. Guest links stay read-only without altering your saved trip.
+            </span>
+          </li>
+        </ul>
+      </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="guest-rsvp-name" className="block type-label font-semibold text-muted">
-              Your name to RSVP
-            </label>
-            <input
-              id="guest-rsvp-name"
-              type="text"
-              maxLength={40}
-              placeholder="e.g. Rohan"
-              value={guestName}
-              onChange={e => {
-                setGuestError('');
-                setGuestName(cleanInputDisplayName(e.target.value));
-              }}
-              className="w-full min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body text-ink placeholder:text-muted focus:border-brand-strong"
-            />
-          </div>
-
-          {guestError && <p className="type-label font-semibold text-verdict-blocker">{guestError}</p>}
-          {whatsappOpened && (
-            <p className="type-label font-semibold text-ink">
-              ✓ WhatsApp opened. Send the message there to complete your RSVP.
-            </p>
-          )}
-          <p className="type-label leading-relaxed text-muted pt-1 border-t border-border">
-            <Info className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
-            WhatsApp opens with a prefilled reply. Opening WhatsApp does not confirm delivery automatically. Guest actions on this link never modify the organizer&apos;s original trip schedule.
-          </p>
-        </div>
-      )}
-
-      {toastMessage && (
-        <p role="status" className="text-center type-body font-semibold text-brand-strong py-1 min-[388px]:col-span-12 md:col-span-5 md:col-start-8 md:row-start-4">
-          ✓ {toastMessage}
-        </p>
-      )}
-
-      {/* Sentence-case collapsed accordions + disclosures */}
-      <div className="space-y-4 sm:space-y-5 min-[388px]:col-span-12 min-[388px]:row-start-5 md:col-span-7 md:col-start-1 md:row-start-4">
+      {/* Sentence-case collapsed accordions */}
       <details className="group rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-2xs">
         <summary className="flex items-center justify-between cursor-pointer select-none min-h-[44px]">
           <div className="flex items-center gap-2">
@@ -829,51 +764,102 @@ function ReviewWorkspace({
           </pre>
         </div>
       </details>
-
-      {/* Honest Planning Assumptions & Disclosures */}
-      <div className="rounded-2xl border border-border bg-surface-peach/70 p-4 sm:p-5 space-y-2.5 type-label text-muted leading-relaxed">
-        <h2 className="type-label font-semibold uppercase tracking-wider text-ink">
-          Planning assumptions and disclosures
-        </h2>
-        <ul className="space-y-2 list-none">
-          <li className="flex items-start gap-2">
-            <Car className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
-            <span>
-              <strong className="font-semibold text-ink">20% traffic cushion:</strong> Highway travel times include a mandatory 20% traffic buffer above Google Maps / OSM baseline times. This is a deterministic planning assumption, not live GPS traffic.
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <IndianRupee className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
-            <span>
-              <strong className="font-semibold text-ink">Cost estimate:</strong> Cost per person assumes {plural(partySize, 'traveler')} sharing {plural(fleet.vehicles, 'vehicle')} and {plural(Math.ceil(partySize / 2), 'twin-sharing hotel room')}. Personal meals, activities, and discretionary shopping are excluded.
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
-            <span>
-              <strong className="font-semibold text-ink">Saved on this device only:</strong> Saving keeps your trip in this browser. There&apos;s no account or cloud copy, and clearing browser data removes it.
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
-            <span>
-              <strong className="font-semibold text-ink">Starting point:</strong> Calculations use MG Road, Bengaluru as the common origin and final arrival point.
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
-            <span>
-              <strong className="font-semibold text-ink">What the link includes:</strong> Shared trip links serialize dates, group size, budget, highway pitstops, custom stops, and timing edits. Guest links stay read-only without altering your saved trip.
-            </span>
-          </li>
-        </ul>
       </div>
 
-      {/* Sticky Action Bar on mobile (above BottomNav for >=620px height); static in right column at md+ */}
-      </div>
+      {/* Right Column: Organizer Setup/Save (or Guest RSVP) + Share Bar (fixed above BottomNav on mobile; static in flow at md+) */}
+      <div className="space-y-5 md:col-span-5">
+      {!isGuestView ? (
+        <div className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs">
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="organizer-name-input" className="block type-label font-semibold text-muted">
+                Your name (shown on the invite)
+              </label>
+              <input
+                id="organizer-name-input"
+                type="text"
+                maxLength={40}
+                placeholder="e.g. Ananya (appears on WhatsApp link)"
+                value={draftOrganizerName}
+                onChange={e => setDraftOrganizerName(cleanInputDisplayName(e.target.value))}
+                className="w-full min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body text-ink placeholder:text-muted focus:border-brand-strong"
+              />
+            </div>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              touchTarget="min-44"
+              onClick={handleSaveTrip}
+              leftIcon={
+                savedSuccess ? (
+                  <Check className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <Bookmark className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                )
+              }
+            >
+              {savedSuccess ? 'Saved on this device' : 'Save to this device'}
+            </Button>
+          </div>
+          {savedSuccess && (
+            <p className="type-label text-muted">Available under My Trip on this browser.</p>
+          )}
+        </div>
+      ) : (
+        <div id="guest-rsvp" className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="type-body font-semibold text-ink">
+              Read-only invitation from {organizerDisplayName || 'the organizer'}
+            </span>
+            <Link
+              to={makeCopyUrl}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-strong bg-surface-peach px-3.5 py-2 type-label font-semibold text-ink hover:bg-surface-peach-strong transition-colors"
+            >
+              Make my own copy
+            </Link>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="guest-rsvp-name" className="block type-label font-semibold text-muted">
+              Your name to RSVP
+            </label>
+            <input
+              id="guest-rsvp-name"
+              type="text"
+              maxLength={40}
+              placeholder="e.g. Rohan"
+              value={guestName}
+              onChange={e => {
+                setGuestError('');
+                setGuestName(cleanInputDisplayName(e.target.value));
+              }}
+              className="w-full min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body text-ink placeholder:text-muted focus:border-brand-strong"
+            />
+          </div>
+
+          {guestError && <p className="type-label font-semibold text-verdict-blocker">{guestError}</p>}
+          {whatsappOpened && (
+            <p className="type-label font-semibold text-ink">
+              ✓ WhatsApp opened. Send the message there to complete your RSVP.
+            </p>
+          )}
+          <p className="type-label leading-relaxed text-muted pt-1 border-t border-border">
+            <Info className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+            WhatsApp opens with a prefilled reply. Opening WhatsApp does not confirm delivery automatically. Guest actions on this link never modify the organizer&apos;s original trip schedule.
+          </p>
+        </div>
+      )}
+
+      {toastMessage && (
+        <p role="status" className="text-center type-body font-semibold text-brand-strong py-1">
+          ✓ {toastMessage}
+        </p>
+      )}
+
       <div
         data-sticky-share-bar
-        className="share-sticky-mobile z-30 rounded-2xl border border-border-strong bg-surface-card p-2.5 sm:p-3 shadow-lg md:shadow-xs min-[388px]:col-span-12 min-[388px]:row-start-6 md:col-span-5 md:col-start-8 md:row-start-3 flex items-center gap-2"
+        className="fixed sticky-above-bottom-nav left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-3xl z-30 rounded-2xl border border-border-strong bg-surface-card p-2.5 shadow-lg flex items-center gap-2 md:static md:left-auto md:translate-x-0 md:w-full md:max-w-none md:p-3 md:shadow-xs"
       >
         <Button
           variant="secondary"
@@ -909,6 +895,7 @@ function ReviewWorkspace({
             WhatsApp invite
           </Button>
         )}
+      </div>
       </div>
     </section>
   );

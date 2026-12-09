@@ -6,6 +6,7 @@ import type { UserConstraints } from '../types';
 import { evaluateFeasibility, getCalendarDaysCount, parseIST } from '../engine/scheduler';
 import { getDestination } from '../data/destinations';
 import { buildShareableParams } from '../utils/tripShare';
+import { format12HourTime } from '../utils/formatters';
 import { upcomingWeekend } from '../App';
 import MonthCalendarPicker from '../components/MonthCalendarPicker';
 import TactileButton from '../components/ui/TactileButton';
@@ -18,17 +19,6 @@ const BUDGET_PRESETS = [3000, 6000, 10000] as const;
 
 export function derivePlanningModeFromPartySize(partySize: number): 'solo' | 'group' {
   return partySize === 1 ? 'solo' : 'group';
-}
-
-export function format12HourTime(hhmm: string): string {
-  const [hStr, mStr] = hhmm.split(':');
-  const h = Number(hStr);
-  const m = Number(mStr);
-  if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
-  const suffix = h >= 12 ? 'pm' : 'am';
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  const minPadded = m < 10 ? `0${m}` : `${m}`;
-  return `${hour12}:${minPadded} ${suffix}`;
 }
 
 /** Build 30-minute return time options (4:00 pm–11:00 pm) labelled with actual return date weekday. */

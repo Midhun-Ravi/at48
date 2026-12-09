@@ -2,7 +2,7 @@ import { useState, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { BookOpen, Camera, CircleCheck, CircleX, Info, MapPin, TriangleAlert } from 'lucide-react';
 import type { UserConstraints, PacePreference } from '../types';
-import { formatDuration, formatTime12h, formatReadableDateTime12h } from '../utils/formatters';
+import { formatDuration, formatTime12h, formatReadableDateTime12h, formatInlineTimes12h } from '../utils/formatters';
 import { getDestinationImage } from '../data/images';
 import DestinationGuideModal from '../components/DestinationGuideModal';
 import { getDestinationGuide } from '../data/destinationGuides';
@@ -24,11 +24,6 @@ const DELAY_PRESETS = [
 
 const BEST_FIT_RULE =
   'Best fit: the place that suits a trip this long, if it still gets you home on time. Others follow by free time at the destination.';
-
-/** Converts embedded 24-hour HH:MM timestamps in engine rationale strings into consistent 12-hour format ("9:00 pm"). */
-function formatInlineTimes12h(text: string): string {
-  return text.replace(/\b(\d{2}):(\d{2})\b/g, (_m, hh, mm) => formatTime12h(`${hh}:${mm}`));
-}
 
 export default function CompareScreen({ inputs, setInputs }: Props) {
   const [searchParams] = useSearchParams();

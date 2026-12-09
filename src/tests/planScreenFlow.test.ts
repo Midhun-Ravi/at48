@@ -10,9 +10,9 @@ import InputScreen, {
   buildExampleTripPath,
   buildReturnTimeOptions,
   derivePlanningModeFromPartySize,
-  format12HourTime,
   validatePlanConstraints,
 } from '../screens/InputScreen';
+import { format12HourTime } from '../utils/formatters';
 import { getDestination } from '../data/destinations';
 import { evaluateFeasibility } from '../engine/scheduler';
 import { parseShareableTrip } from '../utils/tripShare';

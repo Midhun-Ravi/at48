@@ -68,6 +68,13 @@ function parseISTString(isoString: string): ParsedDateTime {
 }
 
 /**
+ * Formats a count with singular/plural noun ("1 room", "2 rooms").
+ */
+export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
+/**
  * Formats a time ("08:00", "20:30") or ISO datetime ("2026-12-12T08:00") into lowercase 12-hour format ("8:00 am", "8:30 pm").
  */
 export function formatTime12h(isoOrTime: string): string {
@@ -79,6 +86,41 @@ export function formatTime12h(isoOrTime: string): string {
   const ampm = hour >= 12 ? 'pm' : 'am';
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
   return `${hour12}:${String(minute).padStart(2, '0')} ${ampm}`;
+}
+
+/**
+ * Formats an HH:MM string into lowercase 12-hour time ("8:00 am", "8:30 pm").
+ */
+export function format12HourTime(hhmm: string): string {
+  const [hStr, mStr] = hhmm.split(':');
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
+  const suffix = h >= 12 ? 'pm' : 'am';
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  const minPadded = m < 10 ? `0${m}` : `${m}`;
+  return `${hour12}:${minPadded} ${suffix}`;
+}
+
+/**
+ * Formats start–end into compact 12-hour range ("2:45–5:15 pm" or "11:30 am–1:00 pm").
+ */
+export function formatTimeRange12h(startIso: string, endIso: string): string {
+  const start = formatTime12h(startIso);
+  const end = formatTime12h(endIso);
+  const [sTime, sMer] = start.split(' ');
+  const [eTime, eMer] = end.split(' ');
+  if (sMer && eMer && sMer === eMer) {
+    return `${sTime}–${eTime} ${eMer}`;
+  }
+  return `${start}–${end}`;
+}
+
+/**
+ * Converts embedded 24-hour HH:MM timestamps in engine rationale strings into consistent 12-hour format ("9:00 pm").
+ */
+export function formatInlineTimes12h(text: string): string {
+  return text.replace(/\b(\d{2}):(\d{2})\b/g, (_m, hh, mm) => formatTime12h(`${hh}:${mm}`));
 }
 
 /**

@@ -472,6 +472,21 @@ function ReviewWorkspace({
             </span>
           </div>
         </div>
+
+        {(dest.honestDriveRangeLabel || dest.beforeYouGoNote) && (
+          <div className="px-4 py-3 border-t border-border bg-white space-y-1.5 type-label text-ink leading-relaxed">
+            {dest.honestDriveRangeLabel && (
+              <p className="text-muted">
+                {dest.honestDriveRangeLabel}
+              </p>
+            )}
+            {dest.beforeYouGoNote && (
+              <p>
+                <strong className="font-semibold">Before you go:</strong> {dest.beforeYouGoNote}
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Planned Stops Card */}

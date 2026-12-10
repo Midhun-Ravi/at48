@@ -734,3 +734,28 @@ export function computeOotyMoodAvailability(
 }
 
 export const OOTY_MOOD_AVAILABILITY = computeOotyMoodAvailability();
+
+export function getOotyCompareSummary(
+  numDays: number,
+  ratingExplanation?: string,
+  isNotRecommended?: boolean
+): string {
+  let base: string;
+  if (numDays <= 1) {
+    base =
+      'About 15 hours or more of round-trip driving via Mysuru, Bandipur and Gudalur, plus the Bandipur night closure, make a 1-day trip impractical. Plan at least 2 to 4 days.';
+  } else if (numDays === 2) {
+    base =
+      'About 7h 45m each way, up to 9h on busy days, via Mysuru, Bandipur and Gudalur. Doable for a quick 2-day visit, though the Bandipur night closure needs careful timing. 3 to 4 days recommended.';
+  } else if (numDays === 3) {
+    base =
+      'Ideal duration for Ooty. Three days absorb the drive via Gudalur (about 7h 45m each way, up to 9h on busy days) and leave a full day for the hills.';
+  } else if (numDays === 4) {
+    base =
+      'A great fit for 4 days via Gudalur, with two full middle days to explore Ooty at an unhurried pace.';
+  } else {
+    base =
+      'A great fit for a longer trip via Gudalur, with full middle days to explore Ooty at an unhurried pace.';
+  }
+  return isNotRecommended && ratingExplanation ? `${base} Note: ${ratingExplanation}` : base;
+}

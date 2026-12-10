@@ -85,6 +85,8 @@ export interface Destination {
   baselineOneWayDriveMinutes: number;
   routeName: string;
   drivingEvidence: Evidence;
+  honestDriveRangeLabel?: string;
+  beforeYouGoNote?: string;
   approximateRoundTripFuelINR: number;
   approximateRoundTripTollsINR: number;
   approximateOneNightStayINR: number; // shared room

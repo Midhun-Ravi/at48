@@ -6,6 +6,7 @@ import { formatDuration, formatTime12h, formatReadableDateTime12h, formatInlineT
 import { getDestinationImage } from '../data/images';
 import DestinationGuideModal from '../components/DestinationGuideModal';
 import { getDestinationGuide } from '../data/destinationGuides';
+import { getOotyCompareSummary } from '../data/ootyData';
 import { getCalendarDaysCount, parseIST, evaluateFeasibility } from '../engine/scheduler';
 import { getDestinationRecommendations } from '../engine/recommendations';
 import { buildShareableParams } from '../utils/tripShare';
@@ -274,10 +275,30 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                     </p>
                   )}
 
-                  {rec.whyRecommended && (
+                  {(d.id === 'ooty' || rec.whyRecommended) && (
                     <p className="type-secondary text-ink-soft leading-relaxed">
-                      {formatInlineTimes12h(rec.whyRecommended)}
+                      {formatInlineTimes12h(
+                        d.id === 'ooty'
+                          ? getOotyCompareSummary(
+                              numDays,
+                              r.ratingExplanation,
+                              r.rating === 'Not Recommended'
+                            )
+                          : rec.whyRecommended
+                      )}
                     </p>
+                  )}
+
+                  {d.honestDriveRangeLabel && (
+                    <p className="type-label text-muted">
+                      {d.honestDriveRangeLabel}
+                    </p>
+                  )}
+
+                  {d.beforeYouGoNote && (
+                    <div className="rounded-xl border border-border bg-surface-peach p-2.5 type-label text-ink leading-relaxed">
+                      <strong className="font-semibold">Before you go:</strong> {d.beforeYouGoNote}
+                    </div>
                   )}
 
                   {/* Three Prominent Metrics Bar */}

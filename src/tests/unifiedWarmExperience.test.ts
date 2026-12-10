@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { getDestination } from '../data/destinations';
+import { resolveThemeToken } from './helpers/themeTokens';
 import { evaluateFeasibility, parseIST, getCalendarDaysCount } from '../engine/scheduler';
 import { evaluateActivityMove } from '../engine/moveActivity';
 import { evaluateTransferAdjustment, evaluateVisitScheduling } from '../engine/timelineEditing';
@@ -15,31 +16,36 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     const css = readSrc('index.css');
     const scenicSrc = readSrc('components/scenic/ScenicBackground.tsx');
     const tactileSrc = readSrc('components/ui/TactileButton.tsx');
+    const buttonSrc = readSrc('components/ui/Button.tsx');
 
-    // Warm palette tokens in CSS
-    expect(css).toContain('--color-warm-bg: #FFF7F0');
-    expect(css).toContain('--color-warm-peach: #F8E1D2');
-    expect(css).toContain('--color-warm-terracotta: #C65B32');
-    expect(css).toContain('--color-warm-forest: #344F48');
-    expect(css).toContain('--color-warm-sage: #A3B5A4');
-    expect(css).toContain('background-color: #FFF7F0');
-    expect(css).toContain('color: #344F48');
+    // Semantic Palette B neutral slate tokens in CSS
+    expect(resolveThemeToken('--color-surface-cream', css)).toBe('#F6F7F9');
+    expect(resolveThemeToken('--color-surface-peach-strong', css)).toBe('#E4E8EE');
+    expect(resolveThemeToken('--color-brand', css)).toBe('#111827');
+    expect(resolveThemeToken('--color-ink', css)).toBe('#0F172A');
+    expect(resolveThemeToken('--color-sage', css)).toBe('#CBD5E1');
+    expect(css).toContain('background-color: var(--color-surface-cream)');
+    expect(css).toContain('color: var(--color-ink)');
 
     // Scenic background pure 2D SVG
     expect(scenicSrc).toContain('ScenicBackground');
     expect(scenicSrc).toContain('viewBox="0 0 1200 240"');
-    expect(scenicSrc).toContain('fill="#F8E1D2"');
+    expect(scenicSrc).toMatch(/(?:fill|stopColor):\s*['"]var\(--color-surface-peach-strong\)['"]/);
 
-    // TactileButton styling with warm palette
-    expect(tactileSrc).toContain('#C65B32');
-    expect(tactileSrc).toContain('#8D3817'); // beveled terracotta depth
-    expect(tactileSrc).toContain('#344F48');
-    expect(tactileSrc).toContain('#1A2A26'); // beveled forest ink depth
+    // Button (and TactileButton re-export) styling with Palette B neutral slate tokens
+    expect(tactileSrc).toContain("from './Button'");
+    expect(buttonSrc).toMatch(/\bbg-brand-strong(?![\w-])/);
+    expect(buttonSrc).toMatch(/\bborder-brand-depth(?![\w-])/);
+    expect(buttonSrc).toMatch(/\bborder-border-strong(?![\w-])/);
+    expect(resolveThemeToken('--color-brand', css)).toBe('#111827');
+    expect(resolveThemeToken('--color-brand-depth', css)).toBe('#030712');
+    expect(resolveThemeToken('--color-ink', css)).toBe('#0F172A');
+    expect(resolveThemeToken('--color-ink-depth', css)).toBe('#020617');
   });
 
   it('2. verifies exact @48 logo preservation without illustrations or Bengaluru Edition pill', () => {
     const appSrc = readSrc('App.tsx');
-    const homeSrc = readSrc('screens/HomeScreen.tsx');
+    const planSrc = readSrc('screens/InputScreen.tsx');
 
     // Logo image is strictly preserved
     expect(appSrc).toContain('src="/images/at48-logo.png"');
@@ -49,18 +55,26 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     // No "Bengaluru Edition" pill next to the logo
     expect(appSrc).not.toContain('Bengaluru Edition');
     expect(appSrc).not.toContain('BENGALURU EDITION');
-    expect(homeSrc).not.toContain('Bengaluru Edition');
-    expect(homeSrc).not.toContain('BENGALURU EDITION');
+    expect(planSrc).not.toContain('Bengaluru Edition');
+    expect(planSrc).not.toContain('BENGALURU EDITION');
   });
 
   it('3. verifies customer view does not expose Prototype V2 labels, device switcher pills, or test fixtures', () => {
-    const homeSrc = readSrc('screens/HomeScreen.tsx');
+    const planSrc = readSrc('screens/InputScreen.tsx');
     const compareSrc = readSrc('screens/CompareScreen.tsx');
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    const tripHeaderSrc = readSrc('components/trip/TripHeader.tsx');
+    const tripVerdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
+    const tripTimelineSrc = readSrc('components/trip/TripTimelineDayList.tsx');
+    const tripAddPlaceSrc = readSrc('components/trip/TripAddPlacePanel.tsx');
+    const tripDrawersSrc = readSrc('components/trip/TripPitstopsAndDriveDrawers.tsx');
+    const moveModalSrc = readSrc('components/trip/MoveActivityModal.tsx');
+    const visitModalSrc = readSrc('components/trip/VisitEditorModal.tsx');
+    const transferModalSrc = readSrc('components/trip/TransferAdjustmentModal.tsx');
     const reviewSrc = readSrc('screens/ReviewScreen.tsx');
 
     // Customer screens must not contain developer toggles
-    for (const src of [homeSrc, compareSrc, scheduleSrc, reviewSrc]) {
+    for (const src of [planSrc, compareSrc, scheduleSrc, tripHeaderSrc, tripVerdictSrc, tripTimelineSrc, tripAddPlaceSrc, tripDrawersSrc, moveModalSrc, visitModalSrc, transferModalSrc, reviewSrc]) {
       expect(src).not.toContain('Prototype V2');
       expect(src).not.toContain('📱 Mobile');
       expect(src).not.toContain('💻 Desktop');
@@ -129,37 +143,44 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     // 20% traffic buffer breakdown & explanation
     expect(compareSrc).toContain('Drive Breakdown (One Way):');
     expect(compareSrc).toContain('+20% traffic');
-    expect(compareSrc).toContain('Includes 20% traffic contingency buffer to account for NICE Road toll plaza queues');
+    expect(compareSrc).toContain('Includes 20% highway traffic contingency buffer');
 
     // Why this result breakdown modal
     expect(compareSrc).toContain('Why this result?');
     expect(compareSrc).toContain('Deterministic Feasibility Breakdown');
 
-    // Select & Build Itinerary CTA
-    expect(compareSrc).toContain('Select & Build Itinerary →');
+    // Uniform Plan this trip CTA on every Results card
+    expect(compareSrc).toContain('Plan this trip →');
   });
 
   it('7. verifies ScheduleScreen connected workspace, Move Activity, Use This Time, and transactional Undo', () => {
     const scheduleSrc = readSrc('screens/ScheduleScreen.tsx');
+    const sheetSrc = readSrc('components/trip/TripBottomSheet.tsx');
+    const verdictSrc = readSrc('components/trip/TripVerdictBanner.tsx');
+    const timelineSrc = readSrc('components/trip/TripTimelineDayList.tsx');
+    const addPlaceSrc = readSrc('components/trip/TripAddPlacePanel.tsx');
+    const moveModalSrc = readSrc('components/trip/MoveActivityModal.tsx');
+    const visitModalSrc = readSrc('components/trip/VisitEditorModal.tsx');
+    const transferModalSrc = readSrc('components/trip/TransferAdjustmentModal.tsx');
 
-    // Connected 2-column workspace layout
-    expect(scheduleSrc).toContain('grid grid-cols-12 gap-6 items-start');
-    expect(scheduleSrc).toContain('col-span-12 lg:col-span-7');
-    expect(scheduleSrc).toContain('hidden lg:block col-span-5 sticky');
+    // Connected 2-column desktop workspace + mobile bottom sheet layout
+    expect(scheduleSrc).toContain('lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch');
+    expect(sheetSrc).toContain('lg:col-span-7');
+    expect(scheduleSrc).toContain('lg:col-span-5 lg:sticky');
 
     // Move Activity modal ("Make This Trip Fit")
-    expect(scheduleSrc).toContain('Move Activity / Make Fit');
-    expect(scheduleSrc).toContain('Make This Trip Fit · Schedule Adjustment');
-    expect(scheduleSrc).toContain('Engine Feasibility Verdict');
+    expect(verdictSrc).toContain('Move Activity / Make Fit');
+    expect(moveModalSrc).toContain('Make This Trip Fit · Schedule Adjustment');
+    expect(moveModalSrc).toContain('Engine Feasibility Verdict');
 
     // Use This Time visit scheduling editor
-    expect(scheduleSrc).toContain('Use This Time');
-    expect(scheduleSrc).toContain('Use Free Time Window');
-    expect(scheduleSrc).toContain('Transfer Planning Allowance');
+    expect(timelineSrc).toContain('Use This Time');
+    expect(visitModalSrc).toContain('Use Free Time Window');
+    expect(visitModalSrc).toContain('Transfer Planning Allowance');
 
     // Review / Adjust local transfers
-    expect(scheduleSrc).toContain('Review / Adjust');
-    expect(scheduleSrc).toContain('Custom Planning Allowance (Minutes)');
+    expect(timelineSrc).toContain('Review / Adjust');
+    expect(transferModalSrc).toContain('Custom Planning Allowance (Minutes)');
 
     // Transactional Undo
     expect(scheduleSrc).toContain('recordHistory');
@@ -167,32 +188,31 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     expect(scheduleSrc).toContain('Action undone. Schedule restored to previous state.');
 
     // Add custom spot
-    expect(scheduleSrc).toContain('Add Place / Spot');
-    expect(scheduleSrc).toContain('+ Add to Day');
+    expect(timelineSrc).toContain('Add Place / Spot');
+    expect(addPlaceSrc).toContain('+ Add to Day');
 
     // Review & Share Itinerary CTA
-    expect(scheduleSrc).toContain('Review & Share →');
+    expect(scheduleSrc).toContain('Review & share →');
   });
 
   it('8. verifies ReviewScreen transparent vehicle fleet breakdown and WhatsApp RSVP generator', () => {
     const reviewSrc = readSrc('screens/ReviewScreen.tsx');
 
-    // Warm palette and components
-    expect(reviewSrc).toContain('ScenicBackground');
-    expect(reviewSrc).toContain('TactileButton');
+    // Compact layout without ScenicBackground
+    expect(reviewSrc).not.toContain('ScenicBackground');
+    expect(reviewSrc).toMatch(/^import\s+Button\s+from\s+['"]\.\.\/components\/ui\/Button['"];?/m);
 
     // Vehicle fleet modeling
-    expect(reviewSrc).toContain('Vehicle Fleet & Cost Sharing');
+    expect(reviewSrc).toContain('Vehicles and cost sharing');
     expect(reviewSrc).toContain('1 Standard Car');
     expect(reviewSrc).toContain('1 Large SUV');
     expect(reviewSrc).toContain('Multi-Car Convoy or Tempo Traveller');
 
     // Preserved WhatsApp RSVP & Sharing
-    expect(reviewSrc).toContain('Trip Invitation & RSVP');
-    expect(reviewSrc).toContain('Your Name to RSVP');
-    expect(reviewSrc).toContain('Join Trip & Send RSVP via WhatsApp');
+    expect(reviewSrc).toContain('Your name to RSVP');
+    expect(reviewSrc).toContain('Send RSVP via WhatsApp');
     expect(reviewSrc).toContain('handleGuestRSVP');
-    expect(reviewSrc).toContain('Share Trip (Copy Link)');
+    expect(reviewSrc).toContain('Copy link');
   });
 
   it('9. verifies deterministic move, visit scheduling, and transfer recalculations', () => {

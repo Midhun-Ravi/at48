@@ -16,53 +16,52 @@ describe('Page 4 Calm Review & Release Readiness', () => {
   const reviewSrc = fs.readFileSync(path.resolve(__dirname, '../screens/ReviewScreen.tsx'), 'utf8');
 
   it('1. verifies Page 4 Calm Review hero, 3 primary facts bar, and action hierarchy', () => {
-    // Hero with authentic photo, dates, group size, and feasibility
-    expect(reviewSrc).toContain('ScenicBackground');
-    expect(reviewSrc).toContain('TactileButton');
+    // Compact hero without ScenicBackground + authentic photo + 3 Facts Bar
+    expect(reviewSrc).not.toContain('ScenicBackground');
+    expect(reviewSrc).toMatch(/^import\s+Button\s+from\s+['"]\.\.\/components\/ui\/Button['"];?/m);
     expect(reviewSrc).toContain('dest.oneWayDistanceKm');
-    expect(reviewSrc).toContain('activeInputs.perPersonBudgetINR');
+    expect(reviewSrc).toContain('effectiveInputs.perPersonBudgetINR');
 
     // 3 Primary Facts Bar immediately below Hero
-    expect(reviewSrc).toContain('Expected Home Arrival');
-    expect(reviewSrc).toContain('Return Deadline Margin');
-    expect(reviewSrc).toContain('Estimated Cost Per Traveler');
+    expect(reviewSrc).toContain('Home by');
+    expect(reviewSrc).toContain('Spare time');
+    expect(reviewSrc).toContain('Per person');
 
-    // Action Hierarchy: Save Trip, Share Trip, WhatsApp Invite
-    expect(reviewSrc).toContain('Share Trip (Copy Link)');
-    expect(reviewSrc).toContain('Save Trip (This Device)');
-    expect(reviewSrc).toContain('WhatsApp Invite');
-    expect(reviewSrc).toContain('Copy Text Summary');
+    // Sticky Share Actions & Save
+    expect(reviewSrc).toContain('Copy link');
+    expect(reviewSrc).toContain('Save to this device');
+    expect(reviewSrc).toContain('WhatsApp invite');
+    expect(reviewSrc).toContain('Copy full text');
   });
 
   it('2. verifies progressive disclosure accordions for fleet, timeline, places, and plain-text summary start collapsed', () => {
-    // Progressive disclosure accordions
-    expect(reviewSrc).toContain('Vehicle Fleet & Cost Sharing');
-    expect(reviewSrc).toContain('Day-by-Day Itinerary Review');
-    expect(reviewSrc).toContain('Route & Planned Places');
-    expect(reviewSrc).toContain('Plain-Text Messaging Summary');
+    // Progressive disclosure accordions (sentence case)
+    expect(reviewSrc).toContain('Vehicles and cost sharing');
+    expect(reviewSrc).toContain('Day-by-day itinerary');
+    expect(reviewSrc).toContain('Route and planned places');
+    expect(reviewSrc).toContain('Plain-text summary');
 
-    // Confirm Vehicle Fleet and Day-by-Day Itinerary start collapsed by default (no open attribute)
-    expect(reviewSrc).not.toContain('Section D: Progressive Disclosure Accordion 1 - Vehicle Fleet & Cost Sharing */}\n      <details className="group rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-5 sm:p-6 shadow-sm" open>');
-    expect(reviewSrc).not.toContain('Section E: Progressive Disclosure Accordion 2 - Day-by-Day Itinerary Review */}\n      <details className="group rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-5 sm:p-6 shadow-sm" open>');
+    // Confirm Vehicles and Day-by-day accordions start collapsed by default (no open attribute)
+    expect(reviewSrc).not.toMatch(/<details\b[^>]*\bopen(?:\s*=|\s|>)/);
 
     // Vehicle fleet breakdown
     expect(reviewSrc).toContain('1 Standard Car');
     expect(reviewSrc).toContain('1 Large SUV');
     expect(reviewSrc).toContain('Multi-Car Convoy or Tempo Traveller');
-    expect(reviewSrc).toContain('Round-Trip Fuel:');
-    expect(reviewSrc).toContain('Highway Tolls:');
+    expect(reviewSrc).toContain('Round-trip fuel');
+    expect(reviewSrc).toContain('Highway tolls');
   });
 
   it('3. verifies honest planning assumption disclosures and transparent wording', () => {
     // Planning assumptions & disclosures
-    expect(reviewSrc).toContain('Planning Assumptions & Disclosures');
-    expect(reviewSrc).toContain('20% Driving Contingency');
+    expect(reviewSrc).toContain('Planning assumptions and disclosures');
+    expect(reviewSrc).toContain('20% traffic cushion:');
     expect(reviewSrc).toContain('deterministic planning assumption, not live GPS traffic');
-    expect(reviewSrc).toContain('Transparent Estimated Costs');
-    expect(reviewSrc).toContain('Account-Free Device Storage');
-    expect(reviewSrc).toContain('localStorage');
-    expect(reviewSrc).toContain('Reference Corridor');
-    expect(reviewSrc).toContain('Shareable Link Fidelity');
+    expect(reviewSrc).toContain('Cost estimate:');
+    expect(reviewSrc).toContain('Saved on this device only:');
+    expect(reviewSrc).toContain('clearing browser data removes it');
+    expect(reviewSrc).toContain('Starting point:');
+    expect(reviewSrc).toContain('What the link includes:');
   });
 
   it('4. enforces honest WhatsApp RSVP handoff language and guest protection', () => {
@@ -71,18 +70,18 @@ describe('Page 4 Calm Review & Release Readiness', () => {
     expect(reviewSrc).not.toContain('RSVP sent via WhatsApp');
 
     // Guest protection note
-    expect(reviewSrc).toContain('Guest actions on this link never modify the organizer\'s original trip schedule.');
+    expect(reviewSrc).toContain("Guest actions on this link never modify the organizer&apos;s original trip schedule.");
     expect(reviewSrc).toContain('handleGuestRSVP');
-    expect(reviewSrc).toContain('Your Name to RSVP');
-    expect(reviewSrc).toContain('Join Trip & Send RSVP via WhatsApp');
+    expect(reviewSrc).toContain('Your name to RSVP');
+    expect(reviewSrc).toContain('Send RSVP via WhatsApp');
   });
 
   it('5. enforces honest warning styling for Not Recommended / Blocker results', () => {
     // Must NOT show cheerful header when blocked or negative return margin
     expect(reviewSrc).toContain('isNotRecommended');
-    expect(reviewSrc).toContain('Schedule requires adjustments');
-    expect(reviewSrc).toContain('Critical Schedule Blockers');
-    expect(reviewSrc).toContain('Missed Return Deadline');
+    expect(reviewSrc).toContain('This trip needs adjusting');
+    expect(reviewSrc).toContain('Problems to fix');
+    expect(reviewSrc).toContain('Past your return time:');
 
     // Feasibility calculation verifies Not Recommended triggers proper flag
     const ooty = getDestination('ooty')!;

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@48 Round 5 — 2. Results</title>
+  <link rel="stylesheet" href="tokens.css" />
+</head>
+<body>
+  <div class="wf-bar">
+    <a href="index.html">Directory</a>
+    <a href="plan.html">1. Plan</a>
+    <span class="wf-active">2. Results</span>
+    <a href="trip.html">3. Trip</a>
+    <a href="share.html">4. Share</a>
+    <span>| State:</span>
+    <a href="?state=comfortable" id="sw-comfortable">All Comfortable</a>
+    <a href="?state=mixed" id="sw-mixed">Mixed (Tight &amp; Ooty)</a>
+    <a href="?state=expanded" id="sw-expanded">Why This Result? Open</a>
+  </div>
+
+  <!-- Minimal Header: Brand + Step only (ONE way back is "Edit" in the context line per Decision 5 & 6) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="plan.html" class="brand-link">
+        <img src="../../public/images/at48-logo.png" alt="@48 Logo" class="brand-logo" />
+        <span class="brand-name">@48</span>
+      </a>
+      <span class="text-xs text-muted">Step <span class="num">2</span> of <span class="num">4</span> · Results</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="stepper">
+      <div class="stepper-label">Step <span class="num">2</span> of <span class="num">4</span> · Results</div>
+      <div class="stepper-bars">
+        <div class="stepper-seg done"></div>
+        <div class="stepper-seg active"></div>
+        <div class="stepper-seg"></div>
+        <div class="stepper-seg"></div>
+      </div>
+    </div>
+
+    <!-- Decision 6 Context Line (ONE way back is Edit; Best fit ⓘ sits next to Best fit badge) -->
+    <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+      <div class="text-sm">
+        <span class="nowrap">Sat 5–Sun 6 Dec (Sample)</span> · <span class="num">2</span> people · home by <span class="nowrap num">8:30 pm</span>
+      </div>
+      <a href="plan.html" class="btn-link" style="text-decoration:underline; padding:0 4px;">Edit</a>
+    </div>
+
+    <!-- STATE A: ALL COMFORTABLE (Mysuru #1 + Nandi Hills #2) -->
+    <div data-when="comfortable" class="grid-2">
+      <!-- Card 1: Mysuru (★ Best fit ONLY on #1 ranked & Comfortable) -->
+      <article class="card" style="padding:0; overflow:hidden; border-color:var(--color-brand); border-width:2px;">
+        <div style="position:relative; height:136px;">
+          <img src="../../public/images/destinations/mysuru.jpg" alt="Mysuru" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.82), transparent 65%);"></div>
+          <div style="position:absolute; top:6px; left:8px; display:flex; align-items:center; gap:4px;">
+            <span class="pill pill-brand" style="background:#FFFFFF;">★ Best fit</span>
+            <a href="?state=expanded" class="btn-icon" style="background:rgba(255,255,255,0.95); border-radius:9999px; font-size:13px;" aria-label="About Best fit ranking">ⓘ</a>
+          </div>
+          <span class="pill badge-comfortable" style="position:absolute; top:10px; right:10px;">✓ Comfortable</span>
+          <div style="position:absolute; bottom:10px; left:12px; color:#FFFFFF;">
+            <h1 class="h3" style="color:#FFFFFF;">Mysuru</h1>
+            <div class="text-xs" style="color:#FFFFFF; opacity:0.92;"><span class="num">145 km</span> · NH 275 (<span class="nowrap num">3h 15m</span> base)</div>
+          </div>
+        </div>
+        <div style="padding:12px;">
+          <div class="text-sm"><strong>Back by <span class="nowrap num">6:30 pm</span> Sunday, <span class="nowrap num">2h</span> buffer</strong></div>
+
+          <div class="grid-3 mt-2 card card-peach card-tight" style="text-align:center;">
+            <div><div class="text-xs text-muted">Drive (1-way)</div><span class="num">3h 54m</span></div>
+            <div><div class="text-xs text-muted">Free time</div><span class="num">8h 21m</span></div>
+            <div><div class="text-xs text-muted">Buffer</div><span class="num">+2h 00m</span></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <a href="?state=expanded" class="btn-link">Why this result? ▾</a>
+            <a href="trip.html" class="btn btn-primary btn-sm">Plan this trip →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: Nandi Hills (Engine-provable facts only) -->
+      <article class="card" style="padding:0; overflow:hidden;">
+        <div style="position:relative; height:136px;">
+          <img src="../../public/images/destinations/nandi-hills.jpg" alt="Nandi Hills" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.82), transparent 65%);"></div>
+          <span class="pill badge-comfortable" style="position:absolute; top:10px; right:10px;">✓ Comfortable</span>
+          <div style="position:absolute; bottom:10px; left:12px; color:#FFFFFF;">
+            <h2 class="h3" style="color:#FFFFFF;">Nandi Hills</h2>
+            <div class="text-xs" style="color:#FFFFFF; opacity:0.92;"><span class="num">62 km</span> · NH 44 (<span class="nowrap num">1h 45m</span> base)</div>
+          </div>
+        </div>
+        <div style="padding:12px;">
+          <div class="text-sm"><strong>Back by <span class="nowrap num">5:06 pm</span> Sunday, <span class="nowrap num">3h 24m</span> buffer</strong></div>
+          <div class="sec-copy mt-1">Shortest drive of the four · Most free time</div>
+
+          <div class="grid-3 mt-2 card card-peach card-tight" style="text-align:center;">
+            <div><div class="text-xs text-muted">Drive (1-way)</div><span class="num">2h 06m</span></div>
+            <div><div class="text-xs text-muted">Free time</div><span class="num">9h 30m</span></div>
+            <div><div class="text-xs text-muted">Buffer</div><span class="num">+3h 24m</span></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <a href="?state=expanded" class="btn-link">Why this result? ▾</a>
+            <a href="trip.html" class="btn btn-primary btn-sm">Plan this trip →</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- STATE B: MIXED (No Best fit badge when #1 is not Comfortable) -->
+    <div data-when="mixed" class="grid-2">
+      <article class="card" style="padding:0; overflow:hidden; border-left:5px dashed var(--color-verdict-tight);">
+        <div style="position:relative; height:132px;">
+          <img src="../../public/images/destinations/coorg-madikeri.jpg" alt="Coorg" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.82), transparent 65%);"></div>
+          <span class="pill badge-tight" style="position:absolute; top:10px; right:10px;">▲ Tight Schedule</span>
+          <div style="position:absolute; bottom:10px; left:12px; color:#FFFFFF;">
+            <h2 class="h3" style="color:#FFFFFF;">Coorg / Madikeri</h2>
+            <div class="text-xs" style="color:#FFFFFF; opacity:0.92;"><span class="num">252 km</span> · NH 275 (<span class="nowrap num">5h 45m</span> base)</div>
+          </div>
+        </div>
+        <div style="padding:12px;">
+          <div class="text-sm"><strong>Illustrative tight case: Back <span class="nowrap num">7:33 pm</span>, <span class="nowrap num">57m</span> buffer</strong></div>
+          <div class="sec-copy mt-1">Under 2h target cushion; any highway delay puts return close to deadline.</div>
+          <div class="grid-3 mt-2 card card-peach card-tight" style="text-align:center;">
+            <div><div class="text-xs text-muted">Drive (1-way)</div><span class="num">6h 54m</span></div>
+            <div><div class="text-xs text-muted">Free time</div><span class="num">4h 27m</span></div>
+            <div><div class="text-xs text-muted">Buffer</div><span class="num">+57m</span></div>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <a href="?state=expanded" class="btn-link">Why this result? ▾</a>
+            <a href="trip.html?state=tight" class="btn btn-primary btn-sm">Plan this trip →</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" style="padding:0; overflow:hidden; border-left:6px solid var(--color-verdict-blocker); background:#FFFDFC;">
+        <div style="position:relative; height:132px;">
+          <img src="../../public/images/destinations/ooty.jpg" alt="Ooty" style="width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(25%);" />
+          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%);"></div>
+          <span class="pill badge-blocker" style="position:absolute; top:10px; right:10px;">✕ Not Recommended</span>
+          <div style="position:absolute; bottom:10px; left:12px; color:#FFFFFF;">
+            <h2 class="h3" style="color:#FFFFFF;">Ooty</h2>
+            <div class="text-xs" style="color:#FFFFFF; opacity:0.92;"><span class="num">275 km</span> · NH 766 (<span class="nowrap num">7h 45m</span> base)</div>
+          </div>
+        </div>
+        <div style="padding:12px;">
+          <div class="text-sm"><strong>Illustrative late case: Home <span class="nowrap num">10:15 pm</span> — misses limit</strong></div>
+          <div class="card card-tight badge-tight mt-2 text-xs">
+            <strong>Restriction:</strong> Bandipur forest road closed <span class="nowrap num">9:00 pm–6:00 am IST</span>.
+          </div>
+          <div class="grid-3 mt-2 card card-peach card-tight" style="text-align:center;">
+            <div><div class="text-xs text-muted">Drive (1-way)</div><span class="num">9h 18m</span></div>
+            <div><div class="text-xs text-muted">Free time</div><span class="num">0m</span></div>
+            <div><div class="text-xs text-muted">Margin</div><span class="num">−1h 45m</span></div>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <a href="?state=expanded" class="btn-link">Why this result? ▾</a>
+            <a href="trip.html?state=ooty" class="btn btn-primary btn-sm">Plan this trip →</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- STATE C: WHY THIS RESULT? OPEN (Approved Best fit line inside) -->
+    <div data-when="expanded">
+      <article class="card" style="max-width:560px; margin:0 auto;">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="h3">Mysuru · Why this result?</h2>
+            <div class="sec-copy">Back by <span class="nowrap num">6:30 pm</span> Sunday, <span class="nowrap num">+2h 00m</span> buffer</div>
+          </div>
+          <span class="pill badge-comfortable">✓ Comfortable</span>
+        </div>
+
+        <!-- Approved Best Fit Line (moved inside ⓘ / Why this result per Decision 6) -->
+        <div class="card card-tight mt-2 text-xs" style="background:var(--color-surface-cream);">
+          <strong>Best fit:</strong> the place that suits a trip this long, if it still gets you home on time. Others follow by free time at the destination.
+        </div>
+
+        <div class="card card-peach card-tight mt-2 text-xs">
+          <div class="flex justify-between"><span>Depart MG Road, Bengaluru</span><span class="nowrap num">Sat 8:00 am IST</span></div>
+          <div class="flex justify-between mt-1"><span>Drive (<span class="nowrap">195m</span> base + <span class="nowrap">39m</span> 20% buffer)</span><span class="nowrap num">3h 54m</span></div>
+          <div class="flex justify-between mt-1"><span>Usable daytime / evening free</span><span class="nowrap num">6h 01m + 2h 20m</span></div>
+          <div class="flex justify-between mt-1"><span>Expected home arrival</span><span class="nowrap num">Sun 6:30 pm IST</span></div>
+        </div>
+
+        <div class="mt-3">
+          <div class="text-xs"><strong>What if the drive takes longer?</strong> <span class="text-muted">(Minutes · Planning scenario)</span></div>
+          <div class="flex items-center gap-2 mt-1 flex-wrap">
+            <button type="button" class="btn btn-secondary btn-sm num">−15</button>
+            <button type="button" class="chip selected">Baseline</button>
+            <button type="button" class="chip num">+15</button>
+            <button type="button" class="chip num">+30</button>
+            <button type="button" class="chip num">+60</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between flex-wrap gap-2 mt-3" style="border-top:1px solid var(--color-border); padding-top:10px;">
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-secondary btn-sm">Math Breakdown</button>
+            <button type="button" class="btn btn-secondary btn-sm">Guide</button>
+          </div>
+          <a href="trip.html" class="btn btn-primary btn-sm">Plan this trip →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.get('clean') === '1') document.body.classList.add('is-clean');
+    const st = q.get('state') || 'comfortable';
+    document.querySelectorAll('[data-when]').forEach(el => {
+      if (el.getAttribute('data-when').split(' ').includes(st)) el.classList.add('show');
+    });
+    const sw = document.getElementById('sw-' + st);
+    if (sw) sw.classList.add('wf-active');
+  </script>
+</body>
+</html>

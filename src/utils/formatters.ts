@@ -68,6 +68,75 @@ function parseISTString(isoString: string): ParsedDateTime {
 }
 
 /**
+ * Formats a count with singular/plural noun ("1 room", "2 rooms").
+ */
+export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
+/**
+ * Formats a time ("08:00", "20:30") or ISO datetime ("2026-12-12T08:00") into lowercase 12-hour format ("8:00 am", "8:30 pm").
+ */
+export function formatTime12h(isoOrTime: string): string {
+  const timeMatch = /(?:^|T)(\d{1,2}):(\d{2})/.exec(isoOrTime.trim());
+  if (!timeMatch) return isoOrTime;
+  const hour = Number(timeMatch[1]);
+  const minute = Number(timeMatch[2]);
+  if (Number.isNaN(hour) || Number.isNaN(minute)) return isoOrTime;
+  const ampm = hour >= 12 ? 'pm' : 'am';
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${hour12}:${String(minute).padStart(2, '0')} ${ampm}`;
+}
+
+/**
+ * Formats an HH:MM string into lowercase 12-hour time ("8:00 am", "8:30 pm"), delegating to formatTime12h.
+ */
+export function format12HourTime(hhmm: string): string {
+  return formatTime12h(hhmm);
+}
+
+/**
+ * Formats start–end into compact 12-hour range ("2:45–5:15 pm" or "11:30 am–1:00 pm").
+ */
+export function formatTimeRange12h(startIso: string, endIso: string): string {
+  const start = formatTime12h(startIso);
+  const end = formatTime12h(endIso);
+  const [sTime, sMer] = start.split(' ');
+  const [eTime, eMer] = end.split(' ');
+  if (sMer && eMer && sMer === eMer) {
+    return `${sTime}–${eTime} ${eMer}`;
+  }
+  return `${start}–${end}`;
+}
+
+/**
+ * Converts embedded 24-hour HH:MM timestamps in engine rationale strings into consistent 12-hour format ("9:00 pm").
+ */
+export function formatInlineTimes12h(text: string): string {
+  return text.replace(/\b(\d{2}):(\d{2})\b/g, (_m, hh, mm) => formatTime12h(`${hh}:${mm}`));
+}
+
+/**
+ * Formats embedded times cleanly into lowercase 12-hour format without "IST" suffix for Trip views.
+ */
+export function formatTripTimeText(text: string): string {
+  const withReadableIso = text.replace(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\b/g, iso =>
+    formatReadableDateTime12h(iso)
+  );
+  return formatInlineTimes12h(withReadableIso)
+    .replace(/\b(1[0-2]|[1-9])\s+(AM|PM)\b/g, (_m, h, mer) => `${h}:00 ${mer.toLowerCase()}`)
+    .replace(/\s*\bIST\b/g, '');
+}
+
+/**
+ * Formats YYYY-MM-DDTHH:mm into "Sat, 24 Oct, 8:30 am" (IST, 12-hour single format).
+ */
+export function formatReadableDateTime12h(isoString: string): string {
+  const p = parseISTString(isoString);
+  return `${p.dayOfWeek}, ${p.day} ${p.monthName}, ${formatTime12h(isoString)}`;
+}
+
+/**
  * Formats YYYY-MM-DDTHH:mm into "Sat, 24 Oct, 08:30 AM" (IST).
  */
 export function formatReadableDateTime(isoString: string): string {
@@ -85,6 +154,14 @@ export function formatReadableDateTime(isoString: string): string {
 export function formatReadableDate(isoString: string): string {
   const p = parseISTString(isoString);
   return `${p.dayOfWeek}, ${p.day} ${p.monthName}`;
+}
+
+/**
+ * Formats YYYY-MM-DD or YYYY-MM-DDTHH:mm into "Sat 5 Dec 2026" (IST display-only).
+ */
+export function formatReadableDateWithYear(isoString: string): string {
+  const p = parseISTString(isoString);
+  return `${p.dayOfWeek} ${p.day} ${p.monthName} ${p.year}`;
 }
 
 /**

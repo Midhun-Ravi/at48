@@ -1,20 +1,39 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
+import {
+  Bookmark,
+  Calendar,
+  Car,
+  Check,
+  ChevronDown,
+  ClipboardCopy,
+  Coffee,
+  IndianRupee,
+  Info,
+  Lightbulb,
+  Link2,
+  Lock,
+  MapPin,
+  MessageCircle,
+  Sparkles,
+  TriangleAlert,
+} from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { UserConstraints } from '../types';
+import type { Destination, TimetableEntry, UserConstraints } from '../types';
 import { getDestination } from '../data/destinations';
 import { getCompatiblePitstops } from '../data/pitstops';
 import { evaluateFeasibility, parseIST } from '../engine/scheduler';
 import { getDestinationImage, getPlaceImage } from '../data/images';
-import ProgressBar from '../components/ProgressBar';
 import { saveTrip } from '../utils/savedTrips';
 import {
   buildTripSummaryText,
   buildWhatsAppShareUrl,
   formatDuration,
   formatReadableDate,
-  formatReadableDateTime,
-  formatTimelineTime,
+  formatReadableDateTime12h,
+  formatTime12h,
+  formatTimeRange12h,
+  plural,
 } from '../utils/formatters';
 import {
   buildShareableParams,
@@ -25,41 +44,78 @@ import {
   parseShareableTrip,
   sanitizeDisplayName,
 } from '../utils/tripShare';
-import TactileButton from '../components/ui/TactileButton';
-import ScenicBackground from '../components/scenic/ScenicBackground';
+import Button from '../components/ui/Button';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
 
+interface WorkspaceProps {
+  dest: Destination;
+  activeInputs: UserConstraints;
+  initialOrganizerName: string;
+  isGuestView: boolean;
+  editUrl: string;
+  makeCopyUrl: string;
+}
+
+interface PlannedStopRow {
+  entry: TimetableEntry;
+  durationMinutes: number;
+  transferBeforeMinutes: number | null;
+}
+
+/** Builds ordered planned stops alongside any engine-derived inter-stop TRANSFER duration. */
+function buildPlannedStopRows(timeline: TimetableEntry[]): PlannedStopRow[] {
+  const rows: PlannedStopRow[] = [];
+  let sawActivity = false;
+  let pendingTransferMinutes: number | null = null;
+
+  for (const item of timeline) {
+    if (item.category === 'TRANSFER') {
+      if (sawActivity) {
+        const mins = Math.round((parseIST(item.endTime) - parseIST(item.startTime)) / 60_000);
+        pendingTransferMinutes = mins > 0 ? mins : null;
+      }
+    } else if (item.category === 'ACTIVITY') {
+      const durationMinutes = Math.round((parseIST(item.endTime) - parseIST(item.startTime)) / 60_000);
+      rows.push({
+        entry: item,
+        durationMinutes,
+        transferBeforeMinutes: sawActivity ? pendingTransferMinutes : null,
+      });
+      sawActivity = true;
+      pendingTransferMinutes = null;
+    } else if (item.category === 'DRIVE' || item.category === 'REST') {
+      pendingTransferMinutes = null;
+    }
+  }
+  return rows;
+}
+
+/** Route wrapper runs all hooks unconditionally before early returns and keys workspace on URL state. */
 export default function ReviewScreen({ inputs }: Props) {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
 
-  const [toastMessage, setToastMessage] = useState('');
-  const [savedSuccess, setSavedSuccess] = useState(false);
-  const [guestName, setGuestName] = useState('');
-  const [guestError, setGuestError] = useState('');
-  const [whatsappOpened, setWhatsappOpened] = useState(false);
-
-  // Parse shareable query parameters if present
   const parsedTrip = useMemo(() => {
     if (!searchParams || searchParams.toString().length === 0) return null;
     return parseShareableTrip(searchParams, id ?? '');
   }, [searchParams, id]);
 
-  // Defensive fallback if invalid or corrupted URL parameters
   if (parsedTrip && !parsedTrip.valid) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-800">
-        <div className="text-3xl">⚠️</div>
-        <h2 className="text-xl font-bold text-red-900">Trip Link Could Not Be Loaded</h2>
-        <p className="text-sm text-red-700">{parsedTrip.error}</p>
-        <p className="text-xs text-red-600">
-          The link may be corrupted, truncated, or contains out-of-range travel dates.
+      <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-verdict-blocker-border bg-verdict-blocker-bg p-6 text-center text-verdict-blocker">
+        <div className="flex justify-center">
+          <TriangleAlert className="h-8 w-8 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        </div>
+        <h1 className="type-title-lg font-semibold text-verdict-blocker">This trip link couldn&apos;t be loaded</h1>
+        <p className="type-body text-verdict-blocker">{parsedTrip.error}</p>
+        <p className="type-label text-verdict-blocker">
+          The link may be damaged or cut off, or its dates may be outside what @48 can plan.
         </p>
         <div className="pt-2">
           <Link
             to="/"
-            className="inline-block rounded-xl bg-[#C65B32] px-5 py-3 text-sm font-bold text-white hover:bg-[#B04E27] transition-colors"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-strong px-5 py-2.5 type-body font-semibold text-white hover:bg-brand-strong-hover transition-colors"
           >
             ← Create a new trip
           </Link>
@@ -71,67 +127,124 @@ export default function ReviewScreen({ inputs }: Props) {
   const dest = getDestination(id ?? '');
   if (!dest) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 py-8 text-center text-[#344F48]">
-        <p className="text-lg font-bold text-[#344F48]">Unknown destination.</p>
-        <Link to="/compare" className="text-[#C65B32] underline font-semibold">
-          ← Back to comparison
+      <div className="mx-auto max-w-xl space-y-4 py-8 text-center text-ink">
+        <h1 className="type-title-lg font-semibold text-ink">Unknown destination.</h1>
+        <Link to="/compare" className="type-body text-brand-strong underline font-semibold">
+          ← Back to results
         </Link>
       </div>
     );
   }
 
-  // Active inputs: Reconstructed from validated URL parameters if present; otherwise use app inputs
   const activeInputs = parsedTrip?.valid ? parsedTrip.data.inputs : inputs;
   const organizerName = parsedTrip?.valid
     ? parsedTrip.data.organizerName
     : activeInputs.organizerName || '';
-  const isGroup = (activeInputs.planningMode ?? 'group') === 'group';
   const isGuestView = Boolean(parsedTrip?.valid && parsedTrip.data.isGuestView);
 
-  const handleGuestRSVP = () => {
-    const cleanGuest = sanitizeDisplayName(guestName);
-    if (!cleanGuest) {
-      setGuestError('Please enter your name so the organizer knows who is joining.');
-      return;
-    }
-    setGuestError('');
+  const shareParams = buildShareableParams(dest.id, activeInputs);
+  const editUrl = `/schedule/${dest.id}?${shareParams.toString()}`;
+  const copyParams = new URLSearchParams(shareParams);
+  copyParams.delete('guest');
+  copyParams.delete('org');
+  const makeCopyUrl = `/schedule/${dest.id}?${copyParams.toString()}`;
+  const workspaceKey = `${dest.id}?${searchParams.toString()}`;
 
-    const tripUrl = buildShareableTripUrl(dest.id, activeInputs);
-    const text = buildWhatsAppRSVPMessage({
-      destinationName: dest.name,
-      departureDateTime: activeInputs.departureDateTime,
-      returnDeadlineDateTime: activeInputs.returnDeadlineDateTime,
-      organizerName: organizerName || 'the organizer',
-      guestName: cleanGuest,
-      tripUrl,
-    });
+  return (
+    <ReviewWorkspace
+      key={workspaceKey}
+      dest={dest}
+      activeInputs={activeInputs}
+      initialOrganizerName={organizerName}
+      isGuestView={isGuestView}
+      editUrl={editUrl}
+      makeCopyUrl={makeCopyUrl}
+    />
+  );
+}
 
-    setWhatsappOpened(true);
-    window.open(buildWhatsAppShareUrl(text), '_blank', 'noopener,noreferrer');
-  };
+function ReviewWorkspace({
+  dest,
+  activeInputs,
+  initialOrganizerName,
+  isGuestView,
+  editUrl,
+  makeCopyUrl,
+}: WorkspaceProps) {
+  const [toastMessage, setToastMessage] = useState('');
+  const [savedSuccess, setSavedSuccess] = useState(false);
+  const [draftOrganizerName, setDraftOrganizerName] = useState(initialOrganizerName);
+  const [guestName, setGuestName] = useState('');
+  const [guestError, setGuestError] = useState('');
+  const [whatsappOpened, setWhatsappOpened] = useState(false);
 
-  // Evaluate feasibility using the deterministic engine
-  const r = evaluateFeasibility(dest, activeInputs);
+  const effectiveInputs = useMemo<UserConstraints>(() => {
+    const cleanOrg = sanitizeDisplayName(draftOrganizerName);
+    return {
+      ...activeInputs,
+      organizerName: cleanOrg || undefined,
+    };
+  }, [activeInputs, draftOrganizerName]);
 
+  const organizerDisplayName = effectiveInputs.organizerName || '';
+  const isGroup = (effectiveInputs.planningMode ?? 'group') === 'group';
+
+  const r = useMemo(() => evaluateFeasibility(dest, effectiveInputs), [dest, effectiveInputs]);
   const isNotRecommended = r.rating === 'Not Recommended' || r.returnDeadlineMarginMinutes < 0;
   const isTight = r.rating === 'Tight' && !isNotRecommended;
   const blockers = r.violations.filter(v => v.severity === 'BLOCKER');
   const warnings = r.violations.filter(v => v.severity === 'WARNING');
 
   const availableDays = Array.from(new Set(r.timeline.map(t => t.day))).sort((a, b) => a - b);
+  const plannedStopRows = useMemo(() => buildPlannedStopRows(r.timeline), [r.timeline]);
+  const returnDriveEntry = useMemo(
+    () => [...r.timeline].reverse().find(t => t.category === 'DRIVE'),
+    [r.timeline]
+  );
+  const returnDriveMins = returnDriveEntry
+    ? Math.round((parseIST(returnDriveEntry.endTime) - parseIST(returnDriveEntry.startTime)) / 60_000)
+    : null;
 
   const heroImage = getDestinationImage(dest.id);
   const compatibleStops = getCompatiblePitstops(dest.id);
   const selectedStops = compatibleStops.filter(s =>
-    (activeInputs.selectedPitstopIds ?? []).includes(s.id)
+    (effectiveInputs.selectedPitstopIds ?? []).includes(s.id)
   );
 
-  const shareParams = buildShareableParams(dest.id, activeInputs);
-  const editUrl = `/schedule/${dest.id}?${shareParams.toString()}`;
+  const googleMapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+    'MG Road, Bengaluru'
+  )}&destination=${encodeURIComponent(dest.name + ', India')}&travelmode=driving`;
+
+  const partySize = effectiveInputs.partySize;
+  const fleet = useMemo(() => {
+    if (partySize <= 4) {
+      return {
+        label: '1 Standard Car (Hatchback/Sedan)',
+        badge: '1 Car',
+        vehicles: 1,
+        note: 'Fits 1–4 adults comfortably. 1x fuel and toll calculations apply.',
+      };
+    }
+    if (partySize <= 6) {
+      return {
+        label: '1 Large SUV (6-Seater Innova / Safari)',
+        badge: '1 SUV',
+        vehicles: 1,
+        note: 'Single 6-seater SUV. 1x vehicle fuel and toll calculations apply.',
+      };
+    }
+    const count = Math.ceil(partySize / 5);
+    return {
+      label: `${count} Vehicles (Multi-Car Convoy or Tempo Traveller)`,
+      badge: `${count} Cars / Tempo`,
+      vehicles: count,
+      note: `For ${partySize} travelers, models ${count} vehicles or a 12/17-seater Tempo Traveller. Fuel and toll budgets scale proportionally.`,
+    };
+  }, [partySize]);
 
   const summaryText = buildTripSummaryText({
     destination: dest,
-    inputs: activeInputs,
+    inputs: effectiveInputs,
     result: r,
     originUrl: typeof window !== 'undefined' ? window.location.origin : undefined,
   });
@@ -142,7 +255,7 @@ export default function ReviewScreen({ inputs }: Props) {
   };
 
   const handleCopyTripLink = async () => {
-    const shareUrl = buildShareableTripUrl(dest.id, activeInputs);
+    const shareUrl = buildShareableTripUrl(dest.id, effectiveInputs);
     try {
       await navigator.clipboard.writeText(shareUrl);
       showToast('Trip invitation link copied to clipboard!');
@@ -153,14 +266,35 @@ export default function ReviewScreen({ inputs }: Props) {
   };
 
   const handleShareInviteWhatsApp = () => {
-    const shareUrl = buildShareableTripUrl(dest.id, activeInputs);
+    const shareUrl = buildShareableTripUrl(dest.id, effectiveInputs);
     const msg = buildWhatsAppInvitationMessage({
       destinationName: dest.name,
-      inputs: activeInputs,
+      inputs: effectiveInputs,
       tripUrl: shareUrl,
     });
-    const url = buildWhatsAppShareUrl(msg);
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.open(buildWhatsAppShareUrl(msg), '_blank', 'noopener,noreferrer');
+  };
+
+  const handleGuestRSVP = () => {
+    const cleanGuest = sanitizeDisplayName(guestName);
+    if (!cleanGuest) {
+      setGuestError('Please enter your name so the organizer knows who is joining.');
+      return;
+    }
+    setGuestError('');
+
+    const tripUrl = buildShareableTripUrl(dest.id, effectiveInputs);
+    const text = buildWhatsAppRSVPMessage({
+      destinationName: dest.name,
+      departureDateTime: effectiveInputs.departureDateTime,
+      returnDeadlineDateTime: effectiveInputs.returnDeadlineDateTime,
+      organizerName: organizerDisplayName || 'the organizer',
+      guestName: cleanGuest,
+      tripUrl,
+    });
+
+    setWhatsappOpened(true);
+    window.open(buildWhatsAppShareUrl(text), '_blank', 'noopener,noreferrer');
   };
 
   const handleCopySummary = async () => {
@@ -173,179 +307,89 @@ export default function ReviewScreen({ inputs }: Props) {
     }
   };
 
-  const handleShareSummaryWhatsApp = () => {
-    const url = buildWhatsAppShareUrl(summaryText);
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
   const handleSaveTrip = () => {
-    const shareUrl = buildShareableTripUrl(dest.id, activeInputs);
+    const shareUrl = buildShareableTripUrl(dest.id, effectiveInputs);
     saveTrip({
       destinationId: dest.id,
       destinationName: dest.name,
       routeName: dest.routeName,
-      departureDateTime: activeInputs.departureDateTime,
-      returnDeadlineDateTime: activeInputs.returnDeadlineDateTime,
-      pace: activeInputs.pace,
-      partySize: activeInputs.partySize,
-      perPersonBudgetINR: activeInputs.perPersonBudgetINR,
-      planningMode: activeInputs.planningMode,
-      organizerName: activeInputs.organizerName,
+      departureDateTime: effectiveInputs.departureDateTime,
+      returnDeadlineDateTime: effectiveInputs.returnDeadlineDateTime,
+      pace: effectiveInputs.pace,
+      partySize: effectiveInputs.partySize,
+      perPersonBudgetINR: effectiveInputs.perPersonBudgetINR,
+      planningMode: effectiveInputs.planningMode,
+      organizerName: organizerDisplayName,
       shareUrl,
     });
     setSavedSuccess(true);
-    showToast('Trip saved to this device! Reopen anytime from "My Trip".');
+    showToast('Saved on this device.');
   };
-
-  const googleMapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('MG Road, Bengaluru')}&destination=${encodeURIComponent(dest.name + ', India')}&travelmode=driving`;
-
-  // Vehicle fleet modeling
-  const partySize = activeInputs.partySize;
-  const getFleetInfo = (size: number) => {
-    if (size <= 4) {
-      return {
-        label: '1 Standard Car (Hatchback/Sedan)',
-        badge: '1 Car',
-        vehicles: 1,
-        note: 'Fits 1–4 adults comfortably. 1x fuel and toll calculations apply.',
-      };
-    }
-    if (size <= 6) {
-      return {
-        label: '1 Large SUV (6-Seater Innova / Safari)',
-        badge: '1 SUV',
-        vehicles: 1,
-        note: 'Single 6-seater SUV. 1x vehicle fuel and toll calculations apply.',
-      };
-    }
-    const count = Math.ceil(size / 5);
-    return {
-      label: `${count} Vehicles (Multi-Car Convoy or Tempo Traveller)`,
-      badge: `${count} Cars / Tempo`,
-      vehicles: count,
-      note: `For ${size} travelers, models ${count} vehicles or a 12/17-seater Tempo Traveller. Fuel and toll budgets scale proportionally.`,
-    };
-  };
-
-  const fleet = getFleetInfo(partySize);
 
   return (
-    <section className="relative mx-auto max-w-3xl space-y-6 w-full min-w-0">
-      {/* 4-part segmented progress meter */}
-      <ProgressBar currentStep={4} />
-
-      {/* Screen Hero Banner with Warm Scenic Layers - Honest Header based on Feasibility */}
-      <div
-        className={`relative overflow-hidden rounded-2xl sm:rounded-3xl border p-4 sm:p-6 transition-all ${
-          isNotRecommended
-            ? 'bg-gradient-to-b from-rose-50/90 via-[#FAF2EB] to-[#FFF7F0] border-rose-300'
+    <section className="relative mx-auto max-w-5xl space-y-5 md:space-y-0 md:grid md:grid-cols-12 md:gap-6 md:items-start pb-sticky-share md:pb-0 w-full min-w-0">
+      <div className="md:col-span-12 space-y-4">
+      {/* Compact Header: one h1 + one clear back link */}
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+        <h1 className="type-title-lg font-semibold text-ink tracking-tight">
+          {isNotRecommended
+            ? 'This trip needs adjusting'
             : isTight
-            ? 'bg-gradient-to-b from-amber-50/80 via-[#FAF2EB] to-[#FFF7F0] border-amber-300'
-            : 'bg-gradient-to-b from-[#F8E1D2]/50 via-[#FAF2EB] to-[#FFF7F0] border-[#EADBCE]'
-        }`}
-      >
-        <ScenicBackground variant="compact" />
-        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold border shadow-2xs ${
-                isNotRecommended
-                  ? 'bg-rose-100 text-rose-800 border-rose-200'
-                  : isTight
-                  ? 'bg-amber-100 text-amber-900 border-amber-200'
-                  : 'bg-white text-[#C65B32] border-[#EADBCE]'
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isNotRecommended ? 'bg-rose-600' : isTight ? 'bg-amber-600' : 'bg-[#C65B32]'
-                }`}
-              />
-              {isNotRecommended
-                ? 'Schedule Alert · Return Blocker Detected'
-                : isTight
-                ? 'Step 4 · Trip Review · Tight Schedule'
-                : 'Step 4 · Final Reality Check & RSVP'}
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#344F48] tracking-tight leading-snug">
-              {isNotRecommended
-                ? 'Schedule requires adjustments'
-                : isTight
-                ? 'Trip confirmed with narrow buffers'
-                : 'Ready to hit the road?'}
-            </h1>
-            <p className="text-xs sm:text-sm text-[#6B7C77] max-w-xl leading-relaxed">
-              {isNotRecommended
-                ? 'Return blockers or timing conflicts detected. Review issues below before locking your road trip.'
-                : isTight
-                ? 'Review your tight return margin, transparent vehicle fleet costs, and invite your crew via WhatsApp.'
-                : 'Review your return deadline margin, transparent vehicle fleet costs, and invite your crew via WhatsApp.'}
-            </p>
-          </div>
+            ? 'This works, with little spare time'
+            : 'Ready to hit the road?'}
+        </h1>
+        <Link
+          to={editUrl}
+          className="inline-flex items-center min-h-[44px] min-w-[44px] px-1 type-body font-semibold text-brand-strong underline hover:text-brand-strong-hover transition-colors"
+        >
+          ← Back to trip
+        </Link>
+      </header>
 
-          <Link
-            to={editUrl}
-            className="text-xs font-bold text-[#C65B32] hover:text-[#B04E27] hover:underline transition-colors"
-          >
-            ← Edit Schedule
-          </Link>
-        </div>
-      </div>
-
-      {/* Guest Invitation Notice (if opening shared link) */}
-      {isGuestView && (
-        <div className="rounded-2xl border border-[#EADBCE] bg-[#FAF2EB] p-4 text-xs text-[#344F48] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl">🚗</span>
-            <span>
-              <strong>Trip Invitation from {organizerName || 'your organizer'}:</strong> Review the planned timeline below, then send your RSVP via WhatsApp.
-            </span>
-          </div>
-          <a
-            href="#guest-rsvp"
-            className="rounded-xl bg-[#C65B32] text-white px-3.5 py-1.5 font-bold text-xs hover:bg-[#B04E27] transition-colors whitespace-nowrap self-end sm:self-auto shadow-2xs"
-          >
-            Jump to RSVP ↓
-          </a>
-        </div>
-      )}
-
-      {/* Prominent Blocker Alert Box (if Not Recommended or violations exist) */}
+      {/* Blocker Alert Box when schedule violates constraints or deadline */}
       {isNotRecommended && (
-        <div className="rounded-2xl border-2 border-rose-300 bg-rose-50/70 p-4 sm:p-5 text-rose-950 space-y-3 shadow-xs">
+        <div className="rounded-2xl border-2 border-verdict-blocker-border bg-verdict-blocker-bg p-4 text-verdict-blocker space-y-2.5 shadow-xs">
           <div className="flex items-center gap-2">
-            <span className="text-xl">⚠️</span>
-            <h2 className="text-sm sm:text-base font-extrabold text-rose-900 uppercase tracking-wide">
-              Critical Schedule Blockers
+            <TriangleAlert className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <h2 className="type-body font-semibold text-verdict-blocker uppercase tracking-wide">
+              Problems to fix
             </h2>
           </div>
-          <ul className="space-y-1.5 text-xs text-rose-900 list-disc list-inside">
+          <ul className="space-y-1.5 type-label leading-relaxed text-verdict-blocker list-disc list-inside">
             {r.returnDeadlineMarginMinutes < 0 && (
               <li>
-                <strong>Missed Return Deadline:</strong> Projected home arrival is {formatReadableDateTime(r.homeArrivalTime)}, which is <strong>{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} after your deadline</strong> ({formatReadableDateTime(activeInputs.returnDeadlineDateTime)}).
+                <strong className="font-semibold">Past your return time:</strong> Projected home arrival is{' '}
+                {formatReadableDateTime12h(r.homeArrivalTime)}, which is{' '}
+                <strong className="font-semibold type-num">
+                  {formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}
+                </strong>{' '}
+                after your deadline ({formatReadableDateTime12h(effectiveInputs.returnDeadlineDateTime)}).
               </li>
             )}
             {blockers.map((b, i) => (
               <li key={`blocker-${i}`}>
-                <strong>{b.type.replace(/_/g, ' ')}:</strong> {b.message}
+                <strong className="font-semibold">{b.type.replace(/_/g, ' ')}:</strong> {b.message}
               </li>
             ))}
             {warnings.map((w, i) => (
               <li key={`warn-${i}`}>
-                <strong>{w.type.replace(/_/g, ' ')}:</strong> {w.message}
+                <strong className="font-semibold">{w.type.replace(/_/g, ' ')}:</strong> {w.message}
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-rose-800 pt-1 border-t border-rose-200">
-            💡 Recommended action: Use <strong>← Edit Schedule</strong> above to adjust departure time, prune optional activities, or extend your return deadline.
+          <p className="type-label leading-relaxed text-verdict-blocker pt-1 border-t border-verdict-blocker-border">
+            <Lightbulb className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            Use <strong className="font-semibold">← Back to trip</strong> above to trim or move stops, or adjust your return time on Plan.
           </p>
         </div>
       )}
+      </div>
 
-      {/* Section A: Concise Destination Hero Card */}
-      <div className="overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white shadow-sm">
-        {/* Destination Photo Header */}
-        <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full bg-slate-100 overflow-hidden">
+      {/* Left Column: Hero -> Planned stops -> Planning assumptions -> Accordions (single visual/DOM order at all widths) */}
+      <div className="space-y-5 md:col-span-7">
+      {/* Compact Destination Hero + 3 Primary Facts */}
+      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+        <div className="relative h-40 sm:h-48 md:h-56 w-full bg-surface-peach overflow-hidden">
           {heroImage && (
             <img
               src={heroImage.src}
@@ -354,331 +398,257 @@ export default function ReviewScreen({ inputs }: Props) {
               className="h-full w-full object-cover"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
-          <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-end justify-between gap-2 text-white">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#C65B32] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider backdrop-blur-xs">
-                  {isGroup ? 'Group Escape' : 'Solo Road Trip'}
-                </span>
-                <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-xs font-medium backdrop-blur-xs">
-                  {formatReadableDate(activeInputs.departureDateTime)} – {formatReadableDate(activeInputs.returnDeadlineDateTime)}
-                </span>
-              </div>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-black">{dest.name}</h2>
-              <p className="text-xs text-white/80">{dest.routeName}</p>
-            </div>
-            
-            <div className="flex flex-col items-end gap-1">
-              <span
-                className={`rounded-xl px-3 py-1 text-xs font-extrabold uppercase tracking-wide border shadow-xs ${
-                  r.rating === 'Not Recommended'
-                    ? 'bg-rose-600 text-white border-rose-700'
-                    : r.rating === 'Tight'
-                    ? 'bg-amber-500 text-white border-amber-600'
-                    : 'bg-emerald-600 text-white border-emerald-700'
-                }`}
-              >
-                {r.rating === 'Tight' ? 'Tight Schedule' : r.rating}
+          <div className="pointer-events-none absolute inset-0 photo-card-scrim" />
+
+          <div className="absolute top-3 left-3">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 type-label font-semibold uppercase tracking-wider shadow-xs ${
+                r.rating === 'Not Recommended'
+                  ? 'bg-verdict-blocker text-white'
+                  : r.rating === 'Tight'
+                  ? 'bg-verdict-tight text-white'
+                  : 'bg-verdict-comfortable text-white'
+              }`}
+            >
+              {r.rating === 'Tight' ? 'Tight Schedule' : r.rating}
+            </span>
+          </div>
+
+          {heroImage && (
+            <div className="absolute top-3 right-3">
+              <span className="rounded-full bg-black/55 px-2.5 py-0.5 type-label text-white/90">
+                {heroImage.author} · {heroImage.license}
               </span>
-              {heroImage && (
-                <span className="text-[10px] text-white/70 bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs">
-                  Photo: {heroImage.author} · {heroImage.license}
-                </span>
-              )}
             </div>
+          )}
+
+          <div className="absolute bottom-3 left-4 right-4 text-white">
+            <h2 className="type-title-lg font-semibold">{dest.name}</h2>
+            <p className="type-label text-white/90 mt-0.5">
+              {formatReadableDate(effectiveInputs.departureDateTime)} –{' '}
+              {formatReadableDate(effectiveInputs.returnDeadlineDateTime)} ·{' '}
+              <span className="type-num">
+                {plural(effectiveInputs.partySize, 'traveler')}
+              </span>{' '}
+              ({isGroup ? 'Group' : 'Solo'}) ·{' '}
+              <span className="type-num">{dest.oneWayDistanceKm} km</span>
+            </p>
           </div>
         </div>
 
-        {/* Core Trip Parameters Bar */}
-        <div className="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs border-t border-[#EADBCE] bg-[#FAF2EB]">
+        {/* Immediate 3 Primary Facts Bar */}
+        <div className="p-4 grid grid-cols-3 gap-2 text-center border-t border-border bg-surface-peach">
           <div>
-            <span className="block text-[#6B7C77] font-medium">Organizer</span>
-            <strong className="text-sm font-bold text-[#344F48]">
-              {organizerName || (isGroup ? 'Trip Organizer' : 'Solo Traveler')}
-            </strong>
-          </div>
-          <div>
-            <span className="block text-[#6B7C77] font-medium">Party Size</span>
-            <strong className="text-sm font-bold text-[#344F48]">
-              {activeInputs.partySize} {activeInputs.partySize === 1 ? 'traveler' : 'travelers'}
-            </strong>
-          </div>
-          <div>
-            <span className="block text-[#6B7C77] font-medium">Corridor Distance</span>
-            <strong className="text-sm font-bold text-[#344F48]">
-              {dest.oneWayDistanceKm} km one-way
-            </strong>
-          </div>
-          <div>
-            <span className="block text-[#6B7C77] font-medium">Target Budget</span>
-            <strong className="text-sm font-bold text-[#344F48]">
-              ₹{activeInputs.perPersonBudgetINR.toLocaleString('en-IN')}/person
-            </strong>
-          </div>
-        </div>
-      </div>
-
-      {/* Section B: Immediate 3 Primary Facts Bar */}
-      <div className="rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-5 sm:p-6 shadow-sm">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EADBCE]">
-          {/* Fact 1: Expected Home Arrival */}
-          <div className="sm:pr-4 pt-2 sm:pt-0">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6B7C77]">
-              Expected Home Arrival
+            <span className="block type-label font-semibold text-muted">Home by</span>
+            <span className="mt-0.5 block type-body type-num text-ink">
+              {formatReadableDateTime12h(r.homeArrivalTime).replace(/^[A-Za-z]+,\s*\d+\s*[A-Za-z]+,\s*/, `${formatReadableDate(r.homeArrivalTime).slice(0, 3)} `)}
             </span>
-            <strong className="mt-1 block text-lg sm:text-xl font-black text-[#344F48]">
-              {formatReadableDateTime(r.homeArrivalTime)}
-            </strong>
-            <span className="text-xs text-[#6B7C77] block mt-0.5">
-              Deadline: {formatTimelineTime(activeInputs.returnDeadlineDateTime)} (IST)
+            <span className="block type-label text-muted">
+              Limit {formatTime12h(effectiveInputs.returnDeadlineDateTime)}
             </span>
           </div>
 
-          {/* Fact 2: Return Deadline Margin */}
-          <div className="sm:px-4 pt-3 sm:pt-0">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6B7C77]">
-              Return Deadline Margin
-            </span>
-            <strong
-              className={`mt-1 block text-lg sm:text-xl font-black ${
-                r.returnDeadlineMarginMinutes < 0 ? 'text-rose-700' : 'text-emerald-700'
+          <div className="border-x border-border px-1">
+            <span className="block type-label font-semibold text-muted">Spare time</span>
+            <span
+              className={`mt-0.5 block type-body type-num ${
+                r.returnDeadlineMarginMinutes < 0 ? 'text-verdict-blocker' : 'text-verdict-comfortable'
               }`}
             >
               {formatDuration(r.returnDeadlineMarginMinutes, true)}
-            </strong>
-            <span className="text-xs text-[#6B7C77] block mt-0.5">
-              {r.returnDeadlineMarginMinutes >= 0 ? 'Buffer before deadline' : 'Projected late return'}
+            </span>
+            <span className="block type-label text-muted">
+              {r.returnDeadlineMarginMinutes >= 0 ? 'before deadline' : 'projected late'}
             </span>
           </div>
 
-          {/* Fact 3: Estimated Cost Per Traveler */}
-          <div className="sm:pl-4 pt-3 sm:pt-0">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6B7C77]">
-              Estimated Cost Per Traveler
-            </span>
-            <strong className="mt-1 block text-lg sm:text-xl font-black text-[#C65B32]">
+          <div>
+            <span className="block type-label font-semibold text-muted">Per person</span>
+            <span className="mt-0.5 block type-body type-num text-ink">
               ₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}
-            </strong>
-            <span className="text-xs text-[#6B7C77] block mt-0.5">
-              ₹{r.estimatedTripTotalINR.toLocaleString('en-IN')} total ({activeInputs.partySize} {activeInputs.partySize === 1 ? 'traveler' : 'travelers'})
+            </span>
+            <span className="block type-label text-muted">
+              ₹{r.estimatedTripTotalINR.toLocaleString('en-IN')} total
             </span>
           </div>
         </div>
-      </div>
 
-      {/* Section C: Clear Action-Oriented Hierarchy (Save Trip, Share Trip, WhatsApp Invite) */}
-      <div className="space-y-4 rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-[#FAF2EB]/70 p-5 sm:p-6 shadow-sm">
-        <div>
-          <h2 className="text-base font-black text-[#344F48]">Save & Share Trip</h2>
-          <p className="text-xs text-[#6B7C77]">
-            Lock this verified itinerary locally to this device, or invite your group via WhatsApp.
-          </p>
-        </div>
-
-        {/* Primary Action Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <TactileButton
-            variant="primary"
-            size="md"
-            onClick={handleCopyTripLink}
-            className="w-full justify-center"
-          >
-            <span>🔗</span>
-            <span>Share Trip (Copy Link)</span>
-          </TactileButton>
-
-          <TactileButton
-            variant="secondary"
-            size="md"
-            onClick={handleSaveTrip}
-            className="w-full justify-center"
-          >
-            <span>{savedSuccess ? '✓' : '💾'}</span>
-            <span>{savedSuccess ? 'Saved to My Trip!' : 'Save Trip (This Device)'}</span>
-          </TactileButton>
-        </div>
-
-        {/* Supporting Quick Options */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-          <button
-            type="button"
-            onClick={handleShareInviteWhatsApp}
-            className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-3.5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#20ba5a] active:scale-[0.99] transition-all cursor-pointer"
-          >
-            <span>💬</span> WhatsApp Invite
-          </button>
-          <button
-            type="button"
-            onClick={handleCopySummary}
-            className="flex items-center justify-center gap-2 rounded-xl border border-[#EADBCE] bg-white px-3.5 py-2.5 text-xs font-bold text-[#344F48] hover:bg-[#FAF2EB] shadow-xs active:scale-[0.99] transition-all cursor-pointer"
-          >
-            <span>📋</span> Copy Text Summary
-          </button>
-          <button
-            type="button"
-            onClick={handleShareSummaryWhatsApp}
-            className="flex items-center justify-center gap-2 rounded-xl border border-[#EADBCE] bg-white px-3.5 py-2.5 text-xs font-bold text-[#344F48] hover:bg-[#FAF2EB] shadow-xs active:scale-[0.99] transition-all cursor-pointer"
-          >
-            <span>💬</span> WhatsApp Summary
-          </button>
-        </div>
-
-        {/* Guest RSVP Card (Active only on shared guest view) */}
-        {isGuestView && (
-          <div id="guest-rsvp" className="rounded-xl border border-[#EADBCE] bg-white p-4 space-y-3 shadow-2xs mt-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#C65B32]">Trip Invitation & RSVP</span>
-              <span className="text-xs text-[#6B7C77]">Confirm spot with {organizerName || 'organizer'}</span>
-            </div>
-            <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#344F48]">
-                Your Name to RSVP
-              </label>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  maxLength={40}
-                  placeholder="e.g. Arun or Priya"
-                  value={guestName}
-                  onChange={e => {
-                    setGuestError('');
-                    setGuestName(cleanInputDisplayName(e.target.value));
-                  }}
-                  className="flex-1 rounded-xl border border-[#EADBCE] p-2.5 text-xs text-[#344F48] placeholder:text-[#6B7C77]/60 focus:border-[#C65B32] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handleGuestRSVP}
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#20ba5a] active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
-                >
-                  <span>💬</span> Join Trip & Send RSVP via WhatsApp
-                </button>
-              </div>
-            </div>
-            {guestError && <p className="text-xs font-semibold text-rose-700">{guestError}</p>}
-            {whatsappOpened && (
-              <p className="text-xs font-semibold text-emerald-800">
-                ✓ WhatsApp opened. Send the message there to complete your RSVP.
+        {(dest.honestDriveRangeLabel || dest.beforeYouGoNote) && (
+          <div className="px-4 py-3 border-t border-border bg-white space-y-1.5 type-label text-ink leading-relaxed">
+            {dest.honestDriveRangeLabel && (
+              <p className="text-muted">
+                {dest.honestDriveRangeLabel}
               </p>
             )}
-            <p className="text-[11px] text-[#6B7C77] pt-1 border-t border-[#EADBCE]">
-              ℹ️ WhatsApp opens with a prefilled RSVP message. Choose the appropriate recipient and tap Send to complete your response. Guest actions on this link never modify the organizer's original trip schedule.
-            </p>
+            {dest.beforeYouGoNote && (
+              <p>
+                <strong className="font-semibold">Before you go:</strong> {dest.beforeYouGoNote}
+              </p>
+            )}
           </div>
         )}
+      </div>
 
-        {/* Toast confirmation feedback */}
-        {toastMessage && (
-          <p
-            role="status"
-            className="text-center text-sm font-semibold text-[#C65B32] animate-fade-in py-1"
-          >
-            ✓ {toastMessage}
+      {/* Planned Stops Card */}
+      <div className="rounded-2xl border border-border bg-white p-4 space-y-2.5 shadow-2xs">
+        <h2 className="type-title font-semibold text-ink">Planned stops</h2>
+        {plannedStopRows.length === 0 ? (
+          <p className="type-secondary text-muted">
+            No scheduled stops added yet. Use <strong className="font-semibold text-ink">← Back to trip</strong> to add stops.
+          </p>
+        ) : (
+          <ol className="space-y-2 list-none">
+            {plannedStopRows.map((row, index) => (
+              <li key={row.entry.id} className="space-y-1">
+                {row.transferBeforeMinutes !== null && row.transferBeforeMinutes > 0 && (
+                  <p className="type-label text-muted pl-1">
+                    Local drive · about <span className="type-num">{row.transferBeforeMinutes}</span> min
+                  </p>
+                )}
+                <div className="flex items-baseline justify-between gap-2 type-secondary text-ink">
+                  <span className="min-w-0 font-semibold">
+                    <span className="type-num">{index + 1}.</span> {row.entry.label}{' '}
+                    <span className="type-label font-normal text-muted">· Day {row.entry.day}</span>
+                  </span>
+                  <span className="type-label type-num text-ink shrink-0">
+                    {formatTimeRange12h(row.entry.startTime, row.entry.endTime)} ({formatDuration(row.durationMinutes)})
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+        {returnDriveEntry && returnDriveMins !== null && (
+          <p className="type-label text-muted pt-2 border-t border-border">
+            Day <span className="type-num">{returnDriveEntry.day}</span> return drive:{' '}
+            <span className="type-num text-ink">
+              {formatTimeRange12h(returnDriveEntry.startTime, returnDriveEntry.endTime)} ({formatDuration(returnDriveMins)})
+            </span>
           </p>
         )}
       </div>
 
-      {/* Section D: Progressive Disclosure Accordion 1 - Vehicle Fleet & Cost Sharing */}
-      <details className="group rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-5 sm:p-6 shadow-sm">
-        <summary className="flex items-center justify-between cursor-pointer select-none">
+      {/* Honest Planning Assumptions & Disclosures */}
+      <div className="rounded-2xl border border-border bg-surface-peach/70 p-4 sm:p-5 space-y-2.5 type-label text-muted leading-relaxed">
+        <h2 className="type-label font-semibold uppercase tracking-wider text-ink">
+          Planning assumptions and disclosures
+        </h2>
+        <ul className="space-y-2 list-none">
+          <li className="flex items-start gap-2">
+            <Car className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">20% traffic cushion:</strong> Highway travel times include a mandatory 20% traffic buffer above Google Maps / OSM baseline times. This is a deterministic planning assumption, not live GPS traffic.
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <IndianRupee className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">Cost estimate:</strong> Cost per person assumes {plural(partySize, 'traveler')} sharing {plural(fleet.vehicles, 'vehicle')} and {plural(Math.ceil(partySize / 2), 'twin-sharing hotel room')}. Personal meals, activities, and discretionary shopping are excluded.
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">Saved on this device only:</strong> Saving keeps your trip in this browser. There&apos;s no account or cloud copy, and clearing browser data removes it.
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">Starting point:</strong> Calculations use MG Road, Bengaluru as the common origin and final arrival point.
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-ink">What the link includes:</strong> Shared trip links serialize dates, group size, budget, highway pitstops, custom stops, and timing edits. Guest links stay read-only without altering your saved trip.
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      {/* Sentence-case collapsed accordions */}
+      <details className="group rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-2xs">
+        <summary className="flex items-center justify-between cursor-pointer select-none min-h-[44px]">
           <div className="flex items-center gap-2">
-            <span className="text-lg">🚗</span>
+            <Car className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
-              <h2 className="text-base font-black text-[#344F48]">Vehicle Fleet & Cost Sharing</h2>
-              <p className="text-xs text-[#6B7C77]">
-                Transparent cost model for {activeInputs.partySize} {activeInputs.partySize === 1 ? 'traveler' : 'travelers'} ({fleet.badge})
+              <h2 className="type-body font-semibold text-ink">Vehicles and cost sharing</h2>
+              <p className="type-label text-muted">
+                <span className="type-num">{plural(partySize, 'traveler')}</span> ({fleet.badge}) ·{' '}
+                <span className="type-num">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</span>/person
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-[#FAF2EB] border border-[#EADBCE] px-3 py-1 text-xs font-bold text-[#C65B32]">
-              ₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}/person
-            </span>
-            <span className="text-[#6B7C77] group-open:rotate-180 transition-transform">▼</span>
-          </div>
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180 transition-transform duration-200 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
         </summary>
-        <div className="mt-4 space-y-3 pt-3 border-t border-[#EADBCE]">
-          <div className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-4 text-xs space-y-2">
-            <strong className="block text-sm text-[#344F48]">{fleet.label}</strong>
-            <p className="text-[#6B7C77] leading-relaxed">{fleet.note}</p>
-            <div className="pt-2 border-t border-[#EADBCE] grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+        <div className="mt-3 space-y-3 pt-3 border-t border-border type-label">
+          <div className="rounded-xl border border-border bg-surface-peach p-3.5 space-y-2">
+            <strong className="block type-secondary font-semibold text-ink">{fleet.label}</strong>
+            <p className="text-muted leading-relaxed">{fleet.note}</p>
+            <div className="pt-2 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div>
-                <span className="text-[#6B7C77] block">Round-Trip Fuel:</span>
-                <strong className="text-[#344F48]">₹{(dest.approximateRoundTripFuelINR * fleet.vehicles).toLocaleString('en-IN')}</strong>
+                <span className="text-muted block">Round-trip fuel</span>
+                <span className="type-num text-ink">₹{(dest.approximateRoundTripFuelINR * fleet.vehicles).toLocaleString('en-IN')}</span>
               </div>
               <div>
-                <span className="text-[#6B7C77] block">Highway Tolls:</span>
-                <strong className="text-[#344F48]">₹{(dest.approximateRoundTripTollsINR * fleet.vehicles).toLocaleString('en-IN')}</strong>
+                <span className="text-muted block">Highway tolls</span>
+                <span className="type-num text-ink">₹{(dest.approximateRoundTripTollsINR * fleet.vehicles).toLocaleString('en-IN')}</span>
               </div>
               <div>
-                <span className="text-[#6B7C77] block">Stays ({Math.ceil(activeInputs.partySize / 2)} rooms):</span>
-                <strong className="text-[#344F48]">₹{(dest.approximateOneNightStayINR * Math.ceil(activeInputs.partySize / 2)).toLocaleString('en-IN')}</strong>
+                <span className="text-muted block">Stays ({plural(Math.ceil(partySize / 2), 'room')})</span>
+                <span className="type-num text-ink">₹{(dest.approximateOneNightStayINR * Math.ceil(partySize / 2)).toLocaleString('en-IN')}</span>
               </div>
               <div>
-                <span className="text-[#6B7C77] block">Cost Per Traveler:</span>
-                <strong className="text-[#C65B32] font-black">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</strong>
+                <span className="text-muted block">Per person</span>
+                <span className="type-num text-ink">₹{r.estimatedCostPerPersonINR.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
-          <p className="text-[11px] text-[#6B7C77] leading-relaxed">
-            💡 Fuel and toll expenses are divided equally among all {activeInputs.partySize} travelers. Accommodation assumes twin sharing rooms. Personal dining and souvenir purchases are excluded.
+          <p className="text-muted leading-relaxed">
+            <Lightbulb className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+            Fuel and toll expenses are divided equally {partySize === 1 ? `for ${plural(1, 'traveler')}` : `among all ${plural(partySize, 'traveler')}`}. Accommodation assumes twin sharing rooms. Personal dining and souvenir purchases are excluded.
           </p>
         </div>
       </details>
 
-      {/* Section E: Progressive Disclosure Accordion 2 - Day-by-Day Itinerary Review */}
-      <details className="group rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-5 sm:p-6 shadow-sm">
-        <summary className="flex items-center justify-between cursor-pointer select-none">
+      <details className="group rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-2xs">
+        <summary className="flex items-center justify-between cursor-pointer select-none min-h-[44px]">
           <div className="flex items-center gap-2">
-            <span className="text-lg">📅</span>
+            <Calendar className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
-              <h2 className="text-base font-black text-[#344F48]">Day-by-Day Itinerary Review</h2>
-              <p className="text-xs text-[#6B7C77]">
-                Hour-by-hour breakdown across {availableDays.length} {availableDays.length === 1 ? 'day' : 'days'}
+              <h2 className="type-body font-semibold text-ink">Day-by-day itinerary</h2>
+              <p className="type-label text-muted">
+                Hour-by-hour breakdown across {plural(availableDays.length, 'day')}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-[#FAF2EB] border border-[#EADBCE] px-3 py-1 text-xs font-bold text-[#5F7B6B]">
-              Verified Schedule
-            </span>
-            <span className="text-[#6B7C77] group-open:rotate-180 transition-transform">▼</span>
-          </div>
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180 transition-transform duration-200 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
         </summary>
-        <div className="mt-4 space-y-4 pt-3 border-t border-[#EADBCE]">
+        <div className="mt-3 space-y-3 pt-3 border-t border-border">
           {availableDays.map(day => {
             const items = r.timeline.filter(t => t.day === day && t.category !== 'REST');
             const dayDate = r.timeline.find(t => t.day === day)?.startTime;
             return (
-              <div key={day} className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-[#EADBCE] pb-2">
-                  <h3 className="text-sm font-extrabold text-[#344F48] uppercase tracking-wide">
-                    Day {day} {dayDate && <span className="text-xs font-normal text-[#6B7C77] lowercase">· {formatReadableDate(dayDate)}</span>}
+              <div key={day} className="rounded-xl border border-border bg-surface-peach p-3.5 space-y-2">
+                <div className="flex items-center justify-between border-b border-border pb-1.5">
+                  <h3 className="type-secondary font-semibold text-ink">
+                    Day {day} {dayDate && <span className="type-label font-normal text-muted">· {formatReadableDate(dayDate)}</span>}
                   </h3>
-                  <span className="text-[11px] font-semibold text-[#6B7C77]">
-                    {items.length} segments
-                  </span>
+                  <span className="type-label text-muted">{plural(items.length, 'segment')}</span>
                 </div>
-
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {items.map(item => {
                     const duration = Math.round((parseIST(item.endTime) - parseIST(item.startTime)) / 60_000);
-
                     return (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between gap-3 rounded-lg border border-[#EADBCE] bg-white p-2.5 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-border bg-white p-2.5 type-label"
                       >
-                        <div className="min-w-0 flex-1">
-                          <span className="font-semibold text-[#344F48]">{item.label}</span>
-                        </div>
-                        <div className="flex items-center gap-2 flex-shrink-0 text-[#6B7C77]">
-                          <span>
-                            {formatTimelineTime(item.startTime)} - {formatTimelineTime(item.endTime)}
-                          </span>
-                          <span className="font-bold text-[#344F48]">({formatDuration(duration)})</span>
-                        </div>
+                        <span className="font-semibold text-ink">{item.label}</span>
+                        <span className="type-num text-muted shrink-0">
+                          {formatTime12h(item.startTime)} – {formatTime12h(item.endTime)} ({formatDuration(duration)})
+                        </span>
                       </div>
                     );
                   })}
@@ -689,51 +659,49 @@ export default function ReviewScreen({ inputs }: Props) {
         </div>
       </details>
 
-      {/* Section F: Progressive Disclosure Accordion 3 - Route & Planned Places */}
-      <details className="group rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-5 sm:p-6 shadow-sm">
-        <summary className="flex items-center justify-between cursor-pointer select-none">
+      <details className="group rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-2xs">
+        <summary className="flex items-center justify-between cursor-pointer select-none min-h-[44px]">
           <div className="flex items-center gap-2">
-            <span className="text-lg">📍</span>
+            <MapPin className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
-              <h2 className="text-base font-black text-[#344F48]">Route & Planned Places</h2>
-              <p className="text-xs text-[#6B7C77]">
-                {dest.activities.length} attractions, {selectedStops.length} highway pitstops, and custom stops
+              <h2 className="type-body font-semibold text-ink">Route and planned places</h2>
+              <p className="type-label text-muted">
+                {plural(dest.activities.length, 'attraction')}, {plural(selectedStops.length, 'highway pitstop')}, and custom stops
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180 transition-transform duration-200 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
+        </summary>
+        <div className="mt-3 space-y-3 pt-3 border-t border-border type-label">
+          <div className="flex justify-end">
             <a
               href={googleMapsDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={e => e.stopPropagation()}
-              className="text-xs font-bold text-[#C65B32] hover:underline"
+              className="inline-flex items-center min-h-[44px] min-w-[44px] px-1 type-label font-semibold text-brand-strong underline"
             >
-              Open in Google Maps ↗
+              Open in Maps ↗
             </a>
-            <span className="text-[#6B7C77] group-open:rotate-180 transition-transform">▼</span>
           </div>
-        </summary>
-        <div className="mt-4 space-y-4 pt-3 border-t border-[#EADBCE]">
-          {/* Selected Pitstop Highlight */}
           {selectedStops.length > 0 && (
-            <div className="rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-4 space-y-2 text-xs">
-              <span className="font-bold text-[#344F48] block uppercase tracking-wider text-[11px]">
-                ☕ Selected Highway Pitstops ({selectedStops.length})
+            <div className="rounded-xl border border-border bg-surface-peach p-3.5 space-y-2">
+              <span className="flex items-center gap-1.5 font-semibold text-ink uppercase tracking-wider">
+                <Coffee className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Selected highway pitstops ({selectedStops.length})
               </span>
               {selectedStops.map(stop => (
-                <div key={stop.id} className="flex gap-3 items-center pt-1 border-t border-[#EADBCE] first:border-t-0">
-                  <div className="text-xs text-[#6B7C77] flex-1">
-                    <strong className="block text-sm text-[#344F48]">{stop.name}</strong>
-                    <p className="mt-0.5">
-                      Est. Dwell: {stop.dwellMinutes}m · Detour: {stop.detourMinutes}m (+{stop.dwellMinutes + stop.detourMinutes}m total)
+                <div key={stop.id} className="flex gap-3 items-center pt-1.5 border-t border-border first:border-t-0">
+                  <div className="text-muted flex-1">
+                    <strong className="block type-secondary font-semibold text-ink">{stop.name}</strong>
+                    <p>
+                      Est. stop time: <span className="type-num">{stop.dwellMinutes}m</span> · Detour:{' '}
+                      <span className="type-num">{stop.detourMinutes}m</span> (+{stop.dwellMinutes + stop.detourMinutes}m total)
                     </p>
                   </div>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg bg-white border border-[#EADBCE] px-3 py-1.5 text-xs font-bold text-[#C65B32] hover:bg-[#FAF2EB] transition-colors"
+                    className="inline-flex min-h-[44px] items-center rounded-lg bg-white border border-border-strong px-3 py-1.5 font-semibold text-brand-strong hover:bg-surface-peach transition-colors"
                   >
                     Directions ↗
                   </a>
@@ -742,127 +710,207 @@ export default function ReviewScreen({ inputs }: Props) {
             </div>
           )}
 
-          {/* Planned Attractions & Custom Activities */}
-          <div className="space-y-2 text-xs">
-            <span className="block font-bold text-[#6B7C77] uppercase tracking-wider text-[11px]">
-              Planned Attractions & Activities
-            </span>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {dest.activities.map(a => {
-                const isSkipped = activeInputs.disabledActivityIds.includes(a.id);
-                const aImg = getPlaceImage(a.id);
-                return (
-                  <div
-                    key={a.id}
-                    className={`flex items-center gap-3 rounded-xl border p-2.5 ${
-                      isSkipped ? 'border-[#EADBCE] bg-[#FAF2EB] opacity-60' : 'border-[#EADBCE] bg-white'
-                    }`}
-                  >
-                    {aImg && (
-                      <img
-                        src={aImg.src}
-                        alt={aImg.alt}
-                        className="h-10 w-10 rounded-lg object-cover flex-shrink-0"
-                      />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <strong className="block text-[#344F48] truncate">{a.name}</strong>
-                      <span className="text-[#6B7C77]">
-                        {isSkipped ? 'Skipped' : `${formatDuration(a.durationMinutes)} planned visit`}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {(activeInputs.customActivities ?? []).map(ca => (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {dest.activities.map(a => {
+              const isSkipped = effectiveInputs.disabledActivityIds.includes(a.id);
+              const aImg = getPlaceImage(a.id);
+              return (
                 <div
-                  key={ca.id}
-                  className="flex items-center gap-3 rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-2.5"
+                  key={a.id}
+                  className={`flex items-center gap-3 rounded-xl border p-2.5 ${
+                    isSkipped ? 'border-border bg-surface-peach opacity-60' : 'border-border bg-white'
+                  }`}
                 >
-                  <div className="h-10 w-10 rounded-lg bg-[#C65B32] text-white flex items-center justify-center text-base font-bold flex-shrink-0">
-                    ✨
-                  </div>
+                  {aImg && (
+                    <img src={aImg.src} alt={aImg.alt} className="h-10 w-10 rounded-lg object-cover shrink-0" />
+                  )}
                   <div className="min-w-0 flex-1">
-                    <strong className="block text-[#344F48] truncate">{ca.name}</strong>
-                    <span className="text-[#6B7C77]">
-                      Day {ca.day} · {ca.durationMinutes}m · {ca.costPerPersonINR ? `₹${ca.costPerPersonINR}` : 'Free'}
+                    <span className="block font-semibold text-ink">{a.name}</span>
+                    <span className="text-muted">
+                      {isSkipped ? 'Skipped' : `${formatDuration(a.durationMinutes)} planned visit`}
                     </span>
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
+
+            {(effectiveInputs.customActivities ?? []).map(ca => (
+              <div key={ca.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface-peach p-2.5">
+                <div className="h-10 w-10 rounded-lg bg-brand-strong text-white flex items-center justify-center shrink-0">
+                  <Sparkles className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="block font-semibold text-ink">{ca.name}</span>
+                  <span className="text-muted">
+                    Day {ca.day} · {ca.durationMinutes}m · {ca.costPerPersonINR ? `₹${ca.costPerPersonINR}` : 'Free'}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </details>
 
-      {/* Section G: Progressive Disclosure Accordion 4 - Plain-Text Messaging Summary */}
-      <details className="group rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-white p-5 sm:p-6 shadow-sm">
-        <summary className="flex items-center justify-between cursor-pointer select-none">
+      <details className="group rounded-2xl border border-border bg-white p-4 sm:p-5 shadow-2xs">
+        <summary className="flex items-center justify-between cursor-pointer select-none min-h-[44px]">
           <div className="flex items-center gap-2">
-            <span className="text-lg">📋</span>
+            <ClipboardCopy className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             <div>
-              <h2 className="text-base font-black text-[#344F48]">Plain-Text Messaging Summary</h2>
-              <p className="text-xs text-[#6B7C77]">
-                Clean unformatted text formatted for messaging apps, notes, or team chats
-              </p>
+              <h2 className="type-body font-semibold text-ink">Plain-text summary</h2>
+              <p className="type-label text-muted">Unformatted text for messaging apps or notes</p>
             </div>
           </div>
-          <span className="text-[#6B7C77] group-open:rotate-180 transition-transform">▼</span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted group-open:rotate-180 transition-transform duration-200 motion-reduce:transition-none" strokeWidth={2} aria-hidden="true" />
         </summary>
-        <div className="mt-4 space-y-3 pt-3 border-t border-[#EADBCE]">
+        <div className="mt-3 space-y-2.5 pt-3 border-t border-border">
           <div className="flex justify-end">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
+              touchTarget="min-44"
               onClick={handleCopySummary}
-              className="text-xs font-bold text-[#C65B32] hover:underline cursor-pointer"
+              leftIcon={<ClipboardCopy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             >
-              Copy Full Text 📋
-            </button>
+              Copy full text
+            </Button>
           </div>
-          <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-4 text-xs text-[#344F48] font-mono leading-relaxed">
+          <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border bg-surface-peach p-3.5 type-label text-ink font-mono leading-relaxed">
             {summaryText}
           </pre>
         </div>
       </details>
+      </div>
 
-      {/* Section H: Honest Planning Assumptions & Disclosures */}
-      <div className="rounded-2xl sm:rounded-3xl border border-[#EADBCE] bg-[#FAF2EB]/70 p-5 sm:p-6 space-y-3 text-xs text-[#6B7C77] leading-relaxed">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[#344F48]">
-          Planning Assumptions & Disclosures
-        </h3>
-        <ul className="space-y-2 list-none">
-          <li className="flex items-start gap-2">
-            <span className="text-base leading-none">🚗</span>
-            <span>
-              <strong>20% Driving Contingency:</strong> Highway travel times include a mandatory 20% traffic buffer above Google Maps / OSM baseline times. This is a deterministic planning assumption, not live GPS traffic.
+      {/* Right Column: Organizer Setup/Save (or Guest RSVP) + Share Bar (fixed above BottomNav on mobile; static in flow at md+) */}
+      <div className="space-y-5 md:col-span-5">
+      {!isGuestView ? (
+        <div className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs">
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="organizer-name-input" className="block type-label font-semibold text-muted">
+                Your name (shown on the invite)
+              </label>
+              <input
+                id="organizer-name-input"
+                type="text"
+                maxLength={40}
+                placeholder="e.g. Ananya (appears on WhatsApp link)"
+                value={draftOrganizerName}
+                onChange={e => setDraftOrganizerName(cleanInputDisplayName(e.target.value))}
+                className="w-full min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body text-ink placeholder:text-muted focus:border-brand-strong"
+              />
+            </div>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              touchTarget="min-44"
+              onClick={handleSaveTrip}
+              leftIcon={
+                savedSuccess ? (
+                  <Check className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <Bookmark className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                )
+              }
+            >
+              {savedSuccess ? 'Saved on this device' : 'Save to this device'}
+            </Button>
+          </div>
+          {savedSuccess && (
+            <p className="type-label text-muted">Available under My Trip on this browser.</p>
+          )}
+        </div>
+      ) : (
+        <div id="guest-rsvp" className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="type-body font-semibold text-ink">
+              Read-only invitation from {organizerDisplayName || 'the organizer'}
             </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-base leading-none">💰</span>
-            <span>
-              <strong>Transparent Estimated Costs:</strong> Cost per person assumes {activeInputs.partySize} {activeInputs.partySize === 1 ? 'traveler' : 'travelers'} sharing {fleet.vehicles} vehicle{fleet.vehicles > 1 ? 's' : ''} and {Math.ceil(activeInputs.partySize / 2)} twin-sharing hotel room{Math.ceil(activeInputs.partySize / 2) > 1 ? 's' : ''}. Personal meals, activities, and discretionary shopping are excluded.
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-base leading-none">🔒</span>
-            <span>
-              <strong>Account-Free Device Storage:</strong> "Save Trip" saves your itinerary locally to this browser's <code>localStorage</code>. No account creation or cloud sync is involved. Clearing your browser data will delete it. To share across devices or with your crew, use the share link or WhatsApp invite.
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-base leading-none">📍</span>
-            <span>
-              <strong>Reference Corridor:</strong> Calculations use MG Road, Bengaluru as the common origin and final arrival point. Actual travel time within Bengaluru city limits before hitting the highway corridor may vary.
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-base leading-none">🔗</span>
-            <span>
-              <strong>Shareable Link Fidelity:</strong> Shared trip links serialize your complete customized itinerary: departure/return dates, party size, budget, vehicle fleet, selected highway stops, reordered activities, moved days, custom visit times, and transfer allowances. Guests opening the link enter in read-only preview mode and can RSVP via WhatsApp without altering your saved itinerary.
-            </span>
-          </li>
-        </ul>
+            <Link
+              to={makeCopyUrl}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border-strong bg-surface-peach px-3.5 py-2 type-label font-semibold text-ink hover:bg-surface-peach-strong transition-colors"
+            >
+              Make my own copy
+            </Link>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="guest-rsvp-name" className="block type-label font-semibold text-muted">
+              Your name to RSVP
+            </label>
+            <input
+              id="guest-rsvp-name"
+              type="text"
+              maxLength={40}
+              placeholder="e.g. Rohan"
+              value={guestName}
+              onChange={e => {
+                setGuestError('');
+                setGuestName(cleanInputDisplayName(e.target.value));
+              }}
+              className="w-full min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body text-ink placeholder:text-muted focus:border-brand-strong"
+            />
+          </div>
+
+          {guestError && <p className="type-label font-semibold text-verdict-blocker">{guestError}</p>}
+          {whatsappOpened && (
+            <p className="type-label font-semibold text-ink">
+              ✓ WhatsApp opened. Send the message there to complete your RSVP.
+            </p>
+          )}
+          <p className="type-label leading-relaxed text-muted pt-1 border-t border-border">
+            <Info className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
+            WhatsApp opens with a prefilled reply. Opening WhatsApp does not confirm delivery automatically. Guest actions on this link never modify the organizer&apos;s original trip schedule.
+          </p>
+        </div>
+      )}
+
+      {toastMessage && (
+        <p role="status" className="text-center type-body font-semibold text-brand-strong py-1">
+          ✓ {toastMessage}
+        </p>
+      )}
+
+      <div
+        data-sticky-share-bar
+        className="fixed sticky-above-bottom-nav left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-3xl z-30 rounded-2xl border border-border-strong bg-surface-card p-2.5 shadow-lg flex items-center gap-2 md:static md:left-auto md:translate-x-0 md:w-full md:max-w-none md:p-3 md:shadow-xs"
+      >
+        <Button
+          variant="secondary"
+          size="md"
+          touchTarget="min-44"
+          onClick={handleCopyTripLink}
+          leftIcon={<Link2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+          className="shrink-0 min-[360px]:px-3.5 justify-center whitespace-nowrap"
+        >
+          Copy link
+        </Button>
+
+        {isGuestView ? (
+          <Button
+            variant="whatsapp"
+            size="md"
+            touchTarget="min-44"
+            onClick={handleGuestRSVP}
+            leftIcon={<MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+            className="flex-1 min-w-0 px-3 justify-center text-center leading-tight"
+          >
+            Send RSVP via WhatsApp
+          </Button>
+        ) : (
+          <Button
+            variant="whatsapp"
+            size="md"
+            touchTarget="min-44"
+            onClick={handleShareInviteWhatsApp}
+            leftIcon={<MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+            className="flex-1 min-w-0 min-[360px]:px-3.5 justify-center min-[360px]:whitespace-nowrap"
+          >
+            WhatsApp invite
+          </Button>
+        )}
+      </div>
       </div>
     </section>
   );

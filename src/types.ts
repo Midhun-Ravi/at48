@@ -252,3 +252,98 @@ export interface MoveActivityPreview {
     additionalTravelAllowanceMinutes: number;
   };
 }
+
+export type OotyMoodTag = 'Calm' | 'Together' | 'Curious' | 'Romantic' | 'Excited';
+export type OotyAreaId = 'garden-side' | 'lake-side' | 'corridor' | 'far-extra';
+export type OotyCuratedKind = 'cafe' | 'restaurant' | 'bakery' | 'fuel';
+
+export interface OotyPinEvidence {
+  lat: number;
+  lng: number;
+  source: 'google-maps';
+  seenOn: string;
+  label?: string;
+}
+
+export interface OotyHoursWindow {
+  openTime: string;
+  closeTime: string;
+}
+
+export interface OotyAttractionHours {
+  source: 'google-maps';
+  seenOn: string;
+  days: 'all' | 'split';
+  allDays?: OotyHoursWindow;
+  monSat?: OotyHoursWindow;
+  sunday?: OotyHoursWindow;
+  displayText: string;
+  checkLocally?: boolean;
+  hoursContext?: string;
+  note?: string;
+}
+
+export interface OotyAttractionFee {
+  kind: 'official-listed' | 'check-at-gate' | 'free-or-gate';
+  amountINR?: number;
+  source: 'google-maps' | 'official-site';
+  seenOn: string;
+  displayText: string;
+  note?: string;
+}
+
+export interface OotyAttraction {
+  id: string;
+  name: string;
+  pin: OotyPinEvidence;
+  hours: OotyAttractionHours;
+  fee: OotyAttractionFee;
+  areaId: OotyAreaId;
+  alsoNearAreaId?: OotyAreaId;
+  onWayCorridor: boolean;
+  roleLabel?: string;
+  mustArriveBefore?: string;
+  accessRuleStatus?: 'unconfirmed';
+  accessNote?: string;
+  moodTags: OotyMoodTag[];
+  carryFoodAndFuelNote?: string;
+}
+
+export interface OotyCuratedPlace {
+  id: string;
+  name: string;
+  kind: OotyCuratedKind;
+  areaTag: 'ooty' | 'gudalur' | 'gundlupet';
+  placement: 'ooty-nearby' | 'on-the-way-lunch-stop' | 'gudalur-fuel' | 'route-stop-outside-ooty';
+  pin: OotyPinEvidence;
+  positionConfirmed: boolean;
+  positionNote?: string;
+  kindToConfirm?: boolean;
+  hoursStatus: 'known' | 'unknown' | 'unconfirmed';
+  closesAt?: string;
+  reopensAt?: string;
+  is24Hours?: boolean;
+  openEveryDay?: boolean;
+  hoursBannerNote?: string;
+  address?: string;
+  backupOnly?: boolean;
+  note?: string;
+}
+
+export interface OotyMeasuredLeg {
+  fromId: string;
+  toId: string;
+  driveMinutes: number;
+  distanceKm: number;
+  source: 'google-maps';
+  seenOn: string;
+  measuredOnly: boolean;
+  routeNote?: string;
+}
+
+export interface OotyAreaGroup {
+  id: OotyAreaId | 'gudalur';
+  label: string;
+  roleDescription: string;
+  placeIds: string[];
+}

@@ -109,10 +109,20 @@ export const DESTINATIONS: Destination[] = [
     routeRestriction: {
       name: 'Bandipur nighttime road restriction',
       startTime: '21:00', endTime: '06:00',
-      outboundCheckpointOffsetMinutes: 270, inboundCheckpointOffsetMinutes: 90,
-      checkpointTraversalMinutes: 60,
-      offsetEvidence: ASSUMPTION('T+270 / T+90 and 60-minute transit are unverified checkpoint estimates; advisory only.'),
-      restrictionEvidence: OFFICIAL('https://karnatakatourism.org/en/attractions/bandipura-wildlife-sanctuary/', 'Road restricted from 21:00 to 06:00.'),
+      outboundCheckpointOffsetMinutes: 323, inboundCheckpointOffsetMinutes: 188,
+      checkpointTraversalMinutes: 26,
+      offsetEvidence: {
+        level: 'assumption',
+        checkedOn: '2026-12-10',
+        note: 'Google-measured on 10 Dec 2026 (~4:30 pm car): outbound 269 min (Bangalore Palace 245m + Thalassery–Bandipur 24m), inbound 157 min (Charing Cross–Needle Rock 90m + Needle Rock–Kakkanallah 67m), traversal 22 min (Bandipur–Kakkanallah); stored x1.2 buffered (323 / 188 / 26) to align with the engine 1.2x drive clock (scheduler does not scale offsets). Advisory only.',
+      },
+      // Note: 26-min traversal makes POTENTIAL_NIGHT_CURFEW fire for crossings after ~20:34.
+      restrictionEvidence: {
+        level: 'assumption',
+        sourceUrl: 'https://karnatakatourism.org/en/attractions/bandipura-wildlife-sanctuary/',
+        checkedOn: '2026-12-10',
+        note: '21:00–06:00 model window kept. Google listings (reported/Google listing, not official) checked 10 Dec 2026 show Karnataka Bandipur post closing 9:00 pm and Tamil Nadu Mudumalai (Kakkanallah) post closing 8:30 pm.',
+      },
     },
   },
 ];

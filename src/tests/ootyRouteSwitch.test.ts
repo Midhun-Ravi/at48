@@ -111,9 +111,9 @@ describe('Ooty Gudalur route switch (Step 2b)', () => {
     expect(ooty!.routeName).toBe('Mysuru, Bandipur and Gudalur');
     expect(ooty!.honestDriveRangeLabel).toBe(OOTY_ROUTE_BRIEF.honestDriveRangeText);
     expect(ooty!.beforeYouGoNote).toBe(OOTY_ROUTE_BRIEF.preTripGuidanceNote);
-    expect(ooty!.routeRestriction?.outboundCheckpointOffsetMinutes).toBe(270);
-    expect(ooty!.routeRestriction?.inboundCheckpointOffsetMinutes).toBe(90);
-    expect(ooty!.routeRestriction?.checkpointTraversalMinutes).toBe(60);
+    expect(ooty!.routeRestriction?.outboundCheckpointOffsetMinutes).toBe(323);
+    expect(ooty!.routeRestriction?.inboundCheckpointOffsetMinutes).toBe(188);
+    expect(ooty!.routeRestriction?.checkpointTraversalMinutes).toBe(26);
   });
 
   it('Guard 2a: /compare renders 305 km, Gudalur route, honest range, before-you-go note, and approved 1-4 day summaries with no Kalhatty/hairpin copy', () => {

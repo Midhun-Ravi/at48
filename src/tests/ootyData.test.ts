@@ -156,7 +156,9 @@ describe('Ooty v2 Structured Data Guards', () => {
     expect(gundlupetFuel.pin.lng).toBe(76.6708016);
     expect(gundlupetFuel.is24Hours).toBe(true);
     expect(OOTY_ROUTE_BRIEF.knownGaps.gundlupetFuelClosed).toBe(true);
-    expect(OOTY_ROUTE_BRIEF.knownGaps.costs).toBe('fuel and toll estimates are for 275 km');
+    expect(OOTY_ROUTE_BRIEF.knownGaps.costs).toBe(
+      'Highway fuel (₹5,700 at 12 km/L, ₹111.68/L) and NH 275 tolls (₹740) updated for 610 km round trip via Gudalur; local Ooty driving, Nilgiris entry/green tax, and meals remain outside base estimate.'
+    );
   });
 
   it('records all 13 brief attraction legs plus the 2 Google-measured Needle Rock to Gudalur legs (>15 min)', () => {

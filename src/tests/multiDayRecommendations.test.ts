@@ -214,7 +214,7 @@ describe('Checkpoint 1: Multi-Day Feasibility Engine & Smart Destination Recomme
       }
 
       // Hotel cost: 3 nights = ₹5,000 * 3 = ₹15,000
-      expect(result.estimatedTripTotalINR).toBe(5600 + 750 + 15000 + 160);
+      expect(result.estimatedTripTotalINR).toBe(5700 + 740 + 15000 + 160);
     });
 
     it('ranks Ooty and Coorg as Top Recommendations for 4-day escape', () => {

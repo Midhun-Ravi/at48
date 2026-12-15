@@ -14,6 +14,11 @@ import { getDestinationImage } from '../data/images';
 import DestinationGuideModal from '../components/DestinationGuideModal';
 import { getDestinationGuide } from '../data/destinationGuides';
 import { getOotyCompareSummary } from '../data/ootyData';
+import {
+  computeOotyPerPersonRange,
+  formatOotyCostBasisText,
+  formatOotyCostRangeText,
+} from '../utils/ootyCostModel';
 import { getCalendarDaysCount, parseIST, evaluateFeasibility } from '../engine/scheduler';
 import { getDestinationRecommendations } from '../engine/recommendations';
 import { buildShareableParams } from '../utils/tripShare';
@@ -470,6 +475,14 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           const eveningMins = Math.max(0, totalSlack - daylightMins);
 
           const modalBreakdown = computeCostComponentBreakdown(d, activeInputs.partySize, numDays);
+          const ootyCostRange =
+            d.id === 'ooty'
+              ? computeOotyPerPersonRange(
+                  r.estimatedTripTotalINR,
+                  activeInputs.partySize,
+                  modalBreakdown.vehicles
+                )
+              : null;
           return (
             <div className="space-y-3.5 type-label text-ink">
               {isBestFit && (
@@ -672,6 +685,12 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   {plural(modalBreakdown.numNights, 'night')}, {plural(modalBreakdown.rooms, 'room')}), and attraction entries across{' '}
                   <span className="type-num">{activeInputs.partySize}</span> travelers.
                 </p>
+                {d.id === 'ooty' && ootyCostRange && (
+                  <div className="space-y-1 pt-1 text-muted leading-relaxed">
+                    <p>{formatOotyCostBasisText()}</p>
+                    <p>{formatOotyCostRangeText(ootyCostRange.perPersonLowINR, ootyCostRange.perPersonHighINR)}</p>
+                  </div>
+                )}
               </div>
             </div>
           );

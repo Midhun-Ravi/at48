@@ -1,4 +1,8 @@
 import type { Destination, Evidence } from '../types';
+import {
+  OOTY_ROUND_TRIP_FUEL_INR,
+  OOTY_ROUND_TRIP_TOLLS_INR,
+} from '../utils/ootyCostModel.js';
 
 const ASSUMPTION = (note: string): Evidence => ({ level: 'assumption', note });
 const OFFICIAL = (sourceUrl: string, note?: string): Evidence => ({
@@ -87,9 +91,14 @@ export const DESTINATIONS: Destination[] = [
     drivingEvidence: ASSUMPTION('Planning estimate: 390 min base (6h 30m) one-way from MG Road via Mysuru, Bandipur and Gudalur; with the 20% buffer about 7h 48m. Busy days can reach 9h. Not a live ETA.'),
     honestDriveRangeLabel: 'about 7h 45m, up to 9h on busy days',
     beforeYouGoNote: 'Route is via Gudalur. The Kalhatty road is reported closed to non-local vehicles, so check current rules before you go.',
-    approximateRoundTripFuelINR: 5600, approximateRoundTripTollsINR: 750,
+    approximateRoundTripFuelINR: OOTY_ROUND_TRIP_FUEL_INR,
+    approximateRoundTripTollsINR: OOTY_ROUND_TRIP_TOLLS_INR,
     approximateOneNightStayINR: 5000,
-    pricingEvidence: ASSUMPTION('Fuel, toll and stay costs are illustrative, not live prices.'),
+    pricingEvidence: {
+      level: 'assumption',
+      checkedOn: '2026-12-15',
+      note: 'Derived from 610 km round trip at 12 km/L and ₹111.68/L (₹5,700 fuel) plus two NH 275 single journeys (₹740 tolls); local driving, Nilgiris entry charges and meals excluded.',
+    },
     activities: [
       {
         id: 'ooty-botanical', name: 'Government Botanical Garden', durationMinutes: 120,

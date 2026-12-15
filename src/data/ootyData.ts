@@ -37,7 +37,8 @@ export const OOTY_ROUTE_BRIEF = {
     'Ooty',
   ] as const,
   knownGaps: {
-    costs: 'fuel and toll estimates are for 275 km',
+    costs:
+      'Highway fuel (₹5,700 at 12 km/L, ₹111.68/L) and NH 275 tolls (₹740) updated for 610 km round trip via Gudalur; local Ooty driving, Nilgiris entry/green tax, and meals remain outside base estimate.',
     gundlupetFuelClosed: true,
   },
 } as const;

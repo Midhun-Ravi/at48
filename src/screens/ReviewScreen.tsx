@@ -27,6 +27,11 @@ import {
   getOotyNearbyFoodAndFuel,
 } from '../data/ootyData';
 import { getOotyEntryHoursAssessment } from '../utils/ootyHoursWarnings';
+import {
+  computeOotyPerPersonRange,
+  formatOotyCostBasisText,
+  formatOotyCostRangeText,
+} from '../utils/ootyCostModel';
 import { getCompatiblePitstops } from '../data/pitstops';
 import { evaluateFeasibility, getCalendarDaysCount, parseIST } from '../engine/scheduler';
 import { getDestinationImage, getPlaceImage } from '../data/images';
@@ -233,6 +238,10 @@ function ReviewWorkspace({
     effectiveInputs.returnDeadlineDateTime
   );
   const costBreakdown = computeCostComponentBreakdown(dest, partySize, numDays);
+  const ootyCostRange =
+    dest.id === 'ooty'
+      ? computeOotyPerPersonRange(r.estimatedTripTotalINR, partySize, costBreakdown.vehicles)
+      : null;
   const fleet = useMemo(() => {
     if (partySize <= 4) {
       return {
@@ -658,6 +667,12 @@ function ReviewWorkspace({
             <Lightbulb className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
             Fuel and toll expenses are divided equally {partySize === 1 ? `for ${plural(1, 'traveler')}` : `among all ${plural(partySize, 'traveler')}`}. Accommodation assumes twin sharing rooms. Personal dining and souvenir purchases are excluded.
           </p>
+          {dest.id === 'ooty' && ootyCostRange && (
+            <div className="space-y-1 text-muted leading-relaxed">
+              <p>{formatOotyCostBasisText()}</p>
+              <p>{formatOotyCostRangeText(ootyCostRange.perPersonLowINR, ootyCostRange.perPersonHighINR)}</p>
+            </div>
+          )}
         </div>
       </details>
 

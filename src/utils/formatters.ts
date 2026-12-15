@@ -285,3 +285,36 @@ export function buildTripSummaryText({
 export function buildWhatsAppShareUrl(summaryText: string): string {
   return `https://api.whatsapp.com/send?text=${encodeURIComponent(summaryText)}`;
 }
+
+export interface CostComponentBreakdown {
+  numNights: number;
+  rooms: number;
+  vehicles: number;
+  fuelINR: number;
+  tollsINR: number;
+  stayINR: number;
+}
+
+/**
+ * Mirrors scheduler.ts stay/vehicle scaling for display rows on Compare & Review.
+ */
+export function computeCostComponentBreakdown(
+  destination: Pick<
+    Destination,
+    'approximateRoundTripFuelINR' | 'approximateRoundTripTollsINR' | 'approximateOneNightStayINR'
+  >,
+  partySize: number,
+  numDays: number
+): CostComponentBreakdown {
+  const numNights = Math.max(0, numDays - 1);
+  const rooms = Math.ceil(partySize / 2);
+  const vehicles = partySize <= 6 ? 1 : Math.ceil(partySize / 5);
+  return {
+    numNights,
+    rooms,
+    vehicles,
+    fuelINR: destination.approximateRoundTripFuelINR * vehicles,
+    tollsINR: destination.approximateRoundTripTollsINR * vehicles,
+    stayINR: destination.approximateOneNightStayINR * numNights * rooms,
+  };
+}

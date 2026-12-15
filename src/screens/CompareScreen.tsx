@@ -2,7 +2,14 @@ import { useState, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { BookOpen, Camera, CircleCheck, CircleX, Info, MapPin, TriangleAlert } from 'lucide-react';
 import type { UserConstraints, PacePreference } from '../types';
-import { formatDuration, formatTime12h, formatReadableDateTime12h, formatInlineTimes12h } from '../utils/formatters';
+import {
+  computeCostComponentBreakdown,
+  formatDuration,
+  formatTime12h,
+  formatReadableDateTime12h,
+  formatInlineTimes12h,
+  plural,
+} from '../utils/formatters';
 import { getDestinationImage } from '../data/images';
 import DestinationGuideModal from '../components/DestinationGuideModal';
 import { getDestinationGuide } from '../data/destinationGuides';
@@ -462,6 +469,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           const daylightMins = Math.min(totalSlack, Math.round(totalSlack * 0.72));
           const eveningMins = Math.max(0, totalSlack - daylightMins);
 
+          const modalBreakdown = computeCostComponentBreakdown(d, activeInputs.partySize, numDays);
           return (
             <div className="space-y-3.5 type-label text-ink">
               {isBestFit && (
@@ -657,9 +665,11 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   </button>
                 </div>
                 <p className="text-muted leading-relaxed">
-                  Assumes shared fuel (<span className="type-num">₹{d.approximateRoundTripFuelINR.toLocaleString('en-IN')}</span>), round-trip tolls (
-                  <span className="type-num">₹{d.approximateRoundTripTollsINR.toLocaleString('en-IN')}</span>), twin-sharing stay (
-                  <span className="type-num">₹{d.approximateOneNightStayINR.toLocaleString('en-IN')}</span>/night), and attraction entries across{' '}
+                  Assumes shared fuel (<span className="type-num">₹{modalBreakdown.fuelINR.toLocaleString('en-IN')}</span> for{' '}
+                  {plural(modalBreakdown.vehicles, 'vehicle')}), round-trip tolls (
+                  <span className="type-num">₹{modalBreakdown.tollsINR.toLocaleString('en-IN')}</span>), twin-sharing stay (
+                  <span className="type-num">₹{modalBreakdown.stayINR.toLocaleString('en-IN')}</span> for{' '}
+                  {plural(modalBreakdown.numNights, 'night')}, {plural(modalBreakdown.rooms, 'room')}), and attraction entries across{' '}
                   <span className="type-num">{activeInputs.partySize}</span> travelers.
                 </p>
               </div>

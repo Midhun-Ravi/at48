@@ -28,12 +28,13 @@ import {
 } from '../data/ootyData';
 import { getOotyEntryHoursAssessment } from '../utils/ootyHoursWarnings';
 import { getCompatiblePitstops } from '../data/pitstops';
-import { evaluateFeasibility, parseIST } from '../engine/scheduler';
+import { evaluateFeasibility, getCalendarDaysCount, parseIST } from '../engine/scheduler';
 import { getDestinationImage, getPlaceImage } from '../data/images';
 import { saveTrip } from '../utils/savedTrips';
 import {
   buildTripSummaryText,
   buildWhatsAppShareUrl,
+  computeCostComponentBreakdown,
   formatDuration,
   formatReadableDate,
   formatReadableDateTime12h,
@@ -227,6 +228,11 @@ function ReviewWorkspace({
   )}&destination=${encodeURIComponent(dest.name + ', India')}&travelmode=driving`;
 
   const partySize = effectiveInputs.partySize;
+  const numDays = getCalendarDaysCount(
+    effectiveInputs.departureDateTime,
+    effectiveInputs.returnDeadlineDateTime
+  );
+  const costBreakdown = computeCostComponentBreakdown(dest, partySize, numDays);
   const fleet = useMemo(() => {
     if (partySize <= 4) {
       return {
@@ -630,15 +636,17 @@ function ReviewWorkspace({
             <div className="pt-2 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div>
                 <span className="text-muted block">Round-trip fuel</span>
-                <span className="type-num text-ink">₹{(dest.approximateRoundTripFuelINR * fleet.vehicles).toLocaleString('en-IN')}</span>
+                <span className="type-num text-ink">₹{costBreakdown.fuelINR.toLocaleString('en-IN')}</span>
               </div>
               <div>
                 <span className="text-muted block">Highway tolls</span>
-                <span className="type-num text-ink">₹{(dest.approximateRoundTripTollsINR * fleet.vehicles).toLocaleString('en-IN')}</span>
+                <span className="type-num text-ink">₹{costBreakdown.tollsINR.toLocaleString('en-IN')}</span>
               </div>
               <div>
-                <span className="text-muted block">Stays ({plural(Math.ceil(partySize / 2), 'room')})</span>
-                <span className="type-num text-ink">₹{(dest.approximateOneNightStayINR * Math.ceil(partySize / 2)).toLocaleString('en-IN')}</span>
+                <span className="text-muted block">
+                  Stays ({plural(costBreakdown.numNights, 'night')}, {plural(costBreakdown.rooms, 'room')})
+                </span>
+                <span className="type-num text-ink">₹{costBreakdown.stayINR.toLocaleString('en-IN')}</span>
               </div>
               <div>
                 <span className="text-muted block">Per person</span>

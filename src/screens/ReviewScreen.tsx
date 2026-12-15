@@ -21,7 +21,12 @@ import {
 import type { Dispatch, SetStateAction } from 'react';
 import type { Destination, TimetableEntry, UserConstraints } from '../types';
 import { getDestination } from '../data/destinations';
-import { findOotyAttractionByName, getOotyNearbyFoodAndFuel } from '../data/ootyData';
+import {
+  findOotyAttractionById,
+  findOotyAttractionByName,
+  getOotyNearbyFoodAndFuel,
+} from '../data/ootyData';
+import { getOotyEntryHoursAssessment } from '../utils/ootyHoursWarnings';
 import { getCompatiblePitstops } from '../data/pitstops';
 import { evaluateFeasibility, parseIST } from '../engine/scheduler';
 import { getDestinationImage, getPlaceImage } from '../data/images';
@@ -504,24 +509,54 @@ function ReviewWorkspace({
           </p>
         ) : (
           <ol className="space-y-2 list-none">
-            {plannedStopRows.map((row, index) => (
-              <li key={row.entry.id} className="space-y-1">
-                {row.transferBeforeMinutes !== null && row.transferBeforeMinutes > 0 && (
-                  <p className="type-label text-muted pl-1">
-                    Local drive · about <span className="type-num">{row.transferBeforeMinutes}</span> min
-                  </p>
-                )}
-                <div className="flex items-baseline justify-between gap-2 type-secondary text-ink">
-                  <span className="min-w-0 font-semibold">
-                    <span className="type-num">{index + 1}.</span> {row.entry.label}{' '}
-                    <span className="type-label font-normal text-muted">· Day {row.entry.day}</span>
-                  </span>
-                  <span className="type-label type-num text-ink shrink-0">
-                    {formatTimeRange12h(row.entry.startTime, row.entry.endTime)} ({formatDuration(row.durationMinutes)})
-                  </span>
-                </div>
-              </li>
-            ))}
+            {plannedStopRows.map((row, index) => {
+              const rowOotyAttr =
+                dest.id === 'ooty'
+                  ? (row.entry.activityId ? findOotyAttractionById(row.entry.activityId) : undefined) ??
+                    (row.entry.isCustom ? findOotyAttractionByName(row.entry.label) : undefined)
+                  : undefined;
+              const rowOotyAssessment = rowOotyAttr
+                ? getOotyEntryHoursAssessment(rowOotyAttr, row.entry.startTime, row.entry.endTime)
+                : undefined;
+
+              return (
+                <li key={row.entry.id} className="space-y-1">
+                  {row.transferBeforeMinutes !== null && row.transferBeforeMinutes > 0 && (
+                    <p className="type-label text-muted pl-1">
+                      Local drive · about <span className="type-num">{row.transferBeforeMinutes}</span> min
+                    </p>
+                  )}
+                  <div className="flex items-baseline justify-between gap-2 type-secondary text-ink">
+                    <span className="min-w-0 font-semibold">
+                      <span className="type-num">{index + 1}.</span> {row.entry.label}{' '}
+                      <span className="type-label font-normal text-muted">· Day {row.entry.day}</span>
+                    </span>
+                    <span className="type-label type-num text-ink shrink-0">
+                      {formatTimeRange12h(row.entry.startTime, row.entry.endTime)} ({formatDuration(row.durationMinutes)})
+                    </span>
+                  </div>
+                  {rowOotyAssessment?.notices.map(notice => (
+                    <p
+                      key={`${notice.code}-${notice.severity}`}
+                      className={`type-label leading-relaxed pl-3 ${
+                        notice.severity === 'warning'
+                          ? 'text-verdict-tight font-semibold'
+                          : 'text-muted'
+                      }`}
+                    >
+                      {notice.severity === 'warning' && (
+                        <TriangleAlert
+                          className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      )}
+                      {notice.text}
+                    </p>
+                  ))}
+                </li>
+              );
+            })}
           </ol>
         )}
         {returnDriveEntry && returnDriveMins !== null && (
@@ -723,25 +758,43 @@ function ReviewWorkspace({
               const isNotFitted =
                 !isSkipped && (outcome?.status === 'omitted' || outcome?.status === 'unavailable');
               const aImg = getPlaceImage(a.id);
+              const ootyDefaultAttr =
+                dest.id === 'ooty' && !isSkipped ? findOotyAttractionById(a.id) : undefined;
+              const ootyDefaultNearby = ootyDefaultAttr
+                ? getOotyNearbyFoodAndFuel(ootyDefaultAttr.id)
+                : undefined;
+
               return (
                 <div
                   key={a.id}
-                  className={`flex items-center gap-3 rounded-xl border p-2.5 ${
+                  className={`flex items-start gap-3 rounded-xl border p-2.5 ${
                     isSkipped ? 'border-border bg-surface-peach opacity-60' : 'border-border bg-white'
                   }`}
                 >
                   {aImg && (
                     <img src={aImg.src} alt={aImg.alt} className="h-10 w-10 rounded-lg object-cover shrink-0" />
                   )}
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 space-y-0.5">
                     <span className="block font-semibold text-ink">{a.name}</span>
-                    <span className="text-muted">
+                    <span className="block text-muted">
                       {isSkipped
                         ? 'Skipped'
                         : isNotFitted
                         ? "Doesn't fit this plan"
                         : `${formatDuration(a.durationMinutes)} planned visit`}
                     </span>
+                    {ootyDefaultAttr && (
+                      <span className="block text-muted">{ootyDefaultAttr.hours.displayText}</span>
+                    )}
+                    {ootyDefaultNearby && (
+                      <span className="block text-muted">
+                        {ootyDefaultNearby.places.length > 0
+                          ? `Food & fuel within 5 km: ${ootyDefaultNearby.places
+                              .map(p => `${p.placeName} (${p.driveMinutes} min)`)
+                              .join(', ')}`
+                          : ootyDefaultNearby.note ?? 'No food or fuel listed nearby'}
+                      </span>
+                    )}
                   </div>
                 </div>
               );

@@ -114,7 +114,14 @@ export default function OotyCuratedPlacePicker({
                         />
                         {attraction.fee.displayText}
                       </p>
-                      <p>{attraction.hours.displayText}</p>
+                      <p>
+                        <Clock
+                          className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0 text-muted"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        {attraction.hours.displayText}
+                      </p>
                       {spec.farNote && (
                         <p className="text-ink">
                           <MapPin

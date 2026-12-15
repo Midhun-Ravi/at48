@@ -1,6 +1,12 @@
+import { TriangleAlert } from 'lucide-react';
 import type { Destination } from '../../types';
-import { findOotyAttractionByName } from '../../data/ootyData';
+import { findOotyAttractionById, findOotyAttractionByName } from '../../data/ootyData';
 import type { VisitSchedulingPreview } from '../../engine/timelineEditing';
+import {
+  evaluateOotyHoursWarning,
+  getOotyEntryHoursAssessment,
+  parseClockMinutes,
+} from '../../utils/ootyHoursWarnings';
 import {
   formatDuration,
   formatTimeRange12h,
@@ -53,6 +59,30 @@ export default function VisitEditorModal({
   onClose,
   onConfirm,
 }: VisitEditorModalProps) {
+  const ootyModalAttr =
+    dest.id === 'ooty' && editorActivityType !== 'buffer'
+      ? editorActivityType === 'curated'
+        ? findOotyAttractionById(editorActivityId)
+        : findOotyAttractionByName(editorName)
+      : undefined;
+
+  const ootyModalAssessment = (() => {
+    if (!ootyModalAttr) return undefined;
+    if (visitSchedulingPreview?.details.visitStartTime && visitSchedulingPreview.details.visitEndTime) {
+      return getOotyEntryHoursAssessment(
+        ootyModalAttr,
+        visitSchedulingPreview.details.visitStartTime,
+        visitSchedulingPreview.details.visitEndTime
+      );
+    }
+    const startMin = parseClockMinutes(editorVisitStartTime);
+    if (startMin === null) return undefined;
+    const totalEndMin = startMin + editorDurationMinutes;
+    const endHH = String(Math.floor(totalEndMin / 60) % 24).padStart(2, '0');
+    const endMM = String(totalEndMin % 60).padStart(2, '0');
+    return evaluateOotyHoursWarning(ootyModalAttr, editorVisitStartTime, `${endHH}:${endMM}`, 1);
+  })();
+
   return (
     <Modal
       open={open}
@@ -147,6 +177,9 @@ export default function VisitEditorModal({
                 </option>
               ))}
             </select>
+            {ootyModalAttr && !ootyModalAssessment?.embedsFullHoursText && (
+              <p className="mt-1.5 type-label text-muted">{ootyModalAttr.hours.displayText}</p>
+            )}
           </div>
         ) : editorActivityType === 'custom' ? (
           <div>
@@ -159,16 +192,14 @@ export default function VisitEditorModal({
               placeholder="e.g. Silk Store or Cafe"
               className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink focus:border-brand-strong focus:bg-white"
             />
-            {dest.id === 'ooty' && (() => {
-              const matched = findOotyAttractionByName(editorName);
-              if (!matched) return null;
-              return (
-                <div className="mt-1.5 space-y-0.5 type-label text-muted">
-                  <p>{matched.hours.displayText}</p>
-                  <p>{matched.fee.displayText}</p>
-                </div>
-              );
-            })()}
+            {ootyModalAttr && (
+              <div className="mt-1.5 space-y-0.5 type-label text-muted">
+                {!ootyModalAssessment?.embedsFullHoursText && (
+                  <p>{ootyModalAttr.hours.displayText}</p>
+                )}
+                <p>{ootyModalAttr.fee.displayText}</p>
+              </div>
+            )}
           </div>
         ) : null}
 
@@ -248,6 +279,48 @@ export default function VisitEditorModal({
                 • {formatTripTimeText(visitSchedulingPreview.validationError)}
               </div>
             )}
+            {ootyModalAssessment?.notices.map(notice => (
+              <div
+                key={`${notice.code}-${notice.severity}`}
+                className={
+                  notice.severity === 'warning'
+                    ? 'text-verdict-tight font-semibold'
+                    : 'text-muted'
+                }
+              >
+                {notice.severity === 'warning' && (
+                  <TriangleAlert
+                    className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                )}
+                {notice.text}
+              </div>
+            ))}
+          </div>
+        )}
+        {!visitSchedulingPreview && ootyModalAssessment && ootyModalAssessment.notices.length > 0 && (
+          <div className="space-y-1 type-label">
+            {ootyModalAssessment.notices.map(notice => (
+              <p
+                key={`${notice.code}-${notice.severity}`}
+                className={
+                  notice.severity === 'warning'
+                    ? 'text-verdict-tight font-semibold'
+                    : 'text-muted'
+                }
+              >
+                {notice.severity === 'warning' && (
+                  <TriangleAlert
+                    className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                )}
+                {notice.text}
+              </p>
+            ))}
           </div>
         )}
       </div>

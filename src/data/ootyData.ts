@@ -962,6 +962,12 @@ export function findOotyAttractionByName(name: string): OotyAttraction | undefin
   return OOTY_ATTRACTIONS.find(a => a.name.trim().toLowerCase() === normalized);
 }
 
+export function findOotyAttractionById(id: string): OotyAttraction | undefined {
+  const normalized = id.trim();
+  if (!normalized) return undefined;
+  return OOTY_ATTRACTIONS.find(a => a.id === normalized);
+}
+
 export interface OotyCuratedAddItem {
   attraction: OotyAttraction;
   spec: OotyAddPlaceDurationSpec;

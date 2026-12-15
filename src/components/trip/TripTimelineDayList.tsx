@@ -4,11 +4,17 @@ import {
   Clock,
   Pencil,
   Ticket,
+  TriangleAlert,
   X,
   Zap,
 } from 'lucide-react';
 import type { Destination, FeasibilityResult, TimetableEntry, UserConstraints } from '../../types';
-import { findOotyAttractionByName, getOotyNearbyFoodAndFuel } from '../../data/ootyData';
+import {
+  findOotyAttractionById,
+  findOotyAttractionByName,
+  getOotyNearbyFoodAndFuel,
+} from '../../data/ootyData';
+import { getOotyEntryHoursAssessment } from '../../utils/ootyHoursWarnings';
 import { parseIST } from '../../engine/scheduler';
 import {
   formatDuration,
@@ -134,9 +140,13 @@ export default function TripTimelineDayList({
                   : undefined;
                 const effectiveTicketCost = actCost ?? customCost;
                 const ootyMatchedAttr =
-                  dest.id === 'ooty' && entry.isCustom
-                    ? findOotyAttractionByName(entry.label)
+                  dest.id === 'ooty'
+                    ? (entry.activityId ? findOotyAttractionById(entry.activityId) : undefined) ??
+                      (entry.isCustom ? findOotyAttractionByName(entry.label) : undefined)
                     : undefined;
+                const ootyHoursAssessment = ootyMatchedAttr
+                  ? getOotyEntryHoursAssessment(ootyMatchedAttr, entry.startTime, entry.endTime)
+                  : undefined;
                 const ootyMatchedNearby = ootyMatchedAttr
                   ? getOotyNearbyFoodAndFuel(ootyMatchedAttr.id)
                   : undefined;
@@ -147,11 +157,15 @@ export default function TripTimelineDayList({
                     className="group rounded-2xl border border-border bg-white p-3.5 sm:p-4 transition-all shadow-2xs hover:border-brand/40 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2.5">
-                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <div
+                        className={`flex items-start gap-2.5 flex-1 ${
+                          dest.id === 'ooty' ? 'min-w-[165px]' : 'min-w-0'
+                        }`}
+                      >
                         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-strong text-white type-num font-bold text-xs shrink-0">
                           #{stopNumber}
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h2 className="type-body font-semibold text-ink">{entry.label}</h2>
                             {entry.isOptional && (
@@ -172,27 +186,6 @@ export default function TripTimelineDayList({
                               </span>
                             )}
                           </div>
-                          {ootyMatchedAttr && (
-                            <div className="mt-1.5 space-y-0.5 type-label text-muted leading-relaxed">
-                              <p>{ootyMatchedAttr.hours.displayText}</p>
-                              <p>{ootyMatchedAttr.fee.displayText}</p>
-                              {ootyMatchedAttr.mustArriveBefore && (
-                                <p className="text-ink">Arrive before 5:00 pm (seen Dec 2026, check locally)</p>
-                              )}
-                              {ootyMatchedAttr.accessNote && (
-                                <p className="text-ink">{ootyMatchedAttr.accessNote}</p>
-                              )}
-                              {ootyMatchedNearby && (
-                                <p>
-                                  {ootyMatchedNearby.places.length > 0
-                                    ? `Food & fuel within 5 km: ${ootyMatchedNearby.places
-                                        .map(p => `${p.placeName} (${p.driveMinutes} min)`)
-                                        .join(', ')}`
-                                    : ootyMatchedNearby.note ?? 'No food or fuel listed nearby'}
-                                </p>
-                              )}
-                            </div>
-                          )}
                         </div>
                       </div>
 
@@ -239,6 +232,43 @@ export default function TripTimelineDayList({
                         )}
                       </div>
                     </div>
+
+                    {ootyMatchedAttr && (
+                      <div className="space-y-0.5 pl-9.5 type-label text-muted leading-relaxed">
+                        {!ootyHoursAssessment?.embedsFullHoursText && (
+                          <p>{ootyMatchedAttr.hours.displayText}</p>
+                        )}
+                        {entry.isCustom && <p>{ootyMatchedAttr.fee.displayText}</p>}
+                        {ootyHoursAssessment?.notices.map(notice => (
+                          <p
+                            key={`${notice.code}-${notice.severity}`}
+                            className={
+                              notice.severity === 'warning'
+                                ? 'text-verdict-tight font-semibold'
+                                : 'text-muted'
+                            }
+                          >
+                            {notice.severity === 'warning' && (
+                              <TriangleAlert
+                                className="inline h-3.5 w-3.5 mr-1 align-[-2px] shrink-0"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                            )}
+                            {notice.text}
+                          </p>
+                        ))}
+                        {ootyMatchedNearby && (
+                          <p>
+                            {ootyMatchedNearby.places.length > 0
+                              ? `Food & fuel within 5 km: ${ootyMatchedNearby.places
+                                  .map(p => `${p.placeName} (${p.driveMinutes} min)`)
+                                  .join(', ')}`
+                              : ootyMatchedNearby.note ?? 'No food or fuel listed nearby'}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
                 continue;

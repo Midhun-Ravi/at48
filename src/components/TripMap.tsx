@@ -7,7 +7,8 @@ import 'leaflet/dist/leaflet.css';
 
 import type { Destination, FeasibilityResult, UserConstraints } from '../types';
 import { getPlacesForDestination, type RoutePlace } from '../data/routePlaces';
-import { formatDuration, formatTimelineTime } from '../utils/formatters';
+import { formatTimelineTime } from '../utils/formatters';
+import { buildTripGoogleMapsUrl, formatOsrmRouteSummary } from '../utils/tripMapRouting';
 import { MAP_COLORS, type MapPinStyle } from '../styles/mapColors';
 
 /** Diamond glyph DivIcon so attraction markers stay visually distinct from circular highway pitstops & city halos. */
@@ -179,24 +180,18 @@ export default function TripMap({
 
   // Construct official Google Maps directions URL with active waypoints
   const googleMapsUrl = useMemo(() => {
-    const origin = encodeURIComponent('MG Road, Bengaluru, Karnataka, India');
-    const dest = encodeURIComponent(`${destination.name}, Karnataka, India`);
-    const waypointStops: string[] = [];
+    const pitstopCoords: Array<{ latitude: number; longitude: number }> = [];
 
     // Add selected pitstop coordinates as official waypoints
     for (const stopId of selectedPitstops) {
       const stopPlace = places.find(p => p.pitstopId === stopId);
       if (stopPlace) {
-        waypointStops.push(`${stopPlace.latitude},${stopPlace.longitude}`);
+        pitstopCoords.push({ latitude: stopPlace.latitude, longitude: stopPlace.longitude });
       }
     }
 
-    let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=driving`;
-    if (waypointStops.length > 0) {
-      url += `&waypoints=${encodeURIComponent(waypointStops.join('|'))}`;
-    }
-    return url;
-  }, [destination.name, selectedPitstops, places]);
+    return buildTripGoogleMapsUrl(destination, pitstopCoords);
+  }, [destination, selectedPitstops, places]);
 
   return (
     <div className="h-full flex flex-col lg:h-auto lg:rounded-2xl lg:border lg:border-border lg:bg-white lg:p-4 lg:shadow-xs lg:space-y-3 text-ink">
@@ -226,7 +221,8 @@ export default function TripMap({
           <div className="flex items-start gap-2">
             <Route className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong" strokeWidth={1.75} aria-hidden="true" />
             <span>
-              <strong className="font-semibold">Road Route via OSRM:</strong> ~{routeState.distanceKm} km · ~{formatDuration(routeState.durationMinutes ?? 0)} driving time
+              <strong className="font-semibold">Road Route via OSRM:</strong>{' '}
+              {formatOsrmRouteSummary(routeState.distanceKm, result.outboundDriveMinutes)}
             </span>
           </div>
           <span className="type-label text-muted shrink-0">OpenStreetMap Road Graph</span>

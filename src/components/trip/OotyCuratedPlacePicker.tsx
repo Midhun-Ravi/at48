@@ -5,6 +5,7 @@ import {
   getOotyCuratedAddAreas,
 } from '../../data/ootyData';
 import { formatDuration } from '../../utils/formatters';
+import { formatOotyCheckLocallyText } from '../../utils/ootyHoursWarnings';
 
 export interface OotyCuratedPlacePickerProps {
   currentActiveDay: number;
@@ -120,7 +121,9 @@ export default function OotyCuratedPlacePicker({
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
-                        {attraction.hours.displayText}
+                        {attraction.hours.checkLocally && attraction.hours.hoursContext
+                          ? formatOotyCheckLocallyText(attraction.hours)
+                          : attraction.hours.displayText}
                       </p>
                       {spec.farNote && (
                         <p className="text-ink">

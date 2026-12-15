@@ -109,12 +109,12 @@ describe('Ooty timeline opening-hours soft warnings & default stop nearby food/f
     // Review "Planned stops" shows muted check-locally for Doddabetta, and NEVER amber (text-verdict-tight)
     const plannedStopsSection = reviewHtml.slice(reviewHtml.indexOf('Planned stops'), accordionStart);
     expect(plannedStopsSection).toContain(
-      '<p class="type-label leading-relaxed pl-3 text-muted">Hours unconfirmed: Summit listing (about 30 m from our pin); blogs say 7:00 am-6:00 pm (seen Dec 2026, check locally)</p>'
+      '<p class="type-label leading-relaxed pl-3 text-muted">Hours not confirmed: Google lists 8:00 am to 5:00 pm, while travel blogs say 7:00 am to 6:00 pm (seen Dec 2026, check locally)</p>'
     );
     expect(plannedStopsSection).not.toContain('text-verdict-tight');
 
     // No live-timing warnings inside Route and planned places accordion
-    expect(accordionHtml).not.toContain('Hours unconfirmed:');
+    expect(accordionHtml).not.toContain('Hours not confirmed:');
     expect(accordionHtml).not.toContain('May be closed or near closing.');
   });
 
@@ -173,8 +173,9 @@ describe('Ooty timeline opening-hours soft warnings & default stop nearby food/f
     expect(day2TimelineHtml).toContain('Doddabetta Peak Viewpoint');
     expect(day2TimelineHtml).toContain('No food or fuel listed nearby');
     expect(day2TimelineHtml).toContain(
-      '<p class="text-muted">Hours unconfirmed: Summit listing (about 30 m from our pin); blogs say 7:00 am-6:00 pm (seen Dec 2026, check locally)</p>'
+      '<p class="text-muted">Hours not confirmed: Google lists 8:00 am to 5:00 pm, while travel blogs say 7:00 am to 6:00 pm (seen Dec 2026, check locally)</p>'
     );
+    expect(day2TimelineHtml).not.toContain('Usually 8:00 am to 5:00 pm, seen Dec 2026, check locally');
     expect(day2TimelineHtml).not.toContain('text-verdict-tight');
 
     // Rose Garden at 5:15-6:30 pm (ends within 30m / at closing 6:30 pm) -> amber warning + no duplicate hours line

@@ -49,14 +49,14 @@ describe('Ooty v2 Structured Data Guards', () => {
     });
     expect(byId.get('ooty-doddabetta')?.hours.checkLocally).toBe(true);
     expect(byId.get('ooty-doddabetta')?.hours.hoursContext).toBe(
-      'Summit listing (about 30 m from our pin); blogs say 07:00-18:00'
+      'Google lists {hours}, while travel blogs say 07:00 to 18:00'
     );
 
     // Avalanche lake pin + Eco Tourism office hours (~2 km away) & far-extra warning
     expect(byId.get('ooty-avalanche')?.pin.label).toBe('Avalanche Lake');
     expect(byId.get('ooty-avalanche')?.hours.checkLocally).toBe(true);
     expect(byId.get('ooty-avalanche')?.hours.hoursContext).toBe(
-      'Eco Tourism office hours; the office is about 2 km from the lake pin'
+      'Eco Tourism office lists {hours}, about 2 km from the lake'
     );
     expect(byId.get('ooty-avalanche')?.roleLabel).toBe('far extra');
     expect(byId.get('ooty-avalanche')?.accessRuleStatus).toBe('unconfirmed');

@@ -1,5 +1,5 @@
 import type { OotyAttraction, OotyHoursWindow } from '../types';
-import { formatTime12h, formatTripTimeText } from './formatters';
+import { formatReadableDate, formatTime12h, formatTripTimeText } from './formatters';
 
 export const OOTY_NEAR_CLOSING_MARGIN_MINUTES = 30;
 
@@ -57,6 +57,21 @@ export function getOotyHoursWindowForWeekday(
     return weekday === 0 ? hours.sunday : hours.monSat;
   }
   return hours.allDays;
+}
+
+/**
+ * Derive a single muted unconfirmed-hours line from attraction data fields (12-hour lowercase).
+ */
+export function formatOotyCheckLocallyText(hours: OotyAttraction['hours']): string {
+  const win = hours.days === 'split' ? hours.monSat : hours.allDays;
+  const hoursSpan = win
+    ? `${formatTime12h(win.openTime)} to ${formatTime12h(win.closeTime)}`
+    : hours.displayText;
+  const seenParts = formatReadableDate(hours.seenOn).split(' ');
+  const seenLabel = seenParts.length >= 2 ? `${seenParts[seenParts.length - 1]} ${hours.seenOn.slice(0, 4)}` : hours.seenOn;
+  const rawBody = (hours.hoursContext ?? hoursSpan).replace(/\{hours\}/g, hoursSpan);
+  const body = formatTripTimeText(rawBody);
+  return `Hours not confirmed: ${body} (seen ${seenLabel}, check locally)`;
 }
 
 /**
@@ -160,8 +175,9 @@ export function evaluateOotyHoursWarning(
     notices.push({
       code: 'check-locally',
       severity: 'info',
-      text: `Hours unconfirmed: ${formatTripTimeText(attraction.hours.hoursContext)} (seen Dec 2026, check locally)`,
+      text: formatOotyCheckLocallyText(attraction.hours),
     });
+    embedsFullHoursText = true;
   }
 
   let status: OotyHoursWarningStatus = 'none';

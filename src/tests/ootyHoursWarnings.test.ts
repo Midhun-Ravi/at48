@@ -149,12 +149,12 @@ describe('Ooty opening-hours soft warning helper (Commit 3)', () => {
     const doddabetta = byId.get('ooty-doddabetta')!;
     const dodNormal = evaluateOotyHoursWarning(doddabetta, '11:00', '12:30', 0);
     expect(dodNormal.status).toBe('check-locally');
-    expect(dodNormal.embedsFullHoursText).toBe(false);
+    expect(dodNormal.embedsFullHoursText).toBe(true);
     expect(dodNormal.notices).toEqual([
       {
         code: 'check-locally',
         severity: 'info',
-        text: 'Hours unconfirmed: Summit listing (about 30 m from our pin); blogs say 7:00 am-6:00 pm (seen Dec 2026, check locally)',
+        text: 'Hours not confirmed: Google lists 8:00 am to 5:00 pm, while travel blogs say 7:00 am to 6:00 pm (seen Dec 2026, check locally)',
       },
     ]);
     expect(dodNormal.notices[0].text).not.toMatch(/\b0\d:\d{2}\b|(?:^|[^\d])(?:1[3-9]|2[0-3]):\d{2}\b/);
@@ -192,7 +192,7 @@ describe('Ooty opening-hours soft warning helper (Commit 3)', () => {
     const avalanche = byId.get('ooty-avalanche')!;
     const avDay = evaluateOotyHoursWarning(avalanche, '10:00', '15:15', 6);
     expect(avDay.status).toBe('access-unconfirmed');
-    expect(avDay.embedsFullHoursText).toBe(false);
+    expect(avDay.embedsFullHoursText).toBe(true);
     expect(avDay.notices).toEqual([
       {
         code: 'access-unconfirmed',
@@ -202,7 +202,7 @@ describe('Ooty opening-hours soft warning helper (Commit 3)', () => {
       {
         code: 'check-locally',
         severity: 'info',
-        text: 'Hours unconfirmed: Eco Tourism office hours; the office is about 2 km from the lake pin (seen Dec 2026, check locally)',
+        text: 'Hours not confirmed: Eco Tourism office lists 9:30 am to 5:00 pm, about 2 km from the lake (seen Dec 2026, check locally)',
       },
     ]);
   });

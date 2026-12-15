@@ -93,16 +93,24 @@ export const DESTINATIONS: Destination[] = [
     activities: [
       {
         id: 'ooty-botanical', name: 'Government Botanical Garden', durationMinutes: 120,
-        openTime: '07:00', closeTime: '18:30', costPerPersonINR: 50,
+        openTime: '08:00', closeTime: '18:30', costPerPersonINR: 50,
         isOptional: false, priority: 1, localTransferMinutes: 30,
-        openingHoursEvidence: ASSUMPTION('Garden existence verified, but 07:00–18:30 hours NOT verified from official district listing.'),
+        openingHoursEvidence: {
+          level: 'assumption',
+          checkedOn: '2026-12-10',
+          note: 'Reconciled with Google Maps place listing seen Dec 2026 (08:00–18:30); check locally before travel.',
+        },
         costEvidence: ASSUMPTION('₹50 planning estimate; verify current fees.'),
       },
       {
         id: 'ooty-doddabetta', name: 'Doddabetta Peak Viewpoint', durationMinutes: 90,
-        openTime: '09:00', closeTime: '18:00', costPerPersonINR: 30,
+        openTime: '08:00', closeTime: '18:00', costPerPersonINR: 30,
         isOptional: true, priority: 2, localTransferMinutes: 45,
-        openingHoursEvidence: ASSUMPTION('09:00–18:00 unverified planning hours.'),
+        openingHoursEvidence: {
+          level: 'assumption',
+          checkedOn: '2026-12-10',
+          note: 'Google summit listing shows 08:00–17:00 while travel blogs list 07:00–18:00; engine uses wider 08:00–18:00 window and UI soft warnings surface the 17:00 cutoff.',
+        },
         costEvidence: ASSUMPTION('₹30 illustrative ticket.'),
       },
     ],

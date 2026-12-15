@@ -168,7 +168,7 @@ export const OOTY_ATTRACTIONS: OotyAttraction[] = [
       allDays: { openTime: '08:00', closeTime: '17:00' },
       displayText: 'Usually 8:00 am to 5:00 pm, seen Dec 2026, check locally',
       checkLocally: true,
-      hoursContext: 'Summit listing (about 30 m from our pin); blogs say 07:00-18:00',
+      hoursContext: 'Google lists {hours}, while travel blogs say 07:00 to 18:00',
       note: 'mark check locally (blogs say 07:00-18:00)',
     },
     fee: {
@@ -310,7 +310,7 @@ export const OOTY_ATTRACTIONS: OotyAttraction[] = [
       allDays: { openTime: '09:30', closeTime: '17:00' },
       displayText: 'Usually 9:30 am to 5:00 pm (office hours), seen Dec 2026, check locally',
       checkLocally: true,
-      hoursContext: 'Eco Tourism office hours; the office is about 2 km from the lake pin',
+      hoursContext: 'Eco Tourism office lists {hours}, about 2 km from the lake',
       note: 'Office hours belong to the Eco Tourism office (~2 km from the lake pin); last forest vehicle may leave earlier.',
     },
     fee: {

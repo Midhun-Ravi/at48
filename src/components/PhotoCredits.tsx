@@ -61,10 +61,10 @@ export default function PhotoCredits() {
               key={key}
               className="rounded-lg border border-border bg-white px-3 py-2 text-ink"
             >
-              <div className="leading-snug">
-                <span>
-                  {meta.caption} — {meta.author},{' '}
-                </span>
+              <p className="leading-snug text-ink">
+                {meta.caption} — {meta.author}
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 leading-snug">
                 <a
                   href={licenseUrl}
                   target="_blank"
@@ -73,7 +73,7 @@ export default function PhotoCredits() {
                 >
                   {meta.license}
                 </a>
-                <span aria-hidden="true"> · </span>
+                <span aria-hidden="true" className="text-muted">·</span>
                 <a
                   href={meta.sourceUrl}
                   target="_blank"

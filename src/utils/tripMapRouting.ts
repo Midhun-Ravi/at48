@@ -1,5 +1,5 @@
 import type { Destination } from '../types';
-import { formatDuration } from './formatters';
+import { formatDuration, plural } from './formatters';
 
 export interface RouteCoord {
   latitude: number;
@@ -18,6 +18,20 @@ export const OOTY_GOOGLE_WAYPOINTS: readonly RouteCoord[] = [
 
 export function formatOsrmRouteSummary(distanceKm: number, planDriveMinutes: number): string {
   return `~${distanceKm} km · Plan drive ${formatDuration(planDriveMinutes)} (incl. 20% traffic cushion)`;
+}
+
+export function buildGoogleMapsDirectionsLabel(
+  destinationId: string,
+  waypointCount: number,
+  selectedPitstopCount: number
+): string {
+  if (destinationId === 'ooty') {
+    if (selectedPitstopCount === 0) {
+      return 'Open Google Maps Directions (via Gundlupet & Gudalur) ↗';
+    }
+    return `Open Google Maps Directions (${plural(selectedPitstopCount, 'stop')}, via Gundlupet & Gudalur) ↗`;
+  }
+  return `Open Google Maps Directions (${waypointCount} stops) ↗`;
 }
 
 export function buildTripGoogleMapsUrl(

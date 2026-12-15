@@ -8,7 +8,11 @@ import 'leaflet/dist/leaflet.css';
 import type { Destination, FeasibilityResult, UserConstraints } from '../types';
 import { getPlacesForDestination, type RoutePlace } from '../data/routePlaces';
 import { formatTimelineTime } from '../utils/formatters';
-import { buildTripGoogleMapsUrl, formatOsrmRouteSummary } from '../utils/tripMapRouting';
+import {
+  buildGoogleMapsDirectionsLabel,
+  buildTripGoogleMapsUrl,
+  formatOsrmRouteSummary,
+} from '../utils/tripMapRouting';
 import { MAP_COLORS, type MapPinStyle } from '../styles/mapColors';
 
 /** Diamond glyph DivIcon so attraction markers stay visually distinct from circular highway pitstops & city halos. */
@@ -503,7 +507,8 @@ export default function TripMap({
           rel="noopener noreferrer"
           className="inline-flex min-h-[44px] items-center font-semibold text-brand-strong underline gap-1"
         >
-          <Map className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> Open Google Maps Directions ({waypoints.length} stops) ↗
+          <Map className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />{' '}
+          {buildGoogleMapsDirectionsLabel(destination.id, waypoints.length, selectedPitstops.length)}
         </a>
       </div>
     </div>

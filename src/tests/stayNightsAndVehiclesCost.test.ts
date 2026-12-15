@@ -50,6 +50,18 @@ function renderReviewHtml(destId: string, inputs: UserConstraints): string {
   ).replace(/&#x27;/g, "'");
 }
 
+function ticketsPerPersonFromEngineResult(
+  dest: NonNullable<ReturnType<typeof getDestination>>,
+  result: ReturnType<typeof evaluateFeasibility>
+): number {
+  return result.activityOutcomes
+    .filter(outcome => outcome.status !== 'omitted' && outcome.status !== 'unavailable')
+    .reduce((sum, outcome) => {
+      const activity = dest.activities.find(a => a.id === outcome.activityId);
+      return sum + (activity?.costPerPersonINR ?? 0);
+    }, 0);
+}
+
 describe('Review and Compare stay-nights & vehicle scaling across all destinations', () => {
   it('renders exact stay nights, rooms, and INR amounts on ReviewScreen for 0, 1, 2, and 3 nights on Ooty and Mysuru', () => {
     const scenarios: Array<{
@@ -87,10 +99,34 @@ describe('Review and Compare stay-nights & vehicle scaling across all destinatio
       expect(html).toContain(
         `<span class="text-muted block">${s.expectedLabel}</span><span class="type-num text-ink">${s.expectedStayText}</span>`
       );
-      // Stay + fuel + tolls + tickets matches engine total
+      const ticketPerPerson = ticketsPerPersonFromEngineResult(dest, engineResult);
       expect(
-        breakdown.fuelINR + breakdown.tollsINR + breakdown.stayINR
-      ).toBeLessThanOrEqual(engineResult.estimatedTripTotalINR);
+        breakdown.fuelINR + breakdown.tollsINR + breakdown.stayINR + ticketPerPerson * inputs.partySize
+      ).toBe(engineResult.estimatedTripTotalINR);
+    }
+  });
+
+  it('matches engine total and vehicle/room counts exactly for parties of 1, 2, 6, 7, 10, 11, and 12 on Ooty and Mysuru (1-3 days)', () => {
+    const partySizes = [1, 2, 6, 7, 10, 11, 12] as const;
+    const daysList: Array<1 | 2 | 3> = [1, 2, 3];
+    const destIds: Array<'ooty' | 'mysuru'> = ['ooty', 'mysuru'];
+
+    for (const destId of destIds) {
+      const dest = getDestination(destId)!;
+      for (const days of daysList) {
+        for (const partySize of partySizes) {
+          const inputs = makeInputs(days, partySize);
+          const engineResult = evaluateFeasibility(dest, inputs);
+          const breakdown = computeCostComponentBreakdown(dest, partySize, days);
+          const ticketPerPerson = ticketsPerPersonFromEngineResult(dest, engineResult);
+
+          expect(breakdown.rooms).toBe(Math.ceil(partySize / 2));
+          expect(breakdown.vehicles).toBe(partySize <= 6 ? 1 : Math.ceil(partySize / 5));
+          expect(
+            breakdown.fuelINR + breakdown.tollsINR + breakdown.stayINR + ticketPerPerson * partySize
+          ).toBe(engineResult.estimatedTripTotalINR);
+        }
+      }
     }
   });
 

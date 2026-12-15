@@ -124,11 +124,18 @@ describe('Ooty Gudalur route switch (Step 2b)', () => {
       4: 'A great fit for 4 days via Gudalur, with two full middle days to explore Ooty at an unhurried pace.',
     };
 
+    const expectedRangeByDay: Record<1 | 2 | 3 | 4, string> = {
+      1: 'about 7h 45m, up to 9h on busy days',
+      2: '7h 45m each way, up to 9h on busy days',
+      3: '7h 45m each way, up to 9h on busy days',
+      4: 'about 7h 45m, up to 9h on busy days',
+    };
+
     for (const days of [1, 2, 3, 4] as const) {
       const html = renderCompareHtml(days);
       expect(html).toContain('305 km');
       expect(html).toContain('via Mysuru, Bandipur and Gudalur');
-      expect(html).toContain('about 7h 45m, up to 9h on busy days');
+      expect(html).toContain(expectedRangeByDay[days]);
       expect(html).toContain('Before you go');
       expect(html).toContain(OOTY_ROUTE_BRIEF.preTripGuidanceNote);
       expect(html).toContain(expectedSummaryStarts[days]);

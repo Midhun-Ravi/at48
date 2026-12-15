@@ -196,6 +196,11 @@ function ReviewWorkspace({
   const warnings = r.violations.filter(v => v.severity === 'WARNING');
 
   const availableDays = Array.from(new Set(r.timeline.map(t => t.day))).sort((a, b) => a - b);
+  const outcomeByActivityId = new Map(r.activityOutcomes.map(o => [o.activityId, o]));
+  const scheduledAttractionCount = dest.activities.filter(a => {
+    const status = outcomeByActivityId.get(a.id)?.status;
+    return status === 'day1' || status === 'day2' || status === 'day3' || status === 'day4';
+  }).length;
   const plannedStopRows = useMemo(() => buildPlannedStopRows(r.timeline), [r.timeline]);
   const returnDriveEntry = useMemo(
     () => [...r.timeline].reverse().find(t => t.category === 'DRIVE'),
@@ -666,7 +671,7 @@ function ReviewWorkspace({
             <div>
               <h2 className="type-body font-semibold text-ink">Route and planned places</h2>
               <p className="type-label text-muted">
-                {plural(dest.activities.length, 'attraction')}, {plural(selectedStops.length, 'highway pitstop')}, and custom stops
+                {plural(scheduledAttractionCount, 'attraction')}, {plural(selectedStops.length, 'highway pitstop')}, and custom stops
               </p>
             </div>
           </div>
@@ -713,6 +718,9 @@ function ReviewWorkspace({
           <div className="grid gap-2 sm:grid-cols-2">
             {dest.activities.map(a => {
               const isSkipped = effectiveInputs.disabledActivityIds.includes(a.id);
+              const outcome = outcomeByActivityId.get(a.id);
+              const isNotFitted =
+                !isSkipped && (outcome?.status === 'omitted' || outcome?.status === 'unavailable');
               const aImg = getPlaceImage(a.id);
               return (
                 <div
@@ -727,7 +735,11 @@ function ReviewWorkspace({
                   <div className="min-w-0 flex-1">
                     <span className="block font-semibold text-ink">{a.name}</span>
                     <span className="text-muted">
-                      {isSkipped ? 'Skipped' : `${formatDuration(a.durationMinutes)} planned visit`}
+                      {isSkipped
+                        ? 'Skipped'
+                        : isNotFitted
+                        ? "Doesn't fit this plan"
+                        : `${formatDuration(a.durationMinutes)} planned visit`}
                     </span>
                   </div>
                 </div>

@@ -15,6 +15,12 @@ import Modal from '../components/ui/Modal';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
 
+function summaryAlreadyStatesRange(summary: string, rangeLabel: string): boolean {
+  const normalize = (value: string) =>
+    value.toLowerCase().replace(/\s*each way/g, '').replace(/\s+/g, ' ').trim();
+  return normalize(summary).includes(normalize(rangeLabel));
+}
+
 const DELAY_PRESETS = [
   { value: -15, label: '−15' },
   { value: 0, label: 'Baseline' },
@@ -177,6 +183,19 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
           if (shortestDriveId === d.id) facts.push('Shortest drive of the four');
           if (mostFreeTimeId === d.id) facts.push('Most free time');
 
+          const summaryText =
+            d.id === 'ooty'
+              ? getOotyCompareSummary(
+                  numDays,
+                  r.ratingExplanation,
+                  r.rating === 'Not Recommended'
+                )
+              : rec.whyRecommended;
+          const showStandaloneRange = Boolean(
+            d.honestDriveRangeLabel &&
+              (!summaryText || !summaryAlreadyStatesRange(summaryText, d.honestDriveRangeLabel))
+          );
+
           return (
             <article
               key={d.id}
@@ -275,21 +294,13 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                     </p>
                   )}
 
-                  {(d.id === 'ooty' || rec.whyRecommended) && (
+                  {summaryText && (
                     <p className="type-secondary text-ink-soft leading-relaxed">
-                      {formatInlineTimes12h(
-                        d.id === 'ooty'
-                          ? getOotyCompareSummary(
-                              numDays,
-                              r.ratingExplanation,
-                              r.rating === 'Not Recommended'
-                            )
-                          : rec.whyRecommended
-                      )}
+                      {formatInlineTimes12h(summaryText)}
                     </p>
                   )}
 
-                  {d.honestDriveRangeLabel && (
+                  {showStandaloneRange && (
                     <p className="type-label text-muted">
                       {d.honestDriveRangeLabel}
                     </p>

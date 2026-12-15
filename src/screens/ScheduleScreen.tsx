@@ -505,6 +505,30 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
     setActiveTab('schedule');
   };
 
+  const handleAddCuratedOotyStop = (stop: {
+    name: string;
+    durationMinutes: number;
+    costPerPersonINR: number;
+  }) => {
+    if (dest.id !== 'ooty') return;
+    const newActivity: CustomPlannedActivity = {
+      id: `custom_${Date.now()}`,
+      name: stop.name,
+      day: currentActiveDay,
+      durationMinutes: stop.durationMinutes,
+      costPerPersonINR: stop.costPerPersonINR,
+      transferMinutes: 0,
+    };
+    updateInputs(
+      prev => ({
+        ...prev,
+        customActivities: [...(prev.customActivities ?? []), newActivity],
+      }),
+      `Added "${stop.name}" to Day ${currentActiveDay}.`
+    );
+    setActiveTab('schedule');
+  };
+
   const handleRemoveCustomActivity = (customId: string) => {
     updateInputs(
       prev => ({
@@ -662,7 +686,11 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
             {/* TAB 2: Add Place or Custom Spot View */}
             {activeTab === 'places' && (
               <TripAddPlacePanel
+                destinationId={dest.id}
                 currentActiveDay={currentActiveDay}
+                dayFreeSlots={r.timeline.filter(t => t.day === currentActiveDay && t.category === 'FREE')}
+                existingCustomActivities={currentInputs.customActivities ?? []}
+                onAddCuratedStop={handleAddCuratedOotyStop}
                 customPlaceName={customPlaceName}
                 setCustomPlaceName={setCustomPlaceName}
                 customPlaceCategory={customPlaceCategory}

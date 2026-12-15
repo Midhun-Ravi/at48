@@ -1,9 +1,42 @@
 import type { FormEvent } from 'react';
 import { X } from 'lucide-react';
+import type { CustomPlannedActivity, TimetableEntry } from '../../types';
+import { parseIST } from '../../engine/scheduler';
 import TactileButton from '../ui/TactileButton';
+import OotyCuratedPlacePicker from './OotyCuratedPlacePicker';
+
+export function computeMaxContiguousFreeMinutes(dayFreeSlots: ReadonlyArray<TimetableEntry>): number {
+  if (dayFreeSlots.length === 0) return 0;
+  const sorted = [...dayFreeSlots].sort((a, b) => parseIST(a.startTime) - parseIST(b.startTime));
+  let maxMins = 0;
+  let blockStart = parseIST(sorted[0].startTime);
+  let blockEnd = parseIST(sorted[0].endTime);
+
+  for (let i = 1; i < sorted.length; i++) {
+    const start = parseIST(sorted[i].startTime);
+    const end = parseIST(sorted[i].endTime);
+    if (start <= blockEnd) {
+      blockEnd = Math.max(blockEnd, end);
+    } else {
+      maxMins = Math.max(maxMins, Math.round((blockEnd - blockStart) / 60_000));
+      blockStart = start;
+      blockEnd = end;
+    }
+  }
+  maxMins = Math.max(maxMins, Math.round((blockEnd - blockStart) / 60_000));
+  return maxMins;
+}
 
 export interface TripAddPlacePanelProps {
+  destinationId?: string;
   currentActiveDay: number;
+  dayFreeSlots?: TimetableEntry[];
+  existingCustomActivities?: CustomPlannedActivity[];
+  onAddCuratedStop?: (stop: {
+    name: string;
+    durationMinutes: number;
+    costPerPersonINR: number;
+  }) => void;
   customPlaceName: string;
   setCustomPlaceName: (name: string) => void;
   customPlaceCategory: 'sightseeing' | 'food' | 'nature' | 'relaxation';
@@ -18,7 +51,11 @@ export interface TripAddPlacePanelProps {
 
 /** Form panel for adding a custom stop or personal spot to the active day. */
 export default function TripAddPlacePanel({
+  destinationId,
   currentActiveDay,
+  dayFreeSlots = [],
+  existingCustomActivities = [],
+  onAddCuratedStop,
   customPlaceName,
   setCustomPlaceName,
   customPlaceCategory,
@@ -48,6 +85,15 @@ export default function TripAddPlacePanel({
           <span>Close</span>
         </button>
       </div>
+
+      {destinationId === 'ooty' && onAddCuratedStop && (
+        <OotyCuratedPlacePicker
+          currentActiveDay={currentActiveDay}
+          maxFreeWindowMinutes={computeMaxContiguousFreeMinutes(dayFreeSlots)}
+          existingCustomActivities={existingCustomActivities}
+          onAddCuratedStop={onAddCuratedStop}
+        />
+      )}
 
       <form onSubmit={onSubmit} className="space-y-3.5 text-xs">
         <div>

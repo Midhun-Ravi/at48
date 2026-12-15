@@ -759,3 +759,244 @@ export function getOotyCompareSummary(
   }
   return isNotRecommended && ratingExplanation ? `${base} Note: ${ratingExplanation}` : base;
 }
+
+export interface OotyAddPlaceDurationSpec {
+  attractionId: string;
+  stayMinutes: number;
+  travelMinutes: number;
+  kind: 'one-way' | 'round-trip';
+  sourceLegId: string;
+  costPerPersonINR: number;
+  roleSummary: string;
+  farNote?: string;
+}
+
+export function computeRoundedPlaceDurationMinutes(
+  stayMinutes: number,
+  travelMinutes: number
+): number {
+  return Math.ceil((stayMinutes + travelMinutes) / 15) * 15;
+}
+
+export function formatOotyAddPlaceBreakdown(
+  spec: Pick<OotyAddPlaceDurationSpec, 'stayMinutes' | 'travelMinutes' | 'kind'>
+): string {
+  return spec.kind === 'round-trip'
+    ? `${spec.stayMinutes} min stay + about ${spec.travelMinutes} min round trip`
+    : `${spec.stayMinutes} min stay + about ${spec.travelMinutes} min travel`;
+}
+
+export const OOTY_ADD_PLACE_DURATION_SPECS: readonly OotyAddPlaceDurationSpec[] = [
+  {
+    attractionId: 'ooty-rose-garden',
+    stayMinutes: 60,
+    travelMinutes: 7,
+    kind: 'one-way',
+    sourceLegId: 'ooty-botanical->ooty-rose-garden',
+    costPerPersonINR: 100,
+    roleSummary: 'Terraced hillside rose garden near town',
+  },
+  {
+    attractionId: 'ooty-boat-house',
+    stayMinutes: 60,
+    travelMinutes: 12,
+    kind: 'one-way',
+    sourceLegId: 'ooty-boat-house->ooty-rose-garden',
+    costPerPersonINR: 0,
+    roleSummary: 'Boating & lakeside promenade (Tamilnadu Tourism Boat House)',
+  },
+  {
+    attractionId: 'ooty-tea-factory',
+    stayMinutes: 45,
+    travelMinutes: 9,
+    kind: 'one-way',
+    sourceLegId: 'ooty-botanical->ooty-tea-factory',
+    costPerPersonINR: 20,
+    roleSummary: 'Nilgiri orthodox tea museum & factory tour',
+  },
+  {
+    attractionId: 'ooty-st-stephens-church',
+    stayMinutes: 30,
+    travelMinutes: 4,
+    kind: 'one-way',
+    sourceLegId: 'ooty-botanical->ooty-st-stephens-church',
+    costPerPersonINR: 0,
+    roleSummary: '19th-century stone church near Charing Cross',
+  },
+  {
+    attractionId: 'ooty-pine-forest',
+    stayMinutes: 60,
+    travelMinutes: 20,
+    kind: 'one-way',
+    sourceLegId: 'ooty-pine-forest->ooty-botanical',
+    costPerPersonINR: 0,
+    roleSummary: 'Pine grove walk along the western exit road',
+  },
+  {
+    attractionId: 'ooty-pykara',
+    stayMinutes: 75,
+    travelMinutes: 86,
+    kind: 'round-trip',
+    sourceLegId: 'ooty-boat-house->ooty-pykara',
+    costPerPersonINR: 0,
+    roleSummary: 'Lake boating & cascade falls on the Gudalur corridor',
+    farNote: 'Far from town · about 43 min drive from Boat House (25 min from Pine Forest)',
+  },
+  {
+    attractionId: 'ooty-needle-rock',
+    stayMinutes: 45,
+    travelMinutes: 180,
+    kind: 'round-trip',
+    sourceLegId: 'ooty-needle-rock->charing-cross',
+    costPerPersonINR: 0,
+    roleSummary: '360° ridge viewpoint toward Gudalur',
+    farNote: 'Far from town · about 1h 30m drive from Charing Cross · Arrive before 5:00 pm',
+  },
+  {
+    attractionId: 'ooty-avalanche',
+    stayMinutes: 180,
+    travelMinutes: 132,
+    kind: 'round-trip',
+    sourceLegId: 'ooty-boat-house->ooty-avalanche',
+    costPerPersonINR: 0,
+    roleSummary: 'Forest Eco Tourism lake outing via MDR1071',
+    farNote: 'Far extra · about 1h 6m drive from Boat House · Check access rules before you go',
+  },
+];
+
+export const OOTY_NEARBY_MAX_DRIVE_MINUTES = 15;
+export const OOTY_NEARBY_MAX_DISTANCE_KM = 5;
+
+export interface OotyNearbyPlaceSummary {
+  placeId: string;
+  placeName: string;
+  kind: 'cafe' | 'restaurant' | 'bakery' | 'fuel';
+  driveMinutes: number;
+  distanceKm: number;
+  verifiedForNearby: boolean;
+}
+
+export interface OotyAttractionNearbyInfo {
+  places: readonly OotyNearbyPlaceSummary[];
+  note: string | null;
+}
+
+export const OOTY_NEARBY_BY_ATTRACTION: Readonly<Record<string, OotyAttractionNearbyInfo>> = {
+  'ooty-botanical': {
+    places: [
+      { placeId: 'ooty-willys-coffee-pub', placeName: "Willy's Coffee Pub", kind: 'cafe', driveMinutes: 7, distanceKm: 2.37, verifiedForNearby: true },
+      { placeId: 'ooty-moddys', placeName: 'Moddys Confectionery & Modern Stores', kind: 'bakery', driveMinutes: 7, distanceKm: 1.94, verifiedForNearby: true },
+      { placeId: 'ooty-shinkows', placeName: 'Shinkows Chinese Restaurant', kind: 'restaurant', driveMinutes: 8, distanceKm: 2.78, verifiedForNearby: true },
+    ],
+    note: null,
+  },
+  'ooty-rose-garden': {
+    places: [
+      { placeId: 'ooty-willys-coffee-pub', placeName: "Willy's Coffee Pub", kind: 'cafe', driveMinutes: 4, distanceKm: 1.13, verifiedForNearby: true },
+      { placeId: 'ooty-indianoil-charing-cross', placeName: 'IndianOil Charing Cross', kind: 'fuel', driveMinutes: 4, distanceKm: 0.83, verifiedForNearby: true },
+      { placeId: 'ooty-shinkows', placeName: 'Shinkows Chinese Restaurant', kind: 'restaurant', driveMinutes: 5, distanceKm: 1.89, verifiedForNearby: true },
+    ],
+    note: null,
+  },
+  'ooty-boat-house': {
+    places: [
+      { placeId: 'ooty-coffee-house', placeName: 'Ooty Coffee House', kind: 'cafe', driveMinutes: 10, distanceKm: 2.43, verifiedForNearby: true },
+      { placeId: 'ooty-willys-coffee-pub', placeName: "Willy's Coffee Pub", kind: 'cafe', driveMinutes: 11, distanceKm: 3.04, verifiedForNearby: true },
+      { placeId: 'ooty-shinkows', placeName: 'Shinkows Chinese Restaurant', kind: 'restaurant', driveMinutes: 11, distanceKm: 3.04, verifiedForNearby: true },
+    ],
+    note: null,
+  },
+  'ooty-tea-factory': {
+    places: [
+      { placeId: 'ooty-willys-coffee-pub', placeName: "Willy's Coffee Pub", kind: 'cafe', driveMinutes: 7, distanceKm: 3.22, verifiedForNearby: true },
+      { placeId: 'ooty-shinkows', placeName: 'Shinkows Chinese Restaurant', kind: 'restaurant', driveMinutes: 8, distanceKm: 3.98, verifiedForNearby: true },
+      { placeId: 'ooty-moddys', placeName: 'Moddys Confectionery & Modern Stores', kind: 'bakery', driveMinutes: 8, distanceKm: 3.58, verifiedForNearby: true },
+    ],
+    note: null,
+  },
+  'ooty-doddabetta': {
+    places: [],
+    note: 'No food or fuel listed nearby',
+  },
+  'ooty-pine-forest': {
+    places: [
+      { placeId: 'ooty-vijaya-bakery', placeName: 'Vijaya Bakery & Coffee Bar', kind: 'bakery', driveMinutes: 5, distanceKm: 1.75, verifiedForNearby: true },
+      { placeId: 'ooty-nest-in-mist', placeName: 'Nest in Mist', kind: 'bakery', driveMinutes: 6, distanceKm: 3.01, verifiedForNearby: true },
+    ],
+    note: null,
+  },
+  'ooty-pykara': {
+    places: [],
+    note: 'No food or fuel listed nearby',
+  },
+  'ooty-needle-rock': {
+    places: [],
+    note: 'No food or fuel listed nearby',
+  },
+  'ooty-st-stephens-church': {
+    places: [
+      { placeId: 'ooty-willys-coffee-pub', placeName: "Willy's Coffee Pub", kind: 'cafe', driveMinutes: 3, distanceKm: 0.98, verifiedForNearby: true },
+      { placeId: 'ooty-shinkows', placeName: 'Shinkows Chinese Restaurant', kind: 'restaurant', driveMinutes: 3, distanceKm: 0.35, verifiedForNearby: true },
+      { placeId: 'ooty-hill-bunk', placeName: 'Hill Bunk M. Viswanathan & Co', kind: 'fuel', driveMinutes: 3, distanceKm: 1.02, verifiedForNearby: true },
+    ],
+    note: null,
+  },
+  'ooty-avalanche': {
+    places: [],
+    note: 'No food or fuel listed nearby',
+  },
+};
+
+export function getOotyNearbyFoodAndFuel(attractionId: string): OotyAttractionNearbyInfo {
+  return (
+    OOTY_NEARBY_BY_ATTRACTION[attractionId] ?? {
+      places: [],
+      note: 'No food or fuel listed nearby',
+    }
+  );
+}
+
+export function findOotyAttractionByName(name: string): OotyAttraction | undefined {
+  const normalized = name.trim().toLowerCase();
+  if (!normalized) return undefined;
+  return OOTY_ATTRACTIONS.find(a => a.name.trim().toLowerCase() === normalized);
+}
+
+export interface OotyCuratedAddItem {
+  attraction: OotyAttraction;
+  spec: OotyAddPlaceDurationSpec;
+  durationMinutes: number;
+  breakdownText: string;
+  nearby: OotyAttractionNearbyInfo;
+}
+
+export interface OotyCuratedAddAreaGroup {
+  area: OotyAreaGroup;
+  items: OotyCuratedAddItem[];
+}
+
+export function getOotyCuratedAddAreas(): OotyCuratedAddAreaGroup[] {
+  const attractionById = new Map(OOTY_ATTRACTIONS.map(a => [a.id, a]));
+  const specById = new Map(OOTY_ADD_PLACE_DURATION_SPECS.map(s => [s.attractionId, s]));
+
+  const groups: OotyCuratedAddAreaGroup[] = [];
+  for (const area of OOTY_AREAS) {
+    const items: OotyCuratedAddItem[] = [];
+    for (const id of area.placeIds) {
+      const attraction = attractionById.get(id);
+      const spec = specById.get(id);
+      if (!attraction || !spec) continue;
+      items.push({
+        attraction,
+        spec,
+        durationMinutes: computeRoundedPlaceDurationMinutes(spec.stayMinutes, spec.travelMinutes),
+        breakdownText: formatOotyAddPlaceBreakdown(spec),
+        nearby: getOotyNearbyFoodAndFuel(id),
+      });
+    }
+    if (items.length > 0) {
+      groups.push({ area, items });
+    }
+  }
+  return groups;
+}

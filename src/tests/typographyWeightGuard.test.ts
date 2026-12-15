@@ -23,6 +23,7 @@ export const MIGRATED_TYPOGRAPHY_FILES = [
   'src/components/trip/TripHeader.tsx',
   'src/components/trip/TripVerdictBanner.tsx',
   'src/components/trip/TripTimelineDayList.tsx',
+  'src/components/trip/OotyCuratedPlacePicker.tsx',
   'src/components/trip/TripAddPlacePanel.tsx',
   'src/components/trip/TripPitstopsAndDriveDrawers.tsx',
   'src/components/trip/MoveActivityModal.tsx',

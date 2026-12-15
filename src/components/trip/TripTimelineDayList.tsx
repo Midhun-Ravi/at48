@@ -8,6 +8,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { Destination, FeasibilityResult, TimetableEntry, UserConstraints } from '../../types';
+import { findOotyAttractionByName, getOotyNearbyFoodAndFuel } from '../../data/ootyData';
 import { parseIST } from '../../engine/scheduler';
 import {
   formatDuration,
@@ -39,6 +40,7 @@ export interface TripTimelineDayListProps {
 /** Day selector tabs and chronological Day N itinerary cards inside the Trip fieldset. */
 export default function TripTimelineDayList({
   dest,
+  currentInputs,
   result: r,
   availableDays,
   activeDay,
@@ -127,6 +129,17 @@ export default function TripTimelineDayList({
                 const stopIdx = dayScheduledStops.findIndex(s => s.id === entry.id);
                 const stopNumber = stopIdx >= 0 ? stopIdx + 1 : 1;
                 const actCost = dest.activities.find(a => a.id === entry.activityId)?.costPerPersonINR;
+                const customCost = entry.isCustom
+                  ? currentInputs.customActivities?.find(ca => ca.id === entry.activityId)?.costPerPersonINR
+                  : undefined;
+                const effectiveTicketCost = actCost ?? customCost;
+                const ootyMatchedAttr =
+                  dest.id === 'ooty' && entry.isCustom
+                    ? findOotyAttractionByName(entry.label)
+                    : undefined;
+                const ootyMatchedNearby = ootyMatchedAttr
+                  ? getOotyNearbyFoodAndFuel(ootyMatchedAttr.id)
+                  : undefined;
 
                 rendered.push(
                   <div
@@ -152,13 +165,34 @@ export default function TripTimelineDayList({
                               <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                               <span>{formatTimeRange12h(entry.startTime, entry.endTime)}</span>
                             </span>
-                            {actCost !== undefined && actCost > 0 && (
+                            {effectiveTicketCost !== undefined && effectiveTicketCost > 0 && (
                               <span className="inline-flex items-center gap-1 type-num">
                                 <Ticket className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                                <span>₹{actCost}/person</span>
+                                <span>₹{effectiveTicketCost}/person</span>
                               </span>
                             )}
                           </div>
+                          {ootyMatchedAttr && (
+                            <div className="mt-1.5 space-y-0.5 type-label text-muted leading-relaxed">
+                              <p>{ootyMatchedAttr.hours.displayText}</p>
+                              <p>{ootyMatchedAttr.fee.displayText}</p>
+                              {ootyMatchedAttr.mustArriveBefore && (
+                                <p className="text-ink">Arrive before 5:00 pm (seen Dec 2026, check locally)</p>
+                              )}
+                              {ootyMatchedAttr.accessNote && (
+                                <p className="text-ink">{ootyMatchedAttr.accessNote}</p>
+                              )}
+                              {ootyMatchedNearby && (
+                                <p>
+                                  {ootyMatchedNearby.places.length > 0
+                                    ? `Food & fuel within 5 km: ${ootyMatchedNearby.places
+                                        .map(p => `${p.placeName} (${p.driveMinutes} min)`)
+                                        .join(', ')}`
+                                    : ootyMatchedNearby.note ?? 'No food or fuel listed nearby'}
+                                </p>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
 

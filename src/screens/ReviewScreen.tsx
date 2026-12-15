@@ -21,6 +21,7 @@ import {
 import type { Dispatch, SetStateAction } from 'react';
 import type { Destination, TimetableEntry, UserConstraints } from '../types';
 import { getDestination } from '../data/destinations';
+import { findOotyAttractionByName, getOotyNearbyFoodAndFuel } from '../data/ootyData';
 import { getCompatiblePitstops } from '../data/pitstops';
 import { evaluateFeasibility, parseIST } from '../engine/scheduler';
 import { getDestinationImage, getPlaceImage } from '../data/images';
@@ -746,19 +747,42 @@ function ReviewWorkspace({
               );
             })}
 
-            {(effectiveInputs.customActivities ?? []).map(ca => (
-              <div key={ca.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface-peach p-2.5">
-                <div className="h-10 w-10 rounded-lg bg-brand-strong text-white flex items-center justify-center shrink-0">
-                  <Sparkles className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            {(effectiveInputs.customActivities ?? []).map(ca => {
+              const ootyAttr =
+                dest.id === 'ooty' ? findOotyAttractionByName(ca.name) : undefined;
+              const ootyNearby = ootyAttr ? getOotyNearbyFoodAndFuel(ootyAttr.id) : undefined;
+              const feeLine = ootyAttr
+                ? ootyAttr.fee.displayText
+                : ca.costPerPersonINR
+                ? `₹${ca.costPerPersonINR}`
+                : 'Free';
+
+              return (
+                <div key={ca.id} className="flex items-start gap-3 rounded-xl border border-border bg-surface-peach p-2.5">
+                  <div className="h-10 w-10 rounded-lg bg-brand-strong text-white flex items-center justify-center shrink-0">
+                    <Sparkles className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <span className="block font-semibold text-ink">{ca.name}</span>
+                    <span className="block text-muted">
+                      Day {ca.day} · {ootyAttr ? formatDuration(ca.durationMinutes) : `${ca.durationMinutes}m`} · {feeLine}
+                    </span>
+                    {ootyAttr && (
+                      <span className="block text-muted">{ootyAttr.hours.displayText}</span>
+                    )}
+                    {ootyNearby && (
+                      <span className="block text-muted">
+                        {ootyNearby.places.length > 0
+                          ? `Food & fuel within 5 km: ${ootyNearby.places
+                              .map(p => `${p.placeName} (${p.driveMinutes} min)`)
+                              .join(', ')}`
+                          : ootyNearby.note ?? 'No food or fuel listed nearby'}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <span className="block font-semibold text-ink">{ca.name}</span>
-                  <span className="text-muted">
-                    Day {ca.day} · {ca.durationMinutes}m · {ca.costPerPersonINR ? `₹${ca.costPerPersonINR}` : 'Free'}
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </details>

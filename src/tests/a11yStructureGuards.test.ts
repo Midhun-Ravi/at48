@@ -94,6 +94,7 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     'src/components/TripMap.tsx',
     'src/components/TrustNote.tsx',
     'src/components/trip/MoveActivityModal.tsx',
+    'src/components/trip/OotyCuratedPlacePicker.tsx',
     'src/components/trip/TransferAdjustmentModal.tsx',
     'src/components/trip/TripAddPlacePanel.tsx',
     'src/components/trip/TripBottomSheet.tsx',
@@ -198,6 +199,7 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     for (const rel of [
       'src/components/BottomNav.tsx',
       'src/components/trip/MoveActivityModal.tsx',
+      'src/components/trip/OotyCuratedPlacePicker.tsx',
       'src/components/trip/TransferAdjustmentModal.tsx',
       'src/components/trip/TripAddPlacePanel.tsx',
       'src/components/trip/TripHeader.tsx',

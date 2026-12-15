@@ -1,4 +1,5 @@
 import type { Destination } from '../../types';
+import { findOotyAttractionByName } from '../../data/ootyData';
 import type { VisitSchedulingPreview } from '../../engine/timelineEditing';
 import {
   formatDuration,
@@ -158,6 +159,16 @@ export default function VisitEditorModal({
               placeholder="e.g. Silk Store or Cafe"
               className="w-full rounded-xl border border-border-strong bg-surface-peach p-2 text-xs text-ink focus:border-brand-strong focus:bg-white"
             />
+            {dest.id === 'ooty' && (() => {
+              const matched = findOotyAttractionByName(editorName);
+              if (!matched) return null;
+              return (
+                <div className="mt-1.5 space-y-0.5 type-label text-muted">
+                  <p>{matched.hours.displayText}</p>
+                  <p>{matched.fee.displayText}</p>
+                </div>
+              );
+            })()}
           </div>
         ) : null}
 

@@ -49,7 +49,7 @@ describe('Ooty Bandipur night curfew black-box contract', () => {
   it('Guard A: raises POTENTIAL_NIGHT_CURFEW advisory when computed outbound or return crossing/leaving falls inside 21:00-06:00 across 1-4 days', () => {
     const r = ooty.routeRestriction!;
 
-    // Outbound curfew cases across 1, 2, 3, 4 days (17:00 -> crosses at 22:23 IST; 23:30 -> 04:53 IST)
+    // Outbound curfew cases across 1, 2, 3, 4 days (17:00 -> crosses at 22:18 IST; 23:30 -> 04:48 IST)
     for (const days of [1, 2, 3, 4] as const) {
       const retTime = days === 1 ? '23:59' : '20:30';
       for (const dep of ['17:00', '23:30'] as const) {
@@ -62,7 +62,7 @@ describe('Ooty Bandipur night curfew black-box contract', () => {
       }
     }
 
-    // Inbound curfew case (1-day 10:30 am departure -> outbound clears 15:53-16:19;
+    // Inbound curfew case (1-day 10:30 am departure -> outbound clears 15:48-16:19;
     // arrival at 18:18 pushes return departure to 18:18 -> inbound crossing at 21:26 IST).
     // Multi-day (2-4d) plans clamp returnDeparture <= latestReturnDeparture (<= 16:11 when ret <= 23:59),
     // so only 1-day late arrivals reach an inbound curfew departure.
@@ -95,6 +95,9 @@ describe('Ooty Bandipur night curfew black-box contract', () => {
     expect(inboundCurfews[0].message).toContain('Return');
   });
 
+  // Recomputed under 318 / 188 / 31:
+  // 15:00 -> crosses 20:18, leaves 20:49 (last minute 20:48 < 21:00 -> no advisory).
+  // 15:30 -> crosses 20:48, leaves 21:19 (last minute 21:18 >= 21:00 -> advisory triggers).
   it('Clock boundary (2-day): 15:00 departure has NO outbound POTENTIAL_NIGHT_CURFEW, 15:30 departure DOES', () => {
     const clean1500 = evaluateFeasibility(ooty, makeInput(2, '15:00', '20:30'));
     expect(

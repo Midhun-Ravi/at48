@@ -109,19 +109,19 @@ export const DESTINATIONS: Destination[] = [
     routeRestriction: {
       name: 'Bandipur nighttime road restriction',
       startTime: '21:00', endTime: '06:00',
-      outboundCheckpointOffsetMinutes: 323, inboundCheckpointOffsetMinutes: 188,
-      checkpointTraversalMinutes: 26,
+      outboundCheckpointOffsetMinutes: 318, inboundCheckpointOffsetMinutes: 188,
+      checkpointTraversalMinutes: 31,
       offsetEvidence: {
         level: 'assumption',
-        checkedOn: '2026-12-10',
-        note: 'Google-measured on 10 Dec 2026 (~4:30 pm car): outbound 269 min (Bangalore Palace 245m + Thalassery–Bandipur 24m), inbound 157 min (Charing Cross–Needle Rock 90m + Needle Rock–Kakkanallah 67m), traversal 22 min (Bandipur–Kakkanallah); stored x1.2 buffered (323 / 188 / 26) to align with the engine 1.2x drive clock (scheduler does not scale offsets). Advisory only.',
+        checkedOn: '2026-12-15',
+        note: 'Google-measured (car): outbound 265 min (Bangalore Palace 245m + Thalassery to Bandipur Forest Entry Checkpost NH 181 20m), inbound 157 min (Charing Cross–Needle Rock 90m + Needle Rock–Kakkanallah 67m), traversal 26 min (checkpost to Kakkanallah, 46m - 20m); stored x1.2 (318 / 188 / 31) to match the engine 1.2x drive clock (scheduler does not scale offsets). Bachahalli pin on NH 766 was NOT used. Advisory only.',
       },
-      // Note: 26-min traversal makes POTENTIAL_NIGHT_CURFEW fire for crossings after ~20:34.
+      // Note: 31-min traversal makes POTENTIAL_NIGHT_CURFEW fire for crossings after ~20:30.
       restrictionEvidence: {
         level: 'assumption',
         sourceUrl: 'https://karnatakatourism.org/en/attractions/bandipura-wildlife-sanctuary/',
-        checkedOn: '2026-12-10',
-        note: '21:00–06:00 model window kept. Google listings (reported/Google listing, not official) checked 10 Dec 2026 show Karnataka Bandipur post closing 9:00 pm and Tamil Nadu Mudumalai (Kakkanallah) post closing 8:30 pm.',
+        checkedOn: '2026-12-15',
+        note: '21:00–06:00 model window kept. Google listings (reported / Google listing, not official) checked Dec 2026 show Karnataka NH 181 Bandipur Forest Entry Checkpost (plus code MJVP+G7V, ~11.6938, 76.6357) closing 9:00 pm and Tamil Nadu Mudumalai (Kakkanallah) post closing 8:30 pm.',
       },
     },
   },

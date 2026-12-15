@@ -6,6 +6,7 @@ import { getDestinationImage } from '../data/images';
 import { getSavedTrips, deleteSavedTrip, type SavedTrip } from '../utils/savedTrips';
 import { CANDIDATE_DESTINATIONS } from '../engine/recommendations';
 import Modal from './ui/Modal';
+import PhotoCredits from './PhotoCredits';
 
 export default function BottomNav() {
   const location = useLocation();
@@ -299,6 +300,7 @@ export default function BottomNav() {
                   @48 requires no login, passwords, cookies, or phone numbers. Saved trips live only in your browser's private localStorage. Share links encode all itinerary parameters cleanly into the URL.
                 </p>
               </div>
+              <PhotoCredits />
             </div>
       </Modal>
     </>

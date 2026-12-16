@@ -28,6 +28,11 @@ import {
   parseShareableTrip,
   type ParseTripResult,
 } from '../utils/tripShare';
+import {
+  markSelfWrittenQuery,
+  resolveScheduleWorkspaceKey,
+  type WorkspaceKeyState,
+} from '../utils/tripUrlSync';
 import TactileButton from '../components/ui/TactileButton';
 import DestinationGuideModal from '../components/DestinationGuideModal';
 import TripHeader from '../components/trip/TripHeader';
@@ -53,15 +58,19 @@ type ValidParsedTrip = Extract<ParseTripResult, { valid: true }>;
 interface WorkspaceProps extends Props {
   dest: Destination;
   parsedTrip: ValidParsedTrip | null;
+  onSyncInputsToUrl: (nextInputs: UserConstraints) => void;
 }
 
 /**
  * Route wrapper. Every hook here runs before any early return (Rules of Hooks), and the
- * workspace below is keyed on the URL so its state is re-initialised whenever the trip link changes.
+ * workspace below is keyed on the URL so external URL changes re-initialise state while
+ * self-initiated replace-state URL sync keeps Undo history intact.
  */
 export default function ScheduleScreen({ inputs, setInputs }: Props) {
   const { id } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const workspaceKeyRef = useRef<WorkspaceKeyState | null>(null);
+  const currentQuery = searchParams.toString();
 
   // Parse shareable URL query parameters if present
   const parsedTrip = useMemo(() => {
@@ -106,18 +115,45 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
     );
   }
 
+  const nextKeyState = resolveScheduleWorkspaceKey(
+    workspaceKeyRef.current,
+    dest.id,
+    currentQuery
+  );
+  workspaceKeyRef.current = nextKeyState;
+
+  const handleSyncInputsToUrl = (nextInputs: UserConstraints) => {
+    const keyState = workspaceKeyRef.current;
+    if (!keyState) return;
+    const nextParams = buildShareableParams(dest.id, nextInputs);
+    if (parsedTrip?.valid && parsedTrip.data.isGuestView) {
+      nextParams.set('guest', '1');
+    }
+    const nextQuery = nextParams.toString();
+    const effectiveCurrent =
+      keyState.pendingQueries.length > 0
+        ? keyState.pendingQueries[keyState.pendingQueries.length - 1]
+        : currentQuery;
+    // Never queue or call setSearchParams when nextQuery matches currentQuery / latest queued query.
+    if (nextQuery !== effectiveCurrent) {
+      workspaceKeyRef.current = markSelfWrittenQuery(keyState, nextQuery);
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
+
   return (
     <ScheduleWorkspace
-      key={`${dest.id}?${searchParams.toString()}`}
+      key={nextKeyState.key}
       inputs={inputs}
       setInputs={setInputs}
       dest={dest}
       parsedTrip={parsedTrip}
+      onSyncInputsToUrl={handleSyncInputsToUrl}
     />
   );
 }
 
-function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspaceProps) {
+function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip, onSyncInputsToUrl }: WorkspaceProps) {
   const nav = useNavigate();
 
   // Active day tab (1 to N) and mobile bottom sheet state
@@ -209,6 +245,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
     setHistoryStack(prev => [...prev, currentInputs]);
     setCurrentInputs(newConstraints);
     setInputs(newConstraints);
+    onSyncInputsToUrl(newConstraints);
     setWhatChangedNotice({
       message,
       timestamp: Date.now(),
@@ -223,6 +260,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip }: WorkspacePro
     setHistoryStack(prev => prev.slice(0, -1));
     setCurrentInputs(previous);
     setInputs(previous);
+    onSyncInputsToUrl(previous);
     setWhatChangedNotice({
       message: 'Action undone. Schedule restored to previous state.',
       timestamp: Date.now(),

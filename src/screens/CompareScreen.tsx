@@ -230,45 +230,48 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   aria-pressed={isSelected}
                   onClick={() => setSelectedDestId(d.id)}
                   className={`min-h-[44px] w-full text-left rounded-xl border p-3 transition-colors cursor-pointer flex ${
-                    isNotRecommended ? 'items-start' : 'items-center'
-                  } justify-between gap-2 ${
                     isNotRecommended
                       ? isSelected
-                        ? 'border-2 border-brand bg-surface-peach shadow-xs'
-                        : 'border-border-strong bg-surface-peach hover:bg-surface-peach-strong/60'
+                        ? 'flex-col items-stretch gap-1.5 border-2 border-brand bg-surface-peach shadow-xs'
+                        : 'flex-col items-stretch gap-1.5 border-border-strong bg-surface-peach hover:bg-surface-peach-strong/60'
                       : isSelected
-                      ? 'border-2 border-brand bg-white shadow-xs'
-                      : 'border-border-strong bg-white hover:bg-surface-peach/60'
+                      ? 'items-center justify-between gap-2 border-2 border-brand bg-white shadow-xs'
+                      : 'items-center justify-between gap-2 border-border-strong bg-white hover:bg-surface-peach/60'
                   }`}
                 >
                   {isNotRecommended ? (
-                    <span className="min-w-0">
-                      <span data-picker-name className="block type-body font-semibold text-ink">
-                        {d.name}
+                    <>
+                      <span className="flex w-full items-center justify-between gap-2">
+                        <span data-picker-name className="type-body font-semibold text-ink">
+                          {d.name}
+                        </span>
+                        <span className="shrink-0 rounded-full px-2.5 py-0.5 type-label font-semibold bg-verdict-blocker-bg text-verdict-blocker border border-verdict-blocker-border">
+                          {badgeText}
+                        </span>
                       </span>
                       <span
                         data-picker-reason
-                        className="mt-0.5 block type-label text-muted leading-snug"
+                        className="block type-label text-muted leading-snug"
                       >
                         {notRecommendedReason}
                       </span>
-                    </span>
+                    </>
                   ) : (
-                    <span data-picker-name className="type-body font-semibold text-ink">
-                      {d.name}
-                    </span>
+                    <>
+                      <span data-picker-name className="type-body font-semibold text-ink">
+                        {d.name}
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 type-label font-semibold ${
+                          isComfortable
+                            ? 'bg-verdict-comfortable-bg text-verdict-comfortable border border-verdict-comfortable-border'
+                            : 'bg-verdict-tight-bg text-verdict-tight border border-verdict-tight-border'
+                        }`}
+                      >
+                        {badgeText}
+                      </span>
+                    </>
                   )}
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 type-label font-semibold ${
-                      isComfortable
-                        ? 'bg-verdict-comfortable-bg text-verdict-comfortable border border-verdict-comfortable-border'
-                        : isTight
-                        ? 'bg-verdict-tight-bg text-verdict-tight border border-verdict-tight-border'
-                        : 'bg-verdict-blocker-bg text-verdict-blocker border border-verdict-blocker-border'
-                    }`}
-                  >
-                    {badgeText}
-                  </span>
                 </button>
               );
             })}

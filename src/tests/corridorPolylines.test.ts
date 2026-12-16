@@ -81,6 +81,17 @@ describe('Precomputed corridor polylines (R2)', () => {
         haversineKm(corridor.points[corridor.points.length - 1], destCoord),
         `${dest.id} end`
       ).toBeLessThanOrEqual(2);
+
+      for (const [otherDestId, otherPlaceId] of Object.entries(DESTINATION_PLACE_IDS)) {
+        if (otherDestId === dest.id) continue;
+        const otherPlace = ROUTE_PLACES.find(p => p.id === otherPlaceId);
+        expect(otherPlace, `Mapped destination pin ${otherPlaceId} not found in ROUTE_PLACES`).toBeDefined();
+        const otherCoord: readonly [number, number] = [otherPlace!.latitude, otherPlace!.longitude];
+        expect(
+          haversineKm(corridor.points[corridor.points.length - 1], otherCoord),
+          `${dest.id} end must not be within 2 km of ${otherDestId}`
+        ).toBeGreaterThan(2);
+      }
     }
   });
 
@@ -95,9 +106,9 @@ describe('Precomputed corridor polylines (R2)', () => {
     const gudalurCoord: readonly [number, number] = [11.5028, 76.4911];
     const kalhattyCoord: readonly [number, number] = [11.57, 76.64];
 
-    expect(minDistanceKmToPolyline(mysuruCoord, ootyPts)).toBeLessThanOrEqual(3);
-    expect(minDistanceKmToPolyline(gundlupetCoord, ootyPts)).toBeLessThanOrEqual(3);
-    expect(minDistanceKmToPolyline(gudalurCoord, ootyPts)).toBeLessThanOrEqual(3);
+    expect(minDistanceKmToPolyline(mysuruCoord, ootyPts)).toBeLessThanOrEqual(1);
+    expect(minDistanceKmToPolyline(gundlupetCoord, ootyPts)).toBeLessThanOrEqual(1);
+    expect(minDistanceKmToPolyline(gudalurCoord, ootyPts)).toBeLessThanOrEqual(1);
     expect(minDistanceKmToPolyline(kalhattyCoord, ootyPts)).toBeGreaterThanOrEqual(3);
   });
 });

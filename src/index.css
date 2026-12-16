@@ -252,3 +252,10 @@
     transition: none;
   }
 }
+
+/* Allow one-finger vertical page scroll and two-finger pinch zoom over Results map on coarse-pointer devices */
+@media (pointer: coarse) {
+  .at48-results-map .leaflet-container {
+    touch-action: pan-y pinch-zoom;
+  }
+}

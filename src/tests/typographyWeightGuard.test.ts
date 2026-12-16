@@ -17,6 +17,8 @@ export const MIGRATED_TYPOGRAPHY_FILES = [
   'src/screens/InputScreen.tsx',
   'src/components/MonthCalendarPicker.tsx',
   'src/screens/CompareScreen.tsx',
+  'src/components/ResultsMap.tsx',
+  'src/components/ResultsMapCanvas.tsx',
   'src/screens/ScheduleScreen.tsx',
   'src/components/TripMap.tsx',
   'src/components/trip/TripBottomSheet.tsx',

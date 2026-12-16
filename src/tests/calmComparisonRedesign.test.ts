@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import fs from 'fs';
 import path from 'path';
+import CompareScreen from '../screens/CompareScreen';
 import { evaluateFeasibility, getCalendarDaysCount } from '../engine/scheduler';
 import { DESTINATIONS } from '../data/destinations';
 import { getDestinationRecommendations } from '../engine/recommendations';
@@ -20,8 +24,37 @@ describe('@48 Page 2 Visual & UX Correction — Calm Comparison Redesign', () =>
     // Secondary Breakdown trigger (outside card link)
     expect(compareSrc).toContain('Why this result?');
 
-    // 2-column desktop layout
-    expect(compareSrc).toContain('grid gap-6 md:grid-cols-2');
+    // Behaviour check: 4 picker buttons, 1 Plan link for active selection, and map region fallback
+    const defaultInputs: UserConstraints = {
+      departureDateTime: '2026-12-12T08:00',
+      returnDeadlineDateTime: '2026-12-13T20:30',
+      partySize: 2,
+      perPersonBudgetINR: 6000,
+      pace: 'balanced',
+      drivingAdjustmentMinutes: 0,
+      simulateDelayMinutes: 0,
+      disabledActivityIds: [],
+    };
+    const html = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ['/compare'] },
+        createElement(
+          Routes,
+          null,
+          createElement(Route, {
+            path: '/compare',
+            element: createElement(CompareScreen, { inputs: defaultInputs, setInputs: () => {} }),
+          })
+        )
+      )
+    );
+    const pickerMatches = html.match(/data-dest-picker="/g) ?? [];
+    const planLinkMatches = html.match(/aria-label="Plan this trip to [^"]+"/g) ?? [];
+    expect(pickerMatches).toHaveLength(4);
+    expect(planLinkMatches).toHaveLength(1);
+    expect(html).toContain('role="region"');
+    expect(html).toContain('aria-label="Destination routes map"');
   });
 
   it('2. verifies CompareScreen displays the 3 prominent metrics in the card default view', () => {

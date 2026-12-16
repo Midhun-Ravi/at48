@@ -77,7 +77,7 @@ describe('P6-3 Results Screen (/compare) Behaviour', () => {
     expect(html).not.toContain('viewBox="0 0 1200 240"');
   });
 
-  it('renders one Link per card with aria-label "Plan this trip to {destination}" and "Why this result?" outside the link', () => {
+  it('renders one Link per selected detail panel with aria-label "Plan this trip to {destination}" and "Why this result?" outside the link', () => {
     const html = renderCompare(COMFORTABLE_CONSTRAINTS);
 
     const recs = getDestinationRecommendations(COMFORTABLE_CONSTRAINTS).filter(
@@ -85,54 +85,72 @@ describe('P6-3 Results Screen (/compare) Behaviour', () => {
     );
     expect(recs).toHaveLength(4);
 
-    // Every destination card must render exactly one <a ... aria-label="Plan this trip to {name}"> with visible "Plan this trip →"
-    const cardLinks = [...html.matchAll(/<a\b[^>]*aria-label="Plan this trip to ([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-    expect(cardLinks).toHaveLength(4);
+    // Picker renders all 4 verified destinations as standalone buttons (never inside <a>)
+    const pickerButtons = [...html.matchAll(/<button\b[^>]*data-dest-picker="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
+    expect(pickerButtons).toHaveLength(4);
 
+    // Selected detail panel (plus each destination when selected via ?select=) renders one Plan link and Why this result?
     for (const r of recs) {
-      const match = cardLinks.find(m => m[1] === r.destination!.name);
-      expect(match, `Missing card link for ${r.destination!.name}`).toBeDefined();
-      expect(match![2]).toContain('Plan this trip →');
-      expect(match![2]).not.toContain('aria-hidden');
-      // Interactive <button>s must not be nested inside the <a> element
-      expect(match![2]).not.toMatch(/<button\b/i);
+      const destHtml = r.id === recs[0].id ? html : renderCompare(COMFORTABLE_CONSTRAINTS, `?select=${r.destination!.id}`);
+      const cardLinks = [...destHtml.matchAll(/<a\b[^>]*aria-label="Plan this trip to ([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+      expect(cardLinks).toHaveLength(1);
+      expect(cardLinks[0][1]).toBe(r.destination!.name);
+      expect(cardLinks[0][2]).toContain('Plan this trip →');
+      expect(cardLinks[0][2]).not.toContain('aria-hidden');
+      expect(cardLinks[0][2]).not.toMatch(/<button\b/i);
+      expect((destHtml.match(/Why this result\?/g) || []).length).toBeGreaterThanOrEqual(1);
     }
 
     expect(html).not.toContain('Select &amp; Build Itinerary');
     expect(html).not.toContain('Select & Build Itinerary');
     expect(html).not.toContain('Explore This Trip');
-    expect((html.match(/Why this result\?/g) || []).length).toBeGreaterThanOrEqual(4);
   });
 
-  it('shows "Best fit" badge + ⓘ rule only when #1 card is Comfortable, and provable facts only when unique', () => {
-    const html = renderCompare(COMFORTABLE_CONSTRAINTS);
-    const plain = html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-
+  it('shows "Best fit" badge + ⓘ rule only on #1 Comfortable panel, and unique facts on at most that one destination across all 4 panels', () => {
     const recs = getDestinationRecommendations(COMFORTABLE_CONSTRAINTS).filter(
       r => r.isVerified && r.destination && r.feasibility
     );
+    expect(recs).toHaveLength(4);
     expect(recs[0].feasibility!.rating).toBe('Comfortable');
 
-    expect((plain.match(/\bBest fit\b/g) || []).length).toBe(1);
-    expect(html).toContain('aria-label="How Best fit works"');
+    const panels = recs.map(r => {
+      const html = r.id === recs[0].id
+        ? renderCompare(COMFORTABLE_CONSTRAINTS)
+        : renderCompare(COMFORTABLE_CONSTRAINTS, `?select=${r.destination!.id}`);
+      const plain = html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      return { rec: r, html, plain };
+    });
 
-    // Deterministic unique checks across the 4 destinations
-    const minDrive = Math.min(...recs.map(r => r.feasibility!.outboundDriveMinutes));
-    const shortestCount = recs.filter(r => r.feasibility!.outboundDriveMinutes === minDrive).length;
-    if (shortestCount === 1) {
-      expect((plain.match(/Shortest drive of the four/g) || []).length).toBe(1);
-    } else {
-      expect(plain).not.toContain('Shortest drive of the four');
+    // Best fit badge + info button render ONLY on #1 Comfortable destination
+    for (let i = 0; i < panels.length; i++) {
+      const count = (panels[i].plain.match(/\bBest fit\b/g) || []).length;
+      if (i === 0) {
+        expect(count).toBe(1);
+        expect(panels[i].html).toContain('aria-label="How Best fit works"');
+      } else {
+        expect(count).toBe(0);
+        expect(panels[i].html).not.toContain('aria-label="How Best fit works"');
+      }
     }
 
+    // "Shortest drive of the four": appears strictly on the single shortest destination (0 on other 3), or 0 on all 4 in a tie
+    const minDrive = Math.min(...recs.map(r => r.feasibility!.outboundDriveMinutes));
+    const shortestRecs = recs.filter(r => r.feasibility!.outboundDriveMinutes === minDrive);
+    for (const p of panels) {
+      const count = (p.plain.match(/Shortest drive of the four/g) || []).length;
+      const shouldShow = shortestRecs.length === 1 && p.rec.id === shortestRecs[0].id;
+      expect(count, `Shortest drive count on ${p.rec.id}`).toBe(shouldShow ? 1 : 0);
+    }
+
+    // "Most free time": appears strictly on the single most-free destination (0 on other 3), or 0 on all 4 in a tie
     const maxSlack = Math.max(...recs.map(r => r.feasibility!.destinationSlackMinutes));
-    const mostFreeCount = maxSlack > 0
-      ? recs.filter(r => r.feasibility!.destinationSlackMinutes === maxSlack).length
-      : 0;
-    if (mostFreeCount === 1) {
-      expect((plain.match(/Most free time/g) || []).length).toBe(1);
-    } else {
-      expect(plain).not.toContain('Most free time');
+    const mostFreeRecs = maxSlack > 0
+      ? recs.filter(r => r.feasibility!.destinationSlackMinutes === maxSlack)
+      : [];
+    for (const p of panels) {
+      const count = (p.plain.match(/Most free time/g) || []).length;
+      const shouldShow = mostFreeRecs.length === 1 && p.rec.id === mostFreeRecs[0].id;
+      expect(count, `Most free time count on ${p.rec.id}`).toBe(shouldShow ? 1 : 0);
     }
   });
 
@@ -152,14 +170,16 @@ describe('P6-3 Results Screen (/compare) Behaviour', () => {
     );
   });
 
-  it('renders Results cards in the exact order returned by getDestinationRecommendations', () => {
+  it('renders Results picker tiles in the exact order returned by getDestinationRecommendations', () => {
     for (const inputs of [COMFORTABLE_CONSTRAINTS, TIGHT_ONLY_CONSTRAINTS]) {
       const html = renderCompare(inputs);
       const expectedOrder = getDestinationRecommendations(inputs)
         .filter(r => r.isVerified && r.destination && r.feasibility)
         .map(r => r.destination!.name);
-      const renderedHeadings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(m => m[1].trim());
-      expect(renderedHeadings).toEqual(expectedOrder);
+      const renderedPickerNames = [
+        ...html.matchAll(/<span[^>]*data-picker-name[^>]*>([^<]+)<\/span>/g),
+      ].map(m => m[1].trim());
+      expect(renderedPickerNames).toEqual(expectedOrder);
     }
   });
 

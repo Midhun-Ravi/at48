@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import fs from 'fs';
 import path from 'path';
+import CompareScreen from '../screens/CompareScreen';
 import { getDestination } from '../data/destinations';
 import { resolveThemeToken } from './helpers/themeTokens';
 import { evaluateFeasibility, parseIST, getCalendarDaysCount } from '../engine/scheduler';
@@ -130,11 +134,39 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
     expect(largeGroupResult.estimatedTripTotalINR).toBeGreaterThan(mysuru.approximateRoundTripFuelINR);
   });
 
-  it('6. verifies CompareScreen 2-column cards, daylight vs evening leisure, and 20% traffic buffer', () => {
+  it('6. verifies CompareScreen split map + 4-destination picker + active detail panel, daylight vs evening, and 20% traffic buffer', () => {
     const compareSrc = readSrc('screens/CompareScreen.tsx');
 
-    // 2-column desktop grid
-    expect(compareSrc).toContain('grid gap-6 md:grid-cols-2');
+    // Rendered behaviour check replacing static grid-class assertion
+    const html = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ['/compare'] },
+        createElement(
+          Routes,
+          null,
+          createElement(Route, {
+            path: '/compare',
+            element: createElement(CompareScreen, {
+              inputs: {
+                departureDateTime: '2026-12-12T08:00',
+                returnDeadlineDateTime: '2026-12-13T20:30',
+                partySize: 2,
+                perPersonBudgetINR: 6000,
+                pace: 'balanced',
+                drivingAdjustmentMinutes: 0,
+                simulateDelayMinutes: 0,
+                disabledActivityIds: [],
+              },
+              setInputs: () => {},
+            }),
+          })
+        )
+      )
+    );
+    expect(html.match(/data-dest-picker="/g) ?? []).toHaveLength(4);
+    expect(html.match(/aria-label="Plan this trip to [^"]+"/g) ?? []).toHaveLength(1);
+    expect(html).toContain('aria-label="Destination routes map"');
 
     // Daylight vs evening leisure distinction
     expect(compareSrc).toContain('Usable Daylight');

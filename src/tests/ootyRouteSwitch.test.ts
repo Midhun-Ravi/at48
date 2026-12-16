@@ -38,7 +38,7 @@ function renderCompareHtml(days: 1 | 2 | 3 | 4): string {
   return renderToStaticMarkup(
     createElement(
       MemoryRouter,
-      { initialEntries: ['/compare'] },
+      { initialEntries: ['/compare?select=ooty'] },
       createElement(
         Routes,
         null,

@@ -93,6 +93,8 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     'src/components/DestinationGuideModal.tsx',
     'src/components/GroupSizePicker.tsx',
     'src/components/MonthCalendarPicker.tsx',
+    'src/components/ResultsMap.tsx',
+    'src/components/ResultsMapCanvas.tsx',
     'src/components/TripMap.tsx',
     'src/components/TrustNote.tsx',
     'src/components/trip/MoveActivityModal.tsx',
@@ -215,6 +217,8 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
       'src/components/trip/TripVerdictBanner.tsx',
       'src/components/trip/VisitEditorModal.tsx',
       'src/screens/CompareScreen.tsx',
+      'src/components/ResultsMap.tsx',
+      'src/components/ResultsMapCanvas.tsx',
       'src/screens/ReviewScreen.tsx',
       'src/screens/ScheduleScreen.tsx',
     ]) {

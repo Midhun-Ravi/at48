@@ -6,6 +6,7 @@ import CompareScreen from './screens/CompareScreen';
 import ScheduleScreen from './screens/ScheduleScreen';
 import ReviewScreen from './screens/ReviewScreen';
 import BottomNav from './components/BottomNav';
+import AppHeaderNav from './components/AppHeaderNav';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -53,16 +54,17 @@ export default function App() {
     <div className="min-h-screen bg-surface-cream text-ink flex flex-col font-sans selection:bg-brand-strong selection:text-white">
       <ScrollToTop />
       {/* Sticky Top Header (shares --app-header-h with Trip mobile stage) */}
-      <header className="sticky top-0 z-40 h-[var(--app-header-h)] border-b border-border bg-white/95 backdrop-blur-md shadow-xs">
-        <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-3 sm:px-4">
+      <header className="sticky top-0 z-40 h-[var(--app-header-h)] border-b border-border/80 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-2 px-3 sm:px-4">
           <Link
             to="/"
-            className="flex min-h-[44px] items-center gap-2.5 sm:gap-3 group"
+            aria-label="@48 Home"
+            className="flex min-h-[44px] items-center gap-2.5 sm:gap-3 group shrink-0"
           >
             <img
               src="/images/at48-logo.png"
               alt="@48 Logo"
-              className="h-9 w-9 rounded-xl object-cover border border-border shadow-xs group-hover:scale-105 transition-transform"
+              className="h-9 w-9 rounded-xl object-cover border border-border group-hover:scale-105 transition-transform"
             />
             <div className="flex flex-col">
               <span className="type-label text-muted font-medium hidden sm:inline">
@@ -71,14 +73,7 @@ export default function App() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-2.5 sm:gap-4">
-            <Link
-              to="/compare"
-              className="inline-flex min-h-[44px] items-center type-label font-semibold text-ink hover:text-brand-strong transition-colors hidden sm:inline-flex"
-            >
-              Destinations
-            </Link>
-          </div>
+          <AppHeaderNav inputs={inputs} defaults={DEFAULTS} />
         </div>
       </header>
 

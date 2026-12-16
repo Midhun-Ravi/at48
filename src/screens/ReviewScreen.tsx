@@ -47,6 +47,7 @@ import {
   formatTimeRange12h,
   plural,
 } from '../utils/formatters';
+import { summarizeReturnDrive } from '../utils/returnDriveSummary';
 import {
   buildShareableParams,
   buildShareableTripUrl,
@@ -214,13 +215,10 @@ function ReviewWorkspace({
     return status === 'day1' || status === 'day2' || status === 'day3' || status === 'day4';
   }).length;
   const plannedStopRows = useMemo(() => buildPlannedStopRows(r.timeline), [r.timeline]);
-  const returnDriveEntry = useMemo(
-    () => [...r.timeline].reverse().find(t => t.category === 'DRIVE'),
+  const returnDriveSummary = useMemo(
+    () => summarizeReturnDrive(r.timeline),
     [r.timeline]
   );
-  const returnDriveMins = returnDriveEntry
-    ? Math.round((parseIST(returnDriveEntry.endTime) - parseIST(returnDriveEntry.startTime)) / 60_000)
-    : null;
 
   const heroImage = getDestinationImage(dest.id);
   const compatibleStops = getCompatiblePitstops(dest.id);
@@ -574,11 +572,11 @@ function ReviewWorkspace({
             })}
           </ol>
         )}
-        {returnDriveEntry && returnDriveMins !== null && (
+        {returnDriveSummary && (
           <p className="type-label text-muted pt-2 border-t border-border">
-            Day <span className="type-num">{returnDriveEntry.day}</span> return drive:{' '}
+            Day <span className="type-num">{returnDriveSummary.day}</span> return drive:{' '}
             <span className="type-num text-ink">
-              {formatTimeRange12h(returnDriveEntry.startTime, returnDriveEntry.endTime)} ({formatDuration(returnDriveMins)})
+              {returnDriveSummary.rangeText} ({returnDriveSummary.durationText})
             </span>
           </p>
         )}

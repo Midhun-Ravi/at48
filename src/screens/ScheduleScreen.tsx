@@ -29,6 +29,7 @@ import {
   type ParseTripResult,
 } from '../utils/tripShare';
 import {
+  applyTripDrivingAdjustment,
   markSelfWrittenQuery,
   resolveScheduleWorkspaceKey,
   type WorkspaceKeyState,
@@ -306,7 +307,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip, onSyncInputsTo
   const setDrivingAdjustment = (minutes: number) => {
     const next = Math.max(-60, Math.min(120, minutes));
     updateInputs(
-      prev => ({ ...prev, drivingAdjustmentMinutes: next }),
+      prev => applyTripDrivingAdjustment(prev, dest.id, next),
       `Updated travel allowance to ${formatDuration(next, true)}.`
     );
   };

@@ -1,3 +1,5 @@
+import type { UserConstraints } from '../types';
+
 export interface WorkspaceKeyState {
   key: string;
   destId: string;
@@ -55,5 +57,22 @@ export function markSelfWrittenQuery(
   return {
     ...prev,
     pendingQueries: [...prev.pendingQueries, writtenQuery],
+  };
+}
+
+/** Applies one-way driving allowance consistently across global and per-destination fields. */
+export function applyTripDrivingAdjustment(
+  prev: UserConstraints,
+  destId: string,
+  minutes: number
+): UserConstraints {
+  const next = Math.max(-60, Math.min(120, minutes));
+  return {
+    ...prev,
+    drivingAdjustmentMinutes: next,
+    destinationAdjustments: {
+      ...(prev.destinationAdjustments ?? {}),
+      [destId]: next,
+    },
   };
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeftRight,
   Clock,
@@ -14,6 +14,7 @@ import {
   findOotyAttractionByName,
   getOotyNearbyFoodAndFuel,
 } from '../../data/ootyData';
+import { buildOotyFreeSlotSuggestions, type FreeSlotSuggestion } from '../../utils/freeTimeSuggestions';
 import { getOotyEntryHoursAssessment } from '../../utils/ootyHoursWarnings';
 import { parseIST } from '../../engine/scheduler';
 import {
@@ -24,6 +25,7 @@ import {
 } from '../../utils/formatters';
 import Button from '../ui/Button';
 import TimelineCategoryIcon from '../TimelineCategoryIcon';
+import FreeSlotSuggestionCard from './FreeSlotSuggestionCard';
 
 export interface TripTimelineDayListProps {
   dest: Destination;
@@ -41,6 +43,13 @@ export interface TripTimelineDayListProps {
   onRemoveCustomActivity: (activityId: string) => void;
   onToggleActivity: (activityId: string) => void;
   onOpenTransferModal: (entry: TimetableEntry) => void;
+  onAcceptCuratedSuggestion?: (stop: {
+    name: string;
+    durationMinutes: number;
+    costPerPersonINR: number;
+    slotStart?: string;
+  }) => string | undefined;
+  isGuestView?: boolean;
 }
 
 /** Day selector tabs and chronological Day N itinerary cards inside the Trip fieldset. */
@@ -60,7 +69,43 @@ export default function TripTimelineDayList({
   onRemoveCustomActivity,
   onToggleActivity,
   onOpenTransferModal,
+  onAcceptCuratedSuggestion,
+  isGuestView = false,
 }: TripTimelineDayListProps) {
+  const [swapOffsets, setSwapOffsets] = useState<Record<string, number>>({});
+  const [pendingFocusStopId, setPendingFocusStopId] = useState<string | null>(null);
+  const timelineListRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!pendingFocusStopId || !timelineListRef.current) return;
+    const nodes = timelineListRef.current.querySelectorAll<HTMLElement>('[data-timeline-stop]');
+    for (const node of nodes) {
+      if (node.dataset.timelineStop === pendingFocusStopId) {
+        node.focus();
+        setPendingFocusStopId(null);
+        return;
+      }
+    }
+  }, [pendingFocusStopId, r.timeline]);
+
+  const handleSwapSlot = (slotId: string) => {
+    setSwapOffsets(prev => ({
+      ...prev,
+      [slotId]: (prev[slotId] ?? 0) + 1,
+    }));
+  };
+
+  const handleAcceptSuggestion = (suggestion: FreeSlotSuggestion) => {
+    const createdId = onAcceptCuratedSuggestion?.({
+      name: suggestion.name,
+      durationMinutes: suggestion.durationMinutes,
+      costPerPersonINR: suggestion.costPerPersonINR,
+      slotStart: suggestion.slotStart,
+    });
+    if (createdId) {
+      setPendingFocusStopId(createdId);
+    }
+  };
   return (
     <>
       {/* Day Selector Tabs & Action Strip */}
@@ -111,12 +156,24 @@ export default function TripTimelineDayList({
 
       {/* TAB 1: Chronological Timetable View */}
       {activeTab === 'schedule' && (
-        <div data-timeline-list className="space-y-3.5">
+        <div ref={timelineListRef} data-timeline-list className="space-y-3.5">
           {(() => {
             const dayEntries = r.timeline.filter(t => t.day === currentActiveDay);
             const dayScheduledStops = dayEntries.filter(
               t => t.category === 'ACTIVITY' && !t.isRestBuffer
             );
+            const freeSlotPlans =
+              dest.id === 'ooty' && !isGuestView
+                ? buildOotyFreeSlotSuggestions({
+                    destinationId: dest.id,
+                    departureDateTime: currentInputs.departureDateTime,
+                    day: currentActiveDay,
+                    dayFreeSlots: dayEntries.filter(t => t.category === 'FREE'),
+                    customActivities: currentInputs.customActivities,
+                    activityOutcomes: r.activityOutcomes,
+                    swapOffsets,
+                  })
+                : {};
 
             if (dayEntries.length === 0) {
               return (
@@ -154,7 +211,9 @@ export default function TripTimelineDayList({
                 rendered.push(
                   <div
                     key={entry.id}
-                    className="group rounded-2xl border border-border bg-white p-3.5 sm:p-4 transition-all shadow-2xs hover:border-brand/40 space-y-2.5"
+                    data-timeline-stop={entry.activityId}
+                    tabIndex={-1}
+                    className="group rounded-2xl border border-border bg-white p-3.5 sm:p-4 transition-all shadow-2xs hover:border-brand/40 space-y-2.5 focus:outline-2 focus:outline-brand-strong focus:outline-offset-2"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2.5">
                       <div
@@ -313,39 +372,58 @@ export default function TripTimelineDayList({
                   (parseIST(entry.endTime) - parseIST(entry.startTime)) / 60000
                 );
                 const isEvening = entry.startTime.slice(11) >= '18:15';
+                const slotPlan = freeSlotPlans[entry.id];
 
                 rendered.push(
                   <div
                     key={entry.id}
-                    className="rounded-xl border-2 border-dashed border-border-strong bg-surface-sage p-3.5 text-xs transition-all hover:border-ink flex items-center justify-between gap-3"
+                    className="rounded-xl border-2 border-dashed border-border-strong bg-surface-sage p-3.5 text-xs transition-all hover:border-ink"
                   >
-                    <div className="flex items-start gap-2.5">
-                      <TimelineCategoryIcon
-                        category={entry.category}
-                        isRestBuffer={entry.isRestBuffer}
-                        isEvening={isEvening}
-                      />
-                      <div>
-                        <h2 className="type-label font-semibold text-ink">{entry.label}</h2>
-                        <div className="flex items-start gap-1 type-label text-muted mt-0.5">
-                          <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          <span>
-                            <span className="font-semibold tabular-nums whitespace-nowrap text-ink">{formatTimeRange12h(entry.startTime, entry.endTime)}</span>{' '}
-                            <span className="whitespace-nowrap">({formatDuration(freeMins)} available)</span>
-                          </span>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-start gap-2.5">
+                        <TimelineCategoryIcon
+                          category={entry.category}
+                          isRestBuffer={entry.isRestBuffer}
+                          isEvening={isEvening}
+                        />
+                        <div>
+                          <h2 className="type-label font-semibold text-ink">{entry.label}</h2>
+                          <div className="flex items-start gap-1 type-label text-muted mt-0.5">
+                            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            <span>
+                              <span className="font-semibold tabular-nums whitespace-nowrap text-ink">{formatTimeRange12h(entry.startTime, entry.endTime)}</span>{' '}
+                              <span className="whitespace-nowrap">({formatDuration(freeMins)} available)</span>
+                            </span>
+                          </div>
                         </div>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onOpenVisitEditorForFreeTime(entry)}
+                        className="min-h-[44px] min-w-[44px] rounded-xl border border-border-strong bg-white hover:bg-surface-peach text-ink px-3 py-2 text-xs font-semibold transition-all shrink-0 flex items-center gap-1 cursor-pointer"
+                        title="Use available free time to schedule a visit"
+                      >
+                        <Zap className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Use This Time</span>
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onOpenVisitEditorForFreeTime(entry)}
-                      className="min-h-[44px] min-w-[44px] rounded-xl border border-border-strong bg-white hover:bg-surface-peach text-ink px-3 py-2 text-xs font-semibold transition-all shrink-0 flex items-center gap-1 cursor-pointer"
-                      title="Use available free time to schedule a visit"
-                    >
-                      <Zap className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Use This Time</span>
-                    </button>
+                    {slotPlan?.suggestion && (
+                      <FreeSlotSuggestionCard
+                        slotId={entry.id}
+                        suggestion={slotPlan.suggestion}
+                        canSwap={slotPlan.candidates.length > 1}
+                        onAdd={handleAcceptSuggestion}
+                        onSwap={handleSwapSlot}
+                      />
+                    )}
+
+                    {!slotPlan?.suggestion && slotPlan?.emptyReason && (
+                      <p data-free-empty-reason className="mt-2 type-label text-muted leading-relaxed">
+                        {slotPlan.emptyReason}
+                      </p>
+                    )}
                   </div>
                 );
                 continue;

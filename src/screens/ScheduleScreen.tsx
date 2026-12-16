@@ -548,15 +548,18 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip, onSyncInputsTo
     name: string;
     durationMinutes: number;
     costPerPersonINR: number;
-  }) => {
-    if (dest.id !== 'ooty') return;
+    slotStart?: string;
+  }): string | undefined => {
+    if (dest.id !== 'ooty') return undefined;
+    const newId = `custom_${Date.now()}`;
     const newActivity: CustomPlannedActivity = {
-      id: `custom_${Date.now()}`,
+      id: newId,
       name: stop.name,
       day: currentActiveDay,
       durationMinutes: stop.durationMinutes,
       costPerPersonINR: stop.costPerPersonINR,
       transferMinutes: 0,
+      ...(stop.slotStart ? { slotStart: stop.slotStart } : {}),
     };
     updateInputs(
       prev => ({
@@ -566,6 +569,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip, onSyncInputsTo
       `Added "${stop.name}" to Day ${currentActiveDay}.`
     );
     setActiveTab('schedule');
+    return newId;
   };
 
   const handleRemoveCustomActivity = (customId: string) => {
@@ -720,6 +724,8 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip, onSyncInputsTo
               onRemoveCustomActivity={handleRemoveCustomActivity}
               onToggleActivity={toggleActivity}
               onOpenTransferModal={handleOpenTransferModal}
+              onAcceptCuratedSuggestion={handleAddCuratedOotyStop}
+              isGuestView={isGuestView}
             />
 
             {/* TAB 2: Add Place or Custom Spot View */}

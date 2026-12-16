@@ -283,8 +283,8 @@ export default function TripMap({
           <div className="h-full lg:h-80 w-full">
             <MapContainer
               bounds={bounds}
-              zoomSnap={0.25}
-              zoomDelta={0.5}
+              zoomSnap={1}
+              zoomDelta={1}
               scrollWheelZoom={false}
               keyboard={false}
               className="h-full w-full z-0 text-ink"

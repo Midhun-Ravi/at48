@@ -8,11 +8,9 @@ import 'leaflet/dist/leaflet.css';
 import type { Destination, FeasibilityResult, UserConstraints } from '../types';
 import { getPlacesForDestination, type RoutePlace } from '../data/routePlaces';
 import { formatTimelineTime } from '../utils/formatters';
-import {
-  buildGoogleMapsDirectionsLabel,
-  buildTripGoogleMapsUrl,
-  formatOsrmRouteSummary,
-} from '../utils/tripMapRouting';
+import { buildGoogleMapsDirectionsLabel, buildTripGoogleMapsUrl, formatOsrmRouteSummary } from '../utils/tripMapRouting';
+import { computeTripMapBoundsPadding } from '../utils/tripMapBounds';
+import type { SheetSnap } from './trip/tripSheetGeometry';
 import { MAP_COLORS, type MapPinStyle } from '../styles/mapColors';
 
 /** Diamond glyph DivIcon so attraction markers stay visually distinct from circular highway pitstops & city halos. */
@@ -29,6 +27,7 @@ interface TripMapProps {
   inputs: UserConstraints;
   result: FeasibilityResult;
   onTogglePitstop?: (pitstopId: string) => void;
+  sheetSnap?: SheetSnap;
 }
 
 interface RouteState {
@@ -42,7 +41,13 @@ interface RouteState {
 /**
  * Bounds fitter & non-tabbable marker guard for Leaflet.
  */
-function MapFitter({ bounds }: { bounds: LatLngBoundsExpression }) {
+function MapFitter({
+  bounds,
+  sheetSnap = 'half',
+}: {
+  bounds: LatLngBoundsExpression;
+  sheetSnap?: SheetSnap;
+}) {
   const map = useMap();
   useEffect(() => {
     const container = map.getContainer();
@@ -52,21 +57,48 @@ function MapFitter({ bounds }: { bounds: LatLngBoundsExpression }) {
       }
     };
     clearMarkerStops();
-    if (bounds) {
+
+    const applyFit = () => {
+      map.invalidateSize({ animate: false });
+      if (!bounds) return;
       const size = map.getSize();
       const isCompact = typeof window !== 'undefined' && window.innerWidth < 1024 && size.y > 200;
-      const bottomPad = isCompact ? Math.max(24, Math.min(Math.round(size.y * 0.45), size.y - 120)) : 35;
-      map.fitBounds(bounds, {
-        paddingTopLeft: [isCompact ? 24 : 35, isCompact ? 24 : 35],
-        paddingBottomRight: [isCompact ? 24 : 35, bottomPad],
-        maxZoom: 13,
+      const pad = computeTripMapBoundsPadding({
+        isCompact,
+        sheetSnap,
+        stageHeightPx: size.y,
       });
+      if (!pad.shouldFit) return;
+      map.fitBounds(bounds, {
+        paddingTopLeft: pad.paddingTopLeft,
+        paddingBottomRight: pad.paddingBottomRight,
+        maxZoom: 13,
+        animate: false,
+      });
+    };
+
+    applyFit();
+
+    let lastW = container.clientWidth;
+    let lastH = container.clientHeight;
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => {
+        if (container.clientWidth !== lastW || container.clientHeight !== lastH) {
+          lastW = container.clientWidth;
+          lastH = container.clientHeight;
+          applyFit();
+        }
+      });
+      ro.observe(container);
     }
+
     map.on('layeradd zoomend', clearMarkerStops);
     return () => {
+      ro?.disconnect();
       map.off('layeradd zoomend', clearMarkerStops);
     };
-  }, [map, bounds]);
+  }, [map, bounds, sheetSnap]);
   return null;
 }
 
@@ -75,6 +107,7 @@ export default function TripMap({
   inputs,
   result,
   onTogglePitstop,
+  sheetSnap = 'half',
 }: TripMapProps) {
   const [tileError, setTileError] = useState(false);
   const [routeState, setRouteState] = useState<RouteState>({
@@ -250,6 +283,8 @@ export default function TripMap({
           <div className="h-full lg:h-80 w-full">
             <MapContainer
               bounds={bounds}
+              zoomSnap={0.25}
+              zoomDelta={0.5}
               scrollWheelZoom={false}
               keyboard={false}
               className="h-full w-full z-0 text-ink"
@@ -263,7 +298,7 @@ export default function TripMap({
                 }}
               />
 
-              <MapFitter bounds={bounds} />
+              <MapFitter bounds={bounds} sheetSnap={sheetSnap} />
 
               {/* Road-following Polyline with white casing so route line stands out on OSM roads */}
               {routeState.geometry && (

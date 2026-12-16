@@ -780,6 +780,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip, onSyncInputsTo
             inputs={currentInputs}
             result={r}
             onTogglePitstop={isGuestView ? undefined : togglePitstop}
+            sheetSnap={sheetSnap}
           />
 
           <div className="hidden lg:block rounded-xl border border-border bg-surface-peach p-3 type-label leading-relaxed text-muted space-y-1">

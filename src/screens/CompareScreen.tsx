@@ -197,7 +197,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
       {/* Interactive Routes Map + Compact Destination Picker + Selected Detail Panel */}
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
         <div className="order-1 lg:order-2 lg:col-span-5 sticky top-[var(--app-header-h)] lg:top-[calc(var(--app-header-h)+1rem)] z-20 -mx-3 sm:-mx-4 lg:mx-0 bg-surface-cream pb-2 lg:pb-0">
-          <div className="h-[max(220px,40dvh)] lg:h-[480px] w-full overflow-hidden border-y border-border lg:rounded-2xl lg:border shadow-xs">
+          <div className="h-[clamp(200px,34dvh,300px)] lg:h-[480px] w-full overflow-hidden border-y border-border lg:rounded-2xl lg:border shadow-xs">
             <ResultsMap
               destinations={mapDestinations}
               selectedDestId={resolvedSelectedDestId}

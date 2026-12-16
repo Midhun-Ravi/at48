@@ -133,8 +133,8 @@ export default function ResultsMapCanvas({
   return (
     <MapContainer
       bounds={selectedBounds}
-      zoomSnap={0.25}
-      zoomDelta={0.5}
+      zoomSnap={1}
+      zoomDelta={1}
       scrollWheelZoom={false}
       dragging={!isCoarsePointerDevice()}
       touchZoom={true}

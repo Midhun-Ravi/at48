@@ -981,13 +981,6 @@ export async function captureMapCrops(outDir) {
         await page.waitForSelector('.leaflet-container');
         await page.waitForSelector('.at48-pin-label');
         await page.waitForTimeout(2500);
-        // Hide floating BottomNav so it never overlaps the map crop
-        await page.evaluate(() => {
-          document.querySelectorAll('nav[aria-label="Mobile Navigation"]').forEach(el => {
-            if (el instanceof HTMLElement) el.style.display = 'none';
-          });
-        });
-        await waitTwoFrames(page);
         const destFile = path.join(outDir, `coorg-3stops-${vp.width}.png`);
         await page.locator('.leaflet-container').first().screenshot({ path: destFile, animations: 'disabled' });
         saved.push(destFile);

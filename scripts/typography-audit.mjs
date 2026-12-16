@@ -221,12 +221,12 @@ async function main() {
         await ctx.close();
       }
 
-      // 5. Button Cascade Sanity Check (BottomNav Explore, stop Edit, Plan CTA)
+      // 5. Button Cascade Sanity Check (Header My Trip, stop Edit, Plan CTA)
       console.log('\n5. Button Font Cascade Check (390x844):');
       const btnCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       const btnPage = await btnCtx.newPage();
       await btnPage.goto(`${BASE_URL}/plan`, { waitUntil: 'networkidle' });
-      const exploreBtn = await btnPage.locator('nav button:has-text("Explore")').first().evaluate(el => {
+      const myTripBtn = await btnPage.locator('header button:has-text("My Trip")').first().evaluate(el => {
         const cs = getComputedStyle(el);
         return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontFamily: cs.fontFamily.split(',')[0].trim() };
       });
@@ -239,7 +239,7 @@ async function main() {
         const cs = getComputedStyle(el);
         return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontFamily: cs.fontFamily.split(',')[0].trim() };
       });
-      console.log(`   bottomnav-explore: ${JSON.stringify(exploreBtn)}`);
+      console.log(`   header-mytrip:     ${JSON.stringify(myTripBtn)}`);
       console.log(`   stop-edit:         ${JSON.stringify(editBtn)}`);
       console.log(`   plan-cta:          ${JSON.stringify(ctaBtn)}`);
       await btnCtx.close();

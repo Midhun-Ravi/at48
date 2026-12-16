@@ -274,13 +274,12 @@ async function main() {
         throw new Error(`Expected drag up to leave peek, got ${snapAfterDragUp}`);
       }
 
-      // Focus order check: handle -> list -> map controls -> BottomNav (zero markers focused, zero trap)
+      // Focus order check: handle -> list -> map controls (zero markers focused, zero trap)
       await page.keyboard.press('ArrowDown');
       await page.waitForTimeout(200);
       await page.locator('[data-sheet-handle]').focus();
       const tabOrder = [];
-      let reachedNav = false;
-      for (let i = 0; i < 45; i++) {
+      for (let i = 0; i < 35; i++) {
         const info = await page.evaluate(() => {
           const el = document.activeElement;
           if (!el) return { role: 'none' };
@@ -290,16 +289,11 @@ async function main() {
           if (el.closest('.leaflet-container')) {
             return { kind: 'map-control', cls: String(el.className || ''), tag: el.tagName };
           }
-          if (el.closest('nav[aria-label="Mobile Navigation"]')) return { kind: 'nav' };
           return { kind: 'other', tag: el.tagName };
         });
         tabOrder.push(info.kind);
         if (info.kind === 'marker') {
           throw new Error(`Focus landed on a map marker: ${JSON.stringify(tabOrder)}`);
-        }
-        if (info.kind === 'nav') {
-          reachedNav = true;
-          break;
         }
         await page.keyboard.press('Tab');
       }
@@ -307,13 +301,12 @@ async function main() {
       const firstList = tabOrder.indexOf('list');
       const firstMapCtrl = tabOrder.indexOf('map-control');
       if (
-        !reachedNav ||
         firstHandle !== 0 ||
         firstList === -1 ||
         firstMapCtrl === -1 ||
         !(firstHandle < firstList && firstList < firstMapCtrl)
       ) {
-        throw new Error(`Invalid focus order: ${JSON.stringify({ firstHandle, firstList, firstMapCtrl, reachedNav, tabOrder })}`);
+        throw new Error(`Invalid focus order: ${JSON.stringify({ firstHandle, firstList, firstMapCtrl, tabOrder })}`);
       }
 
       console.log('P6-6b 375x667 PASS:', {
@@ -322,7 +315,7 @@ async function main() {
         peekInfo,
         snapAfterDragUp,
         axeCounts: [axeHalf.violations.length, axeFull.violations.length, axePeek.violations.length],
-        focusSummary: { firstHandle, firstList, firstMapCtrl, reachedNav },
+        focusSummary: { firstHandle, firstList, firstMapCtrl },
       });
       await ctx.close();
     }

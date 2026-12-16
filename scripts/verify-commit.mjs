@@ -334,28 +334,25 @@ async function main() {
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(150);
 
-      // Verify sticky Share bar never overlaps BottomNav at top, mid, or bottom scroll
+      // Verify sticky Share bar sits inside viewport without clipping at top, mid, or bottom scroll
       const stickyClearance = [];
       for (const y of [0, 350, 9999]) {
         await p.evaluate(pos => window.scrollTo(0, pos), y);
         await p.waitForTimeout(80);
         const overlapCheck = await p.evaluate(() => {
           const bar = document.querySelector('[data-sticky-share-bar]');
-          const nav = document.querySelector('nav[aria-label="Mobile Navigation"]');
-          if (!bar || !nav) return { ok: false, reason: 'missing bar or nav' };
+          if (!bar) return { ok: false, reason: 'missing sticky share bar' };
           const barRect = bar.getBoundingClientRect();
-          const navTops = [nav.getBoundingClientRect().top, ...Array.from(nav.querySelectorAll('a, button, div')).map(el => el.getBoundingClientRect().top)];
-          const navVisualTop = Math.min(...navTops);
           return {
-            ok: barRect.bottom <= navVisualTop + 0.5,
+            ok: barRect.top >= 0 && barRect.bottom <= window.innerHeight + 0.5,
             barTop: Number(barRect.top.toFixed(1)),
             barBottom: Number(barRect.bottom.toFixed(1)),
-            navVisualTop: Number(navVisualTop.toFixed(1)),
+            viewportHeight: window.innerHeight,
           };
         });
         stickyClearance.push({ y, ...overlapCheck });
         if (!overlapCheck.ok) {
-          throw new Error(`Sticky Share bar overlapped BottomNav at scrollY=${y}: ${JSON.stringify(overlapCheck)}`);
+          throw new Error(`Sticky Share bar clipped outside viewport at scrollY=${y}: ${JSON.stringify(overlapCheck)}`);
         }
       }
       // At bottom scroll, reserved bottom padding keeps Organizer card completely above the fixed Share bar
@@ -387,7 +384,7 @@ async function main() {
       // Save-to-device round-trip: reload page, open My Trip, verify saved trip persists in list
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForTimeout(120);
-      await p.getByRole('button', { name: 'My Trip' }).click();
+      await p.getByRole('button', { name: /^My Trip/ }).click();
       await p.waitForSelector('[role="dialog"]');
       const myTripDialogText = await p.locator('[role="dialog"]').innerText();
       if (!myTripDialogText.includes('Mysuru') || !myTripDialogText.includes('By Ananya') || !myTripDialogText.includes('2026-12-12 → 2026-12-13')) {
@@ -613,67 +610,46 @@ async function main() {
 
       console.log(`  ${r.name}: axe=${axeRes.violations.length}, height=${domAudit.scrollHeight}px, sub12=${domAudit.sub12}, smallTargets=${domAudit.smallBox}, efpOccluded=${domAudit.blockedCenter}, largeTextOnly=${JSON.stringify(domAudit.largeTextOnly)}`);
 
-      // BottomNav clearance check at 375x667 when scrolled to the bottom of the screen
+      // Bottom-edge & sticky Share bar clearance check at 375x667 when scrolled to the bottom of the screen
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(80);
-      const navClearance = await page.evaluate(() => {
-        const nav = document.querySelector('nav[aria-label="Mobile Navigation"]');
+      const bottomClearance = await page.evaluate(() => {
         const main = document.querySelector('main');
-        if (!nav || !main) return { ok: false, reason: 'missing nav or main' };
-        const navRect = nav.getBoundingClientRect();
-        // Account for the protruding + button inside nav
-        const visualTops = [navRect.top, ...Array.from(nav.querySelectorAll('a, button, div')).map(el => el.getBoundingClientRect().top)];
-        const navVisualTop = Math.min(...visualTops);
-        const rootSection = main.firstElementChild;
-        const container = rootSection || main;
-        const visibleChildren = Array.from(container.children).filter(el => {
-          const cs = getComputedStyle(el);
-          return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 0;
-        });
-        const lastEl = visibleChildren.length > 0 ? visibleChildren[visibleChildren.length - 1] : container;
-        // On Results grid/Plan card, inspect deepest visible bottom inside last block
-        const lastCards = lastEl.matches('section, div')
-          ? Array.from(lastEl.querySelectorAll('article, details, form, div')).filter(el => {
-              if (el.closest('.leaflet-container')) return false;
-              const pos = getComputedStyle(el).position;
-              return pos !== 'sticky' && pos !== 'fixed';
-            })
-          : [];
-        const visibleBottomOf = el => {
-          let bottom = el.getBoundingClientRect().bottom;
-          let p = el.parentElement;
-          while (p && p !== document.body) {
-            const pcs = getComputedStyle(p);
-            if (
-              pcs.overflowY === 'auto' ||
-              pcs.overflowY === 'scroll' ||
-              pcs.overflowY === 'hidden' ||
-              pcs.overflow === 'hidden'
-            ) {
-              bottom = Math.min(bottom, p.getBoundingClientRect().bottom);
-            }
-            p = p.parentElement;
-          }
-          return bottom;
-        };
-        const deepestBottom = Math.max(
-          visibleBottomOf(lastEl),
-          ...lastCards.map(el => visibleBottomOf(el))
-        );
+        const retiredBottomNav = document.querySelector('nav[aria-label="Mobile Navigation"]');
+        if (!main) return { ok: false, reason: 'missing main' };
+        if (retiredBottomNav) return { ok: false, reason: 'retired BottomNav still mounted' };
         const stickyBar = document.querySelector('[data-sticky-share-bar]');
+        const limitTop = stickyBar ? stickyBar.getBoundingClientRect().top : window.innerHeight;
+        const saveBtn = Array.from(main.querySelectorAll('button')).find(b =>
+          b.textContent?.includes('Save to this device')
+        );
+        const nonFixedContent = Array.from(main.querySelectorAll('article, details, form, button, a[href]')).filter(el => {
+          if (el.closest('.leaflet-container') || el.closest('[data-sticky-share-bar]')) return false;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+          if (el.getBoundingClientRect().height === 0) return false;
+          return cs.position !== 'sticky' && cs.position !== 'fixed';
+        });
+        const contentBottoms = nonFixedContent.map(el => el.getBoundingClientRect().bottom);
+        const deepestContentBottom = contentBottoms.length > 0 ? Math.max(...contentBottoms) : main.getBoundingClientRect().bottom;
+        const saveCardBottom = saveBtn
+          ? (saveBtn.closest('.rounded-2xl')?.getBoundingClientRect().bottom ?? saveBtn.getBoundingClientRect().bottom)
+          : null;
         const stickyBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : null;
         return {
-          ok: deepestBottom <= navVisualTop + 0.5 && (stickyBottom === null || stickyBottom <= navVisualTop + 0.5),
-          deepestBottom: Number(deepestBottom.toFixed(1)),
-          navVisualTop: Number(navVisualTop.toFixed(1)),
-          navBarTop: Number(navRect.top.toFixed(1)),
-          gapPx: Number((navVisualTop - deepestBottom).toFixed(1)),
+          ok:
+            deepestContentBottom <= limitTop + 0.5 &&
+            (saveCardBottom === null || saveCardBottom <= limitTop + 0.5) &&
+            (stickyBottom === null || stickyBottom <= window.innerHeight + 0.5),
+          deepestContentBottom: Number(deepestContentBottom.toFixed(1)),
+          limitTop: Number(limitTop.toFixed(1)),
+          gapPx: Number((limitTop - deepestContentBottom).toFixed(1)),
           stickyBottom: stickyBottom === null ? null : Number(stickyBottom.toFixed(1)),
         };
       });
-      console.log(`  ${r.name} bottom-clearance @ 375: ${JSON.stringify(navClearance)}`);
-      if (!navClearance.ok) {
-        throw new Error(`BottomNav overlaps bottom content on ${r.name}: ${JSON.stringify(navClearance)}`);
+      console.log(`  ${r.name} bottom-clearance @ 375: ${JSON.stringify(bottomClearance)}`);
+      if (!bottomClearance.ok) {
+        throw new Error(`Bottom overlay overlaps content on ${r.name}: ${JSON.stringify(bottomClearance)}`);
       }
       await ctx.close();
     }

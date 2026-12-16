@@ -620,7 +620,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip, onSyncInputsTo
       ref={stageRef}
       data-trip-stage
       style={{ '--trip-sheet-current-h': sheetCurrentHeightExpr } as React.CSSProperties}
-      className="relative w-full min-w-0 h-[calc(100dvh_-_var(--app-header-h)_-_var(--bottom-nav-offset))] lg:h-[calc(100dvh_-_var(--app-header-h)_-_var(--bottom-nav-offset)_-_16px)] overflow-hidden"
+      className="relative w-full min-w-0 h-[calc(100dvh_-_var(--app-header-h))] lg:h-[calc(100dvh_-_var(--app-header-h)_-_16px)] overflow-hidden"
     >
       {/* Mobile Stage (sheet over half-page map) <-> Desktop 2-Column Workspace (lg:) */}
       <div className="h-full relative lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch">

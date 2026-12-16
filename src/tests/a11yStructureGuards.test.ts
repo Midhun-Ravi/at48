@@ -86,7 +86,9 @@ describe('Phase 3 Accessibility & Touch-Target Guards (3d & 3e)', () => {
 
 describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)', () => {
   const MIGRATED_FILES = [
-    'src/components/BottomNav.tsx',
+    'src/components/AppHeaderNav.tsx',
+    'src/components/HelpSheetModal.tsx',
+    'src/components/SavedTripsModal.tsx',
     'src/components/BudgetPicker.tsx',
     'src/components/DestinationGuideModal.tsx',
     'src/components/GroupSizePicker.tsx',
@@ -146,7 +148,8 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     expect(modalSrc).toMatch(/\bcloseLabel:\s*string\s*;/);
 
     const modalConsumerFiles = [
-      'src/components/BottomNav.tsx',
+      'src/components/HelpSheetModal.tsx',
+      'src/components/SavedTripsModal.tsx',
       'src/components/DestinationGuideModal.tsx',
       'src/screens/CompareScreen.tsx',
       'src/components/trip/MoveActivityModal.tsx',
@@ -163,9 +166,11 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
       }
     }
 
-    const bottomNav = readSrc('src/components/BottomNav.tsx');
-    expect((bottomNav.match(/closeLabel="Close"/g) || []).length).toBe(3);
-    expect(bottomNav).toContain('aria-label="Delete saved trip"');
+    const helpModal = readSrc('src/components/HelpSheetModal.tsx');
+    expect((helpModal.match(/closeLabel="Close"/g) || []).length).toBe(1);
+    const savedModal = readSrc('src/components/SavedTripsModal.tsx');
+    expect((savedModal.match(/closeLabel="Close"/g) || []).length).toBe(1);
+    expect(savedModal).toContain('aria-label="Delete saved trip"');
 
     const guideModal = readSrc('src/components/DestinationGuideModal.tsx');
     expect(guideModal).toContain('closeLabel="Close Guide"');
@@ -197,7 +202,9 @@ describe('Phase 4 Icon Accessibility & Pictograph Guards (Components & Screens)'
     expect(drawers).toContain('aria-expanded={isDelayScenarioOpen}');
 
     for (const rel of [
-      'src/components/BottomNav.tsx',
+      'src/components/AppHeaderNav.tsx',
+      'src/components/HelpSheetModal.tsx',
+      'src/components/SavedTripsModal.tsx',
       'src/components/trip/MoveActivityModal.tsx',
       'src/components/trip/OotyCuratedPlacePicker.tsx',
       'src/components/trip/TransferAdjustmentModal.tsx',

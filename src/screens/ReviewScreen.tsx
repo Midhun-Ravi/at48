@@ -984,7 +984,7 @@ function ReviewWorkspace({
 
       <div
         data-sticky-share-bar
-        className="fixed sticky-above-bottom-nav left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-3xl z-30 rounded-2xl border border-border-strong bg-surface-card p-2.5 shadow-lg flex items-center gap-2 md:static md:left-auto md:translate-x-0 md:w-full md:max-w-none md:p-3 md:shadow-xs"
+        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-3xl z-30 rounded-2xl border border-border-strong bg-surface-card p-2.5 shadow-lg flex items-center gap-2 md:static md:left-auto md:translate-x-0 md:w-full md:max-w-none md:p-3 md:shadow-xs"
       >
         <Button
           variant="secondary"

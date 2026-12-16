@@ -5,7 +5,6 @@ import InputScreen from './screens/InputScreen';
 import CompareScreen from './screens/CompareScreen';
 import ScheduleScreen from './screens/ScheduleScreen';
 import ReviewScreen from './screens/ReviewScreen';
-import BottomNav from './components/BottomNav';
 import AppHeaderNav from './components/AppHeaderNav';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -58,7 +57,6 @@ export default function App() {
         <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-2 px-3 sm:px-4">
           <Link
             to="/"
-            aria-label="@48 Home"
             className="flex min-h-[44px] items-center gap-2.5 sm:gap-3 group shrink-0"
           >
             <img
@@ -77,12 +75,12 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Area (Trip stage is full-bleed edge-to-edge below < lg:; other screens clear BottomNav) */}
+      {/* Main Content Area (Trip stage fills viewport below header cleanly) */}
       <main
         className={
           isScheduleRoute
             ? 'mx-auto w-full max-w-5xl flex-1 px-0 py-0 pb-0 lg:px-4 lg:pt-4 lg:pb-0 overflow-x-clip'
-            : 'mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 pt-6 sm:pt-8 pb-bottom-nav md:pb-8 overflow-x-clip'
+            : 'mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 pt-6 sm:pt-8 pb-8 overflow-x-clip'
         }
       >
         <ErrorBoundary resetKey={location.pathname + location.search}>
@@ -109,7 +107,7 @@ export default function App() {
 
       {/* Desktop Accessible Footer */}
       <footer
-        className={`mx-auto w-full max-w-5xl px-4 pb-24 pt-4 text-center text-xs text-muted border-t border-border ${
+        className={`mx-auto w-full max-w-5xl px-4 pb-8 pt-4 text-center text-xs text-muted border-t border-border ${
           isScheduleRoute ? 'hidden' : 'hidden md:block'
         }`}
       >
@@ -117,9 +115,6 @@ export default function App() {
           @48 provides deterministic planning estimates from MG Road, Bengaluru. Always verify live highway conditions and attraction rules.
         </p>
       </footer>
-
-      {/* Floating Rounded Bottom Navigation */}
-      <BottomNav />
     </div>
   );
 }

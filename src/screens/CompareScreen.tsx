@@ -115,6 +115,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
         id: r.destination!.id,
         name: r.destination!.name,
         distanceKm: r.destination!.oneWayDistanceKm,
+        isNotRecommended: r.feasibility!.rating === 'Not Recommended',
       })),
     [verifiedRecs]
   );
@@ -213,7 +214,13 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
               const isSelected = d.id === resolvedSelectedDestId;
               const isComfortable = r.rating === 'Comfortable';
               const isTight = r.rating === 'Tight';
+              const isNotRecommended = r.rating === 'Not Recommended';
               const badgeText = isComfortable ? 'Comfortable' : isTight ? 'Tight Schedule' : 'Not Recommended';
+              const notRecommendedReason = isNotRecommended
+                ? formatInlineTimes12h(
+                    r.violations.find(v => v.severity === 'BLOCKER')?.message ?? r.ratingExplanation
+                  )
+                : null;
 
               return (
                 <button
@@ -222,15 +229,35 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   data-dest-picker={d.id}
                   aria-pressed={isSelected}
                   onClick={() => setSelectedDestId(d.id)}
-                  className={`min-h-[44px] w-full text-left rounded-xl border p-3 transition-colors cursor-pointer flex items-center justify-between gap-2 ${
-                    isSelected
+                  className={`min-h-[44px] w-full text-left rounded-xl border p-3 transition-colors cursor-pointer flex ${
+                    isNotRecommended ? 'items-start' : 'items-center'
+                  } justify-between gap-2 ${
+                    isNotRecommended
+                      ? isSelected
+                        ? 'border-2 border-brand bg-surface-peach shadow-xs'
+                        : 'border-border-strong bg-surface-peach hover:bg-surface-peach-strong/60'
+                      : isSelected
                       ? 'border-2 border-brand bg-white shadow-xs'
                       : 'border-border-strong bg-white hover:bg-surface-peach/60'
                   }`}
                 >
-                  <span data-picker-name className="type-body font-semibold text-ink">
-                    {d.name}
-                  </span>
+                  {isNotRecommended ? (
+                    <span className="min-w-0">
+                      <span data-picker-name className="block type-body font-semibold text-ink">
+                        {d.name}
+                      </span>
+                      <span
+                        data-picker-reason
+                        className="mt-0.5 block type-label text-muted leading-snug"
+                      >
+                        {notRecommendedReason}
+                      </span>
+                    </span>
+                  ) : (
+                    <span data-picker-name className="type-body font-semibold text-ink">
+                      {d.name}
+                    </span>
+                  )}
                   <span
                     className={`shrink-0 rounded-full px-2.5 py-0.5 type-label font-semibold ${
                       isComfortable

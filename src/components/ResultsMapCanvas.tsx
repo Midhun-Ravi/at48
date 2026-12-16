@@ -19,6 +19,7 @@ export interface ResultsMapDestinationItem {
   id: string;
   name: string;
   distanceKm: number;
+  isNotRecommended?: boolean;
 }
 
 interface ResultsMapCanvasProps {
@@ -214,7 +215,11 @@ export default function ResultsMapCanvas({
         const place = ROUTE_PLACES.find(p => p.id === placeId);
         if (!place) return null;
         const isSelected = dest.id === selectedDestId;
-        const pinStyle = isSelected ? MAP_COLORS.destination : MAP_COLORS.pitstopUnselected;
+        const pinStyle = isSelected
+          ? MAP_COLORS.destination
+          : dest.isNotRecommended
+          ? MAP_COLORS.notRecommendedUnselected
+          : MAP_COLORS.pitstopUnselected;
 
         return (
           <CircleMarker
@@ -227,7 +232,11 @@ export default function ResultsMapCanvas({
             pathOptions={{
               color: pinStyle.color,
               fillColor: pinStyle.fillColor,
-              fillOpacity: isSelected ? 1 : 0.9,
+              fillOpacity: isSelected
+                ? 1
+                : dest.isNotRecommended
+                ? MAP_COLORS.notRecommendedUnselected.fillOpacity
+                : 0.9,
               weight: pinStyle.weight,
             }}
           >

@@ -52,6 +52,14 @@ export const MAP_COLORS = {
     weight: 2.5,
     fillOpacity: 0,
   },
+  notRecommendedUnselected: {
+    shape: 'circle',
+    color: '#7C8594',       // --color-border-strong (lighter outline for unselected Not Recommended pin)
+    fillColor: '#F6F7F9',   // --color-surface-cream
+    radius: 7,
+    weight: 1.5,
+    fillOpacity: 0.7,
+  },
   attraction: {
     shape: 'diamond',
     color: '#FFFFFF',       // --color-surface-card (white stroke separates diamond from OSM fills & circles)

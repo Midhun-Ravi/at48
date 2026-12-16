@@ -87,7 +87,7 @@ export default function App() {
         className={
           isScheduleRoute
             ? 'mx-auto w-full max-w-5xl flex-1 px-0 py-0 pb-0 lg:px-4 lg:pt-4 lg:pb-0 overflow-x-clip'
-            : 'mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 py-6 sm:py-8 pb-bottom-nav overflow-x-clip'
+            : 'mx-auto w-full max-w-5xl flex-1 px-3 sm:px-4 pt-6 sm:pt-8 pb-bottom-nav md:pb-8 overflow-x-clip'
         }
       >
         <ErrorBoundary resetKey={location.pathname + location.search}>
@@ -114,7 +114,7 @@ export default function App() {
 
       {/* Desktop Accessible Footer */}
       <footer
-        className={`mx-auto w-full max-w-5xl px-4 pb-20 pt-4 text-center text-xs text-muted border-t border-border ${
+        className={`mx-auto w-full max-w-5xl px-4 pb-24 pt-4 text-center text-xs text-muted border-t border-border ${
           isScheduleRoute ? 'hidden' : 'hidden md:block'
         }`}
       >

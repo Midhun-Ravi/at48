@@ -184,6 +184,7 @@ export default function TripTimelineDayList({
             }
 
             const rendered: ReactNode[] = [];
+            let renderedEmptyReasonOnDay = false;
             for (let i = 0; i < dayEntries.length; i++) {
               const entry = dayEntries[i];
 
@@ -373,6 +374,11 @@ export default function TripTimelineDayList({
                 );
                 const isEvening = entry.startTime.slice(11) >= '18:15';
                 const slotPlan = freeSlotPlans[entry.id];
+                const showEmptyReason =
+                  !slotPlan?.suggestion && Boolean(slotPlan?.emptyReason) && !renderedEmptyReasonOnDay;
+                if (showEmptyReason) {
+                  renderedEmptyReasonOnDay = true;
+                }
 
                 rendered.push(
                   <div
@@ -419,9 +425,9 @@ export default function TripTimelineDayList({
                       />
                     )}
 
-                    {!slotPlan?.suggestion && slotPlan?.emptyReason && (
+                    {showEmptyReason && (
                       <p data-free-empty-reason className="mt-2 type-label text-muted leading-relaxed">
-                        {slotPlan.emptyReason}
+                        {slotPlan!.emptyReason}
                       </p>
                     )}
                   </div>

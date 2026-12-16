@@ -195,6 +195,8 @@ describe('Ooty inline free-slot suggestion UI (Stage 2)', () => {
     expect(decodedHtml).toContain('Swap');
     expect(decodedHtml).toContain('Use This Time');
     expect(decodedHtml).not.toContain('₹0');
+    expect(html.match(/data-free-empty-reason/g) ?? []).toHaveLength(1);
+    expect(html.split(OOTY_EVENING_CLOSED_EMPTY_LINE).length - 1).toBe(1);
 
     // Card markup specifically uses dashed border, white surface, min-h-[44px] buttons, aria-describedby, and zero new aria-label
     const cardHtml = renderToStaticMarkup(
@@ -216,14 +218,14 @@ describe('Ooty inline free-slot suggestion UI (Stage 2)', () => {
     expect(minHeight44Matches).toHaveLength(2);
   });
 
-  it('shows no Suggested cards on 2-day Ooty Day 1 evening and prints the calm evening empty line', () => {
+  it('shows no Suggested cards on 2-day Ooty Day 1 evening and prints the calm evening empty line exactly once', () => {
     const html = renderScheduleRoute('ooty', twoDayInputs);
     expect(html).not.toContain('Trip Link Could Not Be Loaded');
     expect(html).toContain('Ooty');
     expect(html).not.toContain('data-free-suggestion-card=');
-    expect(html).toContain('data-free-empty-reason');
-    expect(html).toContain(OOTY_EVENING_CLOSED_EMPTY_LINE);
-    expect(html).toContain('Use This Time');
+    expect(html.match(/data-free-empty-reason/g) ?? []).toHaveLength(1);
+    expect(html.split(OOTY_EVENING_CLOSED_EMPTY_LINE).length - 1).toBe(1);
+    expect(html.match(/Use This Time/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
   it('keeps Mysuru, Coorg, and Nandi Hills free blocks untouched (zero suggestions and zero Ooty evening copy)', () => {

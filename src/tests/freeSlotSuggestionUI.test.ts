@@ -228,13 +228,12 @@ describe('Ooty inline free-slot suggestion UI (Stage 2)', () => {
     expect(html.match(/Use This Time/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('keeps Coorg and Nandi Hills free blocks untouched (zero suggestions and zero Ooty evening copy)', () => {
+  it('keeps Ooty evening copy isolated from all non-Ooty destinations and hides suggestions when unsupported', () => {
     for (const dest of DESTINATIONS) {
-      if (dest.id === 'ooty' || dest.id === 'mysuru') continue;
+      if (dest.id === 'ooty') continue;
       const routeHtml = renderScheduleRoute(dest.id, threeDayInputs);
       expect(routeHtml).not.toContain('Trip Link Could Not Be Loaded');
       expect(routeHtml).toContain(dest.name);
-      expect(routeHtml).not.toContain('data-free-suggestion-card=');
       expect(routeHtml).not.toContain('data-free-empty-reason');
       expect(routeHtml).not.toContain(OOTY_EVENING_CLOSED_EMPTY_LINE);
 
@@ -260,10 +259,33 @@ describe('Ooty inline free-slot suggestion UI (Stage 2)', () => {
           isGuestView: false,
         })
       );
-      expect(day2Html).not.toContain('data-free-suggestion-card=');
       expect(day2Html).not.toContain('data-free-empty-reason');
       expect(day2Html).not.toContain(OOTY_EVENING_CLOSED_EMPTY_LINE);
     }
+
+    const unsupportedDay2Html = renderToStaticMarkup(
+      createElement(TripTimelineDayList, {
+        dest: { ...ooty, id: 'unsupported-dest' },
+        currentInputs: threeDayInputs,
+        result: evaluateFeasibility(ooty, threeDayInputs),
+        availableDays: [1, 2, 3],
+        activeDay: 2,
+        currentActiveDay: 2,
+        activeTab: 'schedule',
+        onSelectDay: noop,
+        onSelectTab: noop,
+        onOpenVisitEditorForActivity: noop,
+        onOpenVisitEditorForFreeTime: noop,
+        onOpenMoveModal: noop,
+        onRemoveCustomActivity: noop,
+        onToggleActivity: noop,
+        onOpenTransferModal: noop,
+        onAcceptCuratedSuggestion: () => undefined,
+        isGuestView: false,
+      })
+    );
+    expect(unsupportedDay2Html).not.toContain('data-free-suggestion-card=');
+    expect(unsupportedDay2Html).not.toContain('data-free-empty-reason');
   });
 
   it('hides suggestions and evening empty copy in guest=1 mode and on Review/Share', () => {

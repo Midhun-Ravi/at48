@@ -15,6 +15,17 @@ import {
   findMysuruAttractionByName,
   getMysuruSuggestibleItems,
 } from '../data/mysuruData';
+import {
+  COORG_WEEKDAY_CLOSURES,
+  findCoorgAttractionById,
+  findCoorgAttractionByName,
+  getCoorgSuggestibleItems,
+} from '../data/coorgData';
+import {
+  findNandiAttractionById,
+  findNandiAttractionByName,
+  getNandiSuggestibleItems,
+} from '../data/nandiData';
 import { parseIST } from '../engine/scheduler';
 import {
   evaluateOotyHoursWarning,
@@ -83,6 +94,14 @@ interface DestinationSuggestionConfig {
   allowedInfoNoticeCodes: readonly OotyHoursNotice['code'][];
 }
 
+export const WEEKDAY_CLOSURES_BY_DESTINATION = new Map<
+  string,
+  Readonly<Record<string, readonly number[]>>
+>([
+  ['mysuru', MYSURU_WEEKDAY_CLOSURES],
+  ['coorg-madikeri', COORG_WEEKDAY_CLOSURES],
+]);
+
 function addMinutesClockHHMM(startHHMM: string, durationMinutes: number): string {
   const startMin = parseClockMinutes(startHHMM);
   if (startMin === null) return startHHMM;
@@ -147,35 +166,21 @@ function toSuggestion(
   };
 }
 
-function getDestinationSuggestionConfig(
-  destinationId: string
-): DestinationSuggestionConfig | null {
-  if (destinationId === 'ooty') {
-    const ootyItems: NormalizedCandidateItem[] = getOotyCuratedAddAreas()
-      .flatMap(group => group.items)
-      .map(item => ({
-        id: item.attraction.id,
-        name: item.attraction.name,
-        durationMinutes: item.durationMinutes,
-        costPerPersonINR: item.spec.costPerPersonINR,
-        breakdownText: item.breakdownText,
-        roleSummary: item.spec.roleSummary,
-        feeText: item.attraction.fee.displayText,
-        hoursText: item.attraction.hours.displayText,
-        kind: item.spec.kind,
-        hoursCheckTarget: item.attraction,
-      }));
-    return {
-      items: ootyItems,
-      findById: findOotyAttractionById,
-      findByName: findOotyAttractionByName,
-      eveningClosedEmptyLine: OOTY_EVENING_CLOSED_EMPTY_LINE,
-      allowedInfoNoticeCodes: [],
-    };
+function getWeekdayClosures(
+  destinationId: string,
+  attractionId: string
+): readonly number[] | undefined {
+  const map = WEEKDAY_CLOSURES_BY_DESTINATION.get(destinationId);
+  if (!map || !Object.prototype.hasOwnProperty.call(map, attractionId)) {
+    return undefined;
   }
+  return map[attractionId];
+}
 
-  if (destinationId === 'mysuru') {
-    const mysuruItems: NormalizedCandidateItem[] = getMysuruSuggestibleItems().map(item => ({
+function buildOotySuggestionConfig(): DestinationSuggestionConfig {
+  const ootyItems: NormalizedCandidateItem[] = getOotyCuratedAddAreas()
+    .flatMap(group => group.items)
+    .map(item => ({
       id: item.attraction.id,
       name: item.attraction.name,
       durationMinutes: item.durationMinutes,
@@ -185,30 +190,114 @@ function getDestinationSuggestionConfig(
       feeText: item.attraction.fee.displayText,
       hoursText: item.attraction.hours.displayText,
       kind: item.spec.kind,
-      closedWeekdays: MYSURU_WEEKDAY_CLOSURES[item.attraction.id],
-      hoursCheckTarget: {
-        hours: {
-          ...item.attraction.hours,
-          source: 'google-maps',
-        },
-        mustArriveBefore: item.attraction.mustArriveBefore,
-      },
+      hoursCheckTarget: item.attraction,
     }));
-    return {
-      items: mysuruItems,
-      findById: findMysuruAttractionById,
-      findByName: findMysuruAttractionByName,
-      eveningClosedEmptyLine: null,
-      allowedInfoNoticeCodes: ['check-locally', 'arrive-before'],
-    };
-  }
+  return {
+    items: ootyItems,
+    findById: findOotyAttractionById,
+    findByName: findOotyAttractionByName,
+    eveningClosedEmptyLine: OOTY_EVENING_CLOSED_EMPTY_LINE,
+    allowedInfoNoticeCodes: [],
+  };
+}
 
-  return null;
+function buildPlaceItemsSuggestionConfig(params: {
+  destinationId: string;
+  suggestibleItems: ReadonlyArray<{
+    attraction: {
+      id: string;
+      name: string;
+      hours: Omit<OotyAttraction['hours'], 'source'> & { source: string };
+      fee: { displayText: string };
+      mustArriveBefore?: string;
+    };
+    spec: {
+      costPerPersonINR: number;
+      roleSummary: string;
+      kind: 'one-way' | 'round-trip';
+    };
+    durationMinutes: number;
+    breakdownText: string;
+  }>;
+  findById: (id: string) => { id: string } | undefined;
+  findByName: (name: string) => { id: string } | undefined;
+  allowedInfoNoticeCodes: readonly OotyHoursNotice['code'][];
+}): DestinationSuggestionConfig {
+  const items: NormalizedCandidateItem[] = params.suggestibleItems.map(item => ({
+    id: item.attraction.id,
+    name: item.attraction.name,
+    durationMinutes: item.durationMinutes,
+    costPerPersonINR: item.spec.costPerPersonINR,
+    breakdownText: item.breakdownText,
+    roleSummary: item.spec.roleSummary,
+    feeText: item.attraction.fee.displayText,
+    hoursText: item.attraction.hours.displayText,
+    kind: item.spec.kind,
+    closedWeekdays: getWeekdayClosures(params.destinationId, item.attraction.id),
+    hoursCheckTarget: {
+      hours: {
+        ...item.attraction.hours,
+        source: 'google-maps',
+      },
+      mustArriveBefore: item.attraction.mustArriveBefore,
+    },
+  }));
+  return {
+    items,
+    findById: params.findById,
+    findByName: params.findByName,
+    eveningClosedEmptyLine: null,
+    allowedInfoNoticeCodes: params.allowedInfoNoticeCodes,
+  };
+}
+
+const DESTINATION_SUGGESTION_BUILDERS = new Map<string, () => DestinationSuggestionConfig>([
+  ['ooty', buildOotySuggestionConfig],
+  [
+    'mysuru',
+    () =>
+      buildPlaceItemsSuggestionConfig({
+        destinationId: 'mysuru',
+        suggestibleItems: getMysuruSuggestibleItems(),
+        findById: findMysuruAttractionById,
+        findByName: findMysuruAttractionByName,
+        allowedInfoNoticeCodes: ['check-locally', 'arrive-before'],
+      }),
+  ],
+  [
+    'coorg-madikeri',
+    () =>
+      buildPlaceItemsSuggestionConfig({
+        destinationId: 'coorg-madikeri',
+        suggestibleItems: getCoorgSuggestibleItems(),
+        findById: findCoorgAttractionById,
+        findByName: findCoorgAttractionByName,
+        allowedInfoNoticeCodes: ['check-locally'],
+      }),
+  ],
+  [
+    'nandi-hills',
+    () =>
+      buildPlaceItemsSuggestionConfig({
+        destinationId: 'nandi-hills',
+        suggestibleItems: getNandiSuggestibleItems(),
+        findById: findNandiAttractionById,
+        findByName: findNandiAttractionByName,
+        allowedInfoNoticeCodes: ['check-locally'],
+      }),
+  ],
+]);
+
+function getDestinationSuggestionConfig(
+  destinationId: string
+): DestinationSuggestionConfig | null {
+  const builder = DESTINATION_SUGGESTION_BUILDERS.get(destinationId);
+  return builder ? builder() : null;
 }
 
 /** True when a destination ships curated inline free-slot suggestions. */
 export function hasFreeSlotSuggestions(destinationId: string): boolean {
-  return destinationId === 'ooty' || destinationId === 'mysuru';
+  return DESTINATION_SUGGESTION_BUILDERS.has(destinationId);
 }
 
 function isCandidateEligibleByNotices(

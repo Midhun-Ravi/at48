@@ -67,8 +67,9 @@ describe('Mysuru free-slot suggestions & generic selector parity', () => {
   it('reports destination suggestion support cleanly and leaves Ooty output byte-identical', () => {
     expect(hasFreeSlotSuggestions('ooty')).toBe(true);
     expect(hasFreeSlotSuggestions('mysuru')).toBe(true);
-    expect(hasFreeSlotSuggestions('coorg-madikeri')).toBe(false);
-    expect(hasFreeSlotSuggestions('nandi-hills')).toBe(false);
+    expect(hasFreeSlotSuggestions('coorg-madikeri')).toBe(true);
+    expect(hasFreeSlotSuggestions('nandi-hills')).toBe(true);
+    expect(hasFreeSlotSuggestions('unknown-destination')).toBe(false);
 
     for (const inputs of [
       makeInputs('2026-12-12T08:00', '2026-12-13T20:30'),

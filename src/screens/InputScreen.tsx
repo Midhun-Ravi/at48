@@ -11,6 +11,7 @@ import { upcomingWeekend } from '../App';
 import MonthCalendarPicker from '../components/MonthCalendarPicker';
 import TactileButton from '../components/ui/TactileButton';
 import HomePhotoCollage from '../components/home/HomePhotoCollage';
+import HomeHeroScene from '../components/home/HomeHeroScene';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
 
@@ -171,6 +172,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
     <section className="relative mx-auto w-full max-w-5xl min-w-0 -mt-2 sm:mt-0 space-y-5 sm:space-y-8">
       <div className="space-y-4 lg:flex lg:items-start lg:justify-center lg:gap-10 lg:space-y-0">
       <div className="mx-auto w-full max-w-xl space-y-2.5 sm:space-y-4 lg:mx-0 lg:max-w-[544px]">
+        <HomeHeroScene variant="band" className="block !mb-1 lg:hidden" />
         <p className="type-body font-medium text-ink-soft text-center leading-snug lg:text-left">
           Check your weekend road trip before you go.
         </p>
@@ -436,6 +438,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
 
       <div className="lg:mt-[37px]">
         <HomePhotoCollage />
+        <HomeHeroScene variant="panel" className="mt-3 hidden lg:block" />
       </div>
       </div>
 

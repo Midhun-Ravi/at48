@@ -20,22 +20,33 @@ describe('Final Two Corrections: Pace Removal & Page 4 Single Destination RSVP',
   });
 
   it('2. verifies ScheduleScreen (Page 3) has removed the Trip Invitation and RSVP form', () => {
-    const scheduleSrc = fs.readFileSync(path.resolve(__dirname, '../screens/ScheduleScreen.tsx'), 'utf8');
+    const tripFiles = [
+      '../screens/ScheduleScreen.tsx',
+      '../components/trip/TripHeader.tsx',
+      '../components/trip/TripVerdictBanner.tsx',
+      '../components/trip/TripTimelineDayList.tsx',
+      '../components/trip/TripAddPlacePanel.tsx',
+      '../components/trip/TripPitstopsAndDriveDrawers.tsx',
+      '../components/trip/MoveActivityModal.tsx',
+      '../components/trip/VisitEditorModal.tsx',
+      '../components/trip/TransferAdjustmentModal.tsx',
+    ].map(rel => fs.readFileSync(path.resolve(__dirname, rel), 'utf8'));
 
     // Page 3 must not contain the removed invitation elements
-    expect(scheduleSrc).not.toContain('You’ve been invited on a road trip!');
-    expect(scheduleSrc).not.toContain('Your Name to RSVP');
-    expect(scheduleSrc).not.toContain('Join Trip & Send RSVP via WhatsApp');
-    expect(scheduleSrc).not.toContain('handleGuestRSVP');
+    for (const src of tripFiles) {
+      expect(src).not.toContain('You’ve been invited on a road trip!');
+      expect(src).not.toContain('Your Name to RSVP');
+      expect(src).not.toContain('Join Trip & Send RSVP via WhatsApp');
+      expect(src).not.toContain('handleGuestRSVP');
+    }
   });
 
   it('3. verifies ReviewScreen (Page 4) is the single destination containing Guest RSVP', () => {
     const reviewSrc = fs.readFileSync(path.resolve(__dirname, '../screens/ReviewScreen.tsx'), 'utf8');
 
-    // Page 4 must contain the Trip Invitation & Guest RSVP functionality
-    expect(reviewSrc).toContain('Trip Invitation & RSVP');
-    expect(reviewSrc).toContain('Your Name to RSVP');
-    expect(reviewSrc).toContain('Join Trip & Send RSVP via WhatsApp');
+    // Page 4 must contain Guest RSVP functionality
+    expect(reviewSrc).toContain('Your name to RSVP');
+    expect(reviewSrc).toContain('Send RSVP via WhatsApp');
     expect(reviewSrc).toContain('handleGuestRSVP');
     expect(reviewSrc).toContain('buildWhatsAppRSVPMessage');
   });

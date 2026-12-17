@@ -99,7 +99,7 @@ export default function DayChipPicker({
       {/* Header with Navigation */}
       <div className="flex items-center justify-between">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#176EA8]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#176EA8]">
             Tap Departure & Return Dates
           </span>
           <h3 className="text-base font-bold text-[#193953]">
@@ -151,13 +151,13 @@ export default function DayChipPicker({
                     : 'border-[#E1ECF2] bg-[#F4F9FC] text-[#5A7184] hover:border-slate-300'
                 }`}
               >
-                <span className="text-[10px] uppercase font-semibold tracking-wider">
+                <span className="text-xs uppercase font-semibold tracking-wider">
                   {d.dayOfWeek}
                 </span>
                 <span className="text-base font-black my-0.5 leading-none">
                   {d.dayOfMonth}
                 </span>
-                <span className="text-[9px] font-medium opacity-85">
+                <span className="text-xs font-medium opacity-85">
                   {isDep ? 'Dep' : isRet ? 'Ret' : d.monthName}
                 </span>
               </button>
@@ -170,9 +170,9 @@ export default function DayChipPicker({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E1ECF2]">
         {/* Departure Time */}
         <div className="rounded-xl border border-[#E1ECF2] bg-white p-3 space-y-1.5">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#5A7184]">🚀 Trip Starts</span>
-            <span className="text-[11px] font-semibold text-[#176EA8]">{currentDepDate}</span>
+            <span className="text-xs font-semibold text-[#176EA8] whitespace-nowrap">{currentDepDate}</span>
           </div>
           <div className="flex items-center gap-2">
             <input
@@ -186,9 +186,9 @@ export default function DayChipPicker({
 
         {/* Return Deadline Time */}
         <div className="rounded-xl border border-[#E1ECF2] bg-white p-3 space-y-1.5">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#5A7184]">🏠 Back By (Home Deadline)</span>
-            <span className="text-[11px] font-semibold text-[#176EA8]">{currentRetDate}</span>
+            <span className="text-xs font-semibold text-[#176EA8] whitespace-nowrap">{currentRetDate}</span>
           </div>
           <div className="flex items-center gap-2">
             <input

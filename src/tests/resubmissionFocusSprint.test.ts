@@ -342,18 +342,20 @@ describe('Resubmission Product Focus Sprint (Gates 1-8)', () => {
   // 11. Codebase Audit: GATE 2, GATE 3, GATE 4, GATE 5, GATE 6 Verification
   it('11. verifies UI modifications across Page 2, Page 3, and Page 4', () => {
     const compareSrc = fs.readFileSync(path.resolve(__dirname, '../screens/CompareScreen.tsx'), 'utf8');
-    const scheduleSrc = fs.readFileSync(path.resolve(__dirname, '../screens/ScheduleScreen.tsx'), 'utf8');
     const reviewSrc = fs.readFileSync(path.resolve(__dirname, '../screens/ReviewScreen.tsx'), 'utf8');
 
     // GATE 2: 8 candidate destination cards removed from CompareScreen UI
     expect(compareSrc).not.toContain('More escapes to explore');
     expect(compareSrc).not.toContain('candidateRecs.map');
 
+    const tripVerdictSrc = fs.readFileSync(path.resolve(__dirname, '../components/trip/TripVerdictBanner.tsx'), 'utf8');
+    const tripDrawersSrc = fs.readFileSync(path.resolve(__dirname, '../components/trip/TripPitstopsAndDriveDrawers.tsx'), 'utf8');
+
     // GATE 3: Return feasibility is hero on CompareScreen
     expect(compareSrc).toContain('Will I return before my deadline?');
     expect(compareSrc).toContain('Usable Destination Leisure Time');
     expect(compareSrc).toContain('projected late');
-    expect(scheduleSrc).toContain('projected late');
+    expect(tripVerdictSrc).toContain('past your return time');
 
     // GATE 4: "What if the drive takes longer?" section with before/after comparison
     expect(compareSrc).toContain('What if the drive takes longer?');
@@ -362,14 +364,14 @@ describe('Resubmission Product Focus Sprint (Gates 1-8)', () => {
     expect(compareSrc).toContain('Trade-Off Impact of');
 
     // GATE 5: ScheduleScreen has focused feasibility and driving delay trade-offs
-    expect(scheduleSrc).toContain('What if the drive takes longer?');
-    expect(scheduleSrc).toContain('Add extra travel time to see how it affects your itinerary and return deadline.');
-    expect(scheduleSrc).not.toContain('Weather Forecast: Outside 5-day predictive horizon');
+    expect(tripDrawersSrc).toContain('What if the drive takes longer?');
+    expect(tripDrawersSrc).toContain('Add extra travel time to see how it affects your itinerary and return deadline.');
+    expect(tripDrawersSrc).not.toContain('Weather Forecast: Outside 5-day predictive horizon');
 
     // GATE 6: ReviewScreen prioritizes Share Trip and answers all core questions
-    expect(reviewSrc).toContain('Share Trip (Copy Link)');
-    expect(reviewSrc).toContain('Save Trip (This Device)');
-    expect(reviewSrc).toContain('Trip Invitation & RSVP');
+    expect(reviewSrc).toContain('Copy link');
+    expect(reviewSrc).toContain('Save to this device');
+    expect(reviewSrc).toContain('Your name to RSVP');
   });
 
   // 12. Clearance Scenario 1: All four schedulable destinations remain available across 1, 2, 3, and 4 day durations

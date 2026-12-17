@@ -145,7 +145,7 @@ const DESTINATION_GUIDE_BASES: Record<string, DestinationGuideBase> = {
     whyVisit: 'Queen of Hill Stations—crisp mountain air at 2,240m altitude, UNESCO heritage mountain railway, sprawling tea gardens, and Doddabetta pine forests.',
     idealDaysMin: 2,
     idealDaysMax: 4,
-    idealDurationText: 'Ideal for 2 to 4 calendar days. Highway passes through Bandipur and Mudumalai tiger reserves, requiring strict daylight transit.',
+    idealDurationText: 'Ideal for 2 to 4 calendar days. Route is via Mysuru, Bandipur and Gudalur, requiring strict daylight transit.',
     allHighlights: [
       'Doddabetta Peak (highest vantage point in the Nilgiris at 2,637m)',
       'Government Botanical Garden (55 acres of terraced exotic flora and fossil trees)',
@@ -167,7 +167,7 @@ const DESTINATION_GUIDE_BASES: Record<string, DestinationGuideBase> = {
     ],
     cautions: [
       'CRITICAL: Bandipur/Mudumalai National Park night curfew is strictly enforced from 21:00 to 06:00 IST. Gates slam shut promptly; no exceptions.',
-      'Kalhatti Ghat route has 36 steep hairpin bends; downhill transit is frequently restricted to local vehicles—follow Gudalur route if unfamiliar.',
+      'Route is via Gudalur. The Kalhatty road is reported closed to non-local vehicles, so check current rules before you go.',
     ],
     isSchedulable: true,
   },

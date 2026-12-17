@@ -15,6 +15,31 @@ export interface SavedTrip {
 }
 
 const STORAGE_KEY = 'at48_saved_trips';
+export const SAVED_TRIPS_CHANGED_EVENT = 'at48:saved-trips-changed';
+
+function notifySavedTripsChanged() {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent(SAVED_TRIPS_CHANGED_EVENT));
+  }
+}
+
+export function subscribeSavedTripsChanged(onChange: (count: number) => void): () => void {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
+    return () => {};
+  }
+  const handleChange = () => onChange(getSavedTrips().length);
+  const handleStorage = (event: StorageEvent) => {
+    if (!event.key || event.key === STORAGE_KEY) {
+      handleChange();
+    }
+  };
+  window.addEventListener(SAVED_TRIPS_CHANGED_EVENT, handleChange);
+  window.addEventListener('storage', handleStorage);
+  return () => {
+    window.removeEventListener(SAVED_TRIPS_CHANGED_EVENT, handleChange);
+    window.removeEventListener('storage', handleStorage);
+  };
+}
 
 export function getSavedTrips(): SavedTrip[] {
   if (typeof window === 'undefined') return [];
@@ -45,6 +70,7 @@ export function saveTrip(trip: Omit<SavedTrip, 'id' | 'savedAt'>): SavedTrip {
     const filtered = existing.filter(t => t.shareUrl !== trip.shareUrl);
     const updated = [newTrip, ...filtered].slice(0, 20); // Keep latest 20 trips
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    notifySavedTripsChanged();
   } catch (e) {
     console.error('Failed to persist trip to localStorage', e);
   }
@@ -57,6 +83,7 @@ export function deleteSavedTrip(id: string): SavedTrip[] {
   const updated = existing.filter(t => t.id !== id);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    notifySavedTripsChanged();
   } catch (e) {
     console.error('Failed to delete saved trip from localStorage', e);
   }

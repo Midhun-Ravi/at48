@@ -10,6 +10,7 @@ import { format12HourTime } from '../utils/formatters';
 import { upcomingWeekend } from '../App';
 import MonthCalendarPicker from '../components/MonthCalendarPicker';
 import TactileButton from '../components/ui/TactileButton';
+import HomePhotoCollage from '../components/home/HomePhotoCollage';
 
 type Props = { inputs: UserConstraints; setInputs: Dispatch<SetStateAction<UserConstraints>> };
 
@@ -167,16 +168,17 @@ export default function InputScreen({ inputs, setInputs }: Props) {
   const roomWord = roomCount === 1 ? 'room' : 'rooms';
 
   return (
-    <section className="relative mx-auto w-full max-w-4xl min-w-0 -mt-2 sm:mt-0 space-y-2 sm:space-y-4">
-      <div className="mx-auto w-full max-w-xl space-y-2 sm:space-y-4">
-        <p className="type-body sm:type-title font-semibold text-ink text-center leading-snug">
+    <section className="relative mx-auto w-full max-w-5xl min-w-0 -mt-2 sm:mt-0 space-y-5 sm:space-y-8">
+      <div className="space-y-4 lg:flex lg:items-start lg:justify-center lg:gap-10 lg:space-y-0">
+      <div className="mx-auto w-full max-w-xl space-y-2.5 sm:space-y-4 lg:mx-0 lg:max-w-[544px]">
+        <p className="type-body font-medium text-ink-soft text-center leading-snug lg:text-left">
           Check your weekend road trip before you go.
         </p>
 
-        <div className="rounded-2xl border border-border bg-white p-3.5 sm:p-6 shadow-xs space-y-2.5 sm:space-y-4">
-        <div className="space-y-1">
-          <h1 className="type-title-lg text-ink">Will you be back by Sunday?</h1>
-          <p className="type-body text-ink-soft leading-snug">
+        <div className="rounded-2xl border border-border bg-white p-4 sm:p-7 shadow-sm space-y-3 sm:space-y-5">
+        <div className="space-y-1.5 sm:space-y-2">
+          <h1 className="type-display text-ink text-balance">Will you be back by Sunday?</h1>
+          <p className="type-body text-ink-soft leading-snug text-pretty">
             Tell us when you leave and when you must be home. @48 checks the drive, a 20% traffic cushion and opening hours where known, before you go.
           </p>
         </div>
@@ -199,7 +201,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
             <button
               type="button"
               onClick={() => applyWeekendOffset(0)}
-              className={`min-h-[44px] whitespace-nowrap rounded-xl border px-1.5 sm:px-2 py-2 type-label font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] whitespace-nowrap rounded-xl border px-1.5 sm:px-2 py-2 type-label sm:type-body font-semibold transition-colors cursor-pointer ${
                 whenPreset === 'this'
                   ? 'bg-brand-strong text-white border-brand-strong'
                   : 'bg-white text-ink border-border-strong hover:bg-surface-peach'
@@ -210,7 +212,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
             <button
               type="button"
               onClick={() => applyWeekendOffset(1)}
-              className={`min-h-[44px] whitespace-nowrap rounded-xl border px-1.5 sm:px-2 py-2 type-label font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] whitespace-nowrap rounded-xl border px-1.5 sm:px-2 py-2 type-label sm:type-body font-semibold transition-colors cursor-pointer ${
                 whenPreset === 'next'
                   ? 'bg-brand-strong text-white border-brand-strong'
                   : 'bg-white text-ink border-border-strong hover:bg-surface-peach'
@@ -222,7 +224,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
               type="button"
               aria-expanded={showCalendar}
               onClick={() => setShowCalendar(v => !v)}
-              className={`min-h-[44px] whitespace-nowrap rounded-xl border px-1.5 sm:px-2 py-2 type-label font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] whitespace-nowrap rounded-xl border px-1.5 sm:px-2 py-2 type-label sm:type-body font-semibold transition-colors cursor-pointer ${
                 whenPreset === 'custom'
                   ? 'bg-brand-strong text-white border-brand-strong'
                   : 'bg-white text-ink border-border-strong hover:bg-surface-peach'
@@ -268,7 +270,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
               aria-label="Decrease group size"
               disabled={inputs.partySize <= 1}
               onClick={() => updatePartySize(inputs.partySize - 1)}
-              className="min-w-[44px] !px-0"
+              className="min-w-[44px] !px-0 !rounded-xl !border-b !shadow-none active:!translate-y-0 hover:!bg-surface-peach !text-base"
             >
               −
             </TactileButton>
@@ -281,7 +283,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
               touchTarget="min-44"
               aria-label="Increase group size"
               onClick={() => updatePartySize(inputs.partySize + 1)}
-              className="min-w-[44px] !px-0"
+              className="min-w-[44px] !px-0 !rounded-xl !border-b !shadow-none active:!translate-y-0 hover:!bg-surface-peach !text-base"
             >
               +
             </TactileButton>
@@ -302,7 +304,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
             onChange={e =>
               modify({ returnDeadlineDateTime: `${retDate}T${e.target.value}` })
             }
-            className="min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 type-body type-num text-ink focus:border-brand-strong"
+            className="min-h-[44px] rounded-xl border border-border-strong bg-white px-3 py-2 text-base font-semibold tabular-nums text-ink hover:bg-surface-peach transition-colors cursor-pointer focus:border-brand-strong"
           >
             {returnTimeOptions.map(opt => (
               <option key={opt.value} value={opt.value}>
@@ -320,9 +322,9 @@ export default function InputScreen({ inputs, setInputs }: Props) {
             onClick={() => setShowAdjustDetails(v => !v)}
             className="flex w-full min-h-[44px] items-center justify-between gap-2 text-left type-body font-semibold text-ink hover:text-brand-strong transition-colors cursor-pointer"
           >
-            <span>
+            <span className="flex min-w-0 flex-col sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-1">
               Adjust details{' '}
-              <span className="type-secondary font-normal text-muted">
+              <span className="type-secondary font-normal text-muted whitespace-nowrap">
                 (leave <span className="type-num">{format12HourTime(depTime)}</span> · budget{' '}
                 <span className="type-num">
                   ₹{inputs.perPersonBudgetINR.toLocaleString('en-IN')}
@@ -396,7 +398,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
                       }
                     }}
                     aria-label="Custom budget per person in INR"
-                    className="min-h-[44px] w-24 rounded-xl border border-border-strong bg-white px-2.5 py-2 type-body type-num text-ink focus:border-brand-strong"
+                    className="min-h-[44px] w-24 rounded-xl border border-border-strong bg-white px-2.5 py-2 text-base type-num text-ink focus:border-brand-strong"
                   />
                 </div>
               </div>
@@ -432,23 +434,28 @@ export default function InputScreen({ inputs, setInputs }: Props) {
       </div>
       </div>
 
+      <div className="lg:mt-[37px]">
+        <HomePhotoCollage />
+      </div>
+      </div>
+
       <ul
         data-home-steps
-        className="mx-auto w-full max-w-4xl border-t border-border pt-4 grid grid-cols-1 gap-3.5 md:grid-cols-3 md:gap-6 list-none p-0"
+        className="mx-auto w-full max-w-xl lg:max-w-[984px] border-t border-border pt-5 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6 list-none p-0"
       >
-        <li className="space-y-1">
+        <li className="space-y-1 border-l-2 border-border-strong pl-3.5">
           <p className="type-body font-semibold text-ink">Set your window.</p>
           <p className="type-secondary text-muted leading-relaxed">
             Pick when you leave and when you must be home.
           </p>
         </li>
-        <li className="space-y-1">
+        <li className="space-y-1 border-l-2 border-border-strong pl-3.5">
           <p className="type-body font-semibold text-ink">See what fits.</p>
           <p className="type-secondary text-muted leading-relaxed">
             Each place gets an honest verdict: Comfortable, Tight Schedule or Not Recommended.
           </p>
         </li>
-        <li className="space-y-1">
+        <li className="space-y-1 border-l-2 border-border-strong pl-3.5">
           <p className="type-body font-semibold text-ink">Plan the day.</p>
           <p className="type-secondary text-muted leading-relaxed">
             Add stops, change how long you stay, and share the link. No account needed.

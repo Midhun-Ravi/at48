@@ -228,9 +228,9 @@ describe('Ooty inline free-slot suggestion UI (Stage 2)', () => {
     expect(html.match(/Use This Time/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('keeps Mysuru, Coorg, and Nandi Hills free blocks untouched (zero suggestions and zero Ooty evening copy)', () => {
+  it('keeps Coorg and Nandi Hills free blocks untouched (zero suggestions and zero Ooty evening copy)', () => {
     for (const dest of DESTINATIONS) {
-      if (dest.id === 'ooty') continue;
+      if (dest.id === 'ooty' || dest.id === 'mysuru') continue;
       const routeHtml = renderScheduleRoute(dest.id, threeDayInputs);
       expect(routeHtml).not.toContain('Trip Link Could Not Be Loaded');
       expect(routeHtml).toContain(dest.name);

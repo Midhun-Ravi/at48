@@ -1,15 +1,27 @@
-import type { ActivityOutcome, CustomPlannedActivity, TimetableEntry } from '../types';
+import type {
+  ActivityOutcome,
+  CustomPlannedActivity,
+  OotyAttraction,
+  TimetableEntry,
+} from '../types';
 import {
   findOotyAttractionById,
   findOotyAttractionByName,
   getOotyCuratedAddAreas,
-  type OotyCuratedAddItem,
 } from '../data/ootyData';
+import {
+  MYSURU_WEEKDAY_CLOSURES,
+  findMysuruAttractionById,
+  findMysuruAttractionByName,
+  getMysuruSuggestibleItems,
+} from '../data/mysuruData';
 import { parseIST } from '../engine/scheduler';
 import {
   evaluateOotyHoursWarning,
   getWeekdayFromDateISO,
   parseClockMinutes,
+  type OotyHoursAssessment,
+  type OotyHoursNotice,
 } from './ootyHoursWarnings';
 
 export const OOTY_EVENING_CLOSED_EMPTY_LINE =
@@ -46,6 +58,31 @@ export interface BuildFreeSlotSuggestionsParams {
   swapOffsets?: Readonly<Record<string, number>>;
 }
 
+interface NormalizedCandidateItem {
+  id: string;
+  name: string;
+  durationMinutes: number;
+  costPerPersonINR: number;
+  breakdownText: string;
+  roleSummary: string;
+  feeText: string;
+  hoursText: string;
+  kind: 'one-way' | 'round-trip';
+  closedWeekdays?: readonly number[];
+  hoursCheckTarget: Pick<
+    OotyAttraction,
+    'hours' | 'mustArriveBefore' | 'accessRuleStatus' | 'accessNote'
+  >;
+}
+
+interface DestinationSuggestionConfig {
+  items: NormalizedCandidateItem[];
+  findById: (id: string) => { id: string } | undefined;
+  findByName: (name: string) => { id: string } | undefined;
+  eveningClosedEmptyLine: string | null;
+  allowedInfoNoticeCodes: readonly OotyHoursNotice['code'][];
+}
+
 function addMinutesClockHHMM(startHHMM: string, durationMinutes: number): string {
   const startMin = parseClockMinutes(startHHMM);
   if (startMin === null) return startHHMM;
@@ -67,15 +104,21 @@ function getDayWeekday(departureDateTime: string, day: number): number {
 }
 
 function isSightsClosedForEveningSlot(
-  items: ReadonlyArray<OotyCuratedAddItem>,
+  items: ReadonlyArray<NormalizedCandidateItem>,
   startHHMM: string,
   weekday: number
 ): boolean {
   const startMin = parseClockMinutes(startHHMM);
   if (startMin === null || startMin < 17 * 60) return false;
   return items.every(item => {
+    if (item.closedWeekdays?.includes(weekday)) return true;
     const endHHMM = addMinutesClockHHMM(startHHMM, item.durationMinutes);
-    const { status } = evaluateOotyHoursWarning(item.attraction, startHHMM, endHHMM, weekday);
+    const { status } = evaluateOotyHoursWarning(
+      item.hoursCheckTarget,
+      startHHMM,
+      endHHMM,
+      weekday
+    );
     return (
       status === 'after-closing' ||
       status === 'near-closing' ||
@@ -86,29 +129,105 @@ function isSightsClosedForEveningSlot(
 }
 
 function toSuggestion(
-  item: OotyCuratedAddItem,
+  item: NormalizedCandidateItem,
   day: number,
   slotStart: string
 ): FreeSlotSuggestion {
   return {
-    attractionId: item.attraction.id,
-    name: item.attraction.name,
+    attractionId: item.id,
+    name: item.name,
     day,
     slotStart,
     durationMinutes: item.durationMinutes,
-    costPerPersonINR: item.spec.costPerPersonINR,
+    costPerPersonINR: item.costPerPersonINR,
     breakdownText: item.breakdownText,
-    roleSummary: item.spec.roleSummary,
-    feeText: item.attraction.fee.displayText,
-    hoursText: item.attraction.hours.displayText,
+    roleSummary: item.roleSummary,
+    feeText: item.feeText,
+    hoursText: item.hoursText,
   };
 }
 
+function getDestinationSuggestionConfig(
+  destinationId: string
+): DestinationSuggestionConfig | null {
+  if (destinationId === 'ooty') {
+    const ootyItems: NormalizedCandidateItem[] = getOotyCuratedAddAreas()
+      .flatMap(group => group.items)
+      .map(item => ({
+        id: item.attraction.id,
+        name: item.attraction.name,
+        durationMinutes: item.durationMinutes,
+        costPerPersonINR: item.spec.costPerPersonINR,
+        breakdownText: item.breakdownText,
+        roleSummary: item.spec.roleSummary,
+        feeText: item.attraction.fee.displayText,
+        hoursText: item.attraction.hours.displayText,
+        kind: item.spec.kind,
+        hoursCheckTarget: item.attraction,
+      }));
+    return {
+      items: ootyItems,
+      findById: findOotyAttractionById,
+      findByName: findOotyAttractionByName,
+      eveningClosedEmptyLine: OOTY_EVENING_CLOSED_EMPTY_LINE,
+      allowedInfoNoticeCodes: [],
+    };
+  }
+
+  if (destinationId === 'mysuru') {
+    const mysuruItems: NormalizedCandidateItem[] = getMysuruSuggestibleItems().map(item => ({
+      id: item.attraction.id,
+      name: item.attraction.name,
+      durationMinutes: item.durationMinutes,
+      costPerPersonINR: item.spec.costPerPersonINR,
+      breakdownText: item.breakdownText,
+      roleSummary: item.spec.roleSummary,
+      feeText: item.attraction.fee.displayText,
+      hoursText: item.attraction.hours.displayText,
+      kind: item.spec.kind,
+      closedWeekdays: MYSURU_WEEKDAY_CLOSURES[item.attraction.id],
+      hoursCheckTarget: {
+        hours: {
+          ...item.attraction.hours,
+          source: 'google-maps',
+        },
+        mustArriveBefore: item.attraction.mustArriveBefore,
+      },
+    }));
+    return {
+      items: mysuruItems,
+      findById: findMysuruAttractionById,
+      findByName: findMysuruAttractionByName,
+      eveningClosedEmptyLine: null,
+      allowedInfoNoticeCodes: ['check-locally', 'arrive-before'],
+    };
+  }
+
+  return null;
+}
+
+/** True when a destination ships curated inline free-slot suggestions. */
+export function hasFreeSlotSuggestions(destinationId: string): boolean {
+  return destinationId === 'ooty' || destinationId === 'mysuru';
+}
+
+function isCandidateEligibleByNotices(
+  assessment: OotyHoursAssessment,
+  allowedInfoNoticeCodes: readonly OotyHoursNotice['code'][]
+): boolean {
+  if (allowedInfoNoticeCodes.length === 0) {
+    return assessment.status === 'none';
+  }
+  return assessment.notices.every(
+    notice => notice.severity === 'info' && allowedInfoNoticeCodes.includes(notice.code)
+  );
+}
+
 /**
- * Deterministic UI-layer selector mapping each Ooty free-time slot to cleanly open curated stops
- * (`hours status === 'none'`) or an evening-closed explanation when daytime sights have closed.
+ * Deterministic UI-layer selector mapping each eligible free-time slot to cleanly open curated stops
+ * (`status === 'none'`, or allowed destination `info` notices only with no warnings) or an optional destination empty note.
  */
-export function buildOotyFreeSlotSuggestions({
+export function buildFreeSlotSuggestions({
   destinationId,
   departureDateTime,
   day,
@@ -117,9 +236,9 @@ export function buildOotyFreeSlotSuggestions({
   activityOutcomes = [],
   swapOffsets = {},
 }: BuildFreeSlotSuggestionsParams): Record<string, FreeSlotSuggestionPlan> {
-  if (destinationId !== 'ooty') return {};
+  const config = getDestinationSuggestionConfig(destinationId);
+  if (!config) return {};
 
-  const curatedItems = getOotyCuratedAddAreas().flatMap(group => group.items);
   const weekday = getDayWeekday(departureDateTime, day);
 
   const excludedAttractionIds = new Set<string>();
@@ -130,12 +249,12 @@ export function buildOotyFreeSlotSuggestions({
       outcome.status === 'day3' ||
       outcome.status === 'day4'
     ) {
-      const byId = findOotyAttractionById(outcome.activityId);
+      const byId = config.findById(outcome.activityId);
       if (byId) excludedAttractionIds.add(byId.id);
     }
   }
   for (const ca of customActivities) {
-    const byName = findOotyAttractionByName(ca.name);
+    const byName = config.findByName(ca.name);
     if (byName) excludedAttractionIds.add(byName.id);
   }
 
@@ -152,18 +271,24 @@ export function buildOotyFreeSlotSuggestions({
     );
     const startHHMM = slot.startTime.slice(11, 16);
 
-    const eligible = curatedItems
+    const eligible = config.items
       .filter(item => {
-        if (excludedAttractionIds.has(item.attraction.id)) return false;
-        if (usedOnThisDayIds.has(item.attraction.id)) return false;
+        if (excludedAttractionIds.has(item.id)) return false;
+        if (usedOnThisDayIds.has(item.id)) return false;
+        if (item.closedWeekdays?.includes(weekday)) return false;
         if (item.durationMinutes > slotDurationMinutes) return false;
         const endHHMM = addMinutesClockHHMM(startHHMM, item.durationMinutes);
-        const assessment = evaluateOotyHoursWarning(item.attraction, startHHMM, endHHMM, weekday);
-        return assessment.status === 'none';
+        const assessment = evaluateOotyHoursWarning(
+          item.hoursCheckTarget,
+          startHHMM,
+          endHHMM,
+          weekday
+        );
+        return isCandidateEligibleByNotices(assessment, config.allowedInfoNoticeCodes);
       })
       .sort((a, b) => {
-        if (a.spec.kind !== b.spec.kind) {
-          return a.spec.kind === 'one-way' ? -1 : 1;
+        if (a.kind !== b.kind) {
+          return a.kind === 'one-way' ? -1 : 1;
         }
         return a.durationMinutes - b.durationMinutes;
       });
@@ -183,16 +308,21 @@ export function buildOotyFreeSlotSuggestions({
         emptyReason: null,
       };
     } else {
-      const closedEvening = isSightsClosedForEveningSlot(curatedItems, startHHMM, weekday);
+      const closedEvening =
+        config.eveningClosedEmptyLine !== null &&
+        isSightsClosedForEveningSlot(config.items, startHHMM, weekday);
       plans[slot.id] = {
         slotId: slot.id,
         candidates: [],
         selectedIndex: 0,
         suggestion: null,
-        emptyReason: closedEvening ? OOTY_EVENING_CLOSED_EMPTY_LINE : null,
+        emptyReason: closedEvening ? config.eveningClosedEmptyLine : null,
       };
     }
   }
 
   return plans;
 }
+
+/** Backwards-compatible Ooty selector alias. */
+export const buildOotyFreeSlotSuggestions = buildFreeSlotSuggestions;

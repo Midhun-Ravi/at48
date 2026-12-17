@@ -14,7 +14,11 @@ import {
   findOotyAttractionByName,
   getOotyNearbyFoodAndFuel,
 } from '../../data/ootyData';
-import { buildOotyFreeSlotSuggestions, type FreeSlotSuggestion } from '../../utils/freeTimeSuggestions';
+import {
+  buildFreeSlotSuggestions,
+  hasFreeSlotSuggestions,
+  type FreeSlotSuggestion,
+} from '../../utils/freeTimeSuggestions';
 import { getOotyEntryHoursAssessment } from '../../utils/ootyHoursWarnings';
 import { parseIST } from '../../engine/scheduler';
 import {
@@ -163,8 +167,8 @@ export default function TripTimelineDayList({
               t => t.category === 'ACTIVITY' && !t.isRestBuffer
             );
             const freeSlotPlans =
-              dest.id === 'ooty' && !isGuestView
-                ? buildOotyFreeSlotSuggestions({
+              !isGuestView && hasFreeSlotSuggestions(dest.id)
+                ? buildFreeSlotSuggestions({
                     destinationId: dest.id,
                     departureDateTime: currentInputs.departureDateTime,
                     day: currentActiveDay,

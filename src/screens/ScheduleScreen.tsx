@@ -23,6 +23,7 @@ import {
   formatTime12h,
   formatTimeRange12h,
 } from '../utils/formatters';
+import { hasFreeSlotSuggestions } from '../utils/freeTimeSuggestions';
 import {
   buildShareableParams,
   parseShareableTrip,
@@ -550,7 +551,7 @@ function ScheduleWorkspace({ inputs, setInputs, dest, parsedTrip, onSyncInputsTo
     costPerPersonINR: number;
     slotStart?: string;
   }): string | undefined => {
-    if (dest.id !== 'ooty') return undefined;
+    if (!hasFreeSlotSuggestions(dest.id)) return undefined;
     const newId = `custom_${Date.now()}`;
     const newActivity: CustomPlannedActivity = {
       id: newId,

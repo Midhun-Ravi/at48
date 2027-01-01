@@ -29,13 +29,14 @@ describe('@48 Page 2 Visual & UX Correction — Calm Comparison Redesign', () =>
 
     // Three prominent metrics
     expect(compareSrc).toContain('One-Way Drive');
-    expect(compareSrc).toContain('Sightseeing');
-    expect(compareSrc).toContain('Return Margin');
+    expect(compareSrc).toContain('Free Time');
+    expect(compareSrc).toContain('Leave By');
 
     // Plain-language feasibility explanation verdicts
     expect(compareSrc).toContain('On schedule:');
     expect(compareSrc).toContain('Narrow buffer:');
     expect(compareSrc).toContain('Projected late:');
+    expect(compareSrc).toContain("Doesn't fit:");
   });
 
   it('3. verifies verbose technical details, delay what-if simulations, and drive arithmetic are moved into expandable details', () => {

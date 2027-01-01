@@ -47,7 +47,7 @@ async function run() {
   );
 
   // 3. Live Screen 3 (Schedule with map, pitstop thumbnail, review button)
-  const scheduleUrl = 'https://at48.vercel.app/schedule/mysuru?org=Sujil&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys';
+  const scheduleUrl = 'https://at48.vercel.app/schedule/mysuru?org=Asha&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys';
   await takeScreenshot(
     scheduleUrl,
     path.join(ARTIFACT_DIR, 'production-live-screen3.png'),
@@ -57,7 +57,7 @@ async function run() {
   );
 
   // 4. Live Screen 4 (Review & Share screen full height)
-  const reviewUrl = 'https://at48.vercel.app/review/mysuru?org=Sujil&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys';
+  const reviewUrl = 'https://at48.vercel.app/review/mysuru?org=Asha&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys';
   await takeScreenshot(
     reviewUrl,
     path.join(ARTIFACT_DIR, 'production-live-screen4.png'),

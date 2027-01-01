@@ -83,7 +83,7 @@ async function run() {
 
     // 3. Screen 3 - Schedule with place thumbnails and review button
     await takeScreenshot(
-      'http://127.0.0.1:4173/schedule/mysuru?org=Sujil&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys',
+      'http://127.0.0.1:4173/schedule/mysuru?org=Asha&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys',
       path.join(ARTIFACT_DIR, 'ux-sprint-screen3.png'),
       1280,
       1200
@@ -91,7 +91,7 @@ async function run() {
 
     // 4. Screen 4 - Review & Share screen (desktop full height)
     await takeScreenshot(
-      'http://127.0.0.1:4173/review/mysuru?org=Sujil&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys',
+      'http://127.0.0.1:4173/review/mysuru?org=Asha&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys',
       path.join(ARTIFACT_DIR, 'ux-sprint-screen4-full.png'),
       1280,
       2400
@@ -99,7 +99,7 @@ async function run() {
 
     // 4b. Screen 3 - Schedule screen (full height)
     await takeScreenshot(
-      'http://127.0.0.1:4173/schedule/mysuru?org=Sujil&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys',
+      'http://127.0.0.1:4173/schedule/mysuru?org=Asha&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys',
       path.join(ARTIFACT_DIR, 'ux-sprint-screen3-full.png'),
       1280,
       2400
@@ -107,7 +107,7 @@ async function run() {
 
     // 5. Screen 4 - Mobile 360px viewport
     await takeScreenshot(
-      'http://127.0.0.1:4173/review/mysuru?org=Sujil&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys',
+      'http://127.0.0.1:4173/review/mysuru?org=Asha&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&delay=0&stops=maddur-tiffanys',
       path.join(ARTIFACT_DIR, 'ux-sprint-screen4-mobile-360px.png'),
       360,
       1400

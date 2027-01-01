@@ -310,13 +310,13 @@ describe('Resubmission Product Focus Sprint (Gates 1-8)', () => {
       drivingAdjustmentMinutes: 0,
       simulateDelayMinutes: 0,
       disabledActivityIds: [],
-      organizerName: 'Sujil',
+      organizerName: 'Asha',
       planningMode: 'group',
     };
 
     const shareUrl = buildShareableTripUrl('mysuru', inputs, 'https://at48.vercel.app');
     expect(shareUrl).toContain('/schedule/mysuru?');
-    expect(shareUrl).toContain('org=Sujil');
+    expect(shareUrl).toContain('org=Asha');
 
     const searchParams = shareUrl.split('?')[1];
     const parsed = parseShareableTrip(searchParams, 'mysuru');
@@ -324,19 +324,19 @@ describe('Resubmission Product Focus Sprint (Gates 1-8)', () => {
     if (!parsed.valid) return;
 
     expect(parsed.data.isGuestView).toBe(true);
-    expect(parsed.data.organizerName).toBe('Sujil');
+    expect(parsed.data.organizerName).toBe('Asha');
 
     const rsvpMsg = buildWhatsAppRSVPMessage({
       organizerName: parsed.data.organizerName,
-      guestName: 'Roshan',
+      guestName: 'Ravi K',
       destinationName: 'Mysuru',
       departureDateTime: parsed.data.inputs.departureDateTime,
       returnDeadlineDateTime: parsed.data.inputs.returnDeadlineDateTime,
       tripUrl: shareUrl,
     });
 
-    expect(rsvpMsg).toContain('Hey Sujil, count me in for the Mysuru road trip');
-    expect(rsvpMsg).toContain('- Roshan');
+    expect(rsvpMsg).toContain('Hey Asha, count me in for the Mysuru road trip');
+    expect(rsvpMsg).toContain('- Ravi K');
   });
 
   // 11. Codebase Audit: GATE 2, GATE 3, GATE 4, GATE 5, GATE 6 Verification

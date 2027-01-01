@@ -130,7 +130,7 @@ export default function InputScreen({ inputs, setInputs }: Props) {
           <input
             type="text"
             maxLength={40}
-            placeholder={isGroup ? 'e.g. Sujil Kumar' : 'Your name'}
+            placeholder={isGroup ? 'e.g. Asha Kumar' : 'Your name'}
             className="mt-1.5 block w-full rounded-xl border border-[#EADBCE] bg-[#FAF2EB] p-3 text-sm text-[#344F48] placeholder:text-[#6B7C77]/60 focus:border-[#C65B32] focus:bg-white focus:outline-none transition-colors shadow-2xs"
             value={inputs.organizerName ?? ''}
             onChange={e => modify({ organizerName: cleanInputDisplayName(e.target.value) })}

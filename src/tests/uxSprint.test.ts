@@ -17,7 +17,7 @@ describe('Final UX Sprint (Gate 5 Final Improvements)', () => {
     simulateDelayMinutes: 0,
     disabledActivityIds: [],
     selectedPitstopIds: [],
-    organizerName: 'Sujil',
+    organizerName: 'Asha',
     planningMode: 'group',
     destinationAdjustments: {},
   };

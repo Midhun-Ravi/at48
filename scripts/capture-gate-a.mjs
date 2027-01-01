@@ -107,7 +107,7 @@ async function run() {
     );
 
     // 4. Step 3: What should we explore along the way? (/schedule/mysuru)
-    const scheduleUrl = 'http://127.0.0.1:4173/schedule/mysuru?org=Sujil+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&party=4&stops=maddur-tiffanys';
+    const scheduleUrl = 'http://127.0.0.1:4173/schedule/mysuru?org=Asha+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&party=4&stops=maddur-tiffanys';
     await takeScreenshot(
       scheduleUrl,
       path.join(ARTIFACT_DIR, 'gate-a-step3-schedule-desktop.png'),
@@ -122,7 +122,7 @@ async function run() {
     );
 
     // 5. Step 4: Ready to hit the road? (/review/mysuru)
-    const reviewUrl = 'http://127.0.0.1:4173/review/mysuru?org=Sujil+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&party=4&stops=maddur-tiffanys';
+    const reviewUrl = 'http://127.0.0.1:4173/review/mysuru?org=Asha+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&party=4&stops=maddur-tiffanys';
     await takeScreenshot(
       reviewUrl,
       path.join(ARTIFACT_DIR, 'gate-a-step4-review-desktop.png'),

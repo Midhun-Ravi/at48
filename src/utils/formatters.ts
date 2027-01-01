@@ -99,6 +99,18 @@ export function formatTimelineTime(isoString: string): string {
   return `${hourStr}:${minuteStr} ${ampm}`;
 }
 
+/**
+ * Splits free time using the plan's actual free blocks: before or after 6 PM.
+ */
+export function splitFreeTime(result: FeasibilityResult): { daylightMinutes: number; eveningMinutes: number } {
+  const clock = (iso: string) => Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16));
+  const daylight = result.timeline
+    .filter(item => item.category === 'FREE')
+    .reduce((sum, item) => sum + Math.max(0, Math.min(clock(item.endTime), 18 * 60) - clock(item.startTime)), 0);
+  const daylightMinutes = Math.min(result.destinationSlackMinutes, daylight);
+  return { daylightMinutes, eveningMinutes: result.destinationSlackMinutes - daylightMinutes };
+}
+
 export interface TripSummaryParams {
   destination: Destination;
   inputs: UserConstraints;
@@ -131,6 +143,7 @@ export function buildTripSummaryText({
     ``,
     `⏱ *Key Metrics:*`,
     `• Usable Destination Free Time: ${formatDuration(result.destinationSlackMinutes)}`,
+    `• Leave ${destination.name} by: ${formatReadableDateTime(result.latestReturnDepartureTime)} at the latest`,
     `• Return Deadline Margin: ${formatDuration(result.returnDeadlineMarginMinutes, true)}`,
     `• Round-trip Driving: ${formatDuration(totalDriveMinutes)} (contingency included)`,
     `• Travel Pace: ${inputs.pace.toUpperCase()}`,

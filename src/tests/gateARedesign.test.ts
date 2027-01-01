@@ -15,7 +15,7 @@ const baseConstraints: UserConstraints = {
   drivingAdjustmentMinutes: 0,
   simulateDelayMinutes: 0,
   disabledActivityIds: [],
-  organizerName: 'Sujil Kumar',
+  organizerName: 'Asha Kumar',
   planningMode: 'group',
 };
 
@@ -102,8 +102,8 @@ describe('Gate A Redesign Features & Invariants', () => {
         partySize: 4,
         perPersonBudgetINR: 8000,
         planningMode: 'group',
-        organizerName: 'Sujil Kumar',
-        shareUrl: 'https://at48.vercel.app/schedule/mysuru?org=Sujil+Kumar',
+        organizerName: 'Asha Kumar',
+        shareUrl: 'https://at48.vercel.app/schedule/mysuru?org=Asha+Kumar',
       });
 
       expect(saved.id).toBeDefined();
@@ -113,7 +113,7 @@ describe('Gate A Redesign Features & Invariants', () => {
       expect(all.length).toBe(1);
       expect(all[0].destinationId).toBe('mysuru');
       expect(all[0].partySize).toBe(4);
-      expect(all[0].organizerName).toBe('Sujil Kumar');
+      expect(all[0].organizerName).toBe('Asha Kumar');
     });
 
     it('deletes a saved trip by id', () => {

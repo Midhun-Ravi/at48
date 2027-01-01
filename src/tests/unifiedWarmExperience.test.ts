@@ -133,7 +133,7 @@ describe('@48 Unified Consumer Experience Redesign Verification', () => {
 
     // Why this result breakdown modal
     expect(compareSrc).toContain('Why this result?');
-    expect(compareSrc).toContain('Deterministic Feasibility Breakdown');
+    expect(compareSrc).toContain('How we worked this out');
 
     // Select & Build Itinerary CTA
     expect(compareSrc).toContain('Select & Build Itinerary →');

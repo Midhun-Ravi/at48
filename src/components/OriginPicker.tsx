@@ -21,7 +21,7 @@ export default function OriginPicker({
 
   const handleUseCurrentLocation = () => {
     if (!navigator.geolocation) {
-      setGpsStatus('Location access unavailable on this device. Using Koramangala Demo Location.');
+      setGpsStatus('Location access unavailable on this device. Using MG Road starting point.');
       handleSelect('koramangala');
       return;
     }
@@ -48,9 +48,9 @@ export default function OriginPicker({
       },
       error => {
         if (error.code === error.PERMISSION_DENIED) {
-          setGpsStatus('Location access permission was denied. Using Koramangala Demo Location.');
+          setGpsStatus('Location access permission was denied. Using MG Road starting point.');
         } else {
-          setGpsStatus('Location access unavailable. Using Koramangala Demo Location.');
+          setGpsStatus('Location access unavailable. Using MG Road starting point.');
         }
         handleSelect('koramangala');
       },
@@ -107,7 +107,7 @@ export default function OriginPicker({
               }}
               className="text-xs font-bold text-[#C65B32] hover:underline self-start sm:self-auto cursor-pointer"
             >
-              Reset to Demo Origin
+              Reset to Reference Point
             </button>
           </div>
         ) : (
@@ -116,14 +116,14 @@ export default function OriginPicker({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-base">📍</span>
                 <strong className="text-sm font-bold text-[#344F48] break-words">
-                  Koramangala, Bengaluru
+                  MG Road, central Bengaluru
                 </strong>
                 <span className="rounded-full bg-[#C65B32] text-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                  Demo Origin
+                  Reference Point
                 </span>
               </div>
               <p className="text-xs text-[#6B7C77]">
-                Use this sample Bengaluru starting point to experience @48.
+                All drive times are measured from here, wherever you start.
               </p>
             </div>
           </div>
@@ -135,7 +135,7 @@ export default function OriginPicker({
           Drive times are estimated from Bengaluru using standard highway corridors with typical weekend traffic buffers (+20%).
         </p>
         <p>
-          Need to fine-tune for your specific neighbourhood? You can adjust driving time ±15 to 45 minutes on the next screen.
+          Starting farther out? Add extra travel time on the next screen.
         </p>
       </div>
 
@@ -154,7 +154,7 @@ export default function OriginPicker({
             </div>
 
             <p className="text-xs text-[#6B7C77] leading-relaxed">
-              @48 currently supports Bengaluru road-trip planning. For now, try the <strong>Koramangala Demo Location</strong> to explore the experience.
+              @48 currently supports Bengaluru road-trip planning. For now, try the <strong>MG Road starting point</strong> to explore the experience.
             </p>
 
             <div className="pt-2">
@@ -166,7 +166,7 @@ export default function OriginPicker({
                 }}
                 className="w-full rounded-xl bg-[#C65B32] py-2.5 px-4 text-xs font-bold text-white hover:bg-[#B04E27] transition-colors cursor-pointer shadow-xs"
               >
-                Try Koramangala Demo Location →
+                Try MG Road starting point →
               </button>
             </div>
           </div>

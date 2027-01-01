@@ -31,8 +31,8 @@ export default function HomeScreen() {
 
           {/* Center-aligned explanatory text */}
           <p className="text-base sm:text-lg text-[#6B7C77] leading-relaxed max-w-2xl mx-auto px-1">
-            Set your departure time and firm return deadline in Indian Standard Time (IST). @48 models your real highway driving,
-            mandatory 20% traffic buffers, landmark operating hours, and return margin deterministically—before you start the car.
+            Tell us when you leave and when you must be home. @48 shows which trips fit, how much free time you get,
+            and the latest you can start the drive back.
           </p>
 
           {/* Center-aligned tactile primary & secondary CTAs */}
@@ -67,13 +67,13 @@ export default function HomeScreen() {
 
           {/* Trust badges */}
           <div className="pt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-[#6B7C77]">
-            <span className="font-bold text-[#344F48]">✓ 100% Free & Account-Free</span>
+            <span className="font-bold text-[#344F48]">✓ Free, no account</span>
             <span>•</span>
-            <span className="font-bold text-[#344F48]">✓ 20% Highway Contingency Buffers</span>
+            <span className="font-bold text-[#344F48]">✓ 20% extra drive time built in</span>
             <span>•</span>
-            <span className="font-bold text-[#344F48]">✓ Deterministic Return Feasibility</span>
+            <span className="font-bold text-[#344F48]">✓ Same answer every time, no AI guesses</span>
             <span>•</span>
-            <span className="font-bold text-[#344F48]">✓ WhatsApp Group RSVP</span>
+            <span className="font-bold text-[#344F48]">✓ Share on WhatsApp</span>
           </div>
         </div>
       </section>
@@ -89,10 +89,10 @@ export default function HomeScreen() {
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-[#C65B32]">Curated Escapes</p>
             <h2 className="mt-1 text-2xl font-black text-[#344F48] sm:text-3xl">
-              Four verified corridors from Bengaluru
+              Four trips from Bengaluru
             </h2>
             <p className="mt-1 text-sm text-[#6B7C77]">
-              Grounded with real highway waypoints, verified opening hours, and geographic coordinates.
+              Opening hours are estimates unless an official source is listed, so check before you go.
             </p>
           </div>
           <Link

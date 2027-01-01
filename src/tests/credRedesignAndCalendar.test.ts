@@ -17,7 +17,7 @@ describe('@48 CRED-Inspired Redesign & Planning Engine', () => {
     simulateDelayMinutes: 0,
     disabledActivityIds: [],
     selectedPitstopIds: [],
-    organizerName: 'Sujil',
+    organizerName: 'Asha',
     planningMode: 'group',
   };
 

@@ -278,8 +278,8 @@ export default function ReviewScreen({ inputs }: Props) {
               {isNotRecommended
                 ? 'Return blockers or timing conflicts detected. Review issues below before locking your road trip.'
                 : isTight
-                ? 'Review your tight return margin, transparent vehicle fleet costs, and invite your crew via WhatsApp.'
-                : 'Review your return deadline margin, transparent vehicle fleet costs, and invite your crew via WhatsApp.'}
+                ? 'Your time buffer is thin. Check when to leave and the cost, then invite your group on WhatsApp.'
+                : 'Check when to leave for home and the cost, then invite your group on WhatsApp.'}
             </p>
           </div>
 
@@ -435,20 +435,22 @@ export default function ReviewScreen({ inputs }: Props) {
             </span>
           </div>
 
-          {/* Fact 2: Return Deadline Margin */}
+          {/* Fact 2: Latest departure for the drive home */}
           <div className="sm:px-4 pt-3 sm:pt-0">
             <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6B7C77]">
-              Return Deadline Margin
+              Leave {dest.name} By
             </span>
             <strong
               className={`mt-1 block text-lg sm:text-xl font-black ${
                 r.returnDeadlineMarginMinutes < 0 ? 'text-rose-700' : 'text-emerald-700'
               }`}
             >
-              {formatDuration(r.returnDeadlineMarginMinutes, true)}
+              {formatReadableDateTime(r.latestReturnDepartureTime)}
             </strong>
             <span className="text-xs text-[#6B7C77] block mt-0.5">
-              {r.returnDeadlineMarginMinutes >= 0 ? 'Buffer before deadline' : 'Projected late return'}
+              {r.returnDeadlineMarginMinutes >= 0
+                ? `Latest. Plan leaves ${formatTimelineTime(r.plannedReturnDepartureTime)}, ${formatDuration(r.returnDeadlineMarginMinutes)} to spare`
+                : `Plan runs ${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} late`}
             </span>
           </div>
 
@@ -835,7 +837,7 @@ export default function ReviewScreen({ inputs }: Props) {
           <li className="flex items-start gap-2">
             <span className="text-base leading-none">🚗</span>
             <span>
-              <strong>20% Driving Contingency:</strong> Highway travel times include a mandatory 20% traffic buffer above Google Maps / OSM baseline times. This is a deterministic planning assumption, not live GPS traffic.
+              <strong>20% Driving Contingency:</strong> Highway travel times include a mandatory 20% traffic buffer above Google Maps / OSM baseline times. This is a fixed planning assumption, not live GPS traffic.
             </span>
           </li>
           <li className="flex items-start gap-2">

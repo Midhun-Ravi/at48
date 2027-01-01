@@ -30,12 +30,12 @@ describe('Final User-Feedback UX Sprint', () => {
 
   describe('Change 2: Organizer Name Spacing & Unicode Handling', () => {
     it('preserves spaces during typing without premature trimming', () => {
-      // Ammoos reported inability to type space after "Sujil"
-      const whileTypingFirstSpace = cleanInputDisplayName('Sujil ');
-      expect(whileTypingFirstSpace).toBe('Sujil ');
+      // A tester reported inability to type space after "Asha"
+      const whileTypingFirstSpace = cleanInputDisplayName('Asha ');
+      expect(whileTypingFirstSpace).toBe('Asha ');
 
-      const fullMultiWordName = cleanInputDisplayName('Sujil Kumar');
-      expect(fullMultiWordName).toBe('Sujil Kumar');
+      const fullMultiWordName = cleanInputDisplayName('Asha Kumar');
+      expect(fullMultiWordName).toBe('Asha Kumar');
 
       const achoosName = cleanInputDisplayName('Achoos Thomas');
       expect(achoosName).toBe('Achoos Thomas');
@@ -45,20 +45,20 @@ describe('Final User-Feedback UX Sprint', () => {
     });
 
     it('sanitizes names on blur/submission by trimming outer whitespace while preserving internal spaces', () => {
-      const sanitized = sanitizeDisplayName('  Sujil Kumar   ');
-      expect(sanitized).toBe('Sujil Kumar');
+      const sanitized = sanitizeDisplayName('  Asha Kumar   ');
+      expect(sanitized).toBe('Asha Kumar');
     });
 
     it('strips dangerous HTML tags while preserving text content', () => {
-      const dangerous = cleanInputDisplayName('<script>alert("hack")</script>Sujil Kumar');
+      const dangerous = cleanInputDisplayName('<script>alert("hack")</script>Asha Kumar');
       expect(dangerous).not.toContain('<script>');
       expect(dangerous).not.toContain('</script>');
-      expect(dangerous).toContain('Sujil Kumar');
+      expect(dangerous).toContain('Asha Kumar');
     });
 
     it('supports native Indian Unicode scripts', () => {
-      const devanagari = cleanInputDisplayName('सुजिल कुमार');
-      expect(devanagari).toBe('सुजिल कुमार');
+      const devanagari = cleanInputDisplayName('आशा कुमार');
+      expect(devanagari).toBe('आशा कुमार');
 
       const kannada = cleanInputDisplayName('ಸುಜಿಲ್ ಕುಮಾರ್');
       expect(kannada).toBe('ಸುಜಿಲ್ ಕುಮಾರ್');
@@ -93,7 +93,7 @@ describe('Final User-Feedback UX Sprint', () => {
       const customInputs: UserConstraints = {
         ...baseInputs,
         perPersonBudgetINR: 4500,
-        organizerName: 'Sujil Kumar',
+        organizerName: 'Asha Kumar',
       };
 
       const params = buildShareableParams('mysuru', customInputs);
@@ -103,7 +103,7 @@ describe('Final User-Feedback UX Sprint', () => {
       expect(parsed.valid).toBe(true);
       if (parsed.valid) {
         expect(parsed.data.inputs.perPersonBudgetINR).toBe(4500);
-        expect(parsed.data.inputs.organizerName).toBe('Sujil Kumar');
+        expect(parsed.data.inputs.organizerName).toBe('Asha Kumar');
       }
     });
 
@@ -187,7 +187,7 @@ describe('Final User-Feedback UX Sprint', () => {
       const dest = getDestination('mysuru')!;
       const tripInputs: UserConstraints = {
         ...baseInputs,
-        organizerName: 'Sujil Kumar',
+        organizerName: 'Asha Kumar',
         perPersonBudgetINR: 4500,
         selectedPitstopIds: ['maddur-tiffanys'],
       };
@@ -200,7 +200,7 @@ describe('Final User-Feedback UX Sprint', () => {
         originUrl: 'https://at48.vercel.app',
       });
 
-      expect(summary).toContain('Sujil Kumar');
+      expect(summary).toContain('Asha Kumar');
       expect(summary).toContain('Mysuru');
       expect(summary).toContain('Maddur Tiffanys');
       expect(summary).toContain('₹4,500');
@@ -213,7 +213,7 @@ describe('Final User-Feedback UX Sprint', () => {
       const dest = getDestination('mysuru')!;
       const tripInputs: UserConstraints = {
         ...baseInputs,
-        organizerName: 'Sujil Kumar',
+        organizerName: 'Asha Kumar',
         perPersonBudgetINR: 4500,
       };
 
@@ -224,7 +224,7 @@ describe('Final User-Feedback UX Sprint', () => {
         tripUrl: url,
       });
 
-      expect(msg).toContain('Sujil Kumar');
+      expect(msg).toContain('Asha Kumar');
       expect(msg).toContain('Mysuru');
       expect(msg).toContain('budget=4500');
     });

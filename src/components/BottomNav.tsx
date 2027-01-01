@@ -21,6 +21,22 @@ export default function BottomNav() {
     setSavedTrips(remaining);
   };
 
+  // On phones the bar sits flush with the screen edge and slides away while scrolling down,
+  // so it never covers the trip numbers. It returns on any upward scroll.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setHidden(y > last && y > 80);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useEffect(() => setHidden(false), [location.pathname]);
+
   const closeModal = () => setActiveModal(null);
 
   return (
@@ -28,7 +44,9 @@ export default function BottomNav() {
       {/* Floating Bottom Navigation Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md rounded-2xl border border-[#EADBCE] bg-white/95 backdrop-blur-md px-3 py-2 shadow-xl mb-[env(safe-area-inset-bottom)]"
+        className={`fixed bottom-0 left-0 right-0 z-40 border-t border-[#EADBCE] bg-white px-3 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-lg transition-transform duration-200 focus-within:translate-y-0 sm:bottom-4 sm:left-1/2 sm:right-auto sm:w-[92%] sm:max-w-md sm:-translate-x-1/2 sm:rounded-2xl sm:border sm:pb-1.5 ${
+          hidden ? 'translate-y-[150%] sm:translate-y-0' : 'translate-y-0'
+        }`}
       >
         <div className="flex items-center justify-around">
           {/* Home */}
@@ -63,12 +81,12 @@ export default function BottomNav() {
           <Link
             to="/plan"
             onClick={closeModal}
-            className="flex flex-col items-center -mt-5 group"
+            className="flex flex-col items-center sm:-mt-5 group"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#C65B32] text-white shadow-lg shadow-[#C65B32]/30 border-2 border-white group-hover:bg-[#B04E27] group-active:scale-95 transition-all">
+            <div className="flex h-8 w-8 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-[#C65B32] text-white shadow-lg shadow-[#C65B32]/30 border-2 border-white group-hover:bg-[#B04E27] group-active:scale-95 transition-all">
               <span className="text-xl font-black leading-none">+</span>
             </div>
-            <span className="text-[11px] font-bold text-[#344F48] mt-1">Plan</span>
+            <span className="text-[11px] font-bold text-[#344F48] mt-0.5 sm:mt-1">Plan</span>
           </Link>
 
           {/* My Trip */}

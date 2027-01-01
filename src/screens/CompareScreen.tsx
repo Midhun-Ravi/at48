@@ -1,7 +1,7 @@
 import { useState, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { UserConstraints, PacePreference } from '../types';
-import { formatDuration, formatReadableDateTime } from '../utils/formatters';
+import { formatDuration, formatReadableDateTime, formatReadableDate, formatTimelineTime, splitFreeTime } from '../utils/formatters';
 import { getDestinationImage } from '../data/images';
 import ProgressBar from '../components/ProgressBar';
 import DestinationGuideModal from '../components/DestinationGuideModal';
@@ -91,7 +91,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
         <ScenicBackground variant="compact" />
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#C65B32] border border-[#EADBCE] shadow-2xs">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#C65B32] border border-[#EADBCE] shadow-2xs">
               <span className="h-1.5 w-1.5 rounded-full bg-[#C65B32]" />
               Step 2 · Destination Chooser
             </span>
@@ -99,8 +99,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
               Compare weekend escapes before you commit
             </h1>
             <p className="text-xs sm:text-sm text-[#6B7C77] max-w-2xl leading-relaxed">
-              Deterministic feasibility calculations for your <strong className="text-[#344F48]">{numDays} calendar date(s)</strong> ({durationHours} hours).
-              We calculate return buffers, daylight leisure, and toll traffic for Bengaluru weekend corridors.
+              What fits in your <strong className="text-[#344F48]">{numDays === 1 ? '1 day' : `${numDays} days`}</strong> ({durationHours} hours), and when you need to leave to be home on time.
             </p>
           </div>
           <Link
@@ -116,15 +115,12 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EADBCE] pb-2.5">
         <div>
           <h2 className="text-base sm:text-lg font-black text-[#344F48]">
-            Weekend Escapes ({verifiedRecs.length} Corridors Evaluated)
+            {verifiedRecs.length} trips checked
           </h2>
           <p className="text-xs text-[#6B7C77]">
-            Ranked by return deadline safety margin, usable daylight leisure, and route curfews.
+            Best fit first. Drive times are estimates, not live traffic.
           </p>
         </div>
-        <span className="rounded-full bg-[#FAF2EB] border border-[#EADBCE] px-3 py-1 text-xs font-bold text-[#5F7B6B]">
-          ✓ Deterministic Reality Check
-        </span>
       </div>
 
       {/* 2-Column Desktop / 1-Column Mobile Calm Comparison Grid */}
@@ -146,11 +142,11 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
 
           // Distinguish daylight sightseeing from evening leisure
           const totalSlack = r.destinationSlackMinutes;
-          const daylightMins = Math.min(totalSlack, Math.round(totalSlack * 0.72));
-          const eveningMins = Math.max(0, totalSlack - daylightMins);
+          const { daylightMinutes: daylightMins, eveningMinutes: eveningMins } = splitFreeTime(r);
 
           const isComfortable = r.rating === 'Comfortable';
           const isTight = r.rating === 'Tight';
+          const isLate = r.returnDeadlineMarginMinutes < 0;
           const isExpanded = expandedCardId === d.id;
 
           return (
@@ -219,7 +215,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 {/* Card Body — Calm Default View */}
                 <div className="p-4 sm:p-5 space-y-4">
                   {/* Short Subtitle / Editorial Highlight */}
-                  {rec.whyRecommended && (
+                  {rec.whyRecommended && r.rating !== 'Not Recommended' && (
                     <p className="text-xs sm:text-sm font-medium text-[#4A5D57] leading-relaxed line-clamp-2">
                       {rec.whyRecommended}
                     </p>
@@ -243,64 +239,52 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                     {/* Metric 2: Usable Sightseeing Time */}
                     <div className="space-y-0.5 border-x border-[#EADBCE] px-1">
                       <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#6B7C77] block">
-                        Sightseeing
+                        Free Time
                       </span>
                       <div className="text-base sm:text-lg font-black text-[#C65B32]">
                         {formatDuration(totalSlack)}
                       </div>
                       <span className="text-[10px] text-[#6B7C77] block">
-                        usable leisure
+                        {isLate ? 'if you could stay' : 'on top of sights'}
                       </span>
                     </div>
 
-                    {/* Metric 3: Return-Deadline Margin */}
+                    {/* Metric 3: Latest time to start the drive home */}
                     <div className="space-y-0.5">
                       <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#6B7C77] block">
-                        Return Margin
+                        Leave By
                       </span>
-                      <div
-                        className={`text-base sm:text-lg font-black ${
-                          r.returnDeadlineMarginMinutes >= 60
-                            ? 'text-emerald-700'
-                            : r.returnDeadlineMarginMinutes >= 0
-                            ? 'text-amber-700'
-                            : 'text-rose-700'
-                        }`}
-                      >
-                        {r.returnDeadlineMarginMinutes >= 0
-                          ? `+${formatDuration(r.returnDeadlineMarginMinutes)}`
-                          : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}`}
+                      <div className={`text-base sm:text-lg font-black ${isComfortable ? 'text-emerald-700' : isTight ? 'text-amber-700' : 'text-rose-700'}`}>
+                        {formatTimelineTime(r.latestReturnDepartureTime)}
                       </div>
                       <span className="text-[10px] text-[#6B7C77] block">
-                        {r.returnDeadlineMarginMinutes >= 60
-                          ? 'safe return buffer'
-                          : r.returnDeadlineMarginMinutes >= 0
-                          ? 'narrow margin'
-                          : 'projected late'}
+                        {formatReadableDate(r.latestReturnDepartureTime)}, latest
                       </span>
                     </div>
                   </div>
 
                   {/* 4. One Concise, Plain-Language Feasibility Explanation */}
                   <div className="rounded-xl bg-[#FAF2EB]/70 border border-[#EADBCE] p-3 text-xs leading-relaxed text-[#344F48]">
-                    {r.returnDeadlineMarginMinutes >= 60 ? (
+                    {isLate ? (
                       <p>
-                        <strong className="text-emerald-800">✓ On schedule:</strong> You arrive back in Bengaluru around{' '}
-                        <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, comfortably ahead of your{' '}
-                        <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> return deadline with traffic contingency included.
+                        <strong className="text-rose-800">✕ Projected late:</strong> This plan gets you home around{' '}
+                        <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>,{' '}
+                        <strong>{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}</strong> after your deadline.
                       </p>
-                    ) : r.returnDeadlineMarginMinutes >= 0 ? (
+                    ) : r.rating === 'Not Recommended' ? (
                       <p>
-                        <strong className="text-amber-800">⚠️ Narrow buffer:</strong> You arrive back around{' '}
-                        <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, leaving only{' '}
-                        <strong>{formatDuration(r.returnDeadlineMarginMinutes)}</strong> before your deadline. Highway slowdowns risk cutting into return buffer.
+                        <strong className="text-rose-800">✕ Doesn't fit:</strong> {r.ratingExplanation}
                       </p>
                     ) : (
                       <p>
-                        <strong className="text-rose-800">✕ Projected late:</strong> Expected return arrival is{' '}
-                        <strong>{formatReadableDateTime(r.homeArrivalTime)}</strong>, which exceeds your{' '}
-                        <strong>{formatReadableDateTime(activeInputs.returnDeadlineDateTime)}</strong> deadline by{' '}
-                        <strong>{formatDuration(Math.abs(r.returnDeadlineMarginMinutes))}</strong>.
+                        {isComfortable ? (
+                          <strong className="text-emerald-800">✓ On schedule:</strong>
+                        ) : (
+                          <strong className="text-amber-800">⚠️ Narrow buffer:</strong>
+                        )}{' '}
+                        The plan leaves {d.name} at <strong>{formatTimelineTime(r.plannedReturnDepartureTime)}</strong> and gets you home around{' '}
+                        <strong>{formatTimelineTime(r.homeArrivalTime)}</strong>, with{' '}
+                        <strong>{formatDuration(r.returnDeadlineMarginMinutes)}</strong> to spare.
                       </p>
                     )}
                   </div>
@@ -451,7 +435,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                                 </span>
                               </div>
                               <div className="bg-white p-2 rounded-lg border border-[#EADBCE]">
-                                <span className="block text-[#6B7C77] text-[10px]">Return Margin</span>
+                                <span className="block text-[#6B7C77] text-[10px]">Leave By</span>
                                 <span
                                   className={`font-extrabold ${
                                     r.returnDeadlineMarginMinutes >= 60
@@ -461,7 +445,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                                       : 'text-red-700'
                                   }`}
                                 >
-                                  {formatDuration(baseFeasibility.returnDeadlineMarginMinutes, true)} → {formatDuration(r.returnDeadlineMarginMinutes, true)}
+                                  {formatTimelineTime(baseFeasibility.latestReturnDepartureTime)} → {formatTimelineTime(r.latestReturnDepartureTime)}
                                 </span>
                               </div>
                             </div>
@@ -487,7 +471,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                           onClick={() => setWhyModalData({ dest: d, feasibility: r, baseFeasibility, adj })}
                           className="text-xs font-bold text-[#6B7C77] hover:text-[#C65B32] py-2 px-3 rounded-xl border border-[#EADBCE] bg-white hover:bg-[#FAF2EB] transition-colors"
                         >
-                          Detailed Mathematical Breakdown ℹ️
+                          See the full calculation ℹ️
                         </button>
 
                         <button
@@ -547,7 +531,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
             <div className="flex items-start justify-between border-b border-[#EADBCE] pb-3">
               <div>
                 <span className="text-[10px] font-bold text-[#C65B32] uppercase tracking-wider">
-                  Deterministic Feasibility Breakdown
+                  How we worked this out
                 </span>
                 <h3 className="text-lg sm:text-xl font-black text-[#344F48]">
                   Why {whyModalData.dest.name} is rated "{whyModalData.feasibility.rating}"
@@ -566,7 +550,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
               {/* Checkpoint Timeline */}
               <div className="rounded-xl bg-[#FAF2EB] p-3.5 space-y-2 border border-[#EADBCE]">
                 <span className="font-black text-[#344F48] block uppercase tracking-wider text-[10px]">
-                  Simulated Itinerary Checkpoints
+                  Planned times
                 </span>
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
                   <div>
@@ -575,11 +559,11 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                   </div>
                   <div>
                     <span className="text-[#6B7C77] block">Destination Arrival:</span>
-                    <strong>{formatReadableDateTime(whyModalData.feasibility.destinationArrivalDay1Time || whyModalData.feasibility.homeArrivalTime)}</strong>
+                    <strong>{formatReadableDateTime(whyModalData.feasibility.destinationArrivalTime)}</strong>
                   </div>
                   <div>
                     <span className="text-[#6B7C77] block">Return Departure:</span>
-                    <strong>{formatReadableDateTime(whyModalData.feasibility.inboundDepartureTime || whyModalData.feasibility.homeArrivalTime)}</strong>
+                    <strong>{formatReadableDateTime(whyModalData.feasibility.plannedReturnDepartureTime)}</strong>
                   </div>
                   <div>
                     <span className="text-[#6B7C77] block">Home Arrival (MG Road):</span>
@@ -591,7 +575,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
               {/* Driving Time & Buffer Math */}
               <div className="rounded-xl border border-[#EADBCE] p-3.5 space-y-1.5">
                 <span className="font-black text-[#344F48] block uppercase tracking-wider text-[10px]">
-                  One-Way Highway Timing Math
+                  One-way drive time
                 </span>
                 <ul className="space-y-1 text-[11px] text-[#6B7C77]">
                   <li className="flex justify-between">
@@ -618,7 +602,7 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
               {/* Return Safety Margin */}
               <div className="rounded-xl border border-[#EADBCE] p-3.5 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#344F48]">Return Deadline Safety Margin:</span>
+                  <span className="font-bold text-[#344F48]">Spare time before your deadline:</span>
                   <span
                     className={`font-black ${
                       whyModalData.feasibility.returnDeadlineMarginMinutes >= 60
@@ -635,7 +619,8 @@ export default function CompareScreen({ inputs, setInputs }: Props) {
                 </div>
                 <p className="text-[11px] text-[#6B7C77] leading-relaxed">
                   Calculated against your hard return deadline of {formatReadableDateTime(activeInputs.returnDeadlineDateTime)}.
-                  A positive margin means you have buffer for unexpected slowdowns. A negative margin indicates you cannot finish all stops and return in time.
+                  @48 tries to leave about 2 hours early, so many trips show 2h here. The latest you can leave is{' '}
+                  <strong>{formatReadableDateTime(whyModalData.feasibility.latestReturnDepartureTime)}</strong>.
                 </p>
               </div>
 

@@ -19,8 +19,8 @@ Furthermore, coordinating road trips within private friend groups is plagued by 
 **Value Proposition:** Deterministic, constraint-aware reality checking that compares four weekend escapes by usable free time and return deadlines, integrates verified highway stops and interactive route mapping, and enables seamless WhatsApp group invitation and RSVP without accounts or backends.  
 **Differentiator:** Objective, math-grounded constraint modeling—not algorithmic crowd recommendations, opaque AI chat summaries, or live traffic forecasts.
 
-### Anchor User Story (Lead Research Case)
-Sujil, a 29-year-old fitness trainer living in Kasavanahalli, leaves Bengaluru on Saturday morning after a work session (~8:30 AM). Driving toward Coorg, standard navigation estimates 5.5 hours, but origin city crawl (+45m) and stops cause arrival after Abbey Falls' 5:00 PM entry cutoff. Similar documented pain points include Bandipur night-traffic curfews (Roshan) and late Sunday returns from Mysuru (Kiran).
+### Illustrative Persona
+A 29-year-old weekend organizer leaves Bengaluru on Saturday morning after a work session (~8:30 AM). Driving toward Coorg, standard navigation estimates 5.5 hours, but origin city crawl (+45m) and stops cause arrival after Abbey Falls' 5:00 PM entry cutoff. The persona's details are design assumptions.
 
 **Job-to-be-Done:**  
 > *"When our crew wants to escape Bengaluru for the weekend with fixed departure and return deadlines, give us an honest reality check on where we can realistically go, show us our true usable free time after driving and stops, and let me share the plan with my friends so everyone can RSVP in one click."*
@@ -58,7 +58,7 @@ Screen 4: Review & Share (/review/:id)              [WhatsApp Guest RSVP]
 - **Four Curated Escapes:** Nandi Hills (NH 44), Mysuru (NH 275 Expressway), Coorg / Madikeri (NH 275), and Ooty (NH 275 / NH 766 / Bandipur).
 - **Verified Photographic Hero Cards:** Location-verified photographs with fixed 16:9 aspect ratio, lazy loading, and Creative Commons attribution pills.
 - **Independent Driving Controls:** Each destination card features an independent driving offset stepper (**−60 to +120 minutes in 15-minute increments**) to model starting outside central Bengaluru without altering other destination estimates.
-- **Key Metrics Displayed:** Round-trip driving time, usable destination free time (`destinationSlackMinutes`), return deadline margin (`returnDeadlineMarginMinutes`), estimated cost per person, and feasibility rating badge (**Comfortable**, **Tight**, **Not Recommended**).
+- **Key Metrics Displayed:** Round-trip driving time, usable destination free time (`destinationSlackMinutes`), latest time to start the drive home (`latestReturnDepartureTime`), estimated cost per person, and feasibility rating badge (**Comfortable**, **Tight**, **Not Recommended**).
 - **Primary CTA per card:** *View Timeline →* (navigates to `/schedule/:id`).
 
 ### Screen 3 — Stop-Aware Timeline & Interactive Map (`/schedule/:id`) [Step 3 / 4]
@@ -67,7 +67,7 @@ Screen 4: Review & Share (/review/:id)              [WhatsApp Guest RSVP]
 - **Curated Highway Pitstops:** Verified stops along the corridor (e.g., **Maddur Tiffanys** on Bengaluru–Mysuru Expressway / Old NH 275, OSM node #14076079701). When selected, dynamically inserts an explicit `PITSTOP` timeline block, schedules 30m dwell + 10m detour, substitutes redundant hotel arrival lunch, and updates destination slack and return margin without double-counting travel buffers.
 - **Itinerary Controls:** +1-hour outbound departure delay simulation checkbox; toggle optional attractions (e.g., Devaraja Market Walk) with instant timeline recalculation.
 - **Chronological Timeline:** Day 1 and Day 2 chronological breakdown with place thumbnails, duration badges, operating hour checks, and overnight rest modeling.
-- **Guest Invitation Tray:** Displays organizer invitation header (*"Sujil invited you to a road trip to Mysuru!"*) and instant WhatsApp RSVP button when visited via share link.
+- **Guest Invitation Tray:** Displays organizer invitation header (*"Asha invited you to a road trip to Mysuru!"*) and instant WhatsApp RSVP button when visited via share link.
 - **Primary CTA:** *Review My Trip →* (navigates to `/review/:id`).
 
 ### Screen 4 — Review & Share Hub (`/review/:id`) [Step 4 / 4]
@@ -91,6 +91,7 @@ All scheduling calculations are strictly deterministic pure TypeScript functions
 ### Time Metrics
 - **`destinationSlackMinutes`:** Total unallocated usable leisure time spent at the destination across daytime visiting hours, excluding driving, mandatory meals, hotel check-in (30m), scheduled attractions, local transfers, and overnight rest (10:00 PM – 7:00 AM).
 - **`returnDeadlineMarginMinutes`:** User's firm return deadline timestamp **minus** computed home arrival time. A positive value indicates a safety buffer; a negative value flags a missed deadline.
+- **`latestReturnDepartureTime` (main return number since January 2027):** The last moment to leave the destination and still be home by the deadline, including the 20% buffer, any return stop and the Bandipur curfew. It replaced return margin on the Compare card because the scheduler aims to leave about 2 hours early, so very different trips all showed "+2h".
 - **Driving Leg Computation:**
   $$\text{LegDuration} = (\text{BaselineMinutes} + \text{DrivingAdjustment}) \times 1.20$$
   The 20% contingency is a planning buffer for highway friction, fueling, and minor traffic. It is never double-counted when explicit pitstops are added.
@@ -155,5 +156,5 @@ https://at48.vercel.app/schedule/:id?org=:organizer&mode=:mode&dep=:iso&ret=:iso
 ### Remaining Pre-Submission Work
 1. Real-user usability testing (3–5 diverse participants).
 2. Compilation of user feedback logs and recorded friction points.
-3. 10-slide executive pitch deck beginning with Sujil's Kasavanahalli user story.
+3. 10-slide executive pitch deck beginning with the weekend organizer persona.
 4. Submission to HelloPM before October 26, 2026, 11:00 PM IST.

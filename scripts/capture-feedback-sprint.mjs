@@ -96,8 +96,8 @@ async function run() {
       1400
     );
 
-    // 5. Schedule Screen (/schedule/mysuru?org=Sujil+Kumar&mode=group&budget=4500&adj=30&stops=maddur-tiffanys)
-    const scheduleUrl = 'http://127.0.0.1:4173/schedule/mysuru?org=Sujil+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=4500&adj=30&delay=0&stops=maddur-tiffanys';
+    // 5. Schedule Screen (/schedule/mysuru?org=Asha+Kumar&mode=group&budget=4500&adj=30&stops=maddur-tiffanys)
+    const scheduleUrl = 'http://127.0.0.1:4173/schedule/mysuru?org=Asha+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=4500&adj=30&delay=0&stops=maddur-tiffanys';
     await takeScreenshot(
       scheduleUrl,
       path.join(ARTIFACT_DIR, 'feedback-sprint-schedule-screen.png'),
@@ -105,8 +105,8 @@ async function run() {
       2200
     );
 
-    // 6. Review Screen (/review/mysuru?org=Sujil+Kumar&mode=group&budget=4500&adj=30&stops=maddur-tiffanys)
-    const reviewUrl = 'http://127.0.0.1:4173/review/mysuru?org=Sujil+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=4500&adj=30&delay=0&stops=maddur-tiffanys';
+    // 6. Review Screen (/review/mysuru?org=Asha+Kumar&mode=group&budget=4500&adj=30&stops=maddur-tiffanys)
+    const reviewUrl = 'http://127.0.0.1:4173/review/mysuru?org=Asha+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=4500&adj=30&delay=0&stops=maddur-tiffanys';
     await takeScreenshot(
       reviewUrl,
       path.join(ARTIFACT_DIR, 'feedback-sprint-review-screen.png'),

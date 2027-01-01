@@ -22,14 +22,14 @@ describe('Trip URL State & Group Invitation Flow (Gate 4)', () => {
     simulateDelayMinutes: 0,
     disabledActivityIds: [],
     selectedPitstopIds: [],
-    organizerName: 'Sujil',
+    organizerName: 'Asha',
     planningMode: 'group',
   };
 
   it('1. performs accurate encode/decode round trip for valid trip inputs', () => {
     const rawParams = buildShareableParams('mysuru', baseInputs);
     expect(rawParams.get('v')).toBe('1');
-    expect(rawParams.get('org')).toBe('Sujil');
+    expect(rawParams.get('org')).toBe('Asha');
     expect(rawParams.get('mode')).toBe('group');
     expect(rawParams.has('guest')).toBe(false); // normal planning journey stays editable
     const organizerParsed = parseShareableTrip(rawParams, 'mysuru');
@@ -46,7 +46,7 @@ describe('Trip URL State & Group Invitation Flow (Gate 4)', () => {
     if (!parsed.valid) return;
 
     expect(parsed.data.destinationId).toBe('mysuru');
-    expect(parsed.data.organizerName).toBe('Sujil');
+    expect(parsed.data.organizerName).toBe('Asha');
     expect(parsed.data.inputs.departureDateTime).toBe('2026-10-31T08:00');
     expect(parsed.data.inputs.returnDeadlineDateTime).toBe('2026-11-01T20:30');
     expect(parsed.data.inputs.pace).toBe('balanced');
@@ -56,7 +56,7 @@ describe('Trip URL State & Group Invitation Flow (Gate 4)', () => {
   });
 
   it('2. sanitizes and preserves organizer names with spaces and Unicode', () => {
-    const complexNames = ['Sujil Kumar', 'Sujil & Priya 🚗', 'सुजिल', 'Sujil <script>alert(1)</script>'];
+    const complexNames = ['Asha Kumar', 'Asha & Priya 🚗', 'आशा', 'Asha <script>alert(1)</script>'];
     for (const name of complexNames) {
       const inputs: UserConstraints = { ...baseInputs, organizerName: name };
       const url = buildShareableTripUrl('mysuru', inputs);
@@ -264,7 +264,7 @@ describe('Trip URL State & Group Invitation Flow (Gate 4)', () => {
     const guestSearch = new URLSearchParams({
       v: '1',
       guest: '1',
-      org: 'Sujil',
+      org: 'Asha',
       mode: 'group',
       dep: '2026-10-31T08:00',
       ret: '2026-11-01T20:30',
@@ -279,12 +279,12 @@ describe('Trip URL State & Group Invitation Flow (Gate 4)', () => {
     if (!parsed.valid) return;
 
     expect(parsed.data.isGuestView).toBe(true);
-    expect(parsed.data.organizerName).toBe('Sujil');
+    expect(parsed.data.organizerName).toBe('Asha');
     expect(parsed.data.inputs.selectedPitstopIds).toEqual(['maddur-tiffanys']);
   });
 
   it('13. builds WhatsApp invitation and honest RSVP messages with correct URLs and names', () => {
-    const tripUrl = 'https://at48.vercel.app/schedule/mysuru?v=1&org=Sujil&dep=2026-10-31T08:00&ret=2026-11-01T20:30&stops=maddur-tiffanys';
+    const tripUrl = 'https://at48.vercel.app/schedule/mysuru?v=1&org=Asha&dep=2026-10-31T08:00&ret=2026-11-01T20:30&stops=maddur-tiffanys';
 
     // Invitation message
     const inviteMsg = buildWhatsAppInvitationMessage({
@@ -292,22 +292,22 @@ describe('Trip URL State & Group Invitation Flow (Gate 4)', () => {
       inputs: { ...baseInputs, selectedPitstopIds: ['maddur-tiffanys'] },
       tripUrl,
     });
-    expect(inviteMsg).toContain('Road Trip Invitation to Mysuru with Sujil!');
+    expect(inviteMsg).toContain('Road Trip Invitation to Mysuru with Asha!');
     expect(inviteMsg).toContain(tripUrl);
     expect(inviteMsg).toContain('Curated highway pitstop included');
 
     // Guest RSVP message
     const rsvpMsg = buildWhatsAppRSVPMessage({
-      organizerName: 'Sujil',
-      guestName: 'Roshan',
+      organizerName: 'Asha',
+      guestName: 'Ravi K',
       destinationName: 'Mysuru',
       departureDateTime: '2026-10-31T08:00',
       returnDeadlineDateTime: '2026-11-01T20:30',
       tripUrl,
     });
-    expect(rsvpMsg).toContain('Hey Sujil, count me in for the Mysuru road trip');
+    expect(rsvpMsg).toContain('Hey Asha, count me in for the Mysuru road trip');
     expect(rsvpMsg).toContain(tripUrl);
-    expect(rsvpMsg).toContain('- Roshan');
+    expect(rsvpMsg).toContain('- Ravi K');
   });
   it('13. distinguishes internal route params from explicit guest invitations', () => {
     const internal = buildShareableParams('mysuru', baseInputs);

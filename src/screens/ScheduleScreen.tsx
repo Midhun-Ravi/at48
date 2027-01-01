@@ -18,6 +18,7 @@ import ProgressBar from '../components/ProgressBar';
 import {
   formatDuration,
   formatReadableDateTime,
+  formatTimelineTime,
 } from '../utils/formatters';
 import {
   buildShareableParams,
@@ -515,7 +516,7 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
               What should we explore along the way?
             </h1>
             <p className="text-xs sm:text-sm text-[#6B7C77] max-w-2xl leading-relaxed mt-0.5">
-              Connected itinerary and map workspace. Reorder activities, adjust transfer allowances, or reserve personal free time while maintaining deterministic return feasibility.
+              Reorder activities, adjust transfer allowances, or reserve personal free time while keeping your return on time.
             </p>
           </div>
 
@@ -589,9 +590,9 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
               <span>{isComfortable ? 'Comfortable' : isTight ? 'Tight Schedule' : 'Not Recommended'}</span>
             </span>
 
-            {/* Return Margin Pill */}
+            {/* Latest departure for the drive home */}
             <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-              <span className="text-[#6B7C77] font-medium hidden sm:inline">Return Margin:</span>
+              <span className="text-[#6B7C77] font-medium">{r.returnDeadlineMarginMinutes >= 0 ? 'Leave by' : 'Home'}</span>
               <strong
                 className={`font-black ${
                   r.returnDeadlineMarginMinutes >= 60
@@ -602,8 +603,8 @@ export default function ScheduleScreen({ inputs, setInputs }: Props) {
                 }`}
               >
                 {r.returnDeadlineMarginMinutes >= 0
-                  ? `+${formatDuration(r.returnDeadlineMarginMinutes)} margin`
-                  : `−${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} projected late`}
+                  ? formatTimelineTime(r.latestReturnDepartureTime)
+                  : `${formatDuration(Math.abs(r.returnDeadlineMarginMinutes))} projected late`}
               </strong>
             </div>
 

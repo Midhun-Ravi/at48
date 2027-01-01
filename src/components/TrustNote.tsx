@@ -19,7 +19,7 @@ export default function TrustNote() {
               How @48 plans your trip
             </h3>
             <p className="mt-1 text-xs text-[#6B7C77] leading-relaxed">
-              We calculate road trips using real highway distances from Bengaluru with mandatory weekend contingency traffic buffers (+20%). Operating hours, daylight windows, and rest stops are verified against local regulations. Feasibility scores are deterministic — computed mathematically from your chosen dates and times, not guessed by AI.
+              We calculate road trips using real highway distances from Bengaluru with mandatory weekend contingency traffic buffers (+20%). Opening hours use an official source where we have one and are marked as assumptions where we don't. Results come from fixed rules, not AI, so the same dates always give the same answer.
             </p>
           </div>
         </div>
@@ -40,7 +40,7 @@ export default function TrustNote() {
               📍 Departure Hub Baseline
             </strong>
             <p className="text-[#6B7C77] leading-relaxed text-[11px]">
-              Calculated from Central Bengaluru (MG Road baseline) with corridor adjustments for Whitefield, Hebbal, Indiranagar, and Electronic City.
+              Measured from MG Road in central Bengaluru. Starting somewhere else? Add extra travel time on the compare screen.
             </p>
           </div>
 

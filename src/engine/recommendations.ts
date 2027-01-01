@@ -256,7 +256,7 @@ export function getDestinationRecommendations(
     // Engine feasibility override
     if (feasibility.rating === 'Not Recommended') {
       tier = 'NOT_RECOMMENDED';
-      tierLabel = 'Not Recommended (Infeasible)';
+      tierLabel = "Doesn't fit these dates";
       badgeClass = 'bg-red-950/60 text-red-300 border border-red-500/40';
       whyRecommended = `${whyRecommended} Note: ${feasibility.ratingExplanation}`;
     } else if (feasibility.rating === 'Tight' && tier === 'RECOMMENDED') {

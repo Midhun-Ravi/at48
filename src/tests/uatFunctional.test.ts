@@ -18,7 +18,7 @@ const baseInputs: UserConstraints = {
   disabledActivityIds: [],
   selectedPitstopIds: [],
   planningMode: 'group',
-  organizerName: 'Sujil',
+  organizerName: 'Asha',
 };
 
 describe('Gate 1: Coastal Explorer Palette & Tokens', () => {

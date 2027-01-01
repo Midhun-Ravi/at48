@@ -71,7 +71,7 @@ async function run() {
   );
 
   // 2. Page 3: Stops & Route / Schedule without Trip Invitation / RSVP form (guest link)
-  const guestScheduleUrl = 'https://at48.vercel.app/schedule/mysuru?v=1&org=Sujil&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&budget=6000&stops=maddur-tiffanys';
+  const guestScheduleUrl = 'https://at48.vercel.app/schedule/mysuru?v=1&org=Asha&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&budget=6000&stops=maddur-tiffanys';
   await takeScreenshot(
     guestScheduleUrl,
     path.join(ARTIFACT_DIR, 'production-live-page3-no-invite-desktop.png'),
@@ -80,7 +80,7 @@ async function run() {
   );
 
   // 3. Page 4: Review Screen with Guest Invitation & RSVP form (guest link)
-  const guestReviewUrl = 'https://at48.vercel.app/review/mysuru?v=1&org=Sujil&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&budget=6000&stops=maddur-tiffanys';
+  const guestReviewUrl = 'https://at48.vercel.app/review/mysuru?v=1&org=Asha&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&budget=6000&stops=maddur-tiffanys';
   await takeScreenshot(
     guestReviewUrl,
     path.join(ARTIFACT_DIR, 'production-live-page4-with-rsvp-desktop.png'),

@@ -61,7 +61,7 @@ async function run() {
   );
 
   // 4. Live Step 3 (/schedule/mysuru)
-  const scheduleUrl = 'https://at48.vercel.app/schedule/mysuru?org=Sujil+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&party=4&stops=maddur-tiffanys';
+  const scheduleUrl = 'https://at48.vercel.app/schedule/mysuru?org=Asha+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&party=4&stops=maddur-tiffanys';
   await takeScreenshot(
     scheduleUrl,
     path.join(ARTIFACT_DIR, 'final-production-step3-schedule-desktop.png'),
@@ -70,7 +70,7 @@ async function run() {
   );
 
   // 5. Live Step 4 (/review/mysuru)
-  const reviewUrl = 'https://at48.vercel.app/review/mysuru?org=Sujil+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&party=4&stops=maddur-tiffanys';
+  const reviewUrl = 'https://at48.vercel.app/review/mysuru?org=Asha+Kumar&mode=group&dep=2026-10-31T08:00&ret=2026-11-01T20:30&pace=balanced&budget=6000&adj=30&party=4&stops=maddur-tiffanys';
   await takeScreenshot(
     reviewUrl,
     path.join(ARTIFACT_DIR, 'final-production-step4-review-desktop.png'),

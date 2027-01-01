@@ -20,7 +20,7 @@ export interface UserConstraints {
   simulateDelayMinutes: 0 | 60; // outbound only
   disabledActivityIds: string[]; // only optional activities may be disabled
   selectedPitstopIds?: string[]; // IDs of curated highway stops to include
-  organizerName?: string; // display name e.g. "Sujil" (max 40 chars)
+  organizerName?: string; // display name e.g. "Asha" (max 40 chars)
   planningMode?: 'solo' | 'group'; // default 'group'
   destinationAdjustments?: Record<string, number>; // independent one-way adjustment minutes per destination ID
   customActivities?: CustomPlannedActivity[]; // user-planned activities inside unallocated free-time slots
@@ -172,6 +172,9 @@ export interface FeasibilityResult {
   destinationSlackMinutes: number;
   returnDeadlineMarginMinutes: number;
   homeArrivalTime: string;
+  destinationArrivalTime: string;
+  plannedReturnDepartureTime: string; // when this plan leaves the destination
+  latestReturnDepartureTime: string; // last moment to leave and still meet the deadline (buffer, return stop and curfew included)
   outboundDriveMinutes: number; // includes contingency and optional delay
   inboundDriveMinutes: number; // includes contingency
   estimatedTripTotalINR: number;

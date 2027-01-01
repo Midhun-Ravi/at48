@@ -24,7 +24,7 @@ describe('Page 4 Calm Review & Release Readiness', () => {
 
     // 3 Primary Facts Bar immediately below Hero
     expect(reviewSrc).toContain('Expected Home Arrival');
-    expect(reviewSrc).toContain('Return Deadline Margin');
+    expect(reviewSrc).toContain('Leave {dest.name} By');
     expect(reviewSrc).toContain('Estimated Cost Per Traveler');
 
     // Action Hierarchy: Save Trip, Share Trip, WhatsApp Invite
@@ -57,7 +57,7 @@ describe('Page 4 Calm Review & Release Readiness', () => {
     // Planning assumptions & disclosures
     expect(reviewSrc).toContain('Planning Assumptions & Disclosures');
     expect(reviewSrc).toContain('20% Driving Contingency');
-    expect(reviewSrc).toContain('deterministic planning assumption, not live GPS traffic');
+    expect(reviewSrc).toContain('fixed planning assumption, not live GPS traffic');
     expect(reviewSrc).toContain('Transparent Estimated Costs');
     expect(reviewSrc).toContain('Account-Free Device Storage');
     expect(reviewSrc).toContain('localStorage');
@@ -220,7 +220,7 @@ describe('Page 4 Calm Review & Release Readiness', () => {
     expect(res3.valid).toBe(false);
 
     // Sanitization strips script/HTML tags
-    expect(sanitizeDisplayName('<script>alert("hack")</script>Sujil')).toBe('alert("hack")Sujil');
+    expect(sanitizeDisplayName('<script>alert("hack")</script>Asha')).toBe('alert("hack")Asha');
   });
 
   it('8. verifies WhatsApp invitation and RSVP message builders', () => {

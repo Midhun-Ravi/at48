@@ -662,20 +662,27 @@ export function evaluateFeasibility(
       `Estimated home arrival ${formatIST(homeArrival)} is ${-margin} minutes after the requested deadline.`);
   }
 
+  // The plan aims to leave about 2h early, so the margin alone looks the same for very
+  // different trips. The latest departure depends on the drive itself, so it separates them.
+  let latestReturnDeparture = add(returnDeparture, margin);
+
   // Route restrictions check (e.g. Bandipur night curfew)
   if (destination.routeRestriction) {
     const r = destination.routeRestriction;
+    const local = (epoch: number) => formatIST(epoch).slice(11, 16);
+    const closedAt = (epoch: number) => {
+      const clock = local(epoch);
+      return r.startTime <= r.endTime
+        ? clock >= r.startTime && clock < r.endTime
+        : clock >= r.startTime || clock < r.endTime;
+    };
+    const crossesWhileClosed = (legStart: number, offset: number) => {
+      const crossing = add(legStart, offset);
+      return closedAt(crossing) || closedAt(add(crossing, r.checkpointTraversalMinutes - 1));
+    };
     const check = (legStart: number, offset: number, name: string) => {
       const crossing = add(legStart, offset);
-      const leaving = add(crossing, r.checkpointTraversalMinutes);
-      const local = (epoch: number) => formatIST(epoch).slice(11, 16);
-      const closedAt = (epoch: number) => {
-        const clock = local(epoch);
-        return r.startTime <= r.endTime
-          ? clock >= r.startTime && clock < r.endTime
-          : clock >= r.startTime || clock < r.endTime;
-      };
-      if (closedAt(crossing) || closedAt(add(leaving, -1))) {
+      if (crossesWhileClosed(legStart, offset)) {
         violation('POTENTIAL_NIGHT_CURFEW', 'ADVISORY',
           `${name} provisional ${r.name} crossing ${formatIST(crossing)} may overlap 21:00–06:00 restriction. ` +
           `Checkpoint offsets are unverified; check the live route and authorities.`);
@@ -684,6 +691,10 @@ export function evaluateFeasibility(
     const outboundCrossingBase = outboundStop ? add(start, outboundStopDwellAndDetour) : start;
     check(outboundCrossingBase, r.outboundCheckpointOffsetMinutes, 'Outbound');
     check(returnDeparture, r.inboundCheckpointOffsetMinutes, 'Return');
+    // Never suggest a latest departure that would reach the checkpoint while it is closed.
+    for (let i = 0; i < 24 * 60 && crossesWhileClosed(latestReturnDeparture, r.inboundCheckpointOffsetMinutes); i++) {
+      latestReturnDeparture = add(latestReturnDeparture, -1);
+    }
   }
 
   // Advisories for assumption-level operating hours
@@ -975,6 +986,9 @@ export function evaluateFeasibility(
     destinationId: destination.id, rating, ratingExplanation,
     destinationSlackMinutes, returnDeadlineMarginMinutes: margin,
     homeArrivalTime: formatIST(homeArrival),
+    destinationArrivalTime: formatIST(arrived),
+    plannedReturnDepartureTime: formatIST(returnDeparture),
+    latestReturnDepartureTime: formatIST(latestReturnDeparture),
     outboundDriveMinutes: outboundMinutes, inboundDriveMinutes: inboundMinutes,
     estimatedTripTotalINR, estimatedCostPerPersonINR, isBudgetExceeded,
     violations, activityOutcomes, timeline,

@@ -12,7 +12,7 @@ export interface StageInfo {
 const STAGES: StageInfo[] = [
   {
     id: 1,
-    title: 'Set Your Trip Envelope',
+    title: 'Set Your Trip Limits',
     shortLabel: '1. Set Limits',
     tagline: 'Define your firm weekend boundaries',
     description:
@@ -32,15 +32,15 @@ const STAGES: StageInfo[] = [
     shortLabel: '3. Customize Stops',
     tagline: 'Adjust visit start times, durations, or days',
     description:
-      'Add curated pitstops, change attraction visit hours, or move activities between days. Every tweak deterministically recalculates downstream transfers and free time.',
+      'Add curated pitstops, change attraction visit hours, or move activities between days. Every change updates your travel and free time.',
   },
   {
     id: 4,
     title: 'Verify Return Feasibility',
     shortLabel: '4. Check Return',
-    tagline: 'Know your home arrival margin before departure',
+    tagline: 'Know when to leave for home',
     description:
-      'Get a deterministic feasibility verdict with exact return margin in minutes, highway curfew validation (e.g. Bandipur 21:00), and zero fabricated estimates.',
+      'See whether the trip fits, the latest you can start the drive back, and road closures such as Bandipur at 21:00.',
   },
 ];
 
@@ -129,13 +129,13 @@ export default function HowItWorksAnimation() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-[#F8E1D2] px-3 py-1 text-xs font-black tracking-wider text-[#C65B32] uppercase">
               <span className="h-2 w-2 rounded-full bg-[#C65B32] animate-ping" />
-              Interactive Engine Explainer
+              How it works
             </div>
             <h3 className="mt-2 text-xl sm:text-2xl font-black tracking-tight text-[#344F48]">
               How @48 Works in 4 Steps
             </h3>
             <p className="mt-0.5 text-xs sm:text-sm text-[#6B7C77]">
-              No optimistic guestimates. A deterministic engine built for Bengaluru road trips.
+              Plain rules you can check, built for Bengaluru road trips.
             </p>
           </div>
 
@@ -258,7 +258,7 @@ export default function HowItWorksAnimation() {
             </TactileButton>
 
             <span className="text-[11px] text-[#6B7C77] font-medium">
-              Deterministic calculations
+              Same inputs, same answer
             </span>
           </div>
         </div>
@@ -288,7 +288,7 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
           <div className="h-7 w-7 rounded-lg bg-[#C65B32] text-white flex items-center justify-center font-bold text-xs shadow-xs">
             IST
           </div>
-          <span className="text-xs font-bold text-[#344F48]">Weekend Time Envelope</span>
+          <span className="text-xs font-bold text-[#344F48]">Your weekend window</span>
         </div>
         <span className="rounded bg-[#F8E1D2] px-2 py-0.5 text-[10px] font-extrabold text-[#C65B32]">
           36h 30m Total
@@ -300,7 +300,7 @@ function Stage1Graphic({ prefersReducedMotion }: { prefersReducedMotion: boolean
         <div className="rounded-xl bg-white p-3 border border-[#EADBCE] shadow-xs">
           <span className="text-[10px] font-black uppercase text-[#6B7C77] block">Departure</span>
           <span className="text-sm font-black text-[#344F48] block mt-0.5">Sat, 08:00 AM</span>
-          <span className="text-[10px] text-[#C65B32] font-bold">Indiranagar, BLR</span>
+          <span className="text-[10px] text-[#C65B32] font-bold">MG Road, BLR</span>
         </div>
         <div className="rounded-xl bg-white p-3 border border-[#EADBCE] shadow-xs">
           <span className="text-[10px] font-black uppercase text-[#6B7C77] block">Firm Deadline</span>
@@ -446,7 +446,7 @@ function Stage3Graphic() {
       </div>
 
       <div className="text-[10px] text-[#6B7C77] text-center">
-        Every tweak updates downstream arrival times deterministically.
+        Every change updates your arrival times.
       </div>
     </div>
   );
@@ -459,7 +459,7 @@ function Stage4Graphic() {
   return (
     <div className="space-y-3 font-sans">
       <div className="flex items-center justify-between pb-2 border-b border-[#EADBCE]">
-        <span className="text-xs font-bold text-[#344F48]">Deterministic Feasibility Gate</span>
+        <span className="text-xs font-bold text-[#344F48]">Will you be home on time?</span>
         <span className="rounded bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-black">
           VERIFIED SAFE
         </span>

@@ -116,7 +116,7 @@ export default function App() {
       {/* Desktop Accessible Footer */}
       <footer className="mx-auto w-full max-w-5xl px-4 pb-20 pt-4 text-center text-xs text-[#6B7C77] border-t border-[#EADBCE] hidden md:block">
         <p>
-          @48 provides deterministic planning estimates from MG Road, Bengaluru. Always verify live highway conditions and attraction rules.
+          @48 gives planning estimates from MG Road, Bengaluru. Always verify live highway conditions and attraction rules.
         </p>
       </footer>
 

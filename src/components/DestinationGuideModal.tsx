@@ -193,7 +193,7 @@ export default function DestinationGuideModal({
           {/* Trust Disclosure Banner */}
           {!guide.isSchedulable && (
             <div className="rounded-xl bg-[#FAF2EB] border border-[#EADBCE] p-3 text-xs text-[#6B7C77] leading-relaxed">
-              ℹ️ <strong>Trip Inspiration:</strong> This destination is part of our upcoming curated corridor catalog. Verified attraction timetables and deterministic feasibility calculations will unlock as field data is finalized.
+              ℹ️ <strong>Trip Inspiration:</strong> This destination is part of our upcoming curated corridor catalog. You can't plan it in @48 yet.
             </div>
           )}
 

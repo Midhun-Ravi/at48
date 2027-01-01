@@ -266,11 +266,13 @@ describe('Checkpoint 1: Multi-Day Feasibility Engine & Smart Destination Recomme
         simulateDelayMinutes: 0,
         disabledActivityIds: ['ooty-doddabetta'],
         selectedPitstopIds: ['maddur-tiffanys'],
-        organizerName: 'Sujil',
+        organizerName: 'Asha',
         planningMode: 'group',
       };
 
+      // Only an explicit invitation link (guest=1) opens as a read-only guest view.
       const params = buildShareableParams('ooty', fourDayInputs);
+      params.set('guest', '1');
       const guestParsed = parseShareableTrip(params, 'ooty');
 
       expect(guestParsed.valid).toBe(true);
@@ -283,7 +285,7 @@ describe('Checkpoint 1: Multi-Day Feasibility Engine & Smart Destination Recomme
       expect(guestParsed.data.inputs.drivingAdjustmentMinutes).toBe(30);
       expect(guestParsed.data.inputs.disabledActivityIds).toEqual(['ooty-doddabetta']);
       expect(guestParsed.data.inputs.selectedPitstopIds).toEqual(['maddur-tiffanys']);
-      expect(guestParsed.data.organizerName).toBe('Sujil');
+      expect(guestParsed.data.organizerName).toBe('Asha');
       expect(guestParsed.data.isGuestView).toBe(true);
 
       // Deterministic feasibility recalculation produces 4-day timetable
